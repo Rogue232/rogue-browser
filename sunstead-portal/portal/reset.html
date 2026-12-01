@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#FAF3E3" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23292420'/%3E%3Ccircle cx='24' cy='22' r='8' fill='%23E86A2C'/%3E%3Cpath d='M8 32 L24 21 L40 32' stroke='%23FAF3E3' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..500&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/portal/portal.css" />
+<title>Set your password — Sunstead Studio</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FQL6ZLLMZ0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FQL6ZLLMZ0');
+</script>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="/" aria-label="Sunstead Studio home">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="21" r="9" fill="#E86A2C"/><g stroke="#F2C230" stroke-width="2.4" stroke-linecap="round"><line x1="24" y1="5" x2="24" y2="8"/><line x1="10.5" y1="9.5" x2="12.6" y2="11.6"/><line x1="37.5" y1="9.5" x2="35.4" y2="11.6"/><line x1="6" y1="21" x2="9" y2="21"/><line x1="39" y1="21" x2="42" y2="21"/></g><path d="M4 31 L24 19 L44 31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M10 31 V42 H38 V31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    <span>Sunstead<small>Studio</small></span>
+  </a>
+  <nav class="bar-actions" aria-label="Portal">
+    <a href="/">Website</a>
+    <a href="mailto:hello@sunsteadstudio.com">Help</a>
+  </nav>
+</div></header>
+
+<main class="auth"><div class="wrap">
+  <div id="setup"></div>
+  <section class="card" aria-labelledby="h">
+    <div id="setPanel" hidden>
+      <span class="eyebrow">Set a new password</span>
+      <h1 id="h" style="margin:10px 0 16px">Choose a password.</h1>
+      <form class="form" id="setForm" novalidate>
+        <div class="field" id="fNew"><label for="newPass">New password</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>
+        <div class="field" id="fConfirm"><label for="confirmPass">Type it again</label><input id="confirmPass" type="password" autocomplete="new-password" minlength="8" required></div>
+        <div class="notice warn" id="setErr" role="alert" hidden></div>
+        <button class="btn btn-block" id="setBtn" type="submit">Save password</button>
+      </form>
+    </div>
+    <div id="expiredPanel" hidden>
+      <span class="eyebrow">Link expired</span>
+      <h1 style="margin:10px 0 12px">That link has run out.</h1>
+      <p class="muted">Reset links only last a short time. Ask for a new one and we'll send it right over.</p>
+      <div class="actions" style="margin-top:18px"><a class="btn" href="/portal/index.html">Get a new link</a></div>
+    </div>
+    <div id="okPanel" hidden>
+      <span class="eyebrow">All set</span>
+      <h1 style="margin:10px 0 12px">Password saved.</h1>
+      <p class="muted">Taking you to your dashboard…</p>
+    </div>
+  </section>
+</div></main>
+<script src="/portal/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/portal/app.js"></script>
+<script>
+(function(){
+  var SS = window.SS;
+  var setup = document.getElementById('setup');
+  if(!SS.setup(setup)) return;
+  function show(el, text){ el.className = 'notice warn'; el.textContent = text; el.hidden = false; }
+  function panel(id){ ['setPanel','expiredPanel','okPanel'].forEach(function(p){ document.getElementById(p).hidden = p !== id; }); }
+
+  // The reset or invite link signs the user in briefly. If there's no session, the link has expired.
+  setTimeout(async function(){
+    var s = await SS.session();
+    panel(s ? 'setPanel' : 'expiredPanel');
+  }, 350);
+
+  document.getElementById('setForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var a = document.getElementById('newPass').value, b = document.getElementById('confirmPass').value, err = document.getElementById('setErr');
+    document.getElementById('fNew').classList.toggle('bad', a.length < 8);
+    document.getElementById('fConfirm').classList.toggle('bad', b !== a);
+    if(a.length < 8){ show(err, 'Please use at least 8 characters.'); return; }
+    if(a !== b){ show(err, 'The two passwords don\'t match. Type the same one twice.'); return; }
+    var btn = document.getElementById('setBtn'); btn.disabled = true;
+    var r = await SS.client.auth.updateUser({ password: a });
+    btn.disabled = false;
+    if(r.error){ show(err, 'We couldn\'t save that password. Try a different one, or request a new link.'); return; }
+    panel('okPanel');
+    setTimeout(function(){ location.replace('/portal/dashboard.html'); }, 900);
+  });
+})();
+</script>
+</body>
+</html>

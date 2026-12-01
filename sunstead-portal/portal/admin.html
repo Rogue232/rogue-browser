@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#FAF3E3" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23292420'/%3E%3Ccircle cx='24' cy='22' r='8' fill='%23E86A2C'/%3E%3Cpath d='M8 32 L24 21 L40 32' stroke='%23FAF3E3' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..500&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/portal/portal.css" />
+<style>
+  body{background:
+    radial-gradient(720px 480px at 12% -6%, rgba(242,194,48,.16), rgba(242,194,48,0) 62%),
+    radial-gradient(820px 560px at 96% 4%, rgba(232,106,44,.10), rgba(232,106,44,0) 60%),
+    radial-gradient(760px 620px at 55% 112%, rgba(47,179,161,.09), rgba(47,179,161,0) 62%),
+    var(--cream)}
+</style>
+<title>Owner view — Sunstead Studio</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FQL6ZLLMZ0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FQL6ZLLMZ0');
+</script>
+</head>
+<body class="app-body admin-app">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell" id="shell">
+  <aside class="side" id="side" aria-label="Main navigation">
+    <div class="side-top">
+      <a class="side-brand" href="#/overview" id="brandLink">
+        <span class="brand-mark" id="brandMark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="21" r="9" fill="#E86A2C"/><g stroke="#F2C230" stroke-width="2.4" stroke-linecap="round"><line x1="24" y1="5" x2="24" y2="8"/><line x1="10.5" y1="9.5" x2="12.6" y2="11.6"/><line x1="37.5" y1="9.5" x2="35.4" y2="11.6"/><line x1="6" y1="21" x2="9" y2="21"/><line x1="39" y1="21" x2="42" y2="21"/></g><path d="M4 31 L24 19 L44 31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M10 31 V42 H38 V31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>
+        <span class="side-name"><b id="brandName">Sunstead</b><small>Owner view</small></span>
+      </a>
+      <button type="button" class="icon-btn side-collapse" id="sideCollapse" aria-label="Collapse the menu" aria-expanded="true" aria-controls="side">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="icon-btn side-close" id="sideClose" aria-label="Close the menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <nav class="side-nav" id="sideNav" aria-label="Sections"></nav>
+    <div class="side-foot">
+      <a class="side-link" href="/portal/dashboard.html"><span class="nav-ic" aria-hidden="true">⌂</span><span class="nav-label">My client dashboard</span></a>
+      <a class="side-link" href="mailto:hello@sunsteadstudio.com" data-support-email><span class="nav-ic" aria-hidden="true">?</span><span class="nav-label">Help</span></a>
+      <button type="button" class="side-link" id="signOut"><span class="nav-ic" aria-hidden="true">↩</span><span class="nav-label">Sign out</span></button>
+      <p class="powered" id="poweredBy" hidden>Powered by Sunstead Studio</p>
+    </div>
+  </aside>
+  <div class="side-scrim" id="sideScrim" hidden></div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button type="button" class="icon-btn top-menu" id="openSide" aria-label="Open the menu" aria-controls="side" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+      <button type="button" class="search-btn" id="openPalette" aria-haspopup="dialog" aria-controls="palette">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="search-text">Search or jump to…</span><kbd id="paletteKey">Ctrl K</kbd>
+      </button>
+    </header>
+
+    <main class="page" id="main" tabindex="-1"><div class="wrap wide">
+      <div id="setup"></div>
+      <section class="card" id="gate" hidden><div class="notice warn" role="alert">This page is for Sunstead's owner. <a class="link" href="/portal/dashboard.html">Go to your dashboard</a>.</div></section>
+
+      <div id="loading" class="adm-view" aria-live="polite" aria-label="Loading">
+        <div class="adm-head"><div><div class="skeleton" style="width:120px"></div><div class="skeleton" style="width:260px;height:32px"></div></div></div>
+        <div class="tiles"><div class="tile"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="height:30px;width:40%"></div></div><div class="tile"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="height:30px;width:40%"></div></div><div class="tile"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="height:30px;width:40%"></div></div><div class="tile"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="height:30px;width:40%"></div></div></div>
+        <section class="card"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:70%"></div></section>
+      </div>
+
+      <div id="app" hidden>
+        <div class="view" id="view-overview" data-view="overview"><div class="adm-view" id="overviewRoot"></div></div>
+        <div class="view" id="view-money" data-view="money" hidden><div class="adm-view" id="moneyRoot"></div></div>
+        <div class="view" id="view-signups" data-view="signups" hidden><div class="adm-view" id="signupsRoot"></div></div>
+        <div class="view" id="view-requests" data-view="requests" hidden><div class="adm-view" id="requestsRoot"></div></div>
+        <div class="view" id="view-messages" data-view="messages" hidden><div class="adm-view" id="messagesRoot"></div></div>
+        <div class="view" id="view-clients" data-view="clients" hidden><div class="adm-view" id="clientsRoot"></div></div>
+        <div class="view" id="view-payments" data-view="payments" hidden><div class="adm-view" id="paymentsRoot"></div></div>
+        <div class="view" id="view-costs" data-view="costs" hidden><div class="adm-view" id="costsRoot"></div></div>
+        <p class="foot-note">Owner view · numbers come from your Stripe-synced client records. Questions? <a class="link" href="mailto:hello@sunsteadstudio.com" data-support-email>hello@sunsteadstudio.com</a>.</p>
+      </div>
+    </div></main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Sections"></nav>
+</div>
+
+<div class="palette-scrim" id="palette" role="dialog" aria-modal="true" aria-label="Search and jump" hidden>
+  <div class="palette">
+    <div class="palette-input">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" autocomplete="off" placeholder="Search clients, requests and actions" aria-label="Search clients, requests and actions">
+      <button type="button" class="palette-close" id="paletteClose" aria-label="Close search">Esc</button>
+    </div>
+    <ul class="palette-list" id="paletteList" role="listbox" aria-label="Results"></ul>
+  </div>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="scrim" id="scrim" role="presentation"></div>
+
+<script>
+  // Owner view sections for the shared app shell (shell.js reads this before it builds the menu).
+  window.SS_SHELL = {
+    views: [
+      { key: 'overview', label: 'Overview' }, { key: 'money', label: 'Money' }, { key: 'signups', label: 'Signups & Trials' },
+      { key: 'requests', label: 'Requests' }, { key: 'messages', label: 'Messages' }, { key: 'clients', label: 'Clients' },
+      { key: 'payments', label: 'Payments' }, { key: 'costs', label: 'Costs & Margins' }
+    ],
+    bottom: ['overview', 'requests', 'messages', 'clients'],
+    legacy: {}
+  };
+</script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib/config-core.js"></script>
+<script src="/portal/lib/dash-core.js"></script>
+<script src="/portal/lib/request-core.js"></script>
+<script src="/portal/lib/plan-core.js"></script>
+<script src="/portal/lib/admin-core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/portal/app.js"></script>
+<script src="/portal/shell.js"></script>
+<script src="/portal/views/charts.js"></script>
+<script src="/portal/admin.js"></script>
+<script src="/portal/admin-requests.js"></script>
+<script src="/portal/admin-clients.js"></script>
+<script src="/portal/admin-messages.js"></script>
+</body>
+</html>

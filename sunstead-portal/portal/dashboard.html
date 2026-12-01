@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#FAF3E3" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23292420'/%3E%3Ccircle cx='24' cy='22' r='8' fill='%23E86A2C'/%3E%3Cpath d='M8 32 L24 21 L40 32' stroke='%23FAF3E3' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..500&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/portal/portal.css" />
+<style>
+  body{background:
+    radial-gradient(720px 480px at 12% -6%, rgba(242,194,48,.16), rgba(242,194,48,0) 62%),
+    radial-gradient(820px 560px at 96% 4%, rgba(232,106,44,.10), rgba(232,106,44,0) 60%),
+    radial-gradient(760px 620px at 55% 112%, rgba(47,179,161,.09), rgba(47,179,161,0) 62%),
+    var(--cream)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .tab{appearance:none;-webkit-appearance:none;border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink-2);
+    font-weight:600;font-size:.95rem;padding:10px 18px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+  .tab:hover{border-color:var(--ink);color:var(--ink)}
+  .tab.is-on{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+  .tabpanel{display:grid;gap:16px;margin-top:16px}
+  .tabpanel[hidden]{display:none}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px}
+  @media (min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--cream-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat b{display:block;font-family:var(--f-display);font-weight:500;font-size:1.65rem;line-height:1.1}
+  .stat span{font-size:.85rem;color:var(--ink-3)}
+  .plan-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-start}
+  .plan-tabs .tab{flex:0 0 auto}
+  .plan-detail{border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,3vw,26px);background:#fff;max-width:780px}
+  .plan-detail.dark{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  .plan-detail .pd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .plan-detail .pd-price{font-family:var(--f-display);font-size:2.1rem;line-height:1}
+  .plan-detail .pd-price small{font:500 .9rem var(--f-body);opacity:.65;margin-left:4px}
+  .plan-detail .pd-tag{font-size:.95rem;opacity:.75;margin-top:6px}
+  .feats{list-style:none;margin:18px 0 0;padding:0;display:grid}
+  .feats li{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:.97rem}
+  .plan-detail.dark .feats li{border-top-color:rgba(250,243,227,.16)}
+  .feats .ck{color:var(--teal-ink);font-weight:700;flex-shrink:0}
+  .plan-detail.dark .feats .ck{color:var(--teal)}
+  .feats li.locked{opacity:.55}
+  .feats .lk{flex-shrink:0;font-size:.9rem}
+  .feats .in{margin-left:auto;font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;opacity:.8}
+  .plan-detail .pd-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .plan-detail.dark .btn-ghost{color:var(--cream);border-color:var(--cream)}
+</style>
+<title>Your dashboard</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FQL6ZLLMZ0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FQL6ZLLMZ0');
+</script>
+</head>
+<body class="app-body">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell" id="shell">
+  <aside class="side" id="side" aria-label="Main navigation">
+    <div class="side-top">
+      <a class="side-brand" href="#/overview" id="brandLink">
+        <span class="brand-mark" id="brandMark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="21" r="9" fill="#E86A2C"/><g stroke="#F2C230" stroke-width="2.4" stroke-linecap="round"><line x1="24" y1="5" x2="24" y2="8"/><line x1="10.5" y1="9.5" x2="12.6" y2="11.6"/><line x1="37.5" y1="9.5" x2="35.4" y2="11.6"/><line x1="6" y1="21" x2="9" y2="21"/><line x1="39" y1="21" x2="42" y2="21"/></g><path d="M4 31 L24 19 L44 31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M10 31 V42 H38 V31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>
+        <span class="side-name"><b id="brandName">Sunstead</b><small>Your dashboard</small></span>
+      </a>
+      <button type="button" class="icon-btn side-collapse" id="sideCollapse" aria-label="Collapse the menu" aria-expanded="true" aria-controls="side">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="icon-btn side-close" id="sideClose" aria-label="Close the menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <nav class="side-nav" id="sideNav" aria-label="Sections"></nav>
+    <div class="side-foot">
+      <a class="side-link" href="/portal/admin.html" id="adminLink" hidden><span class="nav-ic" aria-hidden="true">⚙</span><span class="nav-label">Owner view</span></a>
+      <a class="side-link" href="mailto:hello@sunsteadstudio.com" data-support-email><span class="nav-ic" aria-hidden="true">?</span><span class="nav-label">Help</span></a>
+      <button type="button" class="side-link" id="signOut"><span class="nav-ic" aria-hidden="true">↩</span><span class="nav-label">Sign out</span></button>
+      <p class="powered" id="poweredBy" hidden>Powered by Sunstead Studio</p>
+    </div>
+  </aside>
+  <div class="side-scrim" id="sideScrim" hidden></div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button type="button" class="icon-btn top-menu" id="openSide" aria-label="Open the menu" aria-controls="side" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+      <button type="button" class="search-btn" id="openPalette" aria-haspopup="dialog" aria-controls="palette">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="search-text">Search or jump to…</span><kbd id="paletteKey">Ctrl K</kbd>
+      </button>
+    </header>
+
+    <main class="page" id="main" tabindex="-1"><div class="wrap wide">
+      <div id="setup"></div>
+
+      <section id="loading" class="card" aria-live="polite">
+        <div class="skeleton" style="width:40%"></div>
+        <div class="skeleton" style="width:70%"></div>
+        <div class="skeleton" style="width:55%"></div>
+      </section>
+
+      <div id="app" hidden>
+        <!-- OVERVIEW -->
+        <div class="view" id="view-overview" data-view="overview">
+          <section class="card" id="hero" aria-labelledby="heroTitle"></section>
+          <section class="tiles" id="ovTiles" aria-label="Your website this month"></section>
+          <div class="grid-2 ov-grid">
+            <section class="card" id="ovInsights" aria-labelledby="insTitle"></section>
+            <section class="card" id="ovActivity" aria-labelledby="actTitle"></section>
+          </div>
+          <div class="grid-2">
+            <section class="card" id="planCard" aria-labelledby="planTitle"></section>
+            <section class="card" id="siteCard" aria-labelledby="siteTitle"></section>
+          </div>
+          <section class="card" id="ovReport" aria-labelledby="repTitle"></section>
+      <section class="card" id="quickCard">
+        <div class="card-head"><div><span class="eyebrow">Quick actions</span><h2 style="margin-top:6px">Start a request</h2><p class="muted small" style="margin-top:6px">Takes about a minute. You'll get an email when it's in, and each time it moves.</p></div></div>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-quicktype="menu_update">Update my menu</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quicktype="pricing_change">Change a price</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quicktype="fix_request">Fix something broken</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quicktype="blog_post">New blog post</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quicktype="hours_update">Update my hours</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quicktype="price_list">Edit a price list</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quicktype="special">Post a special</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quicktype="photo_drop">Drop new photos</button>
+        </div>
+      </section>
+        </div>
+
+        <!-- ANALYTICS (rendered by /portal/views/analytics.js when opened) -->
+        <div class="view" id="view-analytics" data-view="analytics" hidden>
+          <div id="analyticsRoot"><section class="card"><div class="skeleton" style="width:30%"></div><div class="skeleton" style="width:90%;height:160px"></div></section></div>
+        </div>
+
+        <!-- REQUESTS -->
+        <div class="view" id="view-requests" data-view="requests" hidden>
+          <section class="card" id="statsCard" aria-label="Your requests at a glance"></section>
+          <section class="card" id="favCard" aria-labelledby="favTitle" hidden></section>
+    <section class="card" id="requests" aria-labelledby="reqTitle">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Change requests</span>
+          <h2 id="reqTitle" style="margin-top:6px">Need something changed?</h2>
+          <p class="muted small" style="margin-top:6px">Pick what you need, fill in the short form, and send it. You'll get an email when it's in and each time it moves.</p>
+        </div>
+      </div>
+      <div id="roundStrip" style="margin-bottom:16px"></div>
+      <div class="notice warn" id="lockedNote" hidden>
+        <b>You're in preview mode.</b> You can look at the form, but sending requests unlocks once you pick a plan.
+      </div>
+      <div class="notice ok" id="reqSuccess" role="status" hidden></div>
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend class="label" style="margin-bottom:8px">What kind of change?</legend>
+        <div id="typePicker" role="radiogroup" aria-label="Request type"></div>
+      </fieldset>
+      <form class="form" id="reqForm" novalidate style="margin-top:18px" hidden></form>
+    </section>
+
+    <section class="card" id="specialsCard" aria-labelledby="spTitle"></section>
+
+    <section class="card" id="history" aria-labelledby="histTitle">
+      <div class="card-head"><div><span class="eyebrow">History</span><h2 id="histTitle" style="margin-top:6px">Your requests</h2><p class="muted small" style="margin-top:6px">Open one to see where it is, look at a preview, or add a note.</p></div><div class="req-filters" id="histFilters" role="group" aria-label="Filter requests"></div></div>
+      <div id="historyBody"><div class="skeleton"></div><div class="skeleton" style="width:80%"></div></div>
+    </section>
+          <div id="reqDetail" class="req-detail" hidden></div>
+        </div>
+
+        <!-- MESSAGES (views/messages.js) -->
+        <div class="view" id="view-messages" data-view="messages" hidden>
+          <div id="messagesRoot"><section class="card"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:70%"></div></section></div>
+        </div>
+
+        <!-- FILES (views/files.js) -->
+        <div class="view" id="view-files" data-view="files" hidden>
+          <div id="filesRoot"><section class="card"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:70%"></div></section></div>
+        </div>
+
+        <!-- BILLING -->
+        <div class="view" id="view-billing" data-view="billing" hidden>
+          <section class="card" id="billingCard" aria-labelledby="billTitle"></section>
+          <section class="card" id="addonCard" aria-labelledby="addonTitle"></section>
+    <section class="card" id="plansSection" aria-labelledby="plansTitle">
+      <div class="card-head"><div><span class="eyebrow">Plans</span><h2 id="plansTitle" style="margin-top:6px">What each plan includes</h2><p class="muted small" style="margin-top:6px">Pick a plan to see exactly what it includes — and what unlocks when you move up. Month-to-month. Cancel anytime. Hosting is always free, and your domain stays yours.</p></div></div>
+      <div id="plansGrid"></div>
+      <h3 style="margin-top:22px">One-time builds</h3>
+      <p class="muted small" style="margin-top:4px">A build is the one-time cost of getting a new site or a remodel. You see the finished preview first — one payment when you're ready to launch. Client Portal is $1,299 one-time, or $199/mo as a plan add-on.</p>
+      <div class="builds" id="buildsGrid"></div>
+    </section>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="view" id="view-settings" data-view="settings" hidden>
+          <div id="detailsPanel"></div>
+        </div>
+
+        <p class="foot-note">Questions about anything here? Email <a class="link" href="mailto:hello@sunsteadstudio.com" data-support-email>hello@sunsteadstudio.com</a>.</p>
+      </div>
+    </div></main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Sections"></nav>
+</div>
+
+<div class="palette-scrim" id="palette" role="dialog" aria-modal="true" aria-label="Search and jump" hidden>
+  <div class="palette">
+    <div class="palette-input">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" autocomplete="off" placeholder="Search requests, pages and actions" aria-label="Search requests, pages and actions">
+      <button type="button" class="palette-close" id="paletteClose" aria-label="Close search">Esc</button>
+    </div>
+    <ul class="palette-list" id="paletteList" role="listbox" aria-label="Results"></ul>
+  </div>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="scrim" id="scrim" role="presentation"></div>
+
+<script src="/portal/config.js"></script>
+<script src="/portal/lib/config-core.js"></script>
+<script src="/portal/lib/dash-core.js"></script>
+<script src="/portal/lib/request-core.js"></script>
+<script src="/portal/lib/plan-core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/portal/app.js"></script>
+<script src="/portal/shell.js"></script>
+<script src="/portal/data.js"></script>
+<script src="/portal/dashboard.js"></script>
+<script src="/portal/views/overview.js"></script>
+<script src="/portal/views/editors.js"></script>
+<script src="/portal/views/requests.js"></script>
+<script src="/portal/views/messages.js"></script>
+<script src="/portal/views/files.js"></script>
+</body>
+</html>
