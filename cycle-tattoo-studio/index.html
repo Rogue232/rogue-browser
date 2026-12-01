@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en" data-type="place" data-radius="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cycle Tattoo Studio — Custom tattoos at Lowe Mill, Huntsville</title>
+<meta name="description" content="Custom tattoos at Cycle Tattoo Studio, Studio 259 in Lowe Mill ARTS & Entertainment, Huntsville, Alabama. Walk-ins welcome Wednesday–Saturday, 12–6 PM.">
+<meta name="page-type" content="place">
+<meta name="page-kind" content="place">
+<meta name="site-kind" content="other">
+<meta name="theme-color" content="#dedad3">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cycle Tattoo Studio — Custom tattoos at Lowe Mill">
+<meta property="og:description" content="Custom tattoos in Studio 259, Lowe Mill, Huntsville. Walk-ins welcome Wednesday–Saturday, 12–6 PM.">
+<meta property="og:image" content="images/hero.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Cg fill='%23dedad3'%3E%3Ccircle cx='16' cy='6.5' r='2.2'/%3E%3Ccircle cx='22.7' cy='9.3' r='2.2'/%3E%3Ccircle cx='25.5' cy='16' r='2.2'/%3E%3Ccircle cx='22.7' cy='22.7' r='2.2'/%3E%3Ccircle cx='16' cy='25.5' r='2.2'/%3E%3Ccircle cx='9.3' cy='22.7' r='2.2'/%3E%3Ccircle cx='6.5' cy='16' r='2.2'/%3E%3C/g%3E%3Ccircle cx='9.3' cy='9.3' r='2.2' fill='%2338a3bd'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+  Cycle Tattoo Studio — design tokens
+  Ground: putty, like the plaster and concrete of a mill wall. Ink: true black, the tattoo itself.
+  Accent: deep teal, used for actions and for the one colour band at the close.
+*/
+:root {
+  --bg: #dedad3;
+  --surface: #d3cec6;
+  --line: #b9b3aa;
+  --ink: #0a0a0a;
+  --muted: #4f4b46;
+  --accent: #256f82;
+  --accent-deep: #1b5666;
+  --on-accent: #ffffff;
+  --claim-bg: #0a0a0a;
+  --claim-ink: #e9e6e0;
+
+  --font: "Rethink Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gutter: clamp(20px, 4vw, 56px);
+  --maxw: 1360px;
+  --radius-sm: 4px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --claim-h: 40px;
+  --head-h: 64px;
+  --top: calc(var(--claim-h) + var(--head-h));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { scroll-padding-top: calc(var(--top) + 16px); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+::selection { background: var(--accent); color: #ffffff; }
+a, button, input, textarea, label { touch-action: manipulation; }
+input, textarea { caret-color: var(--accent); }
+main:focus { outline: none; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1, h2 { font-weight: 400; letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; }
+p { text-wrap: pretty; }
+[id] { scroll-margin-top: calc(var(--top) + 8px); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.band :focus-visible, .claim :focus-visible { outline-color: #ffffff; }
+
+.wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
+
+.skip {
+  position: absolute; left: var(--gutter); top: -100px; z-index: 100;
+  background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: var(--radius-sm);
+  font-weight: 500; text-decoration: none;
+}
+.skip:focus { top: 8px; }
+
+/* ---------- Buttons: one solid block style, one quiet text link ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px;
+  border: 0; border-radius: var(--radius-sm);
+  background: var(--accent); color: var(--on-accent);
+  font: 500 1rem/1 var(--font); letter-spacing: -0.005em;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 160ms ease, transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--accent-deep); } }
+.btn--light { background: #ffffff; color: var(--accent-deep); }
+@media (hover: hover) and (pointer: fine) { .btn--light:hover { background: var(--bg); } }
+
+.link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-weight: 500; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 10px) / 100% 1.5px no-repeat;
+  transition: background-size 220ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link { background-size: 100% 1.5px; }
+  .link:hover { background-size: 0% 1.5px; background-position: 100% calc(100% - 10px); }
+}
+
+/* ---------- Claim bar + header (one sticky unit) ---------- */
+.top { position: sticky; top: 0; z-index: 50; }
+.claim {
+  background: var(--claim-bg); color: var(--claim-ink);
+  font-size: 0.875rem; line-height: 1.2;
+}
+.claim .wrap {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  min-height: var(--claim-h);
+}
+.claim strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.claim a {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
+  border-radius: var(--radius-sm); background: #ffffff; color: var(--ink);
+  font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: transform 140ms var(--ease-out);
+}
+.claim a:active { transform: scale(0.97); }
+/* a 44px touch target around the compact chip */
+.claim a { position: relative; }
+.claim a::after { content: ""; position: absolute; inset: -6px -4px; }
+
+.head { background: var(--bg); border-bottom: 1px solid var(--line); }
+.head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--head-h); }
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; min-height: 44px; }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.brand span { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.02em; }
+.nav { display: flex; align-items: center; gap: 28px; }
+.nav ul { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
+.nav ul a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500; color: var(--muted); transition: color 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .nav ul a:hover { color: var(--ink); } }
+.nav .btn { min-height: 44px; padding: 0 20px; }
+
+/* ---------- Sections ---------- */
+main > section { padding-block: clamp(72px, 9vw, 128px); }
+.h2 { font-size: clamp(2.25rem, 4.4vw, 4rem); max-width: 16ch; }
+.lede { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.55; color: var(--muted); max-width: 44ch; }
+.frame { background: var(--surface); overflow: hidden; }
+.frame img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Hero */
+.hero { padding-block: clamp(24px, 3vw, 40px) clamp(56px, 6vw, 88px) !important; }
+.hero .wrap {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 64px);
+  min-height: calc(100svh - var(--top) - clamp(24px, 3vw, 40px) - 40px);
+}
+.hero-copy { display: flex; flex-direction: column; justify-content: flex-end; gap: 28px; padding-bottom: 8px; }
+.hero h1 { font-size: clamp(2.75rem, 5.2vw, 5.25rem); max-width: 12ch; }
+.hero .facts { display: grid; gap: 4px; font-size: 1.0625rem; }
+.hero .facts p:first-child { font-weight: 500; }
+.hero .facts p + p { color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.hero .frame { position: relative; min-height: 480px; }
+.hero .frame img { position: absolute; inset: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter 700ms var(--ease-out) both; }
+  .enter:nth-child(2) { animation-delay: 70ms; }
+  .enter:nth-child(3) { animation-delay: 130ms; }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); } }
+}
+
+/* Visit */
+.visit .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.visit .frame { grid-column: 1 / span 6; aspect-ratio: 4 / 5; }
+.visit-copy { grid-column: 8 / span 5; display: grid; gap: 36px; }
+.visit dl { display: grid; gap: 24px; border-top: 1px solid var(--line); padding-top: 28px; }
+.visit dt { font-size: 0.9375rem; color: var(--muted); margin-bottom: 4px; }
+.visit dd { font-size: 1.1875rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.visit dd a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* Work — strip of four */
+.work { background: var(--surface); }
+.work .frame { background: var(--line); }
+.work-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px clamp(28px, 4vw, 64px); align-items: end; margin-bottom: clamp(36px, 4vw, 56px); }
+.work-head .h2 { grid-column: 1 / span 7; }
+.work-head div { grid-column: 9 / span 4; display: grid; gap: 8px; justify-items: start; }
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
+.strip .frame { aspect-ratio: 3 / 4; }
+
+/* The studio — pair */
+.studio-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px clamp(28px, 4vw, 64px); margin-bottom: clamp(36px, 4vw, 56px); }
+.studio-head .h2 { grid-column: 1 / span 6; }
+.studio-head div { grid-column: 8 / span 5; display: grid; gap: 16px; align-content: end; }
+.studio-head p { color: var(--muted); max-width: 46ch; }
+.studio-head p strong { color: var(--ink); font-weight: 500; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
+.pair .frame { aspect-ratio: 5 / 6; }
+
+/* Booking */
+.book { border-top: 1px solid var(--line); }
+.book .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.book .frame { grid-column: 1 / span 5; aspect-ratio: 4 / 5; position: sticky; top: calc(var(--top) + 24px); }
+.book-copy { grid-column: 7 / span 6; display: grid; gap: 20px; }
+.book-copy .lede { margin-bottom: 12px; }
+form { display: grid; gap: 24px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.field { display: grid; gap: 8px; }
+label { font-weight: 500; font-size: 1rem; }
+.hint { font-size: 0.9375rem; color: var(--muted); }
+input, textarea {
+  width: 100%; min-height: 52px; padding: 12px 16px;
+  font: 400 1.0625rem/1.4 var(--font); color: var(--ink);
+  background: #f2f0ec; border: 1px solid #8f897f; border-radius: var(--radius-sm);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+textarea { min-height: 148px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: #6e6962; }
+input:focus-visible, textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 111, 130, 0.35); }
+.field[data-invalid] input, .field[data-invalid] textarea { border-color: #a12a2a; }
+.error { font-size: 0.9375rem; color: #a12a2a; font-weight: 500; }
+.error:empty { display: none; }
+.form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 4px; }
+.form-foot p { font-size: 0.9375rem; color: var(--muted); max-width: 40ch; }
+.status { font-weight: 500; }
+.status:empty { display: none; }
+
+/* Close — the teal band with the name set large */
+.band { background: var(--accent); color: var(--on-accent); padding-block: clamp(72px, 9vw, 120px) clamp(56px, 6vw, 88px) !important; }
+.band .name {
+  font-size: clamp(3.25rem, 10.4vw, 10rem); font-weight: 400; letter-spacing: -0.04em; line-height: 0.88;
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+.band .name span { display: block; }
+.band-foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 40px; border-top: 1px solid rgba(255, 255, 255, 0.45); padding-top: 28px; }
+.band-foot p { font-size: clamp(1.125rem, 1.6vw, 1.375rem); max-width: 30ch; line-height: 1.4; }
+
+/* Footer — visit details */
+.foot { padding-block: clamp(48px, 5vw, 72px) 32px; }
+.foot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); }
+.foot h2 { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-bottom: 10px; line-height: 1.3; }
+.foot address { font-style: normal; }
+.foot { font-variant-numeric: tabular-nums; }
+.foot a { transition: text-decoration-color 160ms ease; text-decoration-color: rgba(10, 10, 10, 0.4); }
+@media (hover: hover) and (pointer: fine) { .foot a:hover, .visit dd a:hover { text-decoration-color: var(--accent); } }
+.foot p, .foot address { line-height: 1.55; }
+.foot ul { list-style: none; margin: 0; padding: 0; }
+.foot li a, .foot p a, .foot address a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.legal { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--muted); }
+
+/* Mobile call / book bar */
+.mbar { display: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .visit-copy { grid-column: 7 / span 6; }
+  .work-head .h2, .studio-head .h2 { grid-column: 1 / -1; }
+  .work-head div, .studio-head div { grid-column: 1 / span 8; }
+  .book .frame { grid-column: 1 / span 5; }
+  .book-copy { grid-column: 6 / span 7; }
+  .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .nav ul { display: none; }
+  .hero .wrap { grid-template-columns: 1fr; min-height: 0; }
+  .hero-copy { padding-bottom: 0; }
+  .hero h1 { max-width: 12ch; }
+  .hero .wrap { gap: 24px; }
+  .visit .wrap, .book .wrap, .work-head, .studio-head { grid-template-columns: minmax(0, 1fr); }
+  .hero .frame { min-height: 0; aspect-ratio: 4 / 5; order: -1; }
+  .visit .frame, .visit-copy, .book .frame, .book-copy { grid-column: 1 / -1; }
+  .book .frame { position: static; aspect-ratio: 16 / 11; }
+  .book .frame { order: 2; }
+  .book-copy { order: 1; }
+  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-head div, .studio-head div { grid-column: 1 / -1; }
+}
+
+@media (max-width: 767px) {
+  :root { --claim-h: 44px; --head-h: 60px; }
+  html { scroll-padding-bottom: 96px; }
+  body { font-size: 1rem; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .claim .wrap { justify-content: space-between; gap: 12px; }
+  .claim .wrap > span { font-size: 0.8125rem; }
+  .brand span { font-size: 1.0625rem; }
+  .hero .btn, .book .btn { width: 100%; }
+  .hero .frame { aspect-ratio: 1 / 1; margin-inline: calc(var(--gutter) * -1); }
+  .hero h1 { font-size: clamp(2.5rem, 11vw, 3rem); }
+  .hero-copy { gap: 24px; }
+  .actions { gap: 4px 24px; }
+  .row { grid-template-columns: 1fr; }
+  .pair { grid-template-columns: 1fr; }
+  .pair .frame { aspect-ratio: 4 / 5; }
+  .band-foot .btn { width: 100%; }
+  .foot-grid { grid-template-columns: 1fr; gap: 28px; }
+  .mbar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg); border-top: 1px solid var(--line);
+  }
+  .mbar .btn { width: 100%; padding: 0 12px; }
+  .mbar .btn--ghost { background: var(--ink); color: var(--bg); }
+}
+
+@media (max-width: 380px) {
+  .claim .wrap > span { font-size: 0.75rem; }
+  .brand span { font-size: 1rem; }
+  .nav .btn { padding: 0 14px; }
+}
+</style>
+</head>
+<body>
+<!--
+  page: place — tattoo studio. Main action: book a tattoo (mailto request) or call.
+  deal: palette putty-black-teal (plaster-rose skipped: cream + rose reads templated), type Rethink Sans,
+  nav-cards → simplified links + Book, footer-visit, rhythm colour-band, buttons block, mark dots,
+  offer = strip, studio = pair, type moment = name (close band).
+  Photo slots: images/hero.jpg, images/work-1.jpg … images/work-8.jpg (the studio's own work).
+-->
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="top">
+  <div class="claim">
+    <div class="wrap">
+      <span><strong>$150 to launch + $75/mo</strong></span>
+      <a href="CLAIM_URL">Claim this site</a>
+    </div>
+  </div>
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href="#main" aria-label="Cycle Tattoo Studio, back to top">
+        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <g fill="currentColor">
+            <circle cx="16" cy="4.5" r="2.4"/><circle cx="24.1" cy="7.9" r="2.4"/><circle cx="27.5" cy="16" r="2.4"/><circle cx="24.1" cy="24.1" r="2.4"/>
+            <circle cx="16" cy="27.5" r="2.4"/><circle cx="7.9" cy="24.1" r="2.4"/><circle cx="4.5" cy="16" r="2.4"/>
+          </g>
+          <circle cx="7.9" cy="7.9" r="2.4" fill="#256f82"/>
+        </svg>
+        <span translate="no">Cycle Tattoo Studio</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <ul>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#studio">Studio</a></li>
+          <li><a href="#visit">Visit</a></li>
+        </ul>
+        <a class="btn" href="#book">Book</a>
+      </nav>
+    </div>
+  </header>
+</div>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 id="hero-title" class="enter">Custom tattoos, drawn and made inside Lowe&nbsp;Mill</h1>
+        <div class="facts enter">
+          <p>Walk-ins welcome, Wednesday–Saturday, 12–6&nbsp;PM</p>
+          <p>Studio 259, Lowe Mill ARTS &amp; Entertainment, Huntsville, Alabama</p>
+        </div>
+        <div class="actions enter">
+          <a class="btn" href="#book">Book a tattoo</a>
+          <a class="link" href="tel:+12568363732">Call (256) 836-3732</a>
+        </div>
+      </div>
+      <figure class="frame">
+        <img src="images/hero.jpg" alt="A custom tattoo by Cycle Tattoo Studio" width="1600" height="2000" fetchpriority="high" decoding="async">
+      </figure>
+    </div>
+  </section>
+
+  <section class="visit" id="visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <figure class="frame">
+        <img src="images/work-1.jpg" alt="Tattoo work from Cycle Tattoo Studio" width="1200" height="1500" loading="lazy" decoding="async">
+      </figure>
+      <div class="visit-copy">
+        <h2 id="visit-title" class="h2">Find us in Studio&nbsp;259</h2>
+        <p class="lede">Walk in during open hours, or call ahead to talk through a custom piece.</p>
+        <dl>
+          <div>
+            <dt>Address</dt>
+            <dd>2211 Seminole Dr SW, Studio 259<br>Lowe Mill ARTS &amp; Entertainment<br>Huntsville, AL 35805</dd>
+          </div>
+          <div>
+            <dt>Hours</dt>
+            <dd>Wednesday–Saturday, 12–6&nbsp;PM</dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd><a href="tel:+12568363732">(256) 836-3732</a></dd>
+          </div>
+        </dl>
+        <div class="actions">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=2211+Seminole+Dr+SW+Studio+259+Huntsville+AL+35805" target="_blank" rel="noopener">Get directions</a>
+          <a class="link" href="#book">Request a custom tattoo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="work-head">
+        <h2 id="work-title" class="h2">Work from the studio</h2>
+        <div>
+          <p class="lede">Each piece is drawn for the person wearing it. New work goes up on Instagram first.</p>
+          <a class="link" href="https://www.instagram.com/cycletattoo/" target="_blank" rel="noopener">Follow @cycletattoo</a>
+        </div>
+      </div>
+      <div class="strip">
+        <figure class="frame"><img src="images/work-2.jpg" alt="Custom tattoo by Cycle Tattoo Studio" width="900" height="1200" loading="lazy" decoding="async"></figure>
+        <figure class="frame"><img src="images/work-3.jpg" alt="Custom tattoo by Cycle Tattoo Studio" width="900" height="1200" loading="lazy" decoding="async"></figure>
+        <figure class="frame"><img src="images/work-4.jpg" alt="Custom tattoo by Cycle Tattoo Studio" width="900" height="1200" loading="lazy" decoding="async"></figure>
+        <figure class="frame"><img src="images/work-5.jpg" alt="Custom tattoo by Cycle Tattoo Studio" width="900" height="1200" loading="lazy" decoding="async"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="studio" id="studio" aria-labelledby="studio-title">
+    <div class="wrap">
+      <div class="studio-head">
+        <h2 id="studio-title" class="h2">An artist-run studio in an old textile mill</h2>
+        <div>
+          <p>Lowe Mill is a textile mill turned arts complex, its floors lined with working studios. Cycle Tattoo Studio is one of them, run by owner and artist <strong>Soo Graham</strong>.</p>
+          <p>Bring the idea and where you want it. The design is drawn for you.</p>
+          <a class="link" href="https://www.instagram.com/sootattoos/" target="_blank" rel="noopener">See Soo’s work at @sootattoos</a>
+        </div>
+      </div>
+      <div class="pair">
+        <figure class="frame"><img src="images/work-6.jpg" alt="Custom tattoo by Cycle Tattoo Studio" width="1000" height="1200" loading="lazy" decoding="async"></figure>
+        <figure class="frame"><img src="images/work-7.jpg" alt="Custom tattoo by Cycle Tattoo Studio" width="1000" height="1200" loading="lazy" decoding="async"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="book" id="book" aria-labelledby="book-title">
+    <div class="wrap">
+      <figure class="frame">
+        <img src="images/work-8.jpg" alt="Custom tattoo by Cycle Tattoo Studio" width="1200" height="1500" loading="lazy" decoding="async">
+      </figure>
+      <div class="book-copy">
+        <h2 id="book-title" class="h2">Request a custom tattoo</h2>
+        <p class="lede">Tell the studio what you want and where it goes. Sending opens an email to cycletattoostudio@yahoo.com with your answers filled in, ready to send.</p>
+
+        <form id="book-form" action="mailto:cycletattoostudio@yahoo.com" method="post" enctype="text/plain" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="Name" type="text" autocomplete="name" required aria-describedby="e-name">
+              <p class="error" id="e-name" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="f-phone">Phone</label>
+              <input id="f-phone" name="Phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-phone">
+              <p class="error" id="e-phone" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-idea">What do you want tattooed?</label>
+            <span class="hint" id="h-idea">Placement and idea, for example: left forearm, a moth with fine linework.</span>
+            <textarea id="f-idea" name="Tattoo (placement and idea)" required aria-describedby="h-idea e-idea"></textarea>
+            <p class="error" id="e-idea" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-when">Preferred day and time</label>
+            <span class="hint" id="h-when">The studio is open Wednesday–Saturday, 12–6 PM.</span>
+            <input id="f-when" name="Preferred day and time" type="text" autocomplete="off" placeholder="Saturday, around 2 PM…" required aria-describedby="h-when e-when">
+            <p class="error" id="e-when" aria-live="polite"></p>
+          </div>
+          <div class="form-foot">
+            <button class="btn" type="submit">Email my request</button>
+            <p class="status" id="f-status" role="status"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="close-title">
+    <div class="wrap">
+      <h2 id="close-title" class="name" translate="no"><span>Cycle Tattoo</span><span>Studio</span></h2>
+      <div class="band-foot">
+        <p>Walk-ins welcome, Wednesday–Saturday, 12–6&nbsp;PM. Studio 259, Lowe Mill.</p>
+        <div class="actions">
+          <a class="btn btn--light" href="#book">Book a tattoo</a>
+          <a class="link" href="tel:+12568363732">Call (256) 836-3732</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h2>Visit</h2>
+        <address>2211 Seminole Dr SW, Studio 259<br>Lowe Mill ARTS &amp; Entertainment<br>Huntsville, AL 35805</address>
+      </div>
+      <div>
+        <h2>Hours</h2>
+        <p>Wednesday–Saturday<br>12–6 PM<br>Walk-ins welcome</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+12568363732">(256) 836-3732</a></li>
+          <li><a href="mailto:cycletattoostudio@yahoo.com">cycletattoostudio@yahoo.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Instagram</h2>
+        <ul>
+          <li><a href="https://www.instagram.com/cycletattoo/" target="_blank" rel="noopener">@cycletattoo</a></li>
+          <li><a href="https://www.instagram.com/sootattoos/" target="_blank" rel="noopener">@sootattoos, Soo Graham</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Cycle Tattoo Studio. Owned and operated by Soo Graham.</p>
+  </div>
+</footer>
+
+<nav class="mbar" aria-label="Call or book">
+  <a class="btn btn--ghost" href="tel:+12568363732">Call</a>
+  <a class="btn" href="#book">Book</a>
+</nav>
+
+<script>
+(function () {
+  var form = document.getElementById('book-form');
+  if (!form) return;
+  var status = document.getElementById('f-status');
+  var fields = [
+    { id: 'f-name', err: 'e-name', msg: 'Add your name so the studio knows who to reply to.' },
+    { id: 'f-phone', err: 'e-phone', msg: 'Add a phone number the studio can call back.' },
+    { id: 'f-idea', err: 'e-idea', msg: 'Describe the placement and the idea.' },
+    { id: 'f-when', err: 'e-when', msg: 'Add a day and time that suits you.' }
+  ];
+
+  function check(f) {
+    var el = document.getElementById(f.id);
+    var ok = el.value.trim().length > 0;
+    if (f.id === 'f-phone' && ok) ok = el.value.replace(/\D/g, '').length >= 7;
+    var wrap = el.closest('.field');
+    if (ok) { wrap.removeAttribute('data-invalid'); el.removeAttribute('aria-invalid'); document.getElementById(f.err).textContent = ''; }
+    else { wrap.setAttribute('data-invalid', ''); el.setAttribute('aria-invalid', 'true'); document.getElementById(f.err).textContent = f.id === 'f-phone' && el.value.trim() ? 'Check the phone number: it needs at least 7 digits.' : f.msg; }
+    return ok;
+  }
+
+  fields.forEach(function (f) {
+    var el = document.getElementById(f.id);
+    el.addEventListener('blur', function () { if (el.value.trim()) check(f); });
+    el.addEventListener('input', function () { if (el.closest('.field').hasAttribute('data-invalid')) check(f); });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var firstBad = null;
+    fields.forEach(function (f) { if (!check(f) && !firstBad) firstBad = document.getElementById(f.id); });
+    if (firstBad) { status.textContent = ''; firstBad.focus(); return; }
+
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var subject = 'Tattoo request from ' + v('f-name');
+    var body =
+      'Name: ' + v('f-name') + '\n' +
+      'Phone: ' + v('f-phone') + '\n\n' +
+      'What I want tattooed (placement + idea):\n' + v('f-idea') + '\n\n' +
+      'Preferred day/time: ' + v('f-when') + '\n';
+    window.location.href = 'mailto:cycletattoostudio@yahoo.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    status.textContent = 'Your email app should open with the request filled in. Press send there to reach the studio.';
+  });
+})();
+</script>
+</body>
+</html>
