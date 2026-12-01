@@ -42,7 +42,7 @@
     var line = function (item) {
       var d = item.req.details || {}, labels = { live: 'Live now', scheduled: 'Scheduled', waiting: 'Waiting to publish', ended: 'Ended' };
       return '<li class="sp-item sp-' + item.state + '"><div><a class="req-link" href="#/requests/' + esc(item.req.id) + '">' + esc(d.special_title || item.req.title) + '</a>' +
-        '<span class="muted small">' + esc(R.fmtDay(d.start)) + ' – ' + esc(R.fmtDay(d.end)) + '</span></div><span class="pill sp-pill ' + item.state + '">' + labels[item.state] + '</span></li>';
+        '<span class="muted small">' + (d.start && d.end ? esc(R.fmtDay(d.start)) + ' – ' + esc(R.fmtDay(d.end)) : 'Dates not set yet') + '</span></div><span class="pill sp-pill ' + item.state + '">' + labels[item.state] + '</span></li>';
     };
     var group = function (title, items, empty) {
       return '<div class="sp-group"><h3>' + title + ' <span class="muted small">(' + items.length + ')</span></h3>' + (items.length ? '<ul class="sp-list">' + items.map(line).join('') + '</ul>' : '<p class="small muted">' + empty + '</p>') + '</div>';
@@ -102,7 +102,7 @@
         '<div class="card-head" style="margin-top:8px"><div style="min-width:0"><span class="eyebrow">' + esc(typeLabel(q.type)) + '</span><h2 id="rdTitle" style="margin-top:6px;overflow-wrap:anywhere">' + esc(q.title) + '</h2>' +
           '<p class="muted small" style="margin-top:6px">Sent ' + esc(SS.fmtDate(q.created_at)) + ' · Reference ' + esc(q.id.slice(0, 8)) + (q.status !== 'done' && window.SSPlanCore ? ' · Expected live by ' + esc(new Date(window.SSPlanCore.expectedLive(q.created_at, app().state.profile, !!(q.details && q.details.urgent)) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) : '') + '</p>' +
           (q.details && q.details.urgent ? '<span class="pill urgent" style="margin-top:8px">URGENT — same-day</span>' : '') + '</div>' +
-          '<div class="actions rd-actions"><button type="button" class="btn btn-ghost btn-sm star-btn" data-fav="' + esc(q.id) + '" aria-pressed="' + !!favs[q.id] + '">' + (favs[q.id] ? '★ Favourite' : '☆ Add to favourites') + '</button>' +
+          '<div class="actions rd-actions"><button type="button" class="btn btn-ghost btn-sm star-btn" data-fav="' + esc(q.id) + '" aria-pressed="' + !!favs[q.id] + '">' + (favs[q.id] ? '<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/></svg> Favourite' : '<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/></svg> Add to favourites') + '</button>' +
           (again ? '<button type="button" class="btn btn-ghost btn-sm" data-send-again="' + esc(q.id) + '"' + (locked ? ' disabled title="Needs an active plan"' : '') + '>Send again</button>' : '') + '</div></div>' +
         '<ol class="steps" aria-label="Progress">' + steps.map(function (s) {
           return '<li class="step ' + s.state + '"' + (s.state === 'current' ? ' aria-current="step"' : '') + '><span class="step-dot" aria-hidden="true"></span><b>' + esc(s.label) + '</b>' +
@@ -220,7 +220,7 @@
     if (on) favs[id] = true; else delete favs[id];
     window.SSData.reset('favorites');
     btn.setAttribute('aria-pressed', String(on));
-    btn.textContent = on ? '★ Favourite' : '☆ Add to favourites';
+    btn.innerHTML = on ? '<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/></svg> Favourite' : '<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/></svg> Add to favourites';
     window.SSShell.toast(on ? 'Added to favourites. Find it at the top of Requests.' : 'Removed from favourites.', 'ok');
   }
   function sendAgain(id) {

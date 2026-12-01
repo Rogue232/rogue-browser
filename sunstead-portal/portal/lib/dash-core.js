@@ -96,6 +96,8 @@
     return { days: days, prevDays: prevDays, cur: cur, prev: prev, deltas: deltas };
   }
 
+  // A path as people say it: '/' is the home page.
+  function pageName(p) { return p === '/' ? 'home' : p; }
   function topN(obj, n) {
     return Object.keys(obj || {}).map(function (k) { return [k, Number(obj[k]) || 0]; })
       .filter(function (e) { return e[1] > 0; })
@@ -327,9 +329,9 @@
     if (cur.cta_clicks > 0) {
       var dead = topN(cur.paths, 20).filter(function (e) { return e[1] >= 100 && !(cur.path_ctas[e[0]] > 0); })[0];
       if (dead) {
-        out.push({ id: 'dead_page', icon: 'page', tone: 'warn', title: dead[0] + ' got ' + dead[1] + ' views but no calls or quote clicks',
+        out.push({ id: 'dead_page', icon: 'page', tone: 'warn', title: (dead[0] === '/' ? 'Your home page' : dead[0]) + ' got ' + dead[1] + ' views but no calls or quote clicks',
           detail: 'People are reading it, but nothing on the page is turning them into customers yet.', metric: String(dead[1]),
-          action: { label: 'Add a call button', type: 'other', prefill: { description: 'Add a clear call or quote button to my ' + dead[0] + ' page — it gets lots of views but no clicks.' } } });
+          action: { label: 'Add a call button', type: 'other', prefill: { description: 'Add a clear call or quote button to my ' + pageName(dead[0]) + ' page — it gets lots of views but no clicks.' } } });
       }
     }
 
@@ -351,9 +353,9 @@
     // 7. Most visited page (≥20 pageviews).
     var top = topN(cur.paths, 1)[0];
     if (top && cur.pageviews >= 20) {
-      out.push({ id: 'top_page', icon: 'star', tone: 'neutral', title: 'Your most visited page is ' + top[0],
+      out.push({ id: 'top_page', icon: 'star', tone: 'neutral', title: 'Your most visited page is ' + (top[0] === '/' ? 'your home page' : top[0]),
         detail: top[1] + ' views — ' + Math.round((top[1] / cur.pageviews) * 100) + '% of everything people looked at in the last 30 days.', metric: String(top[1]),
-        action: { label: 'Freshen it up', type: 'other', prefill: { description: 'Freshen up my ' + top[0] + ' page — it’s my most visited page.' } } });
+        action: { label: 'Freshen it up', type: 'other', prefill: { description: 'Freshen up my ' + pageName(top[0]) + ' page — it’s my most visited page.' } } });
     }
 
     var order = ['change_effect', 'trend_down', 'weak_day', 'dead_page', 'mobile_heavy', 'trend_up', 'new_referrer', 'top_page'];

@@ -16,7 +16,7 @@
       name: 'Sunstead Studio',
       shortName: 'Sunstead',
       logoUrl: '',
-      colors: { primary: '#E86A2C', accent: '#F2C230', ink: '#292420', surface: '#FAF3E3', teal: '#2FB3A1' }
+      colors: { primary: '#1D7F71', accent: '#F2C230', ink: '#292420', surface: '#FAF3E3', teal: '#2FB3A1' }
     },
     supportEmail: 'hello@sunsteadstudio.com',
     industry: 'general',
@@ -94,15 +94,15 @@
     var defaults = DEFAULTS.brand.colors;
     return {
       '--orange': c.primary,
-      '--orange-ink': c.primary === defaults.primary ? '#B4501C' : darken(c.primary, 0.22),
+      '--orange-ink': c.primary === defaults.primary ? '#165F55' : darken(c.primary, 0.22),
       '--yellow': c.accent,
       '--teal': c.teal,
       '--teal-ink': c.teal === defaults.teal ? '#1D7F71' : darken(c.teal, 0.36),
       '--ink': c.ink,
       '--ink-2': 'rgba(' + ink + ',.78)',
-      '--ink-3': 'rgba(' + ink + ',.6)',
-      '--line': 'rgba(' + ink + ',.14)',
-      '--line-2': 'rgba(' + ink + ',.26)',
+      '--ink-3': 'rgba(' + ink + ',.7)',
+      '--line': 'rgba(' + ink + ',.12)',
+      '--line-2': 'rgba(' + ink + ',.24)',
       '--cream': c.surface,
       '--cream-2': c.surface === defaults.surface ? '#F4EAD3' : darken(c.surface, 0.035),
       '--cream-3': c.surface === defaults.surface ? '#EDE0C4' : darken(c.surface, 0.07),

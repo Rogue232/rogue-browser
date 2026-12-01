@@ -134,7 +134,7 @@
       });
     }
     if (!isActive(p) && p.plan_status !== 'pending') buttons += '<button class="btn btn-sm" type="button" data-open-picker="' + (p.plan_status === 'inactive' ? 'inactive' : 'free') + '">' + (p.plan_status === 'inactive' ? 'Restart a plan' : 'Activate your plan') + '</button>';
-    el.innerHTML = '<div class="card-head"><div><span class="eyebrow">' + (full ? 'Billing' : 'Your plan') + '</span><h2 id="' + (full ? 'billTitle' : 'planTitle') + '" style="margin-top:6px">' + (isActive(p) ? esc(planName(p)) : 'No active plan') + '</h2></div></div>' +
+    el.innerHTML = '<div class="card-head"><div><span class="eyebrow">' + (full ? 'Billing' : 'Your plan') + '</span><h2 id="' + (full ? 'billTitle' : 'planTitle') + '" style="margin-top:6px">' + (isActive(p) ? esc(planName(p)) + ' plan' : 'No active plan') + '</h2></div></div>' +
       (full ? '' : requestHtml(p)) +
       '<dl class="kv">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' +
       (buttons ? '<div class="actions" style="margin-top:16px">' + buttons + '</div>' : '') +
@@ -507,10 +507,10 @@
       lower ? '<span class="small" style="opacity:.7">Your current plan already covers more than this.</span>' :
       '<button class="btn btn-sm" type="button" data-start-plan="' + k + '">' + (isActive(p) ? 'Upgrade to ' : 'Activate ') + esc(pl.name) + '</button>';
     var feats = FEATURES.map(function (f) {
-      if (f.values) return '<li><span class="ck">✓</span><span>' + esc(f.label) + ' — <b>' + esc(f.values[k]) + '</b></span></li>';
-      if (f.plans.indexOf(k) !== -1) return '<li><span class="ck">✓</span><span>' + esc(f.label) + '</span></li>';
+      if (f.values) return '<li><span class="ck"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>' + esc(f.label) + ' — <b>' + esc(f.values[k]) + '</b></span></li>';
+      if (f.plans.indexOf(k) !== -1) return '<li><span class="ck"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>' + esc(f.label) + '</span></li>';
       var firstIn = f.plans[0];
-      return '<li class="locked"><span class="lk">🔒</span><span>' + esc(f.label) + '</span><span class="in">In ' + esc(SS.PLANS[firstIn].name) + '</span></li>';
+      return '<li class="locked"><span class="lk"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>' + esc(f.label) + '</span><span class="in">In ' + esc(SS.PLANS[firstIn].name) + '</span></li>';
     }).join('');
     $('plansGrid').innerHTML = '<div class="plan-tabs" role="tablist" aria-label="Choose a plan to explore">' + tabs + '</div>' +
       '<div class="plan-detail' + (k === 'managed' ? ' dark' : '') + '">' +
