@@ -1,0 +1,384 @@
+{
+ "start": "2026-12-01T07:31:07.397Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-12-01T11:51:15.776Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 15,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-01T11:54:32.628Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 4,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-01T11:56:46.231Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 3,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "service",
+  "category": "website management plans and builds for small businesses",
+  "primary": "Request a quote",
+  "rounds": 3,
+  "start": "2026-12-01T07:31:07.397Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "6f1d298e7e197f9c:e768beda",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "6f1d298e7e197f9c",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--photo / section#work",
+    "msg": "114px between these sections, -61% against the median 293px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "main#top > section.hero.hero--photo / section#work"
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#plans section.section \"Management plans from $75 a mont\"",
+    "msg": "framed, 87px of #dashboard section.section \"Every website change goes throug\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#plans section.section \"Management plans from $75 a mont\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#dashboard section.section \"Every website change goes throug\"",
+    "msg": "framed, 31px of #builds section.section \"Website builds from $199. We bui\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#dashboard section.section \"Every website change goes throug\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#nick section.section \"One person builds and runs every\"",
+    "msg": "framed, 270px of the footer shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#nick section.section \"One person builds and runs every\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "scroll-reveal",
+    "where": "section#work > div.wrap.grid > figure.develop.shot",
+    "msg": "starts an animation (1.6 s) the moment it is scrolled into view (an IntersectionObserver) on img (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#dashboard \"Every website change goes through your d\"",
+    "msg": "starts \"border-left-color\" (0.3 s) the moment it is scrolled into view (an IntersectionObserver) on li.mo-pc__step:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "pinned",
+    "where": "section#dashboard > div.wrap.mo-pc__grid \"Every website change goes through your d\"",
+    "msg": "held on screen for 1 screen of scroll (position: sticky) while the page moves on (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)",
+    "fix": "let the section scroll with the page",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#dashboard \"Every website change goes through your d\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#nick / footer#contact",
+    "msg": "uneven space at the edge of a band: 177px outside its edge, 114px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.closing__links > div.footer__legal > span:nth-of-type(1) > a:nth-of-type(1) \"Privacy\"",
+    "msg": "\"Privacy\" goes to privacy.html, which does not exist here",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.closing__links > div.footer__legal > span:nth-of-type(1) > a:nth-of-type(2) \"Terms\"",
+    "msg": "\"Terms\" goes to terms.html, which does not exist here",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "section#work > div.wrap.grid > figure.develop.shot > img \"lincoln.webp\"",
+    "msg": "5 photographs in more than one look: lightness from 0.44 to 0.94; saturation from 0.31 to 0.73; warm and cool photographs mixed (b* -15 to +21); the odd one out is lincoln.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "h2#work-h \"Websites we built and still run. Three f\"",
+    "msg": "a section heading of 15 words on 4 lines at 48px: a paragraph set in display type",
+    "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "h2#builds-h \"Website builds from $199. We build first\"",
+    "msg": "a section heading of 16 words on 4 lines at 48px: a paragraph set in display type",
+    "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2) \"request a quote\"",
+    "msg": "\"request a quote\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "container-edges",
+    "where": "div.wrap.mo-pc__grid > div.mo-pc__text > ol.mo-pc__steps > li.mo-pc__step:nth-of-type(1) \"1 Send a change in a few taps Pick a men\"",
+    "msg": "4 text blocks start on a left line at x 106, 26px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also \"2 Approve the preview See the ch\", \"3 Add photos and schedule specia\", \"4 Track every change Each change\") (it is in a scroll scene: told as a WARN) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "split-pair",
+    "where": "section#dashboard > div.wrap.mo-pc__grid \"Every website change goes through your d\"",
+    "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 732, the first split's at 623 (it is in a scroll scene: told as a WARN) (SR-8)",
+    "fix": "start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > button.nav__toggle",
+    "msg": "the nav is lopsided: its last item ends 13px inside the content's edge (366px), while its first starts on the other edge",
+    "fix": "start the nav's first item and end its last on the content's two edges",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--photo / section#work",
+    "msg": "136px between these sections, -34% against the median 205px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "main#top > section.hero.hero--photo > img.hero__bg \"hero-sunset.webp\"",
+    "msg": "6 photographs in more than one look: lightness from 0.42 to 0.96; saturation from 0.38 to 0.76; warm and cool photographs mixed (b* -15 to +29); the odd one out is hero-sunset.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "div.grid > div.span-2.footer__col:nth-of-type(4) > ul > li:nth-of-type(4) \"Replies in one business day\"",
+    "msg": "its last line holds only \"day\"",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-weight",
+    "where": "main#top > section.hero.hero--photo > img.hero__bg \"hero-sunset.webp\"",
+    "msg": "a photograph is 3x or more wider than drawn on the phone, with no srcset: hero-sunset.webp is 1920px (185 KB) for a 390px frame; on a phone it arrives late and its frame shows only its ground until then",
+    "fix": "give each photograph srcset and sizes (a 800px and a 1600px file), or a smaller file: the frame never shows empty",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 109,
+   "layout": 4
+  }
+ },
+ "open": [
+  {
+   "check": "neighbour",
+   "where": "#plans section.section \"Management plans from $75 a mont\"",
+   "msg": "framed, 87px of #dashboard section.section \"Every website change goes throug\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#plans section.section \"Management plans from $75 a mont\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#dashboard section.section \"Every website change goes throug\"",
+   "msg": "framed, 31px of #builds section.section \"Website builds from $199. We bui\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#dashboard section.section \"Every website change goes throug\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#nick section.section \"One person builds and runs every\"",
+   "msg": "framed, 270px of the footer shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#nick section.section \"One person builds and runs every\""
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "section-gaps",
+   "where": "main#top > section.hero.hero--photo / section#work",
+   "msg": "114px between these sections, -61% against the median 293px",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "main#top > section.hero.hero--photo / section#work"
+   ],
+   "reason": "The hero is a full-bleed illustration that ends flush at the screen edge; the gap to #work is the kit's own section top padding, and the median is inflated by min-height screens below."
+  }
+ ],
+ "warnCount": 18,
+ "at": "2026-12-01T11:56:46.231Z",
+ "openTold": true
+}

@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "service",
+ "category": "website management plans and builds for small businesses",
+ "primary": "Request a quote",
+ "rounds": 3,
+ "start": "2026-12-01T07:31:07.397Z",
+ "by": "gate.mjs --start"
+}

@@ -1,0 +1,8 @@
+src/shots/
+src/dash-*.png
+src/used.txt
+.taste-skill/chrome-*/
+.taste-skill/shots/
+shots/
+.taste-skill/consistency-*/
+.taste-skill/gate/

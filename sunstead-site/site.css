@@ -1,0 +1,158 @@
+/* Sunstead page CSS: only what the kit lacks. Tokens come from system.css and the :root block. */
+:root { --ly-scale: .92; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --stripe-teal: #2FB3A1; --stripe-sky: #2CA6BE; --stripe-sun: #F2C230; --stripe-orange: #E86A2C; }
+
+/* the client's logo in the nav and footer */
+.nav__logo { display: inline-flex; align-items: center; gap: var(--s-3); }
+.logo-mark { width: 32px; height: 32px; flex: none; }
+
+/* the brand's four sunset stripes as one thin band under the fixed header: the page's one signature line */
+header.nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; pointer-events: none;
+  background: linear-gradient(90deg, var(--stripe-sky) 0 25%, var(--stripe-teal) 25% 50%, var(--stripe-sun) 50% 75%, var(--stripe-orange) 75% 100%); }
+
+/* screenshots of real sites: a hairline frame so pale pages never melt into the cream ground */
+.shot img, img.shot { border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--line); }
+.shot { border-radius: var(--r-lg); }
+.hero__media.shot img { object-fit: cover; object-position: var(--ly-pos, 50% 0%); }
+
+/* picture-develops frame (copied from the kit's in-page demo) */
+.develop { margin: 0; border-radius: var(--r-lg); overflow: hidden; height: min(560px, var(--ly-fit, 560px)); box-shadow: 0 0 0 1px var(--line); }
+.develop > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+@media (max-width: 1023px) { .develop { height: auto; aspect-ratio: 16 / 10; margin-top: var(--s-7); } }
+
+/* rows that are links: the whole row is the target */
+.rows--links > li { padding: 0; display: block; }
+.rows--links > li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-5); padding-block: var(--s-4); color: inherit; text-decoration: none; min-height: 44px; }
+.rows--links > li:first-child > a { padding-top: 0; }
+.rows--links .rows__value { color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { .rows--links > li > a:hover .rows__name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } }
+.rows__name small { display: block; font-weight: 400; color: var(--muted); font-size: var(--t-small); margin-top: 2px; }
+.row-link { margin-top: var(--s-6); }
+
+/* plans: one row height, the button on one line across all three */
+.plans { align-items: stretch; }
+.card--plan { display: grid; grid-template-rows: auto auto auto auto 1fr; }
+.plan__who { color: var(--ink); min-height: 3em; }
+.badge--quiet { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* owners */
+
+.owners .quote { margin: 0; display: grid; gap: var(--s-5); align-content: start; padding-top: var(--s-5); border-top: 4px solid var(--stripe-sun); }
+.owners .quote:nth-child(2) { border-top-color: var(--stripe-teal); }
+.person__name, .person__role { display: block; }
+.person__name { font-weight: 500; }
+.person__role { color: var(--muted); }
+
+/* Nick: the striped sun set large */
+.sun-wrap { display: grid; place-items: center; }
+.sun { width: min(100%, 440px); height: auto; }
+@media (max-width: 1023px) { .sun-wrap { margin-top: var(--s-7); } .sun { width: min(70%, 320px); } }
+
+/* work page */
+.clients { display: grid; gap: var(--s-8); }
+.client { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-5) var(--gutter, 24px); align-items: start; padding-top: var(--s-6); border-top: 1px solid var(--line); }
+.client__text { grid-column: 1 / span 5; }
+.client > .frame, .client__quote { grid-column: 6 / span 7; }
+.client__quote { margin: 0; display: grid; gap: var(--s-4); }
+.client > .frame { aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden; }
+.client > .frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+.client h3 { font: 500 var(--t-card)/1.3 var(--font-text); }
+.tags { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.tags li { font-size: var(--t-small); padding: 4px var(--s-3); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
+@media (max-width: 1023px) { .client { grid-template-columns: 1fr; } .client__text, .client > .frame, .client__quote { grid-column: 1; } }
+.concepts { row-gap: var(--s-7); }
+.concept { color: inherit; text-decoration: none; }
+.concept .panel { aspect-ratio: 16 / 10; overflow: hidden; }
+.concept .panel img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+.concept h3 { margin-top: var(--s-4); }
+.concept__trade { font-weight: 500; }
+
+/* pricing */
+.example { margin-top: var(--s-6); padding: var(--s-5); border-radius: var(--r-md); background: var(--surface); }
+.compare { display: grid; }
+.compare__row { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: var(--s-4); padding-block: var(--s-4); border-bottom: 1px solid var(--line); align-items: baseline; }
+.compare__head { color: var(--muted); font-size: var(--t-small); padding-top: 0; }
+.compare__row [role="rowheader"] { font-weight: 500; }
+.compare__row [role="cell"]:last-child { font-weight: 500; color: var(--action); }
+.compare__row [role="cell"] { font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) {
+  .compare__head { display: none; }
+  .compare__row { grid-template-columns: 1fr; gap: var(--s-1); }
+  .compare__row [role="cell"]:nth-child(2)::before { content: "Typical: "; color: var(--muted); }
+  .compare__row [role="cell"]:last-child::before { content: "Sunstead: "; color: var(--muted); font-weight: 400; }
+}
+
+/* faq */
+@media (min-width: 1024px) { .faq-head { position: static; } }
+
+/* footer price list */
+.footer__prices li { display: flex; justify-content: space-between; gap: var(--s-4); }
+.footer__prices li span { font-variant-numeric: tabular-nums; opacity: .75; }
+
+/* quote page */
+.next { display: grid; gap: var(--s-4); margin-top: var(--s-7); }
+.next li { display: grid; grid-template-columns: 32px 1fr; gap: var(--s-3); align-items: start; }
+.next p { padding-top: 4px; }
+.hero__form { align-self: start; }
+.hero__form .form { padding: var(--s-6); border-radius: var(--r-lg); background: #fffdf7; box-shadow: 0 0 0 1px var(--line); }
+.form__two { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+.form > .field { grid-column: 1 / -1; }
+.form select, .form textarea { width: 100%; font: inherit; font-size: 16px; }
+.form textarea { min-height: 112px; resize: vertical; }
+@media (max-width: 639px) { .form__two { grid-template-columns: 1fr; } .hero__form .form { padding: var(--s-5); } }
+
+/* presses and hovers on anything we added that the motion layer does not know */
+.concept .panel img, .client > .frame img { transition: transform 300ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .concept:hover .panel img { transform: scale(1.025); } }
+@media (prefers-reduced-motion: reduce) { .concept .panel img { transition: none; } }
+
+/* framed screenshots beside text: a fixed shape so they never collapse */
+.frame.frame--photo.shot { aspect-ratio: 16 / 11; overflow: hidden; }
+.frame.frame--photo.shot > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+/* the sunset hero, mirrored so its sun clears the words' box on the left */
+.hero--photo .hero__bg { transform: scaleX(-1); }
+
+/* plan head: name and badge on one line, the badge outside the heading */
+.plan__top { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.plan__top h3 { font: 500 var(--t-card)/1.3 var(--font-text); }
+.card--plan { grid-template-rows: auto auto auto auto auto 1fr; }
+/* turnaround meter: how long a change takes, drawn to scale (5 business days = full bar) */
+.turn { display: grid; gap: var(--s-2); }
+.turn__bar { display: block; height: 8px; border-radius: 999px; background: var(--line); position: relative; overflow: hidden; }
+.turn__bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit;
+  background: linear-gradient(90deg, var(--stripe-sky) 0 25%, var(--stripe-teal) 25% 50%, var(--stripe-sun) 50% 75%, var(--stripe-orange) 75%); background-size: 400px 100%; }
+.turn__label { font-size: var(--t-small); color: var(--muted); }
+/* numbered dashboard steps */
+.step-n { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: var(--s-2); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong, var(--line)); font: 500 13px/1 var(--font-text); font-variant-numeric: tabular-nums; vertical-align: 2px; }
+/* Nick and the owners */
+#nick .sun-wrap { justify-items: start; margin-top: var(--s-7); }
+#nick .sun { width: 200px; }
+.owners { display: grid; gap: var(--s-7); }
+@media (max-width: 1023px) { .owners { margin-top: var(--s-8); } #nick .sun { width: 140px; } #nick .sun-wrap { margin-top: var(--s-6); } }
+@media (max-width: 639px) { .plan__who { min-height: 0; } }
+
+/* Web Interface Guidelines pass */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, select, summary, input[type="submit"] { touch-action: manipulation; }
+:where(section, footer)[id], :where(h2, h3)[id] { scroll-margin-top: calc(var(--nav, 72px) + 16px); }
+.form select { background-color: var(--p-bg); color: var(--p-ink); }
+h2, h3 { text-wrap: balance; }
+p, blockquote { text-wrap: pretty; }
+.rows__name, .client__text, .concept p { overflow-wrap: break-word; min-width: 0; }
+
+/* Impeccable polish: the browser surfaces carry the palette too */
+html { scrollbar-color: color-mix(in oklab, var(--p-ink) 35%, transparent) var(--p-bg); caret-color: var(--p-action); accent-color: var(--p-action); }
+a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+.price, .rows__value, .footer__prices span, .compare__row { font-variant-numeric: tabular-nums; }
+.example strong { font-weight: 500; }
+/* home page, phone: the plan cards keep who, price, speed and the button; the full lists live on Pricing */
+@media (max-width: 639px) { .plans--home .checks { display: none; } .plans--home .card--plan { gap: var(--s-3); } }
+
+/* quote page: the hero holds the form, so it grows with it instead of clipping at one screen */
+main > section.hero.hero--form { height: auto; min-height: 100svh; overflow: visible; padding-bottom: var(--s-8); }
+.hero--form .hero-text, .hero--form .hero__grid { height: auto; }
+@media (max-width: 1023px) { .hero--split .hero__media.hero__form { flex: none; height: auto; overflow: visible; } }
+/* footer price list: name and price on one line */
+.footer__prices li { align-items: baseline; }
+/* contrast: figures and labels in the ink, the accent kept for buttons and links */
+.compare__row [role="cell"]:last-child { color: var(--ink); }
+.form label .muted { color: var(--ink); font-weight: 400; }

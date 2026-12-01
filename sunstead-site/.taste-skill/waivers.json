@@ -1,0 +1,3 @@
+[
+  {"check": "section-gaps", "target": "main#top > section.hero.hero--photo / section#work", "reason": "The hero is a full-bleed illustration that ends flush at the screen edge; the gap to #work is the kit's own section top padding, and the median is inflated by min-height screens below."}
+]
