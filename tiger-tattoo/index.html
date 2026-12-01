@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiger Tattoo — Private Tattoo Studio in Henderson, NV</title>
+<meta name="description" content="Tiger Tattoo is a private, appointment-only studio for custom tattoos and piercing in Henderson, Nevada. Women & nonbinary tattooers. Request an appointment.">
+<meta name="theme-color" content="#F6F0E6">
+<meta property="og:title" content="Tiger Tattoo — Henderson, NV">
+<meta property="og:description" content="A private, appointment-only studio for custom tattoos and piercing in Henderson, Nevada.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/hero.jpg">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && 'IntersectionObserver' in window) d.classList.add('motion');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="images/hero.jpg" fetchpriority="high">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+  tailwind.config = {
+    corePlugins: { preflight: false },
+    theme: {
+      extend: {
+        colors: { espresso: '#2A201B', cream: '#F6F0E6', sage: '#7C8474', lily: '#E07B39' },
+        fontFamily: { serif: ['"Cormorant Garamond"', 'Georgia', 'serif'], sans: ['"DM Sans"', 'system-ui', 'sans-serif'] }
+      }
+    }
+  };
+</script>
+<style>
+  /* ---------- Tokens (locked palette) ---------- */
+  :root {
+    --espresso: #2A201B;
+    --cream: #F6F0E6;
+    --sage: #7C8474;
+    --lily: #E07B39;
+    --ink-muted: rgba(42, 32, 27, .76);   /* ~6:1 on cream */
+    --ink-soft: rgba(42, 32, 27, .58);    /* borders, non-text */
+    --line: rgba(42, 32, 27, .16);
+    --cream-muted: rgba(246, 240, 230, .78);
+    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --ease: cubic-bezier(.22, .61, .36, 1);
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --gutter: clamp(20px, 4.2vw, 56px);
+    --maxw: 1320px;
+    --sticky-h: 112px;
+  }
+
+  /* ---------- Reset (independent of any CDN) ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    color: var(--espresso);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  fieldset { border: 0; min-width: 0; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  ::selection { background: var(--lily); color: var(--espresso); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  .sr-only {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .skip {
+    position: absolute; left: 12px; top: -100px; z-index: 200;
+    background: var(--espresso); color: var(--cream); padding: 12px 18px; border-radius: 2px;
+  }
+  .skip:focus { top: 12px; }
+
+  :focus-visible { outline: 2px solid var(--espresso); outline-offset: 3px; border-radius: 2px; }
+  .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--lily); }
+
+  .wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
+
+  section[id], [id="req-form"] { scroll-margin-top: calc(var(--sticky-h) + 16px); }
+
+  /* ---------- Type ---------- */
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--ink-muted);
+  }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--lily); flex: none; }
+  .on-dark .eyebrow { color: var(--cream-muted); }
+
+  .display {
+    font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; line-height: 1.02;
+    font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+  }
+  .display em, .h1 em { font-style: italic; font-weight: 400; }
+  .lede { font-size: clamp(1.05rem, 1.3vw, 1.2rem); color: var(--ink-muted); max-width: 34em; }
+  .on-dark .lede { color: var(--cream-muted); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 48px; padding: 0 24px; border-radius: 999px;
+    font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: .01em;
+    white-space: nowrap;
+    transition: background-color .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease), transform .4s var(--ease);
+  }
+  .btn svg { width: 16px; height: 16px; flex: none; transition: transform .5s var(--ease); }
+  .btn:hover svg { transform: translateX(3px); }
+  /* Espresso on Tiger Lily = 5.3:1 */
+  .btn-primary { background: var(--lily); color: var(--espresso); }
+  .btn-primary:hover { background: var(--espresso); color: var(--cream); }
+  .on-dark .btn-primary:hover { background: var(--cream); color: var(--espresso); }
+  .btn-ghost { border: 1px solid var(--ink-soft); color: var(--espresso); }
+  .btn-ghost:hover { border-color: var(--espresso); background: rgba(42,32,27,.05); }
+  .on-dark .btn-ghost { border-color: rgba(246,240,230,.55); color: var(--cream); }
+  .on-dark .btn-ghost:hover { border-color: var(--cream); background: rgba(246,240,230,.06); }
+
+  .link-u {
+    background-image: linear-gradient(var(--lily), var(--lily));
+    background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat;
+    padding-bottom: 2px; transition: background-size .5s var(--ease);
+  }
+  .link-u:hover { background-size: 0% 1px; background-position: 100% 100%; }
+
+  /* ---------- Sticky top: claim bar + header ---------- */
+  .topbar { position: sticky; top: 0; z-index: 60; }
+  .claim {
+    background: var(--espresso); color: var(--cream);
+  }
+  .claim .wrap {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    min-height: 48px; padding-block: 2px;
+  }
+  .claim p { font-size: 13.5px; letter-spacing: .02em; color: var(--cream); }
+  .claim a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+    border-radius: 999px; background: var(--lily); color: var(--espresso);
+    font-size: 13.5px; font-weight: 600; white-space: nowrap;
+    transition: background-color .3s var(--ease), color .3s var(--ease);
+  }
+  .claim a:hover { background: var(--cream); }
+
+  .site-header {
+    background: rgba(246, 240, 230, .94);
+    -webkit-backdrop-filter: saturate(140%) blur(10px); backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .5s var(--ease), box-shadow .5s var(--ease);
+  }
+  .site-header.scrolled { border-bottom-color: var(--line); box-shadow: 0 10px 30px -24px rgba(42,32,27,.35); }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+    font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: -.01em; line-height: 1;
+  }
+  .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lily); flex: none; transform: translateY(1px); }
+  .nav { display: none; gap: 6px; }
+  .nav a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+    font-size: 14.5px; color: var(--ink-muted); transition: color .3s var(--ease);
+  }
+  .nav a:hover { color: var(--espresso); }
+  .header-cta { min-height: 44px; padding: 0 18px; font-size: 14px; }
+  .cta-short { display: none; }
+  @media (max-width: 359px) { .cta-long { display: none; } .cta-short { display: inline; } }
+  @media (min-width: 960px) {
+    .nav { display: flex; }
+    .site-header .wrap { min-height: 72px; }
+    :root { --sticky-h: 120px; }
+  }
+
+  /* ---------- Reveal (text only; never photos) ---------- */
+  .motion .reveal {
+    opacity: 0; transform: translate3d(0, 22px, 0);
+    transition: opacity 1.1s var(--ease), transform 1.3s var(--ease-out);
+    transition-delay: var(--d, 0s);
+  }
+  .motion .reveal.is-in { opacity: 1; transform: none; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: clamp(28px, 5vw, 72px) 0 clamp(64px, 9vw, 128px); }
+  .hero-grid { display: grid; gap: 44px; }
+  .hero-copy { display: flex; flex-direction: column; gap: 26px; }
+  .h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(4.4rem, 11.5vw, 10.25rem); line-height: .86; letter-spacing: -.03em;
+  }
+  .h1 .line { display: block; }
+  .h1 .line-2 { padding-left: .5em; }
+  .hero-sub { font-size: clamp(1.1rem, 1.45vw, 1.3rem); line-height: 1.55; color: var(--ink-muted); max-width: 26em; }
+  .hero-sub strong { color: var(--espresso); font-weight: 500; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 22px; border-top: 1px solid var(--line);
+    font-size: 14px; color: var(--ink-muted);
+  }
+  .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+  .hero-meta span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--sage); }
+
+  @media (max-width: 899px) {
+    .hero-grid { gap: 36px; }
+    .hero-copy { gap: 20px; }
+    .hero-meta { display: none; }
+    .h1 { font-size: clamp(4.4rem, 21vw, 7rem); }
+    .hero-actions .btn { min-height: 48px; padding: 0 18px; font-size: 14.5px; }
+    .hero-actions .btn svg { display: none; }
+  }
+  .hero-figure { position: relative; }
+  .arch {
+    position: relative; overflow: hidden; background: rgba(124,132,116,.22);
+    aspect-ratio: 4 / 5; border-radius: 999px 999px 6px 6px;
+  }
+  .arch img, .frame img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .hero-figure figcaption {
+    display: flex; justify-content: space-between; gap: 16px; margin-top: 14px;
+    font-size: 13px; letter-spacing: .04em; color: var(--ink-muted);
+  }
+  .hero-badge {
+    position: absolute; left: -14px; bottom: 56px;
+    width: 116px; height: 116px; border-radius: 50%;
+    background: var(--espresso); color: var(--cream);
+    display: none; place-items: center; text-align: center;
+    font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.1;
+    box-shadow: 0 18px 40px -20px rgba(42,32,27,.6);
+  }
+  .hero-badge span { display: block; font-family: var(--sans); font-style: normal; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--lily); margin-top: 6px; }
+
+  @media (min-width: 900px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: end; }
+    .hero-copy { padding-bottom: 40px; gap: 32px; }
+    .hero-figure { width: min(100%, calc((100vh - var(--sticky-h) - 90px) * .8)); min-width: 360px; justify-self: end; }
+    .hero-badge { display: grid; left: -58px; }
+  }
+
+  /* ---------- Quiet strip ---------- */
+  .strip { border-block: 1px solid var(--line); }
+  .strip ul {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0;
+    padding-block: 18px; font-family: var(--serif); font-style: italic;
+    font-size: clamp(1.1rem, 1.7vw, 1.45rem); color: var(--espresso);
+  }
+  .strip li { display: inline-flex; align-items: center; }
+  .strip li + li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--lily); margin: 0 18px; }
+
+  /* ---------- Portfolio ---------- */
+  .work-section { padding: clamp(88px, 12vw, 176px) 0 clamp(64px, 10vw, 140px); }
+  .section-head { display: grid; gap: 22px; margin-bottom: clamp(56px, 8vw, 112px); }
+  @media (min-width: 900px) {
+    .section-head { grid-template-columns: 1fr 1fr; align-items: end; gap: 64px; }
+    .section-head .lede { justify-self: end; }
+  }
+
+  .g-row { display: flex; flex-direction: column; gap: 64px; }
+  .g-row + .g-row { margin-top: 64px; }
+  .work { width: 100%; }
+  .work:nth-child(even) { width: 80%; margin-left: auto; }
+  .g-row.flip .work:nth-child(odd) { width: 80%; margin-left: 0; }
+  .g-row.flip .work:nth-child(even) { width: 100%; }
+  .frame {
+    position: relative; overflow: hidden; background: rgba(124,132,116,.22);
+    aspect-ratio: 4 / 5; border-radius: 4px;
+  }
+  .frame.tall { aspect-ratio: 3 / 4; }
+  .frame img { transition: transform 1.6s var(--ease-out); }
+  .motion .px img { transform: translate3d(0, var(--py, 0px), 0) scale(1.07); transition: none; will-change: transform; }
+  .work figcaption {
+    display: flex; align-items: baseline; gap: 12px; margin-top: 16px;
+    font-size: 13.5px; letter-spacing: .03em; color: var(--ink-muted);
+  }
+  .work figcaption .n { font-family: var(--serif); font-size: 20px; color: var(--espresso); letter-spacing: 0; }
+  .work figcaption .rule { width: 22px; height: 1px; background: var(--lily); transform: translateY(-4px); flex: none; }
+
+  @media (min-width: 900px) {
+    .g-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(20px, 2.4vw, 36px); align-items: start; }
+    .g-row + .g-row { margin-top: clamp(96px, 11vw, 168px); }
+    .work, .work:nth-child(even), .g-row.flip .work:nth-child(odd), .g-row.flip .work:nth-child(even) { width: auto; margin-left: 0; }
+    .a1 { grid-column: 1 / span 7; }
+    .a2 { grid-column: 9 / span 4; margin-top: clamp(140px, 18vw, 260px) !important; }
+    .b1 { grid-column: 2 / span 4; margin-top: clamp(40px, 6vw, 96px) !important; }
+    .b2 { grid-column: 7 / span 6; }
+    .c1 { grid-column: 1 / span 5; }
+    .c2 { grid-column: 7 / span 6; margin-top: clamp(100px, 12vw, 190px) !important; }
+    .d1 { grid-column: 2 / span 6; }
+    .d2 { grid-column: 9 / span 4; margin-top: clamp(160px, 20vw, 300px) !important; }
+  }
+
+  .interlude {
+    margin-block: clamp(96px, 13vw, 190px);
+    text-align: center;
+  }
+  .interlude p {
+    font-family: var(--serif); font-weight: 400; line-height: 1.08; letter-spacing: -.01em;
+    font-size: clamp(2.1rem, 5vw, 4.25rem);
+  }
+  .interlude a { font-style: italic; }
+  .interlude .small { display: block; margin-top: 22px; font-family: var(--sans); font-size: 14px; letter-spacing: .04em; color: var(--ink-muted); }
+
+  /* ---------- Studio (dark) ---------- */
+  .studio { background: var(--espresso); color: var(--cream); padding: clamp(96px, 12vw, 176px) 0; position: relative; overflow: hidden; }
+  .studio-grid { display: grid; gap: 56px; }
+  .studio .display { color: var(--cream); }
+  .studio .display em { color: var(--lily); }
+  .studio-body { display: flex; flex-direction: column; gap: 22px; }
+  .studio-body p { color: var(--cream-muted); font-size: 1.075rem; max-width: 34em; }
+  .studio-body p.big { font-family: var(--serif); font-size: clamp(1.5rem, 2.3vw, 1.95rem); line-height: 1.3; color: var(--cream); }
+  .pillars { display: grid; gap: 0; margin-top: 18px; border-top: 1px solid rgba(246,240,230,.18); }
+  .pillars li {
+    display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: baseline;
+    padding: 22px 0; border-bottom: 1px solid rgba(246,240,230,.18);
+  }
+  .pillars .n { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--lily); }
+  .pillars strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.5rem; line-height: 1.2; color: var(--cream); }
+  .pillars span.t { display: block; margin-top: 4px; color: var(--cream-muted); font-size: 15.5px; }
+  @media (min-width: 900px) {
+    .studio-grid { grid-template-columns: 5fr 6fr; gap: clamp(48px, 8vw, 128px); align-items: start; }
+    .studio-grid .sticky-col { position: sticky; top: calc(var(--sticky-h) + 48px); }
+  }
+
+  /* ---------- Artists ---------- */
+  .artists { padding: clamp(96px, 12vw, 176px) 0; }
+  .artist-list { display: grid; gap: 18px; }
+  .artist {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+    min-height: 300px; padding: 28px; border: 1px solid var(--line); border-radius: 4px;
+    background: var(--cream);
+    transition: border-color .5s var(--ease), background-color .5s var(--ease), transform .6s var(--ease-out);
+  }
+  .artist:hover { border-color: var(--espresso); background: #F3ECE0; transform: translateY(-4px); }
+  .artist-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .artist-no { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-muted); }
+  .monogram {
+    width: 64px; height: 64px; border-radius: 999px 999px 4px 4px; background: var(--sage);
+    display: grid; place-items: center; flex: none;
+    font-family: var(--serif); font-style: italic; font-size: 34px; color: var(--cream); line-height: 1;
+  }
+  .artist h3 {
+    font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1.05;
+    letter-spacing: -.01em; word-break: break-word;
+  }
+  .artist h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 4px; }
+  .artist h3 a:focus-visible { outline: none; }
+  .artist h3 a:focus-visible::after { outline: 2px solid var(--espresso); outline-offset: 4px; }
+  .artist .go { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 15px; color: var(--ink-muted); }
+  .artist .go svg { width: 15px; height: 15px; transition: transform .5s var(--ease); }
+  .artist:hover .go svg { transform: translate(3px, -3px); }
+  .artists-note { margin-top: 36px; color: var(--ink-muted); font-size: 15.5px; }
+  .artists-note a { color: var(--espresso); }
+  @media (min-width: 760px) {
+    .artist-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+    .artist { min-height: 380px; padding: 32px; }
+    .artist:nth-child(2) { margin-top: 48px; }
+    .artist:nth-child(3) { margin-top: 96px; }
+  }
+
+  /* ---------- Booking ---------- */
+  .booking { background: var(--sage); padding: clamp(20px, 5vw, 88px) 0; }
+  .booking .wrap { padding-inline: clamp(12px, 4.2vw, 56px); }
+  .book-card {
+    background: var(--cream); border-radius: 6px;
+    padding: clamp(28px, 6vw, 88px) clamp(20px, 5.5vw, 88px);
+    display: grid; gap: 44px;
+    box-shadow: 0 40px 80px -60px rgba(42,32,27,.55);
+  }
+  .book-intro { display: flex; flex-direction: column; gap: 22px; }
+  .book-intro .alt { margin-top: 10px; padding-top: 24px; border-top: 1px solid var(--line); display: grid; gap: 12px; font-size: 15.5px; color: var(--ink-muted); }
+  .book-intro .alt a { color: var(--espresso); display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+  .book-intro .alt svg { width: 18px; height: 18px; flex: none; }
+  @media (min-width: 1000px) {
+    .book-card { grid-template-columns: 4fr 7fr; gap: clamp(48px, 6vw, 104px); align-items: start; }
+    .book-intro { position: sticky; top: calc(var(--sticky-h) + 40px); }
+  }
+
+  .form-grid { display: grid; gap: 22px 20px; }
+  @media (min-width: 640px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .span-2 { grid-column: 1 / -1; }
+  }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label, .field .label {
+    font-size: 14px; font-weight: 500; letter-spacing: .01em; color: var(--espresso);
+  }
+  .field .hint { font-weight: 400; color: var(--ink-muted); }
+  .req { color: var(--ink-muted); font-weight: 400; }
+  .input {
+    width: 100%; min-height: 52px; padding: 12px 16px;
+    background: #FBF7F0; border: 1px solid var(--ink-soft); border-radius: 3px;
+    font-size: 16px; line-height: 1.45; color: var(--espresso);
+    transition: border-color .3s var(--ease), box-shadow .3s var(--ease), background-color .3s var(--ease);
+    -webkit-appearance: none; appearance: none;
+  }
+  .input::placeholder { color: rgba(42,32,27,.5); }
+  .input:hover { border-color: var(--espresso); }
+  .input:focus { outline: none; border-color: var(--espresso); background: #fff; box-shadow: 0 0 0 3px rgba(224,123,57,.45); }
+  textarea.input { min-height: 132px; resize: vertical; }
+  select.input {
+    padding-right: 44px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232A201B' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center;
+  }
+  input[type="date"].input { min-height: 52px; }
+  .input[aria-invalid="true"] { border-color: #9B3D12; box-shadow: 0 0 0 1px #9B3D12; }
+  .err { display: none; font-size: 13.5px; color: #8A3410; }
+  .err.show { display: block; }
+  .form-foot { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+  .form-foot .btn { width: 100%; min-height: 56px; font-size: 16px; }
+  .form-foot small { font-size: 13.5px; color: var(--ink-muted); line-height: 1.55; }
+  @media (min-width: 640px) {
+    .form-foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+    .form-foot .btn { width: auto; padding: 0 34px; }
+    .form-foot small { max-width: 22em; text-align: right; }
+  }
+  .confirm {
+    display: none; margin-bottom: 28px; padding: 22px 24px; border-radius: 4px;
+    background: var(--espresso); color: var(--cream);
+  }
+  .confirm.show { display: block; }
+  .confirm h3 { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; line-height: 1.15; color: var(--cream); }
+  .confirm p { margin-top: 8px; color: var(--cream-muted); font-size: 15.5px; }
+  .confirm a { color: var(--cream); }
+  .confirm:focus { outline: none; }
+  .confirm:focus-visible { outline: 2px solid var(--lily); outline-offset: 3px; }
+
+  /* ---------- Visit ---------- */
+  .visit { padding: clamp(96px, 12vw, 168px) 0; }
+  .visit-grid { display: grid; gap: 48px; }
+  .visit .display { font-size: clamp(2.75rem, 7vw, 6rem); }
+  .badge-ao {
+    display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+    padding: 10px 18px; border: 1px solid var(--espresso); border-radius: 999px;
+    font-size: 14px; font-weight: 500; letter-spacing: .02em;
+  }
+  .badge-ao::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lily); }
+  .info { border-top: 1px solid var(--line); }
+  .info > div { display: grid; gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .info dt { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-muted); }
+  .info dd { font-family: var(--serif); font-size: clamp(1.45rem, 2.2vw, 1.85rem); line-height: 1.25; }
+  .info dd a { display: inline-block; min-height: 44px; padding-top: 4px; }
+  .info dd .sub { display: block; margin-top: 2px; font-family: var(--sans); font-size: 14.5px; color: var(--ink-muted); }
+  .info dd .sub a { min-height: 44px; display: inline-flex; align-items: center; }
+  @media (min-width: 640px) { .info > div { grid-template-columns: 160px 1fr; align-items: baseline; gap: 24px; } }
+  @media (min-width: 900px) { .visit-grid { grid-template-columns: 5fr 6fr; gap: clamp(48px, 8vw, 128px); align-items: start; } }
+  .visit-left { display: flex; flex-direction: column; gap: 26px; }
+
+  /* ---------- Footer ---------- */
+  .site-footer { background: var(--espresso); color: var(--cream); padding: clamp(72px, 9vw, 120px) 0 40px; }
+  .foot-name { font-family: var(--serif); font-weight: 400; font-size: clamp(3.5rem, 12vw, 10rem); line-height: .9; letter-spacing: -.03em; }
+  .foot-name em { color: var(--lily); }
+  .foot-grid { display: grid; gap: 28px; margin-top: 56px; padding-top: 32px; border-top: 1px solid rgba(246,240,230,.18); font-size: 15.5px; color: var(--cream-muted); }
+  .foot-grid a { color: var(--cream); display: inline-flex; align-items: center; min-height: 44px; }
+  .foot-grid a:hover { color: var(--lily); }
+  .foot-grid h2 { font-size: 12.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--cream-muted); margin-bottom: 8px; font-family: var(--sans); }
+  @media (min-width: 760px) { .foot-grid { grid-template-columns: repeat(3, 1fr); } }
+  .fine {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px;
+    margin-top: 48px; font-size: 13.5px; color: var(--cream-muted);
+  }
+
+  /* ---------- Mobile action bar ---------- */
+  .m-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(42,32,27,.97); border-top: 1px solid rgba(246,240,230,.12);
+  }
+  .m-bar a { min-height: 50px; padding: 0 12px; font-size: 15px; }
+  .m-bar svg { width: 18px; height: 18px; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) {
+    .m-bar { display: none; }
+    body { padding-bottom: 0; }
+  }
+
+  @media (max-width: 420px) {
+    .claim .wrap { gap: 10px; justify-content: space-between; }
+    .claim p { font-size: 12.5px; }
+    .claim a { font-size: 12.5px; padding: 0 12px; }
+    .brand { font-size: 23px; }
+    .header-cta { padding: 0 14px; font-size: 13px; }
+  }
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .px img, .frame img { transform: none !important; }
+    .artist:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Sticky top: claim bar + header -->
+<div class="topbar">
+  <div class="claim on-dark">
+    <div class="wrap">
+      <p>$150 to launch + $75/mo</p>
+      <a href="#" data-claim>Claim this site — $150</a>
+    </div>
+  </div>
+  <header class="site-header" id="siteHeader">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Tiger Tattoo — back to top"><span class="brand-dot" aria-hidden="true"></span>Tiger Tattoo</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#studio">Studio</a>
+        <a href="#artists">Artists</a>
+        <a href="#visit">Visit</a>
+      </nav>
+      <a class="btn btn-primary header-cta" href="#req-form"><span class="cta-long">Request an appointment</span><span class="cta-short">Request</span></a>
+    </div>
+  </header>
+</div>
+
+<main id="main">
+
+  <!-- 1. Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">Private studio · Henderson, Nevada</p>
+        <h1 class="h1 reveal" id="hero-title" style="--d:.08s"><span class="line">Tiger</span><span class="line line-2"><em>Tattoo</em></span></h1>
+        <p class="hero-sub reveal" style="--d:.16s">A private, appointment-only studio for <strong>custom tattoos and piercing</strong> in Henderson, Nevada.</p>
+        <div class="hero-actions reveal" style="--d:.24s">
+          <a class="btn btn-primary" href="#req-form">Request an appointment
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#work">See the work</a>
+        </div>
+        <div class="hero-meta reveal" style="--d:.32s">
+          <span>Women &amp; nonbinary tattooers</span>
+          <span>Appointment only</span>
+        </div>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="arch px">
+          <img src="images/hero.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — featured portfolio piece" width="1200" height="1500" fetchpriority="high" decoding="async">
+        </div>
+        <div class="hero-badge" aria-hidden="true">Appointment<br>only<span>Henderson</span></div>
+        <figcaption><span>00 — Custom work, Tiger Tattoo</span><span>Henderson, NV</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="strip" aria-label="What we do">
+    <ul class="wrap">
+      <li>Custom tattoos</li>
+      <li>Piercing</li>
+      <li>Women &amp; nonbinary tattooers</li>
+      <li>Appointment only</li>
+    </ul>
+  </div>
+
+  <!-- 2. Portfolio -->
+  <section class="work-section" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow reveal">Portfolio</p>
+          <h2 class="display reveal" id="work-title" style="--d:.08s; margin-top:18px">Finished work, <em>drawn for one person</em> at a time.</h2>
+        </div>
+        <p class="lede reveal" style="--d:.16s">Every piece here was custom — planned one-on-one before a single line went down. Take your time.</p>
+      </div>
+
+      <div class="g-row">
+        <figure class="work a1">
+          <div class="frame px"><img src="images/work-1.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — portfolio piece 1" width="1200" height="1500" loading="lazy" decoding="async"></div>
+          <figcaption class="reveal"><span class="n">01</span><span class="rule" aria-hidden="true"></span>Custom work, Tiger Tattoo</figcaption>
+        </figure>
+        <figure class="work a2">
+          <div class="frame tall px"><img src="images/work-2.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — portfolio piece 2" width="1200" height="1600" loading="lazy" decoding="async"></div>
+          <figcaption class="reveal"><span class="n">02</span><span class="rule" aria-hidden="true"></span>Custom work, Tiger Tattoo</figcaption>
+        </figure>
+      </div>
+
+      <div class="g-row flip">
+        <figure class="work b1">
+          <div class="frame tall px"><img src="images/work-3.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — portfolio piece 3" width="1200" height="1600" loading="lazy" decoding="async"></div>
+          <figcaption class="reveal"><span class="n">03</span><span class="rule" aria-hidden="true"></span>Custom work, Tiger Tattoo</figcaption>
+        </figure>
+        <figure class="work b2">
+          <div class="frame px"><img src="images/work-4.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — portfolio piece 4" width="1200" height="1500" loading="lazy" decoding="async"></div>
+          <figcaption class="reveal"><span class="n">04</span><span class="rule" aria-hidden="true"></span>Custom work, Tiger Tattoo</figcaption>
+        </figure>
+      </div>
+
+      <div class="interlude">
+        <p class="reveal">Ready when you are —<br><a class="link-u" href="#req-form">request an appointment.</a></p>
+        <span class="small reveal" style="--d:.1s">Appointment only · Henderson, NV</span>
+      </div>
+
+      <div class="g-row">
+        <figure class="work c1">
+          <div class="frame tall px"><img src="images/work-5.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — portfolio piece 5" width="1200" height="1600" loading="lazy" decoding="async"></div>
+          <figcaption class="reveal"><span class="n">05</span><span class="rule" aria-hidden="true"></span>Custom work, Tiger Tattoo</figcaption>
+        </figure>
+        <figure class="work c2">
+          <div class="frame px"><img src="images/work-6.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — portfolio piece 6" width="1200" height="1500" loading="lazy" decoding="async"></div>
+          <figcaption class="reveal"><span class="n">06</span><span class="rule" aria-hidden="true"></span>Custom work, Tiger Tattoo</figcaption>
+        </figure>
+      </div>
+
+      <div class="g-row flip">
+        <figure class="work d1">
+          <div class="frame px"><img src="images/work-7.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — portfolio piece 7" width="1200" height="1500" loading="lazy" decoding="async"></div>
+          <figcaption class="reveal"><span class="n">07</span><span class="rule" aria-hidden="true"></span>Custom work, Tiger Tattoo</figcaption>
+        </figure>
+        <figure class="work d2">
+          <div class="frame tall px"><img src="images/work-8.jpg" alt="Custom tattoo by Tiger Tattoo, Henderson — portfolio piece 8" width="1200" height="1600" loading="lazy" decoding="async"></div>
+          <figcaption class="reveal"><span class="n">08</span><span class="rule" aria-hidden="true"></span>Custom work, Tiger Tattoo</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. The studio -->
+  <section class="studio on-dark" id="studio" aria-labelledby="studio-title">
+    <div class="wrap studio-grid">
+      <div class="sticky-col">
+        <p class="eyebrow reveal">The studio</p>
+        <h2 class="display reveal" id="studio-title" style="--d:.08s; margin-top:18px">A private studio, <em>not a shop floor.</em></h2>
+      </div>
+      <div class="studio-body">
+        <p class="big reveal">Tiger Tattoo is a private, appointment-only studio in Henderson — not a walk-in shop. Your time here is set aside for you.</p>
+        <p class="reveal" style="--d:.08s">Our tattooers are women and nonbinary artists. Every tattoo is custom, and every piece is planned one-on-one with you before it begins. We do piercing, too.</p>
+        <ul class="pillars">
+          <li class="reveal"><span class="n">i.</span><div><strong>Private, by design</strong><span class="t">A studio, not a walk-in floor.</span></div></li>
+          <li class="reveal" style="--d:.06s"><span class="n">ii.</span><div><strong>Women &amp; nonbinary tattooers</strong><span class="t">The people behind every piece.</span></div></li>
+          <li class="reveal" style="--d:.12s"><span class="n">iii.</span><div><strong>Custom, planned one-on-one</strong><span class="t">Tattoos drawn for you — plus piercing.</span></div></li>
+          <li class="reveal" style="--d:.18s"><span class="n">iv.</span><div><strong>Appointment only</strong><span class="t">Request a time and we’ll go from there.</span></div></li>
+        </ul>
+        <div class="reveal" style="margin-top:12px">
+          <a class="btn btn-primary" href="#req-form">Request an appointment
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. The artists -->
+  <section class="artists" id="artists" aria-labelledby="artists-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow reveal">The artists</p>
+          <h2 class="display reveal" id="artists-title" style="--d:.08s; margin-top:18px">Three resident <em>tattooers.</em></h2>
+        </div>
+        <p class="lede reveal" style="--d:.16s">The best introduction is their own work. Each artist keeps their portfolio on Instagram.</p>
+      </div>
+
+      <ul class="artist-list">
+        <li class="artist reveal">
+          <div class="artist-top">
+            <span class="artist-no">Resident artist · 01</span>
+            <span class="monogram" aria-hidden="true">h</span>
+          </div>
+          <div>
+            <h3><a href="https://www.instagram.com/pokedbyhaii" target="_blank" rel="noopener">@pokedbyhaii<span class="sr-only"> (opens Instagram in a new tab)</span></a></h3>
+            <span class="go">See their work on Instagram <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+          </div>
+        </li>
+        <li class="artist reveal" style="--d:.08s">
+          <div class="artist-top">
+            <span class="artist-no">Resident artist · 02</span>
+            <span class="monogram" aria-hidden="true">s</span>
+          </div>
+          <div>
+            <h3><a href="https://www.instagram.com/silverstartattoos" target="_blank" rel="noopener">@silverstartattoos<span class="sr-only"> (opens Instagram in a new tab)</span></a></h3>
+            <span class="go">See their work on Instagram <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+          </div>
+        </li>
+        <li class="artist reveal" style="--d:.16s">
+          <div class="artist-top">
+            <span class="artist-no">Resident artist · 03</span>
+            <span class="monogram" aria-hidden="true">m</span>
+          </div>
+          <div>
+            <h3><a href="https://www.instagram.com/missdeltoro" target="_blank" rel="noopener">@missdeltoro<span class="sr-only"> (opens Instagram in a new tab)</span></a></h3>
+            <span class="go">See their work on Instagram <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+          </div>
+        </li>
+      </ul>
+      <p class="artists-note reveal">Not sure who’s right for your idea? Choose “No preference” when you <a class="link-u" href="#req-form">request an appointment</a>.</p>
+    </div>
+  </section>
+
+  <!-- 5. Appointment request -->
+  <section class="booking" id="book" aria-labelledby="book-title">
+    <div class="wrap">
+      <div class="book-card">
+        <div class="book-intro">
+          <p class="eyebrow">Appointment only</p>
+          <h2 class="display" id="book-title">Request an <em>appointment.</em></h2>
+          <p class="lede">Tell us what you have in mind — a rough idea is plenty. When you send, your email app opens with everything filled in, ready to go to the studio.</p>
+          <div class="alt">
+            <span>Prefer to reach out directly?</span>
+            <a href="tel:+17252032951"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>(725) 203-2951</a>
+            <a href="mailto:tigertattoolv@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>tigertattoolv@gmail.com</a>
+            <a href="https://www.instagram.com/tigertattoo_lv" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@tigertattoo_lv<span class="sr-only"> (opens Instagram in a new tab)</span></a>
+          </div>
+        </div>
+
+        <div>
+          <div class="confirm" id="confirm" role="status" aria-live="polite" tabindex="-1">
+            <h3 id="confirm-title">Thank you — your request is ready.</h3>
+            <p id="confirm-text">Your email app should have opened with your request filled in. Just press send. If it didn’t open, email <a class="link-u" href="mailto:tigertattoolv@gmail.com">tigertattoolv@gmail.com</a> or call <a class="link-u" href="tel:+17252032951">(725) 203-2951</a>.</p>
+          </div>
+
+          <form id="req-form" action="mailto:tigertattoolv@gmail.com" method="post" enctype="text/plain" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="f-name">Name <span class="req">(required)</span></label>
+                <input class="input" id="f-name" name="Name" type="text" autocomplete="name" required aria-describedby="e-name">
+                <span class="err" id="e-name">Please add your name.</span>
+              </div>
+              <div class="field">
+                <label for="f-phone">Phone <span class="req">(required)</span></label>
+                <input class="input" id="f-phone" name="Phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-phone">
+                <span class="err" id="e-phone">Please add a phone number so we can reach you.</span>
+              </div>
+              <div class="field span-2">
+                <label for="f-email">Email <span class="hint">(optional)</span></label>
+                <input class="input" id="f-email" name="Email" type="email" autocomplete="email" aria-describedby="e-email">
+                <span class="err" id="e-email">That email doesn’t look quite right.</span>
+              </div>
+              <div class="field">
+                <label for="f-artist">Which artist?</label>
+                <select class="input" id="f-artist" name="Artist">
+                  <option value="No preference" selected>No preference</option>
+                  <option value="@pokedbyhaii">@pokedbyhaii</option>
+                  <option value="@silverstartattoos">@silverstartattoos</option>
+                  <option value="@missdeltoro">@missdeltoro</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-service">What do you want to get? <span class="req">(required)</span></label>
+                <select class="input" id="f-service" name="Service" required aria-describedby="e-service">
+                  <option value="" selected disabled>Choose one</option>
+                  <option value="Tattoo">Tattoo</option>
+                  <option value="Piercing">Piercing</option>
+                </select>
+                <span class="err" id="e-service">Please choose tattoo or piercing.</span>
+              </div>
+              <div class="field span-2">
+                <label for="f-idea">Describe your idea <span class="req">(required)</span></label>
+                <textarea class="input" id="f-idea" name="Idea" rows="5" required aria-describedby="e-idea"></textarea>
+                <span class="err" id="e-idea">A sentence or two about your idea is perfect.</span>
+              </div>
+              <div class="field">
+                <label for="f-placement">Placement</label>
+                <input class="input" id="f-placement" name="Placement" type="text" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="f-size">Approximate size</label>
+                <select class="input" id="f-size" name="Size">
+                  <option value="" selected>Choose a size</option>
+                  <option value="Small — under 3 inches">Small — under 3 inches</option>
+                  <option value="Medium — 3 to 6 inches">Medium — 3 to 6 inches</option>
+                  <option value="Large — over 6 inches">Large — over 6 inches</option>
+                  <option value="Not sure yet">Not sure yet</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-day">Preferred day</label>
+                <input class="input" id="f-day" name="Preferred day" type="date">
+              </div>
+              <div class="field">
+                <label for="f-time">Preferred time</label>
+                <select class="input" id="f-time" name="Preferred time">
+                  <option value="" selected>Choose a time of day</option>
+                  <option value="Morning">Morning</option>
+                  <option value="Afternoon">Afternoon</option>
+                  <option value="Evening">Evening</option>
+                  <option value="Flexible">Flexible</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label for="f-notes">Anything else?</label>
+                <textarea class="input" id="f-notes" name="Anything else" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="form-foot">
+              <button class="btn btn-primary" type="submit">Request an appointment
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              </button>
+              <small>Sending opens your email app with your request addressed to tigertattoolv@gmail.com.</small>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Visit -->
+  <section class="visit" id="visit" aria-labelledby="visit-title">
+    <div class="wrap visit-grid">
+      <div class="visit-left">
+        <p class="eyebrow reveal">Visit</p>
+        <h2 class="display reveal" id="visit-title" style="--d:.08s">Henderson, <em>Nevada.</em></h2>
+        <span class="badge-ao reveal" style="--d:.14s">Appointment only</span>
+        <p class="lede reveal" style="--d:.2s">We’re a private studio, so every visit is by appointment. Request a time first and we’ll see you here.</p>
+        <div class="reveal" style="--d:.26s">
+          <a class="btn btn-primary" href="#req-form">Request an appointment
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a>
+        </div>
+      </div>
+      <dl class="info">
+        <div class="reveal">
+          <dt>Address</dt>
+          <dd>309 W Lake Mead Pkwy, Suite 280<br>Henderson, NV 89015
+            <span class="sub"><a class="link-u" href="https://www.google.com/maps/search/?api=1&amp;query=309+W+Lake+Mead+Pkwy+Suite+280+Henderson+NV+89015" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a></span>
+          </dd>
+        </div>
+        <div class="reveal" style="--d:.05s">
+          <dt>Hours</dt>
+          <dd>Appointment only</dd>
+        </div>
+        <div class="reveal" style="--d:.1s">
+          <dt>Phone</dt>
+          <dd><a href="tel:+17252032951">(725) 203-2951</a></dd>
+        </div>
+        <div class="reveal" style="--d:.15s">
+          <dt>Email</dt>
+          <dd><a href="mailto:tigertattoolv@gmail.com" style="word-break:break-all">tigertattoolv@gmail.com</a></dd>
+        </div>
+        <div class="reveal" style="--d:.2s">
+          <dt>Instagram</dt>
+          <dd><a href="https://www.instagram.com/tigertattoo_lv" target="_blank" rel="noopener">@tigertattoo_lv<span class="sr-only"> (opens Instagram in a new tab)</span></a></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<!-- 7. Footer -->
+<footer class="site-footer on-dark">
+  <div class="wrap">
+    <p class="foot-name" aria-hidden="true">Tiger <em>Tattoo</em></p>
+    <div class="foot-grid">
+      <div>
+        <h2>Studio</h2>
+        <p>Tiger Tattoo<br>309 W Lake Mead Pkwy, Suite 280<br>Henderson, NV 89015</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <p><a href="tel:+17252032951">(725) 203-2951</a><br><a href="mailto:tigertattoolv@gmail.com">tigertattoolv@gmail.com</a></p>
+      </div>
+      <div>
+        <h2>Follow</h2>
+        <p><a href="https://www.instagram.com/tigertattoo_lv" target="_blank" rel="noopener">@tigertattoo_lv<span class="sr-only"> (opens Instagram in a new tab)</span></a><br><a href="#req-form">Request an appointment</a></p>
+      </div>
+    </div>
+    <div class="fine">
+      <span>Custom tattoos &amp; piercing · Appointment only · Henderson, NV</span>
+      <span>© <span id="yr">2026</span> Tiger Tattoo</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Mobile sticky actions -->
+<nav class="m-bar on-dark" aria-label="Quick actions">
+  <a class="btn btn-ghost" href="tel:+17252032951">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Call
+  </a>
+  <a class="btn btn-primary" href="#req-form">Request</a>
+</nav>
+
+<script>
+  const CLAIM_URL = "";
+
+  (function () {
+    var docEl = document.documentElement;
+    var motion = docEl.classList.contains('motion');
+
+    /* Claim link */
+    document.querySelectorAll('[data-claim]').forEach(function (a) {
+      if (CLAIM_URL) {
+        a.href = CLAIM_URL;
+        a.target = '_blank';
+        a.rel = 'noopener';
+      } else {
+        a.addEventListener('click', function (e) { e.preventDefault(); });
+      }
+    });
+
+    /* Year */
+    var yr = document.getElementById('yr');
+    if (yr) yr.textContent = new Date().getFullYear();
+
+    /* Header state */
+    var header = document.getElementById('siteHeader');
+    function onScrollHeader() { header.classList.toggle('scrolled', window.scrollY > 8); }
+    onScrollHeader();
+
+    /* Text reveals (photos are never hidden) */
+    if (motion) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+      /* Safety net: never leave anything hidden */
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          document.querySelectorAll('.reveal:not(.is-in)').forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.top < window.innerHeight) el.classList.add('is-in');
+          });
+        }, 1200);
+      });
+    }
+
+    /* Gentle parallax on photo frames */
+    var pxEls = motion ? Array.prototype.slice.call(document.querySelectorAll('.px')) : [];
+    var ticking = false;
+    function parallax() {
+      var vh = window.innerHeight;
+      var amp = window.innerWidth < 768 ? 14 : 26;
+      pxEls.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        var p = ((r.top + r.height / 2) - vh / 2) / vh; /* -1..1 */
+        p = Math.max(-1, Math.min(1, p));
+        el.style.setProperty('--py', (p * -amp).toFixed(2) + 'px');
+      });
+      ticking = false;
+    }
+    function onScroll() {
+      onScrollHeader();
+      if (pxEls.length && !ticking) { ticking = true; requestAnimationFrame(parallax); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    if (pxEls.length) parallax();
+
+    /* Appointment request form → mailto */
+    var form = document.getElementById('req-form');
+    var confirmBox = document.getElementById('confirm');
+    var confirmTitle = document.getElementById('confirm-title');
+    var dayInput = document.getElementById('f-day');
+
+    if (dayInput) {
+      var t = new Date();
+      var iso = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+      dayInput.min = iso;
+    }
+
+    function val(id) {
+      var el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+    function setError(id, show) {
+      var input = document.getElementById(id);
+      var err = document.getElementById('e-' + id.replace('f-', ''));
+      if (show) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      if (err) err.classList.toggle('show', !!show);
+    }
+    function formatDay(v) {
+      if (!v) return '';
+      var parts = v.split('-');
+      if (parts.length !== 3) return v;
+      var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+      try {
+        return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      } catch (e) { return v; }
+    }
+
+    ['f-name', 'f-phone', 'f-email', 'f-service', 'f-idea'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener('input', function () { if (el.getAttribute('aria-invalid')) setError(id, false); });
+      el.addEventListener('change', function () { if (el.getAttribute('aria-invalid')) setError(id, false); });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var name = val('f-name');
+      var phone = val('f-phone');
+      var email = val('f-email');
+      var service = val('f-service');
+      var idea = val('f-idea');
+      var emailOk = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      var checks = [
+        ['f-name', !!name],
+        ['f-phone', phone.replace(/\D/g, '').length >= 7],
+        ['f-email', emailOk],
+        ['f-service', !!service],
+        ['f-idea', !!idea]
+      ];
+      var firstBad = null;
+      checks.forEach(function (c) {
+        setError(c[0], !c[1]);
+        if (!c[1] && !firstBad) firstBad = c[0];
+      });
+      if (firstBad) { document.getElementById(firstBad).focus(); return; }
+
+      var dash = '—';
+      var lines = [
+        'Name: ' + name,
+        'Phone: ' + phone,
+        'Email: ' + (email || dash),
+        'Which artist: ' + (val('f-artist') || 'No preference'),
+        'What I want to get: ' + service,
+        '',
+        'My idea:',
+        idea,
+        '',
+        'Placement: ' + (val('f-placement') || dash),
+        'Approximate size: ' + (val('f-size') || dash),
+        'Preferred day: ' + (formatDay(val('f-day')) || dash),
+        'Preferred time: ' + (val('f-time') || dash),
+        '',
+        'Anything else:',
+        val('f-notes') || dash,
+        '',
+        'Sent from the Tiger Tattoo website appointment request form.'
+      ];
+
+      var subject = 'Appointment request — ' + name;
+      var href = 'mailto:tigertattoolv@gmail.com'
+        + '?subject=' + encodeURIComponent(subject)
+        + '&body=' + encodeURIComponent(lines.join('\r\n'));
+
+      confirmTitle.textContent = 'Thank you, ' + name + ' — your request is ready.';
+      confirmBox.classList.add('show');
+      confirmBox.focus({ preventScroll: true });
+      var top = confirmBox.getBoundingClientRect().top + window.scrollY - (header.getBoundingClientRect().bottom + 24);
+      window.scrollTo({ top: top, behavior: motion ? 'smooth' : 'auto' });
+
+      window.location.href = href;
+    });
+  })();
+</script>
+</body>
+</html>
