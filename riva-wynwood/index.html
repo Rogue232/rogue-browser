@@ -3,363 +3,371 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RIVA Wynwood Tattoo &amp; Art Gallery — Custom Tattoos &amp; Art, Miami</title>
-<meta name="description" content="RIVA Wynwood Tattoo & Art Gallery — custom tattoos and a working art gallery at 2041 NW 1st Pl, Miami, FL. Founded by Tee Rivera, 20+ years tattooing. Free virtual consultations.">
-<meta name="theme-color" content="#131211">
+<title>RIVA Wynwood Tattoo &amp; Art Gallery — Custom Tattoos in Miami</title>
+<meta name="description" content="Custom tattoos and a working art gallery at 2041 NW 1st Pl in Wynwood, Miami. Founded by Tee Rivera, 20+ years tattooing. Free virtual consultations.">
+<meta name="theme-color" content="#F2EFE9">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RIVA Wynwood Tattoo &amp; Art Gallery">
+<meta property="og:description" content="Custom tattoos and a working art gallery in Wynwood, Miami. Free virtual consultations.">
+<meta property="og:image" content="images/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23131211'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='40' fill='%23F2EFE9'%3ER%3C/text%3E%3Ccircle cx='50' cy='50' r='5' fill='%23C8402A'/%3E%3C/svg%3E">
 <script>document.documentElement.classList.add("js");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="images/hero.jpg" fetchpriority="high">
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <style>
 /* =====================================================================
-   RIVA — "The Permanent Collection"
-   Tattoos hung like museum pieces. Ink + Paper sections alternate down
-   the scroll; Rose is reserved for buttons, stamps, rules, highlights.
+   RIVA Wynwood — design tokens
+   Palette (locked by the brief): Ink #131211 · Paper #F2EFE9 · Stone #8B8578 · Rose #C8402A
+   Contrast-safe variants are derived, never substituted:
+     stone-deep  #6B665C  small text on Paper   4.97:1
+     stone-light #A39D90  body text on Ink       6.93:1
+     rose-deep   #A3301C  error text on Paper    6.3:1
+     white on Rose 4.97:1 (button labels)
+   One family — Archivo — with its width axis doing the work:
+     wordmark 125 wide / 900 · headlines 72 condensed / 800 · body 100 / 400
    ===================================================================== */
 :root{
   --ink:#131211;
   --paper:#F2EFE9;
-  --stone:#8B8578;        /* captions on Ink (5.1:1); large type only on Paper */
-  --stone-deep:#6B665C;   /* Stone darkened for small text on Paper (4.97:1) */
-  --stone-light:#A39D90;  /* Stone lifted for body copy on Ink (6.9:1) */
-  --rose:#C8402A;         /* white text on Rose 4.97:1 */
-  --ink-2:#1D1B19;        /* frame backing tone on Ink */
-  --paper-2:#E7E3DB;      /* frame backing tone on Paper */
+  --stone:#8B8578;
+  --rose:#C8402A;
+  --stone-deep:#6B665C;
+  --stone-light:#A39D90;
+  --rose-deep:#A3301C;
+  --line-ink:rgba(19,18,17,.16);
+  --line-paper:rgba(242,239,233,.16);
+  --frame-ink:#1C1A18;
+  --frame-paper:#E6E2DA;
+
   --g:20px;
-  --head:108px;
-  --ease:cubic-bezier(.16,1,.3,1);
-  --grot:"Archivo", "Helvetica Neue", Arial, sans-serif;
-  --serif:"Instrument Serif", Georgia, "Times New Roman", serif;
-  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --head:112px;
+  --sec:clamp(96px, 12vw, 176px);
+
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-io:cubic-bezier(.77,0,.175,1);
+
+  --f:"Archivo", "Helvetica Neue", Arial, sans-serif;
 }
 @media (min-width:768px){ :root{ --g:40px; } }
 @media (min-width:1280px){ :root{ --g:56px; } }
 
-html{ scroll-behavior:smooth; overflow-x:clip; -webkit-text-size-adjust:100%; }
+html{ scroll-behavior:smooth; scroll-padding-top:calc(var(--head) + 16px); overflow-x:clip; -webkit-text-size-adjust:100%; scrollbar-color:var(--stone) var(--paper); }
+@media (pointer:fine){ html{ overscroll-behavior-y:none; } }
 .page{
-  margin:0; background:var(--paper); color:var(--ink); font-family:var(--grot);
-  font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:clip;
-  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  margin:0; background:var(--paper); color:var(--ink); font-family:var(--f); font-stretch:100%;
+  font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:clip; padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color:transparent;
 }
 @media (min-width:1024px){ .page{ padding-bottom:0; } }
+.page a, .page button, .page select, .page input, .page textarea{ touch-action:manipulation; }
 .wrap{ width:100%; max-width:1440px; margin-inline:auto; padding-inline:var(--g); }
 .sr-only{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-[id]{ scroll-margin-top:calc(var(--head) + 12px); }
+.page [id]{ scroll-margin-top:calc(var(--head) + 8px); }
+.page ::selection{ background:var(--rose); color:#fff; }
 
-/* focus — Ink ring on Paper, Paper ring on Ink */
-.page a:focus-visible, .page button:focus-visible, .page input:focus-visible,
-.page select:focus-visible, .page textarea:focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
-.dark a:focus-visible, .dark button:focus-visible{ outline-color:var(--paper); }
-.page .form-card a:focus-visible, .page .form-card button:focus-visible{ outline-color:var(--ink); }
+/* focus: Ink ring on Paper, Paper ring on Ink */
+.page :is(a,button,input,select,textarea,summary):focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
+.dark :is(a,button):focus-visible{ outline-color:var(--paper); }
+.page .form-card :is(a,button):focus-visible{ outline-color:var(--ink); }
 .page [tabindex="-1"]:focus{ outline:none; }
 
-.skip{ position:absolute; left:12px; top:-80px; z-index:200; background:var(--ink); color:var(--paper); padding:12px 16px; font-weight:600; text-decoration:none; }
-.skip:focus{ top:12px; }
+.skip{ position:fixed; left:12px; top:12px; z-index:200; transform:translateY(-160%); background:var(--ink); color:var(--paper); padding:12px 18px; border-radius:999px; font-weight:600; text-decoration:none; }
+.skip:focus{ transform:none; }
 
-/* sections */
+/* grounds */
 .dark{ background:var(--ink); color:var(--paper); }
 .light{ background:var(--paper); color:var(--ink); }
 
 /* type */
-.idx{ font-family:var(--mono); font-size:13px; letter-spacing:.02em; line-height:1.5; color:var(--stone-deep); }
-.dark .idx{ color:var(--stone); }
-.idx b{ font-weight:500; color:var(--ink); }
-.dark .idx b{ color:var(--paper); }
-.label{ display:flex; align-items:center; gap:14px; }
-.label::before{ content:""; width:32px; height:2px; background:var(--rose); flex:none; }
-.mega{ font-family:var(--grot); font-weight:800; font-stretch:88%; letter-spacing:-.045em; line-height:.86; margin:0; text-transform:uppercase; }
-.mega em, .h-serif{ font-family:var(--serif); font-style:italic; font-weight:400; letter-spacing:-.01em; text-transform:none; }
-.mega em.rose{ color:var(--rose); } /* large display only: passes 3:1 */
-.h2{ font-size:clamp(52px, 10.5vw, 168px); }
-.h2-md{ font-size:clamp(44px, 7.2vw, 112px); }
-.h3{ font-family:var(--grot); font-weight:700; font-size:22px; letter-spacing:-.01em; line-height:1.15; margin:0; }
-.lede{ font-size:clamp(18px, 1.6vw, 22px); line-height:1.5; max-width:40ch; margin:0; }
-.muted{ color:var(--stone-deep); }
-.dark .muted{ color:var(--stone-light); }
-.serif-lg{ font-family:var(--serif); font-size:clamp(28px, 3.2vw, 46px); line-height:1.12; letter-spacing:-.01em; margin:0; }
+.h2{
+  font-weight:800; font-stretch:72%; letter-spacing:-.03em; line-height:.92; margin:0;
+  font-size:clamp(48px, 6.6vw, 96px); text-wrap:balance;
+}
+.h2-sm{ font-size:clamp(40px, 5.2vw, 80px); }
+.h3{ font-weight:700; font-size:20px; letter-spacing:-.01em; line-height:1.2; margin:0; }
+.lede{ font-size:clamp(19px, 1.7vw, 23px); line-height:1.45; letter-spacing:-.01em; margin:0; max-width:34ch; text-wrap:pretty; }
+.body{ margin:0; max-width:56ch; text-wrap:pretty; }
+.quiet{ color:var(--stone-deep); }
+.dark .quiet{ color:var(--stone-light); }
+.num{ font-variant-numeric:tabular-nums; }
 
-/* buttons */
+/* buttons — one solid, one outline; press scales, hover only on fine pointers */
 .btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:52px; padding:0 26px;
-  font-family:var(--grot); font-weight:700; font-size:15px; letter-spacing:.01em; line-height:1.15; text-decoration:none; text-align:center;
-  border:1.5px solid currentColor; border-radius:999px; cursor:pointer; white-space:nowrap;
-  transition:background-color .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease), transform .4s var(--ease);
+  display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 26px;
+  font:inherit; font-weight:650; font-size:16px; line-height:1.15; letter-spacing:-.005em; text-decoration:none; text-align:center;
+  border:1.5px solid currentColor; border-radius:999px; cursor:pointer; white-space:nowrap; user-select:none;
+  transition:background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 160ms var(--ease-out);
 }
-.btn .arr{ display:inline-block; transition:transform .5s var(--ease); }
-.btn:hover .arr{ transform:translateX(4px); }
+.btn:active{ transform:scale(.97); }
 .btn-rose{ background:var(--rose); border-color:var(--rose); color:#fff; }
-.btn-rose:hover{ background:var(--ink); border-color:var(--ink); }
-.dark .btn-rose:hover{ background:var(--paper); border-color:var(--paper); color:var(--ink); }
 .btn-line{ background:transparent; color:var(--ink); border-color:var(--ink); }
-.btn-line:hover{ background:var(--ink); color:var(--paper); }
-.dark .btn-line{ color:var(--paper); border-color:rgba(242,239,233,.55); }
-.dark .btn-line:hover{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
-.btn-sm{ min-height:44px; padding:0 18px; font-size:14px; }
-.link{
-  display:inline-flex; align-items:center; gap:10px; min-height:44px; font-weight:600; color:inherit; text-decoration:none;
-  background:linear-gradient(var(--rose), var(--rose)) 0 calc(100% - 8px) / 100% 2px no-repeat;
-  transition:background-size .5s var(--ease);
+.dark .btn-line{ color:var(--paper); border-color:rgba(242,239,233,.6); }
+.btn-sm{ min-height:44px; padding:0 18px; font-size:15px; }
+@media (hover:hover) and (pointer:fine){
+  .btn-rose:hover{ background:var(--ink); border-color:var(--ink); }
+  .dark .btn-rose:hover{ background:var(--paper); border-color:var(--paper); color:var(--ink); }
+  .btn-line:hover{ background:var(--ink); color:var(--paper); }
+  .dark .btn-line:hover{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
 }
-.link:hover{ background-size:0 2px; background-position:100% calc(100% - 8px); }
+.ulink{
+  color:inherit; text-decoration:underline; text-decoration-color:var(--rose); text-decoration-thickness:2px; text-underline-offset:.22em;
+  transition:text-decoration-color 200ms ease;
+}
+@media (hover:hover) and (pointer:fine){ .ulink:hover{ text-decoration-color:currentColor; } }
 
-/* ---------------- top: claim bar + header ---------------- */
+/* ---------- claim bar + header ---------- */
 .top{ position:sticky; top:0; z-index:60; }
-.claim{ background:var(--ink); color:var(--paper); border-bottom:1px solid rgba(242,239,233,.12); }
+.claim{ border-bottom:1px solid var(--line-paper); }
 .claim .wrap{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; }
-.claim p{ margin:0; font-family:var(--mono); font-size:13px; white-space:nowrap; }
-.claim p span{ color:var(--stone); }
+.claim p{ margin:0; font-size:14px; font-weight:500; white-space:nowrap; }
+.claim p span{ color:var(--stone-light); }
 .claim a{
   display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:999px;
-  background:var(--paper); color:var(--ink); font-weight:700; font-size:13px; text-decoration:none; white-space:nowrap;
+  background:var(--paper); color:var(--ink); font-weight:650; font-size:14px; text-decoration:none; white-space:nowrap;
+  transition:transform 160ms var(--ease-out);
 }
-.claim a:hover{ background:#fff; }
-@media (max-width:389px){ .claim p{ font-size:12px; } .claim a{ padding:0 12px; font-size:12px; } }
+.claim a:active{ transform:scale(.97); }
+@media (hover:hover) and (pointer:fine){ .claim a:hover{ background:#fff; } .mq-toggle:hover{ background:var(--paper); color:var(--ink); } }
+@media (max-width:389px){ .claim p{ font-size:13px; } .claim a{ padding:0 12px; font-size:13px; } }
 
-.header{ background:rgba(242,239,233,.9); backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1); border-bottom:1px solid rgba(19,18,17,.12); position:relative; }
-.header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:60px; }
-.brand{ display:inline-flex; gap:10px; min-height:44px; align-items:center; color:var(--ink); text-decoration:none; }
-.brand-word{ font-weight:900; font-stretch:88%; font-size:30px; letter-spacing:-.05em; line-height:1; }
-.brand-word i{ font-style:normal; color:var(--rose); }
-.brand-sub{ font-family:var(--mono); font-size:11px; color:var(--stone-deep); line-height:1.25; }
-@media (max-width:479px){ .brand-sub{ display:none; } }
-.nav{ display:none; gap:4px; list-style:none; margin:0; padding:0; }
-.nav a{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; font-size:14px; font-weight:600; color:var(--ink); text-decoration:none; }
-.nav a span{ font-family:var(--mono); font-size:11px; font-weight:400; color:var(--stone-deep); }
-.nav a:hover{ color:var(--stone-deep); }
+.header{ background:rgba(242,239,233,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line-ink); }
+.header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; }
+.brand{ display:inline-flex; align-items:center; min-height:44px; color:var(--ink); text-decoration:none; font-weight:900; font-stretch:125%; font-size:24px; letter-spacing:-.04em; line-height:1; }
+.brand span{ color:var(--rose); }
+.nav{ display:none; list-style:none; margin:0; padding:0; gap:2px; }
+.nav a{ display:inline-flex; align-items:center; min-height:44px; padding:0 14px; font-size:15px; font-weight:550; color:var(--ink); text-decoration:none; border-radius:999px; transition:background-color 200ms ease; }
+@media (hover:hover) and (pointer:fine){ .nav a:hover{ background:rgba(19,18,17,.06); } }
 @media (min-width:1024px){ .nav{ display:flex; } }
 .head-actions{ display:flex; align-items:center; gap:10px; }
 .head-phone{ display:none; }
-@media (min-width:1180px){ .head-phone{ display:inline-flex; } }
-.progress{ position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--rose); transform-origin:0 50%; transform:scaleX(0); }
+@media (min-width:1200px){ .head-phone{ display:inline-flex; } }
 
-/* ---------------- hero ---------------- */
-.hero{ position:relative; padding-top:clamp(12px, 2vw, 28px); padding-bottom:clamp(64px, 9vw, 128px); overflow:hidden; }
-.hero-word{
-  display:block; font-weight:900; font-stretch:92%; letter-spacing:-.06em; line-height:.78; text-transform:uppercase;
-  font-size:min(39.5vw, 590px); margin:0 0 0 -.035em; color:var(--ink); white-space:nowrap; position:relative; z-index:1;
+/* ---------- hero ---------- */
+.hero{ padding-top:clamp(16px, 2.4vw, 32px); padding-bottom:clamp(72px, 9vw, 128px); overflow:hidden; }
+.word{
+  display:block; margin:0 0 0 -.02em; font-weight:900; font-stretch:125%; text-transform:uppercase;
+  letter-spacing:-.04em; line-height:.76; white-space:nowrap; color:var(--ink);
+  font-size:min(29.6vw, 440px);
 }
-.hero-word .ltr{ display:inline-block; }
-.hero-grid{ display:grid; gap:32px; position:relative; z-index:2; margin-top:20px; }
-.hero-art{ order:-1; }
+.word .l{ display:inline-block; }
+.hero-grid{ display:grid; gap:32px; margin-top:24px; }
+.hero-art{ order:-1; margin:0; }
 @media (min-width:1024px){
   .hero-grid{ grid-template-columns:repeat(12, minmax(0,1fr)); gap:24px; margin-top:0; }
-  .hero-copy{ grid-column:1 / 7; grid-row:1; align-self:start; padding-top:clamp(40px, 4vw, 64px); }
-  .hero-art{ grid-column:7 / 13; grid-row:1; order:0; justify-self:end; width:min(100%, calc((100svh - var(--head) - 110px) * .8), 600px); margin-top:calc(min(39.5vw, 590px) * -.34); }
+  .hero-copy{ grid-column:1 / 6; grid-row:1; align-self:start; padding-top:clamp(40px, 3.6vw, 56px); }
+  .hero-art{ grid-column:7 / 13; grid-row:1; order:0; justify-self:end; width:min(100%, calc((100svh - var(--head) - 96px) * .8), 600px); margin-top:calc(min(29.6vw, 440px) * -.22); }
 }
-.hero-cap{ display:flex; justify-content:space-between; gap:16px; margin-top:12px; }
-.hero-cap > span:last-child, .cap > span:last-child:not(:first-child){ white-space:nowrap; }
-.hero-line{ font-size:clamp(22px, 2.3vw, 32px); line-height:1.2; letter-spacing:-.02em; font-weight:500; margin:0; max-width:24ch; }
-.hero-line em{ font-family:var(--serif); font-weight:400; }
+.hero-line{ font-size:clamp(24px, 2.5vw, 34px); line-height:1.15; letter-spacing:-.025em; font-weight:550; margin:0; max-width:22ch; text-wrap:balance; }
 .hero-actions{ display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
 @media (max-width:479px){ .hero-actions .btn{ width:100%; } }
-.hero-meta{ display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:32px; padding-top:18px; border-top:1px solid rgba(19,18,17,.18); }
+.hero-facts{ list-style:none; margin:32px 0 0; padding:20px 0 0; border-top:1px solid var(--line-ink); display:grid; gap:4px; font-size:15px; color:var(--stone-deep); }
+.hero-facts strong{ color:var(--ink); font-weight:600; }
 
-/* hero wordmark rises in on load (pure CSS — visible without JS) */
+/* the one orchestrated load moment: the wordmark rises letter by letter, the copy follows */
 @media (prefers-reduced-motion:no-preference){
-  .hero-word .ltr{ animation:rise 1.3s var(--ease) both; }
-  .hero-word .ltr:nth-child(2){ animation-delay:.07s; }
-  .hero-word .ltr:nth-child(3){ animation-delay:.14s; }
-  .hero-word .ltr:nth-child(4){ animation-delay:.21s; }
-  @keyframes rise{ from{ transform:translateY(22%); } to{ transform:none; } }
+  .word .l{ animation:rise 1100ms var(--ease-out) both; }
+  .word .l:nth-child(2){ animation-delay:60ms; }
+  .word .l:nth-child(3){ animation-delay:110ms; }
+  .word .l:nth-child(4){ animation-delay:150ms; }
+  .hero-copy{ animation:fade 700ms var(--ease-out) 320ms both; }
+  @keyframes rise{ from{ transform:translateY(18%); } to{ transform:none; } }
+  @keyframes fade{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
 }
 
-/* ---------------- frames (photos always visible) ---------------- */
-.frame{ position:relative; overflow:hidden; background:var(--paper-2); aspect-ratio:4/5; width:100%; }
-.dark .frame{ background:var(--ink-2); }
-.frame img{ display:block; width:100%; height:100%; object-fit:cover; transform-origin:50% 50%; backface-visibility:hidden; }
+/* ---------- frames: every photograph visible on first paint ---------- */
+.frame{ position:relative; overflow:hidden; aspect-ratio:4/5; width:100%; background:var(--frame-paper); }
+.dark .frame{ background:var(--frame-ink); }
+.frame img{ display:block; width:100%; height:100%; object-fit:cover; }
 .js .frame[data-par] img{ will-change:transform; }
-figure{ margin:0; }
-.cap{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-top:14px; padding-top:12px; border-top:1px solid rgba(19,18,17,.18); }
-.dark .cap{ border-top-color:rgba(242,239,233,.16); }
-.cap .no{ color:var(--ink); font-weight:500; }
-.dark .cap .no{ color:var(--paper); }
+.cap{ margin:12px 0 0; padding-top:8px; border-top:1px solid var(--line-ink); font-size:14px; line-height:1.4; color:var(--stone-deep); font-variant-numeric:tabular-nums; }
+.dark .cap{ border-top-color:var(--line-paper); color:var(--stone); }
+.cap b{ font-weight:600; color:var(--ink); }
+.dark .cap b{ color:var(--paper); }
 
-/* ---------------- marquee ---------------- */
-.marquee{ overflow:hidden; border-block:1px solid rgba(242,239,233,.12); }
-.marquee-track{ display:flex; width:max-content; }
-.marquee-track ul{ display:flex; list-style:none; margin:0; padding:0; }
-.marquee-track li{
-  display:flex; align-items:center; gap:clamp(20px, 3vw, 44px); padding:clamp(18px, 2.4vw, 30px) 0 clamp(18px, 2.4vw, 30px) clamp(20px, 3vw, 44px);
-  font-weight:800; font-stretch:90%; font-size:clamp(30px, 4.8vw, 72px); letter-spacing:-.035em; line-height:1; text-transform:uppercase; white-space:nowrap;
+/* ---------- marquee (pausable) ---------- */
+.marquee{ position:relative; overflow:hidden; border-block:1px solid var(--line-paper); }
+.mq-track{ display:flex; width:max-content; }
+.mq-track ul{ display:flex; list-style:none; margin:0; padding:0; }
+.mq-track li{
+  display:flex; align-items:center; gap:clamp(22px, 3vw, 44px); padding:clamp(20px, 2.6vw, 32px) 0 clamp(20px, 2.6vw, 32px) clamp(22px, 3vw, 44px);
+  font-weight:800; font-stretch:72%; font-size:clamp(34px, 5.2vw, 80px); letter-spacing:-.03em; line-height:1; white-space:nowrap;
 }
-.marquee-track li em{ font-family:var(--serif); font-weight:400; text-transform:none; letter-spacing:-.01em; }
-.marquee-track li::after{ content:""; width:.28em; height:.28em; border-radius:50%; background:var(--rose); flex:none; }
+.mq-track li::after{ content:""; width:.22em; height:.22em; border-radius:50%; background:var(--rose); flex:none; }
+.mq-toggle{
+  position:absolute; right:var(--g); top:50%; transform:translateY(-50%); z-index:2;
+  width:44px; height:44px; border-radius:50%; border:1.5px solid rgba(242,239,233,.6); background:var(--ink); color:var(--paper);
+  display:grid; place-items:center; cursor:pointer; transition:transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+}
+.mq-toggle:active{ transform:translateY(-50%) scale(.95); }
+.mq-toggle svg{ width:14px; height:14px; }
 @media (prefers-reduced-motion:no-preference){
-  .marquee-track{ animation:marquee 46s linear infinite; }
-  .marquee:hover .marquee-track{ animation-play-state:paused; }
+  .mq-track{ animation:marquee 48s linear infinite; }
+  .marquee.is-paused .mq-track{ animation-play-state:paused; }
   @keyframes marquee{ to{ transform:translateX(-50%); } }
 }
+@media (prefers-reduced-motion:reduce){ .mq-toggle{ display:none; } }
 
-/* ---------------- portfolio ---------------- */
-.work-head{ padding-top:clamp(80px, 12vw, 176px); }
-.work-head-grid{ display:grid; gap:28px; margin-top:28px; }
-@media (min-width:1024px){ .work-head-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; align-items:end; } .work-head-grid .mega{ grid-column:1 / 10; } .work-head-grid .work-intro{ grid-column:10 / 13; } }
-.hang{ display:grid; gap:28px; margin-top:clamp(72px, 11vw, 180px); }
-.piece .frame{ width:100%; }
-.bleed{ margin-inline:calc(var(--g) * -1); }
-.bleed .cap{ margin-inline:var(--g); }
-@media (min-width:768px){ .bleed{ margin-inline:0; } .bleed .cap{ margin-inline:0; } }
-.ghost-no{
-  font-weight:900; font-stretch:88%; letter-spacing:-.06em; line-height:.8; color:transparent;
-  -webkit-text-stroke:1.5px var(--stone); font-size:clamp(110px, 16vw, 260px); margin:0; user-select:none;
+/* ---------- portfolio ---------- */
+.work-top{ padding-top:var(--sec); display:grid; gap:24px; }
+@media (min-width:1024px){ .work-top{ grid-template-columns:repeat(12,minmax(0,1fr)); align-items:end; } .work-top .h2{ grid-column:1 / 9; } .work-top .body{ grid-column:9 / 13; } }
+.hang{ display:grid; gap:40px; margin-top:clamp(64px, 10vw, 160px); }
+.work-ink .hang:last-child{ padding-bottom:var(--sec); }
+.piece{ margin:0; }
+/* phone rhythm: bleed, inset, bleed, a pair, inset … */
+@media (max-width:767px){
+  .p-bleed{ margin-inline:calc(var(--g) * -1); }
+  .p-bleed .cap{ margin-inline:var(--g); }
+  .p-in-r{ margin-right:18%; }
+  .p-in-l{ margin-left:18%; }
+  .hang--pair2{ grid-template-columns:1fr 1fr; gap:16px; }
+  .hang--pair2 .piece:last-child{ margin-top:22%; }
+  .hang--pair2 .cap{ font-size:13px; }
 }
-@supports not (-webkit-text-stroke:1px #000){ .ghost-no{ color:var(--stone); } }
-.side-note{ display:flex; flex-direction:column; gap:20px; }
-.pair-b{ margin-left:16%; }
-.pair-a{ margin-right:16%; }
-
 @media (min-width:768px){
   .hang{ grid-template-columns:repeat(12, minmax(0,1fr)); gap:24px; }
-  .hang--solo-left .piece{ grid-column:1 / 9; }
-  .hang--solo-left .side-note{ grid-column:9 / 13; align-self:end; padding-left:16px; }
-  .hang--pair .pair-a{ grid-column:2 / 7; margin:0; }
-  .hang--pair .pair-b{ grid-column:8 / 12; margin:34% 0 0; }
-  .hang--solo-right .side-note{ grid-column:1 / 5; align-self:center; grid-row:1; }
-  .hang--solo-right .piece{ grid-column:5 / 13; grid-row:1; }
-  .hang--pair-rev .pair-a{ grid-column:1 / 8; margin:0; }
-  .hang--pair-rev .pair-b{ grid-column:9 / 13; margin:52% 0 0; }
-  .hang--close .piece{ grid-column:1 / 7; }
-  .hang--close .side-note{ grid-column:8 / 13; align-self:end; }
+  .a-big-l{ grid-column:1 / 8; }
+  .a-sm-r{ grid-column:9 / 13; margin-top:36%; }
+  .a-center{ grid-column:3 / 11; }
+  .a-sm-l{ grid-column:1 / 6; margin-top:28%; }
+  .a-big-r{ grid-column:6 / 13; }
+  .a-mid-l{ grid-column:2 / 7; }
+  .a-mid-r{ grid-column:8 / 12; margin-top:44%; }
+  .a-close{ grid-column:4 / 10; }
 }
 @media (min-width:1280px){
-  .hang--solo-left .piece{ grid-column:1 / 8; }
-  .hang--solo-left .side-note{ grid-column:9 / 12; }
-  .hang--solo-right .piece{ grid-column:6 / 12; }
-  .hang--close .piece{ grid-column:2 / 7; }
+  .a-big-l{ grid-column:1 / 7; }
+  .a-sm-r{ grid-column:8 / 12; }
+  .a-center{ grid-column:4 / 10; }
+  .a-big-r{ grid-column:6 / 12; }
+  .a-close{ grid-column:5 / 9; }
 }
-/* 07 — centered hang with a giant numeral behind the work */
-.hang--center{ position:relative; display:block; }
-.hang--center .bg-no{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:0; }
-.hang--center .bg-no .ghost-no{ font-size:clamp(220px, 46vw, 720px); }
-.hang--center .piece{ position:relative; z-index:1; max-width:640px; margin-inline:auto; }
-@media (max-width:767px){ .hang--center .bg-no{ display:none; } .hang--center .piece{ max-width:none; } }
+.interlude{ padding-top:var(--sec); }
+.interlude p{ margin:0; font-weight:700; font-stretch:72%; font-size:clamp(36px, 4.6vw, 68px); line-height:1; letter-spacing:-.025em; max-width:18ch; text-wrap:balance; }
+.interlude a{ color:var(--rose); text-decoration:underline; text-decoration-thickness:.06em; text-underline-offset:.12em; transition:color 200ms ease; }
+@media (hover:hover) and (pointer:fine){ .interlude a:hover{ color:var(--ink); } }
+.work-end{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 32px; padding-block:clamp(48px, 6vw, 80px) var(--sec); }
 
-.interlude{ padding-block:clamp(88px, 12vw, 168px) 0; text-align:center; }
-.interlude .serif-lg{ max-width:22ch; margin-inline:auto; }
-.interlude a.serif-link{ color:inherit; text-decoration:none; background:linear-gradient(var(--rose),var(--rose)) 0 92% / 100% 3px no-repeat; transition:background-size .6s var(--ease); padding-bottom:2px; }
-.interlude a.serif-link:hover{ background-size:0 3px; background-position:100% 92%; }
-.ig-card{ border-top:1px solid rgba(19,18,17,.18); padding-top:20px; }
+/* motion inside the portfolio only (the brief's showpiece):
+   photos rise by transform — never hidden, never faded — and drift gently inside their frames */
+@media (prefers-reduced-motion:no-preference){
+  .js .piece[data-rise]{ transform:translateY(48px); transition:transform 1000ms var(--ease-out); }
+  .js .piece[data-rise] .cap{ opacity:0; transition:opacity 700ms ease 250ms; }
+  .js .piece[data-rise].in{ transform:none; }
+  .js .piece[data-rise].in .cap{ opacity:1; }
+}
 
-/* ---------------- gallery side ---------------- */
-.gallery-grid{ display:grid; gap:40px; }
-@media (min-width:1024px){ .gallery-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; } .gallery-grid .g-head{ grid-column:1 / 8; } .gallery-grid .g-body{ grid-column:8 / 13; align-self:end; } }
-.facets{ list-style:none; margin:0; padding:0; display:grid; border-top:1px solid rgba(242,239,233,.16); }
-@media (min-width:768px){ .facets{ grid-template-columns:repeat(3, 1fr); } }
-.facets li{ padding:26px 0; border-bottom:1px solid rgba(242,239,233,.16); display:grid; gap:10px; align-content:start; }
-@media (min-width:768px){ .facets li{ padding:32px 28px 36px 0; } .facets li + li{ padding-left:28px; border-left:1px solid rgba(242,239,233,.16); } }
-.facets .big{ font-weight:800; font-stretch:88%; font-size:clamp(34px, 3.6vw, 52px); letter-spacing:-.04em; line-height:.95; text-transform:uppercase; }
+/* ---------- gallery side ---------- */
+.split{ display:grid; gap:32px; }
+@media (min-width:1024px){ .split{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; align-items:end; } .split > :first-child{ grid-column:1 / 7; } .split > :last-child{ grid-column:8 / 13; } }
+.facts{ list-style:none; margin:clamp(48px, 7vw, 96px) 0 0; padding:0; display:grid; border-top:1px solid var(--line-paper); }
+@media (min-width:768px){ .facts{ grid-template-columns:repeat(3,1fr); } }
+.facts li{ padding:24px 0; border-bottom:1px solid var(--line-paper); }
+@media (min-width:768px){ .facts li{ padding:28px 24px 32px 0; border-bottom:0; } .facts li + li{ padding-left:24px; border-left:1px solid var(--line-paper); } }
+.facts h3{ font-weight:800; font-stretch:72%; font-size:clamp(28px, 2.6vw, 38px); letter-spacing:-.02em; line-height:1; margin:0 0 10px; }
 
-/* ---------------- about ---------------- */
-.about-grid{ display:grid; gap:48px; }
-@media (min-width:1024px){ .about-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; } .about-stat{ grid-column:1 / 6; } .about-body{ grid-column:7 / 13; } }
-.stat-num{ font-weight:900; font-stretch:88%; font-size:clamp(150px, 26vw, 360px); letter-spacing:-.07em; line-height:.78; margin:0; }
-.stat-num sup{ font-size:.42em; vertical-align:.95em; color:var(--rose); letter-spacing:0; }
-.steps{ list-style:none; margin:0; padding:0; border-top:1px solid rgba(19,18,17,.18); }
-.steps li{ display:grid; grid-template-columns:56px 1fr; gap:4px 12px; padding:22px 0; border-bottom:1px solid rgba(19,18,17,.18); }
-.steps .n{ font-family:var(--mono); font-size:13px; color:var(--stone-deep); padding-top:4px; grid-row:span 2; }
+/* ---------- about ---------- */
+.about-grid{ display:grid; gap:40px; }
+@media (min-width:1024px){ .about-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; } .about-grid .h2{ grid-column:1 / 8; } .about-body{ grid-column:8 / 13; padding-top:12px; } }
+.steps{ list-style:none; margin:32px 0 0; padding:0; border-top:1px solid var(--line-ink); counter-reset:s; }
+.steps li{ display:grid; grid-template-columns:40px 1fr; gap:2px 8px; padding:20px 0; border-bottom:1px solid var(--line-ink); counter-increment:s; }
+.steps li::before{ content:counter(s); grid-row:span 2; font-weight:800; font-stretch:72%; font-size:28px; line-height:1; color:var(--rose); }
 .steps p{ margin:0; }
 
-/* ---------------- consultation ---------------- */
+/* ---------- consultation ---------- */
 .consult-grid{ display:grid; gap:48px; }
-@media (min-width:1100px){ .consult-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; align-items:start; } .consult-aside{ grid-column:1 / 5; position:sticky; top:calc(var(--head) + 36px); } .form-card{ grid-column:6 / 13; } }
-.form-card{ background:var(--paper); color:var(--ink); padding:clamp(22px, 3.6vw, 52px); border-radius:4px; position:relative; }
-.form-card::before{ content:""; position:absolute; left:clamp(22px, 3.6vw, 52px); top:0; width:64px; height:4px; background:var(--rose); }
-.stamp{ display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:var(--rose); color:#fff; font-family:var(--mono); font-size:12px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; }
-.form-head{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:22px; margin-bottom:26px; border-bottom:1px solid rgba(19,18,17,.18); }
-.form-head h3{ font-weight:800; font-stretch:88%; font-size:clamp(30px, 3.4vw, 42px); letter-spacing:-.035em; line-height:1; text-transform:uppercase; margin:0; }
-.fgrid{ display:grid; gap:22px; }
-@media (min-width:700px){ .fgrid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; } .span2{ grid-column:1 / -1; } }
+@media (min-width:1100px){ .consult-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; align-items:start; } .consult-aside{ grid-column:1 / 5; position:sticky; top:calc(var(--head) + 40px); } .form-card{ grid-column:6 / 13; } }
+.form-card{ background:var(--paper); color:var(--ink); padding:clamp(24px, 3.6vw, 52px); border-radius:20px; }
+@media (max-width:767px){ .form-card{ margin-inline:calc(var(--g) * -.5); border-radius:16px; } }
+.form-card h3{ font-weight:800; font-stretch:72%; font-size:clamp(32px, 3.4vw, 44px); letter-spacing:-.025em; line-height:1; margin:0; }
+.form-note{ margin:10px 0 28px; font-size:15px; color:var(--stone-deep); }
+.fgrid{ display:grid; gap:24px; }
+@media (min-width:700px){ .fgrid{ grid-template-columns:repeat(2,minmax(0,1fr)); } .span2{ grid-column:1 / -1; } }
 .field{ display:flex; flex-direction:column; gap:8px; min-width:0; }
-.flabel{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; font-weight:700; font-size:15px; }
-.flabel .tag{ font-family:var(--mono); font-size:11px; font-weight:400; letter-spacing:.04em; text-transform:uppercase; color:var(--stone-deep); }
-.hint{ margin:-2px 0 0; font-size:13px; line-height:1.4; color:var(--stone-deep); }
+.field label{ font-weight:600; font-size:16px; }
+.field label span{ font-weight:400; color:var(--stone-deep); }
+.hint{ margin:-4px 0 0; font-size:14px; line-height:1.4; color:var(--stone-deep); }
 .inp{
-  width:100%; min-height:52px; padding:12px 0 10px; font:inherit; font-size:17px; color:var(--ink);
-  background:transparent; border:0; border-bottom:1.5px solid var(--stone-deep); border-radius:0;
-  -webkit-appearance:none; appearance:none; transition:border-color .3s var(--ease), box-shadow .3s var(--ease);
+  width:100%; min-height:52px; padding:12px 14px; font:inherit; font-size:17px; color:var(--ink);
+  background:#fff; border:1.5px solid #8F897D; border-radius:12px; -webkit-appearance:none; appearance:none;
+  caret-color:var(--rose); transition:border-color 160ms ease, box-shadow 160ms ease;
 }
-.inp:hover{ border-bottom-color:var(--ink); }
-.inp:focus{ border-bottom-color:var(--ink); box-shadow:0 2px 0 0 var(--ink); outline:none; }
-.page .inp:focus-visible{ outline:3px solid var(--ink); outline-offset:4px; }
-textarea.inp{ min-height:120px; resize:vertical; line-height:1.5; border:1.5px solid var(--stone-deep); padding:12px 14px; }
-textarea.inp:focus{ box-shadow:none; border-color:var(--ink); }
+@media (hover:hover) and (pointer:fine){ .inp:hover{ border-color:var(--ink); } }
+.inp:focus{ border-color:var(--ink); box-shadow:0 0 0 3px rgba(200,64,42,.28); outline:none; }
+.page .inp:focus-visible{ outline:none; }
+textarea.inp{ min-height:128px; resize:vertical; line-height:1.5; }
 select.inp{
-  cursor:pointer; padding-right:36px;
+  cursor:pointer; padding-right:42px;
   background-image:linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-  background-position:calc(100% - 14px) 24px, calc(100% - 8px) 24px; background-size:6px 6px; background-repeat:no-repeat;
+  background-position:calc(100% - 22px) 23px, calc(100% - 16px) 23px; background-size:6px 6px; background-repeat:no-repeat;
 }
-.inp[aria-invalid="true"]{ border-color:var(--rose); }
-.err{ margin:0; font-size:14px; font-weight:600; color:#A3301C; } /* deeper Rose for small text: 6.3:1 on Paper */
+.inp[aria-invalid="true"]{ border-color:var(--rose-deep); }
+.err{ margin:0; font-size:14px; font-weight:600; color:var(--rose-deep); }
 .err[hidden]{ display:none; }
 .form-foot{ display:flex; flex-direction:column; gap:16px; margin-top:32px; }
 @media (min-width:700px){ .form-foot{ flex-direction:row; align-items:center; justify-content:space-between; } }
-.form-foot p{ margin:0; font-size:14px; color:var(--stone-deep); max-width:40ch; }
-.form-foot .btn{ min-height:58px; padding:0 32px; font-size:16px; }
+.form-foot p{ margin:0; font-size:14px; color:var(--stone-deep); max-width:38ch; }
+.form-foot .btn{ min-height:56px; padding:0 30px; }
 @media (max-width:699px){ .form-foot .btn{ width:100%; } }
-.confirm{ margin-top:26px; padding:24px; border:1.5px solid var(--ink); display:grid; gap:10px; }
+.confirm{ margin-top:24px; padding:24px; border-radius:14px; background:#fff; border:1.5px solid var(--ink); display:grid; gap:10px; }
 .confirm[hidden]{ display:none; }
-.confirm h4{ margin:0; font-weight:800; font-stretch:88%; font-size:28px; letter-spacing:-.03em; text-transform:uppercase; line-height:1; }
+.confirm h4{ margin:0; font-weight:800; font-stretch:72%; font-size:28px; letter-spacing:-.02em; line-height:1; }
 .confirm p{ margin:0; font-size:15px; color:var(--stone-deep); }
-.confirm p a{ color:var(--ink); font-weight:700; text-underline-offset:4px; text-decoration-color:var(--rose); text-decoration-thickness:2px; }
+.confirm p a{ color:var(--ink); font-weight:600; }
 .confirm-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
-.aside-list{ list-style:none; margin:0; padding:0; border-top:1px solid rgba(242,239,233,.16); }
-.aside-list li{ display:grid; grid-template-columns:44px 1fr; padding:16px 0; border-bottom:1px solid rgba(242,239,233,.16); color:var(--stone-light); }
-.aside-list li span:first-child{ font-family:var(--mono); font-size:13px; color:var(--stone); padding-top:3px; }
-.aside-alt a{ color:var(--paper); font-weight:600; display:inline-flex; align-items:center; min-height:44px; text-underline-offset:5px; text-decoration-color:var(--rose); text-decoration-thickness:2px; }
+@media (prefers-reduced-motion:no-preference){
+  .confirm:not([hidden]){ animation:fade 300ms var(--ease-out) both; }
+}
+.aside-steps{ list-style:none; margin:32px 0 0; padding:0; border-top:1px solid var(--line-paper); counter-reset:a; }
+.aside-steps li{ display:grid; grid-template-columns:36px 1fr; padding:16px 0; border-bottom:1px solid var(--line-paper); color:var(--stone-light); counter-increment:a; }
+.aside-steps li::before{ content:counter(a); font-weight:800; font-stretch:72%; font-size:22px; line-height:1.2; color:var(--paper); }
 
-/* ---------------- visit ---------------- */
-.visit-grid{ display:grid; gap:48px; }
-@media (min-width:1024px){ .visit-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; } .v-addr{ grid-column:1 / 7; } .v-info{ grid-column:8 / 13; } }
-.addr{ font-style:normal; font-weight:800; font-stretch:88%; font-size:clamp(44px, 6.4vw, 96px); letter-spacing:-.045em; line-height:.9; text-transform:uppercase; margin:0; }
-.hours{ width:100%; border-collapse:collapse; }
-.hours th, .hours td{ padding:14px 0; border-bottom:1px solid rgba(19,18,17,.18); text-align:left; font-weight:500; font-size:16px; }
+/* ---------- visit ---------- */
+.visit-grid{ display:grid; gap:56px; }
+@media (min-width:1024px){ .visit-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px; } .v-main{ grid-column:1 / 7; } .v-side{ grid-column:8 / 13; padding-top:8px; } }
+.addr{ font-style:normal; margin:clamp(32px, 4vw, 56px) 0 0; font-weight:900; font-stretch:125%; text-transform:uppercase; font-size:clamp(32px, 4.4vw, 68px); letter-spacing:-.04em; line-height:.92; }
+.addr-sub{ margin:14px 0 0; color:var(--stone-deep); }
+.hours{ width:100%; border-collapse:collapse; margin-top:10px; }
+.hours th, .hours td{ padding:14px 0; border-bottom:1px solid var(--line-ink); text-align:left; font-weight:500; font-size:16px; }
 .hours td{ text-align:right; font-variant-numeric:tabular-nums; color:var(--stone-deep); }
 .hours tr.today th, .hours tr.today td{ color:var(--ink); font-weight:700; }
-.hours tr.today th::after{ content:"Today"; margin-left:10px; padding:3px 8px; border-radius:999px; background:var(--rose); color:#fff; font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:.06em; text-transform:uppercase; vertical-align:2px; }
-.rows{ list-style:none; margin:0; padding:0; border-top:1px solid rgba(19,18,17,.18); }
-.rows a{ display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; padding:10px 0; border-bottom:1px solid rgba(19,18,17,.18); color:var(--ink); text-decoration:none; word-break:break-word; }
-.rows a .k{ font-family:var(--mono); font-size:12px; color:var(--stone-deep); display:block; }
-.rows a strong{ font-size:clamp(18px, 1.8vw, 22px); font-weight:600; letter-spacing:-.01em; }
-.rows a .go{ flex:none; transition:transform .5s var(--ease); }
-.rows a:hover .go{ transform:translate(3px,-3px); }
-.dot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--stone-deep); margin-right:8px; vertical-align:1px; }
-.dot.open{ background:var(--rose); box-shadow:0 0 0 4px rgba(200,64,42,.18); }
+.hours tr.today th::after{ content:"Today"; margin-left:10px; padding:2px 9px; border-radius:999px; background:var(--rose); color:#fff; font-size:12px; font-weight:600; vertical-align:1px; }
+.status{ margin:0; font-size:15px; color:var(--stone-deep); display:flex; align-items:center; gap:8px; }
+.dot{ width:8px; height:8px; border-radius:50%; background:var(--stone-deep); flex:none; }
+.dot.open{ background:var(--rose); box-shadow:0 0 0 4px rgba(200,64,42,.16); }
+.rows{ list-style:none; margin:10px 0 0; padding:0; border-top:1px solid var(--line-ink); }
+.rows a{ display:flex; flex-direction:column; justify-content:center; min-height:64px; padding:10px 0; border-bottom:1px solid var(--line-ink); color:var(--ink); text-decoration:none; overflow-wrap:anywhere; }
+.rows a span{ font-size:14px; color:var(--stone-deep); }
+.rows a strong{ font-size:clamp(18px, 1.7vw, 21px); font-weight:600; letter-spacing:-.01em; text-decoration:underline; text-decoration-color:transparent; text-decoration-thickness:2px; text-underline-offset:.2em; transition:text-decoration-color 200ms ease; }
+@media (hover:hover) and (pointer:fine){ .rows a:hover strong{ text-decoration-color:var(--rose); } }
 
-/* ---------------- footer ---------------- */
-.foot-word{ font-weight:900; font-stretch:92%; letter-spacing:-.06em; line-height:.76; text-transform:uppercase; font-size:min(36vw, 530px); margin:0 0 0 -.035em; white-space:nowrap; }
-.foot-grid{ display:grid; gap:32px; padding-block:48px; border-top:1px solid rgba(242,239,233,.16); }
+/* ---------- footer ---------- */
+.foot-word{ margin:0 0 0 -.02em; font-weight:900; font-stretch:125%; text-transform:uppercase; letter-spacing:-.04em; line-height:.76; white-space:nowrap; font-size:min(29.6vw, 440px); }
+.foot-word span{ color:var(--rose); }
+.foot-grid{ display:grid; gap:32px; padding-block:48px; margin-top:clamp(32px, 4vw, 56px); border-top:1px solid var(--line-paper); }
 @media (min-width:768px){ .foot-grid{ grid-template-columns:1.3fr 1fr 1fr; } }
-.foot-grid h2{ font-family:var(--mono); font-size:12px; font-weight:400; color:var(--stone); margin:0 0 12px; letter-spacing:.02em; }
-.foot-grid address{ font-style:normal; color:var(--paper); }
+.foot-grid h2{ font-size:14px; font-weight:500; color:var(--stone); margin:0 0 12px; }
+.foot-grid address{ font-style:normal; }
 .foot-grid ul{ list-style:none; margin:0; padding:0; }
-.foot-grid a{ color:var(--paper); text-decoration:none; display:inline-flex; align-items:center; min-height:44px; }
-.foot-grid a:hover{ text-decoration:underline; text-decoration-color:var(--rose); text-underline-offset:5px; text-decoration-thickness:2px; }
-.foot-small{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; padding-block:20px 32px; border-top:1px solid rgba(242,239,233,.16); }
+.foot-grid a{ color:var(--paper); text-decoration:none; display:inline-flex; align-items:center; min-height:44px; overflow-wrap:anywhere; }
+@media (hover:hover) and (pointer:fine){ .foot-grid a:hover{ text-decoration:underline; text-decoration-color:var(--rose); text-underline-offset:.22em; text-decoration-thickness:2px; } }
+.foot-small{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; padding-block:20px 32px; border-top:1px solid var(--line-paper); font-size:14px; color:var(--stone); }
+.foot-small p{ margin:0; }
 
-/* ---------------- mobile action bar ---------------- */
+/* ---------- phone action bar ---------- */
 .actionbar{
-  position:fixed; z-index:55; left:0; right:0; bottom:0; display:grid; grid-template-columns:1fr 1.6fr; gap:10px;
+  position:fixed; z-index:55; left:0; right:0; bottom:0; display:grid; grid-template-columns:1fr 1.7fr; gap:10px;
   padding:12px var(--g) calc(12px + env(safe-area-inset-bottom));
-  background:rgba(19,18,17,.94); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-top:1px solid rgba(242,239,233,.14);
+  background:rgba(19,18,17,.95); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-top:1px solid var(--line-paper);
 }
-.actionbar .btn{ min-height:52px; padding:0 14px; width:100%; }
+.actionbar .btn{ width:100%; padding:0 12px; }
 @media (min-width:1024px){ .actionbar{ display:none; } }
 
-/* ---------------- motion (JS-enhanced; text fades, photos only move) ---------------- */
-@media (prefers-reduced-motion:no-preference){
-  .js [data-reveal]{ opacity:0; transform:translateY(32px); transition:opacity 1.1s var(--ease), transform 1.1s var(--ease); transition-delay:var(--d, 0s); }
-  .js [data-reveal].in{ opacity:1; transform:none; }
-  .js .mask{ display:block; overflow:hidden; padding-bottom:.06em; margin-bottom:-.06em; }
-  .js .mask > span{ display:block; transform:translateY(105%); transition:transform 1.25s var(--ease); }
-  .js .mask + .mask > span{ transition-delay:.08s; }
-  .js .mask + .mask + .mask > span{ transition-delay:.16s; }
-  .js .in .mask > span{ transform:none; }
-  /* photos: transform-only rise — never hidden, never faded */
-  .js [data-rise]{ transform:translateY(56px); transition:transform 1.4s var(--ease); }
-  .js [data-rise].in{ transform:none; }
-}
 @media (prefers-reduced-motion:reduce){
   html{ scroll-behavior:auto; }
   *, *::before, *::after{ animation:none !important; transition:none !important; }
@@ -378,120 +386,87 @@ select.inp{
   </div>
   <header class="header">
     <div class="wrap">
-      <a class="brand" href="#top" aria-label="RIVA Wynwood — back to top">
-        <span class="brand-word" aria-hidden="true">RIVA<i>.</i></span>
-        <span class="brand-sub" aria-hidden="true">Tattoo &amp; Art Gallery<br>Wynwood, Miami</span>
-      </a>
-      <nav aria-label="Primary">
+      <a class="brand" href="#top" aria-label="RIVA Wynwood, back to top" translate="no">RIVA<span aria-hidden="true">.</span></a>
+      <nav aria-label="Main">
         <ul class="nav">
-          <li><a href="#work"><span>01</span>Work</a></li>
-          <li><a href="#gallery"><span>02</span>Gallery</a></li>
-          <li><a href="#about"><span>03</span>Tee</a></li>
-          <li><a href="#visit"><span>04</span>Visit</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#about">Tee Rivera</a></li>
+          <li><a href="#visit">Visit</a></li>
         </ul>
       </nav>
       <div class="head-actions">
-        <a class="btn btn-line btn-sm head-phone" href="tel:+17863094347">(786) 309-4347</a>
+        <a class="btn btn-line btn-sm head-phone num" href="tel:+17863094347">(786) 309-4347</a>
         <a class="btn btn-rose btn-sm" href="#consult" data-book>Book a consultation</a>
       </div>
     </div>
-    <div class="progress" id="progress" aria-hidden="true"></div>
   </header>
 </div>
 
 <main>
-  <!-- ============================== 1. HERO ============================== -->
+  <!-- 1. Hero -->
   <section class="hero light" id="top" aria-labelledby="h1">
     <div class="wrap">
       <h1 id="h1" class="m-0">
-        <span class="hero-word" aria-hidden="true"><span class="ltr">R</span><span class="ltr">I</span><span class="ltr">V</span><span class="ltr">A</span></span>
+        <span class="word" aria-hidden="true" translate="no"><span class="l">R</span><span class="l">I</span><span class="l">V</span><span class="l">A</span></span>
         <span class="sr-only">RIVA Wynwood Tattoo &amp; Art Gallery</span>
       </h1>
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="idx label m-0" style="margin-bottom:22px"><span><b>Tattoo studio</b> / art gallery — Miami, FL</span></p>
-          <p class="hero-line">Custom tattoos and a working art gallery in Wynwood, Miami — <em>founded by Tee Rivera.</em></p>
+          <p class="hero-line">Custom tattoos and a working art gallery in Wynwood, Miami. Founded by Tee Rivera.</p>
           <div class="hero-actions">
-            <a class="btn btn-rose" href="#consult" data-book>Book a free virtual consultation <span class="arr" aria-hidden="true">→</span></a>
-            <a class="btn btn-line" href="#work">See the work <span class="arr" aria-hidden="true">↓</span></a>
+            <a class="btn btn-rose" href="#consult" data-book>Book a free virtual consultation</a>
+            <a class="btn btn-line" href="#work">See the work</a>
           </div>
-          <div class="hero-meta idx">
-            <span><b>20+ yrs</b> tattooing</span>
-            <span><span class="dot" data-dot aria-hidden="true"></span><span data-status>2041 NW 1st Pl</span></span>
-          </div>
+          <ul class="hero-facts">
+            <li><strong>2041 NW 1st Pl</strong>, Miami</li>
+            <li class="status"><span class="dot" data-dot aria-hidden="true"></span><span data-status>Open seven days a week</span></li>
+          </ul>
         </div>
         <figure class="hero-art">
-          <div class="frame" data-par>
-            <img src="images/hero.jpg" width="1200" height="1500" alt="Finished custom tattoo by RIVA Wynwood — the studio's featured piece" fetchpriority="high" decoding="async">
+          <div class="frame">
+            <img src="images/hero.jpg" width="1200" height="1500" alt="Finished custom tattoo by RIVA Wynwood, the studio’s featured piece" fetchpriority="high" decoding="async">
           </div>
-          <figcaption class="hero-cap idx"><span><b>00</b> — Featured piece, RIVA Wynwood</span><span>Ink on skin</span></figcaption>
         </figure>
       </div>
     </div>
   </section>
 
   <!-- marquee -->
-  <div class="marquee dark" aria-hidden="true">
-    <div class="marquee-track">
-      <ul><li>Custom tattoos</li><li><em>Art gallery</em></li><li>Wynwood, Miami</li><li><em>Free virtual consultations</em></li><li>Founded by Tee Rivera</li></ul>
-      <ul><li>Custom tattoos</li><li><em>Art gallery</em></li><li>Wynwood, Miami</li><li><em>Free virtual consultations</em></li><li>Founded by Tee Rivera</li></ul>
+  <div class="marquee dark" id="marquee">
+    <div class="mq-track" aria-hidden="true">
+      <ul><li>Custom tattoos</li><li>Art gallery</li><li>Wynwood, Miami</li><li>Free virtual consultations</li><li>Founded by Tee Rivera</li></ul>
+      <ul><li>Custom tattoos</li><li>Art gallery</li><li>Wynwood, Miami</li><li>Free virtual consultations</li><li>Founded by Tee Rivera</li></ul>
     </div>
+    <button class="mq-toggle" type="button" id="mq-toggle" aria-pressed="false" aria-label="Pause the moving text">
+      <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>
+      <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true" style="display:none"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>
+    </button>
   </div>
 
-  <!-- ============================== 2. PORTFOLIO ============================== -->
-  <section id="work" class="dark" aria-labelledby="work-title" tabindex="-1">
-    <div class="wrap work-head">
-      <p class="idx label m-0" data-reveal><span><b>(01)</b> Selected work — 08 pieces</span></p>
-      <div class="work-head-grid">
-        <h2 class="mega h2" id="work-title" data-reveal>
-          <span class="mask"><span>The</span></span>
-          <span class="mask"><span>permanent</span></span>
-          <span class="mask"><span><em>collection</em></span></span>
-        </h2>
-        <p class="work-intro muted m-0" data-reveal style="--d:.15s">Finished custom pieces from the studio, hung the way a gallery hangs its walls — given room, given a number, given a second look.</p>
+  <!-- 2. Portfolio -->
+  <section id="work" class="dark work-ink" aria-labelledby="work-title" tabindex="-1">
+    <div class="wrap">
+      <div class="work-top">
+        <h2 class="h2" id="work-title">The permanent collection</h2>
+        <p class="body quiet">Eight finished custom pieces from the studio, hung with room around each one.</p>
       </div>
 
-      <!-- 01 — large, left -->
-      <div class="hang hang--solo-left">
-        <figure class="piece bleed" data-rise>
-          <div class="frame" data-par>
-            <img src="images/work-1.jpg" width="1200" height="1500" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood — portfolio piece 01">
-          </div>
-          <figcaption class="cap idx"><span><span class="no">01</span> — Custom tattoo, RIVA Wynwood</span><span>Ink on skin</span></figcaption>
+      <div class="hang">
+        <figure class="piece p-bleed a-big-l" data-rise>
+          <div class="frame" data-par><img src="images/work-1.jpg" width="1200" height="1500" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood, portfolio piece 01"></div>
+          <figcaption class="cap"><b>01</b> — Custom tattoo, RIVA Wynwood</figcaption>
         </figure>
-        <div class="side-note" data-reveal>
-          <p class="ghost-no" aria-hidden="true">01</p>
-          <p class="muted m-0" style="max-width:30ch">Every piece on this wall started the same way — as an idea, talked through before the needle ever touched skin.</p>
-        </div>
-      </div>
-
-      <!-- 02 + 03 — paired, staggered -->
-      <div class="hang hang--pair">
-        <figure class="piece pair-a" data-rise>
-          <div class="frame" data-par>
-            <img src="images/work-2.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood — portfolio piece 02">
-          </div>
-          <figcaption class="cap idx"><span><span class="no">02</span> — Custom tattoo, RIVA Wynwood</span></figcaption>
-        </figure>
-        <figure class="piece pair-b" data-rise>
-          <div class="frame" data-par>
-            <img src="images/work-3.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood — portfolio piece 03">
-          </div>
-          <figcaption class="cap idx"><span><span class="no">03</span> — Custom tattoo, RIVA Wynwood</span></figcaption>
+        <figure class="piece p-in-l a-sm-r" data-rise>
+          <div class="frame" data-par><img src="images/work-2.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood, portfolio piece 02"></div>
+          <figcaption class="cap"><b>02</b> — Custom tattoo, RIVA Wynwood</figcaption>
         </figure>
       </div>
 
-      <!-- 04 — large, right -->
-      <div class="hang hang--solo-right" style="padding-bottom:clamp(88px,12vw,180px)">
-        <div class="side-note" data-reveal>
-          <p class="ghost-no" aria-hidden="true">04</p>
-          <p class="idx m-0"><b>Medium</b> — ink on skin<br><b>Place</b> — RIVA, Wynwood, Miami</p>
-        </div>
-        <figure class="piece bleed" data-rise>
-          <div class="frame" data-par>
-            <img src="images/work-4.jpg" width="1200" height="1500" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood — portfolio piece 04">
-          </div>
-          <figcaption class="cap idx"><span><span class="no">04</span> — Custom tattoo, RIVA Wynwood</span><span>Ink on skin</span></figcaption>
+      <div class="hang">
+        <figure class="piece p-bleed a-center" data-rise>
+          <div class="frame" data-par><img src="images/work-3.jpg" width="1200" height="1500" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood, portfolio piece 03"></div>
+          <figcaption class="cap"><b>03</b> — Custom tattoo, RIVA Wynwood</figcaption>
         </figure>
       </div>
     </div>
@@ -499,159 +474,124 @@ select.inp{
 
   <section class="light" aria-label="Portfolio, continued">
     <div class="wrap">
-      <!-- quiet booking line, woven mid-gallery -->
-      <div class="interlude" data-reveal>
-        <p class="idx m-0" style="margin-bottom:20px">— Intermission —</p>
-        <p class="serif-lg">Want something like this? <a class="serif-link" href="#consult" data-book><em>Book a free virtual consultation.</em></a></p>
+      <div class="interlude">
+        <p>Want something like this? <a href="#consult" data-book>Book a free virtual consultation.</a></p>
       </div>
 
-      <!-- 05 + 06 — paired, reversed weight -->
-      <div class="hang hang--pair-rev">
-        <figure class="piece pair-a" data-rise>
-          <div class="frame" data-par>
-            <img src="images/work-5.jpg" width="1200" height="1500" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood — portfolio piece 05">
-          </div>
-          <figcaption class="cap idx"><span><span class="no">05</span> — Custom tattoo, RIVA Wynwood</span><span>Ink on skin</span></figcaption>
+      <div class="hang hang--pair2">
+        <figure class="piece a-sm-l" data-rise>
+          <div class="frame" data-par><img src="images/work-4.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood, portfolio piece 04"></div>
+          <figcaption class="cap"><b>04</b> — Custom tattoo, RIVA Wynwood</figcaption>
         </figure>
-        <figure class="piece pair-b" data-rise>
-          <div class="frame" data-par>
-            <img src="images/work-6.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood — portfolio piece 06">
-          </div>
-          <figcaption class="cap idx"><span><span class="no">06</span> — Custom tattoo, RIVA Wynwood</span></figcaption>
+        <figure class="piece a-big-r" data-rise>
+          <div class="frame" data-par><img src="images/work-5.jpg" width="1200" height="1500" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood, portfolio piece 05"></div>
+          <figcaption class="cap"><b>05</b> — Custom tattoo, RIVA Wynwood</figcaption>
         </figure>
       </div>
 
-      <!-- 07 — centered, giant numeral behind -->
-      <div class="hang hang--center">
-        <div class="bg-no" aria-hidden="true"><p class="ghost-no">07</p></div>
-        <figure class="piece bleed" data-rise>
-          <div class="frame" data-par>
-            <img src="images/work-7.jpg" width="1200" height="1500" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood — portfolio piece 07">
-          </div>
-          <figcaption class="cap idx"><span><span class="no">07</span> — Custom tattoo, RIVA Wynwood</span><span>Ink on skin</span></figcaption>
+      <div class="hang">
+        <figure class="piece p-in-r a-mid-l" data-rise>
+          <div class="frame" data-par><img src="images/work-6.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood, portfolio piece 06"></div>
+          <figcaption class="cap"><b>06</b> — Custom tattoo, RIVA Wynwood</figcaption>
+        </figure>
+        <figure class="piece p-bleed a-mid-r" data-rise>
+          <div class="frame" data-par><img src="images/work-7.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood, portfolio piece 07"></div>
+          <figcaption class="cap"><b>07</b> — Custom tattoo, RIVA Wynwood</figcaption>
         </figure>
       </div>
 
-      <!-- 08 — closing piece + Instagram -->
-      <div class="hang hang--close" style="padding-bottom:clamp(88px,12vw,180px)">
-        <figure class="piece" data-rise>
-          <div class="frame" data-par>
-            <img src="images/work-8.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood — portfolio piece 08">
-          </div>
-          <figcaption class="cap idx"><span><span class="no">08</span> — Custom tattoo, RIVA Wynwood</span></figcaption>
+      <div class="hang">
+        <figure class="piece p-in-l a-close" data-rise>
+          <div class="frame" data-par><img src="images/work-8.jpg" width="1000" height="1250" loading="lazy" decoding="async" alt="Custom tattoo by RIVA Wynwood, portfolio piece 08"></div>
+          <figcaption class="cap"><b>08</b> — Custom tattoo, RIVA Wynwood</figcaption>
         </figure>
-        <div class="side-note ig-card" data-reveal>
-          <p class="idx m-0"><b>(End of wall)</b> — 08 / 08</p>
-          <p class="serif-lg" style="font-size:clamp(28px,2.8vw,40px)">The collection keeps growing between visits.</p>
-          <div class="flex flex-wrap gap-3">
-            <a class="btn btn-line" href="https://www.instagram.com/rivawynwood" target="_blank" rel="noopener">More on Instagram — @rivawynwood <span class="arr" aria-hidden="true">↗</span></a>
-          </div>
-        </div>
+      </div>
+
+      <div class="work-end">
+        <p class="body quiet m-0">See more finished work on Instagram.</p>
+        <a class="btn btn-line" href="https://www.instagram.com/rivawynwood" target="_blank" rel="noopener">Follow @rivawynwood</a>
       </div>
     </div>
   </section>
 
-  <!-- ============================== 3. THE GALLERY SIDE ============================== -->
-  <section id="gallery" class="dark" aria-labelledby="gallery-title" style="padding-block:clamp(88px,12vw,176px)">
+  <!-- 3. The gallery side -->
+  <section id="gallery" class="dark" aria-labelledby="gallery-title" style="padding-block:var(--sec)">
     <div class="wrap">
-      <p class="idx label m-0" data-reveal><span><b>(02)</b> The gallery side</span></p>
-      <div class="gallery-grid" style="margin-top:28px">
-        <h2 class="mega h2-md g-head" id="gallery-title" data-reveal>
-          <span class="mask"><span>Half studio.</span></span>
-          <span class="mask"><span><em class="rose">Half gallery.</em></span></span>
-        </h2>
-        <div class="g-body" data-reveal style="--d:.12s">
-          <p class="lede" style="color:var(--paper)">RIVA isn't only a place to get tattooed. It's a working art gallery — the space hosts art exhibitions, with art on the walls around every session.</p>
-          <p class="muted" style="margin:18px 0 0;max-width:44ch">Fitting, for an address in Wynwood, where the neighborhood itself is a wall of murals.</p>
+      <div class="split">
+        <h2 class="h2" id="gallery-title">Half studio, half gallery</h2>
+        <div>
+          <p class="lede">RIVA is a tattoo studio and a working art gallery in the same space.</p>
+          <p class="body quiet" style="margin-top:16px">Art exhibitions hang on the studio’s walls, in Wynwood, Miami’s mural district.</p>
         </div>
       </div>
-      <ul class="facets" style="margin-top:clamp(56px,8vw,104px)">
-        <li data-reveal><span class="idx">01</span><span class="big">Custom tattoos</span><span class="muted">Designed around your idea, planned on a free virtual consultation.</span></li>
-        <li data-reveal style="--d:.08s"><span class="idx">02</span><span class="big">Art exhibitions</span><span class="muted">A working gallery — art shown on the same walls as the studio.</span></li>
-        <li data-reveal style="--d:.16s"><span class="idx">03</span><span class="big">Wynwood, Miami</span><span class="muted">2041 NW 1st Pl, in the middle of Miami's art district.</span></li>
+      <ul class="facts">
+        <li><h3>Custom tattoos</h3><p class="body quiet">Each piece is drawn for the person wearing it.</p></li>
+        <li><h3>Art exhibitions</h3><p class="body quiet">Art on the walls, shown in the studio itself.</p></li>
+        <li><h3>In Wynwood</h3><p class="body quiet">2041 NW 1st Pl, open seven days a week.</p></li>
       </ul>
     </div>
   </section>
 
-  <!-- ============================== 4. ABOUT TEE ============================== -->
-  <section id="about" class="light" aria-labelledby="about-title" style="padding-block:clamp(88px,12vw,176px)">
-    <div class="wrap">
-      <p class="idx label m-0" data-reveal><span><b>(03)</b> Founder</span></p>
-      <div class="about-grid" style="margin-top:28px">
-        <div class="about-stat" data-reveal>
-          <p class="stat-num" aria-hidden="true">20<sup>+</sup></p>
-          <p class="idx m-0" style="margin-top:18px"><b>Years</b> tattooing — Tee Rivera</p>
-        </div>
-        <div class="about-body">
-          <h2 class="mega h2-md" id="about-title" data-reveal>
-            <span class="mask"><span>Meet Tee</span></span>
-            <span class="mask"><span><em class="rose">Rivera.</em></span></span>
-          </h2>
-          <p class="lede" style="margin-top:28px" data-reveal>Tee Rivera founded RIVA and brings more than 20 years of tattooing to every custom piece.</p>
-          <p class="muted" style="margin:16px 0 0;max-width:52ch" data-reveal>Her consultations are free and virtual — you talk the piece through on video first, so the design, the placement and the size are planned before anyone sits down.</p>
-          <ol class="steps" style="margin-top:36px" data-reveal>
-            <li><span class="n">01</span><h3 class="h3">Send your idea</h3><p class="muted">Fill in the consultation form below — it arrives as one clear email.</p></li>
-            <li><span class="n">02</span><h3 class="h3">Free virtual consultation</h3><p class="muted">Plan the piece together on a video call. No cost, no commitment.</p></li>
-            <li><span class="n">03</span><h3 class="h3">Book your session</h3><p class="muted">Come into the studio in Wynwood with the plan already made.</p></li>
-          </ol>
-          <div style="margin-top:32px" data-reveal><a class="btn btn-rose" href="#consult" data-book>Book a free virtual consultation <span class="arr" aria-hidden="true">→</span></a></div>
-        </div>
+  <!-- 4. About Tee -->
+  <section id="about" class="light" aria-labelledby="about-title" style="padding-block:var(--sec)">
+    <div class="wrap about-grid">
+      <h2 class="h2" id="about-title">Tee Rivera has been tattooing for more than 20 years</h2>
+      <div class="about-body">
+        <p class="lede">Tee founded RIVA. Her consultations are free and virtual, so every piece is planned before anyone sits down.</p>
+        <p class="body quiet" style="margin-top:16px">Talk through the design, the placement and the size on a video call first.</p>
+        <ol class="steps">
+          <li><h3 class="h3">Send your idea</h3><p class="quiet">Fill in the consultation form. It arrives as one email.</p></li>
+          <li><h3 class="h3">Talk it through</h3><p class="quiet">A free virtual consultation to plan the piece.</p></li>
+          <li><h3 class="h3">Book the session</h3><p class="quiet">Come in to the studio with the plan already made.</p></li>
+        </ol>
+        <a class="btn btn-rose" style="margin-top:32px" href="#consult" data-book>Book a free virtual consultation</a>
       </div>
     </div>
   </section>
 
-  <!-- ============================== 5. CONSULTATION FORM ============================== -->
-  <section id="consult" class="dark" aria-labelledby="consult-title" style="padding-block:clamp(88px,12vw,176px)">
+  <!-- 5. Consultation form -->
+  <section id="consult" class="dark" aria-labelledby="consult-title" style="padding-block:var(--sec)">
     <div class="wrap consult-grid">
       <div class="consult-aside">
-        <p class="idx label m-0" data-reveal><span><b>(04)</b> Consultation request</span></p>
-        <h2 class="mega h2-md" id="consult-title" style="margin-top:28px" data-reveal>
-          <span class="mask"><span>Start</span></span>
-          <span class="mask"><span>your <em class="rose">piece.</em></span></span>
-        </h2>
-        <p class="lede" style="margin-top:24px;color:var(--paper)" data-reveal>Everything the artist needs to understand your idea, in one message.</p>
-        <ul class="aside-list" style="margin-top:32px" data-reveal>
-          <li><span>01</span><span>Fill in what you know — "not sure yet" is a fine answer.</span></li>
-          <li><span>02</span><span>Your email app opens with the request ready. Attach reference images, then send.</span></li>
-          <li><span>03</span><span>The studio replies to set up your free virtual consultation.</span></li>
-        </ul>
-        <p class="aside-alt muted" style="margin:20px 0 0" data-reveal>Rather talk now? Call <a href="tel:+17863094347">(786) 309-4347</a></p>
+        <h2 class="h2 h2-sm" id="consult-title">Request a consultation</h2>
+        <p class="lede" style="margin-top:24px">Tell us the idea. The studio replies to set up your free video call.</p>
+        <ol class="aside-steps">
+          <li>Fill in what you know. “Not sure yet” is a fine answer.</li>
+          <li>Your email app opens with the request written out. Attach reference images, then send.</li>
+          <li>The studio replies to schedule your free virtual consultation.</li>
+        </ol>
+        <p class="body quiet" style="margin-top:20px">Rather talk now? Call <a class="ulink num" href="tel:+17863094347" style="color:var(--paper);display:inline-flex;align-items:center;min-height:44px">(786) 309-4347</a>.</p>
       </div>
 
       <div class="form-card">
-        <div class="form-head">
-          <div>
-            <h3>Consultation request</h3>
-            <p class="idx m-0" style="margin-top:8px">To Rivawynwood@gmail.com</p>
-          </div>
-          <span class="stamp">Free · Virtual</span>
-        </div>
+        <h3>Your tattoo idea</h3>
+        <p class="form-note">Name, phone and your idea are required. Everything else helps.</p>
 
         <form id="req-form" novalidate>
           <div class="fgrid">
             <div class="field">
-              <label class="flabel" for="f-name">Name <span class="tag">Required</span></label>
+              <label for="f-name">Name</label>
               <input class="inp" id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
-              <p class="err" id="e-name" hidden>Please add your name.</p>
+              <p class="err" id="e-name" hidden>Enter your name.</p>
             </div>
             <div class="field">
-              <label class="flabel" for="f-phone">Phone <span class="tag">Required</span></label>
-              <input class="inp" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone">
-              <p class="err" id="e-phone" hidden>Please add a phone number we can reach you on.</p>
+              <label for="f-phone">Phone</label>
+              <input class="inp" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" required aria-describedby="e-phone">
+              <p class="err" id="e-phone" hidden>Enter a phone number with at least 7 digits.</p>
             </div>
             <div class="field span2">
-              <label class="flabel" for="f-email">Email <span class="tag">Optional</span></label>
-              <input class="inp" id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email">
-              <p class="err" id="e-email" hidden>That email looks incomplete — fix it or leave it blank.</p>
+              <label for="f-email">Email <span>(optional)</span></label>
+              <input class="inp" id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="e-email">
+              <p class="err" id="e-email" hidden>Check the email address, or leave it blank.</p>
             </div>
             <div class="field span2">
-              <label class="flabel" for="f-idea">What do you want to get tattooed? <span class="tag">Required</span></label>
-              <p class="hint" id="h-idea">Describe the idea — the subject, the feeling, any words or meaning behind it.</p>
-              <textarea class="inp" id="f-idea" name="idea" rows="5" required aria-describedby="h-idea e-idea"></textarea>
-              <p class="err" id="e-idea" hidden>Tell us a little about the idea.</p>
+              <label for="f-idea">What do you want to get tattooed?</label>
+              <p class="hint" id="h-idea">The subject, the feeling, any words or meaning behind it.</p>
+              <textarea class="inp" id="f-idea" name="idea" rows="5" autocomplete="off" required aria-describedby="h-idea e-idea"></textarea>
+              <p class="err" id="e-idea" hidden>Describe the idea in a few words.</p>
             </div>
             <div class="field">
-              <label class="flabel" for="f-style">Style</label>
+              <label for="f-style">Style</label>
               <select class="inp" id="f-style" name="style">
                 <option>Black &amp; grey</option>
                 <option>Color</option>
@@ -661,12 +601,12 @@ select.inp{
               </select>
             </div>
             <div class="field">
-              <label class="flabel" for="f-placement">Placement</label>
-              <input class="inp" id="f-placement" name="placement" type="text" aria-describedby="h-placement">
-              <p class="hint" id="h-placement">Where on the body — e.g. inner forearm, upper back.</p>
+              <label for="f-placement">Placement</label>
+              <input class="inp" id="f-placement" name="placement" type="text" autocomplete="off" aria-describedby="h-placement">
+              <p class="hint" id="h-placement">Where on the body, like inner forearm or upper back.</p>
             </div>
             <div class="field span2">
-              <label class="flabel" for="f-size">Approximate size</label>
+              <label for="f-size">Approximate size</label>
               <select class="inp" id="f-size" name="size">
                 <option>Small — under 3 inches</option>
                 <option selected>Medium — 3 to 6 inches</option>
@@ -675,39 +615,37 @@ select.inp{
               </select>
             </div>
             <div class="field">
-              <label class="flabel" for="f-day">Preferred day</label>
-              <input class="inp" id="f-day" name="day" type="date">
+              <label for="f-day">Preferred day</label>
+              <input class="inp" id="f-day" name="day" type="date" autocomplete="off">
             </div>
             <div class="field">
-              <label class="flabel" for="f-time">Preferred time</label>
+              <label for="f-time">Preferred time</label>
               <select class="inp" id="f-time" name="time">
                 <option selected>Flexible</option>
-                <option>Early afternoon (12–3 PM)</option>
-                <option>Late afternoon (3–6 PM)</option>
-                <option>Evening (6–8 PM)</option>
-                <option>Late evening (after 8 PM, Mon–Sat)</option>
+                <option>Afternoon, 12–4 PM</option>
+                <option>Evening, 4–8 PM</option>
+                <option>Late, after 8 PM (Mon–Sat)</option>
               </select>
             </div>
             <div class="field span2">
-              <label class="flabel" for="f-notes">Anything else? <span class="tag">Optional</span></label>
-              <textarea class="inp" id="f-notes" name="notes" rows="3" aria-describedby="h-notes"></textarea>
-              <p class="hint" id="h-notes">Cover-ups, nearby tattoos, the best time to reach you — anything that helps.</p>
+              <label for="f-notes">Anything else? <span>(optional)</span></label>
+              <textarea class="inp" id="f-notes" name="notes" rows="3" autocomplete="off" aria-describedby="h-notes"></textarea>
+              <p class="hint" id="h-notes">Cover-ups, tattoos nearby, the best time to call you.</p>
             </div>
           </div>
 
           <div class="form-foot">
             <p>Sending opens your email app with this request addressed to the studio.</p>
-            <button class="btn btn-rose" type="submit">Send consultation request <span class="arr" aria-hidden="true">→</span></button>
+            <button class="btn btn-rose" type="submit">Send consultation request</button>
           </div>
 
           <div class="confirm" id="req-confirm" role="status" aria-live="polite" tabindex="-1" hidden>
-            <span class="stamp" style="justify-self:start">Request ready</span>
-            <h4>Almost there — hit send.</h4>
-            <p>Your email app should have opened with your request to RIVA. Send it, and the studio will reply to set up your free virtual consultation.</p>
-            <p>Didn't open? Email <a href="mailto:Rivawynwood@gmail.com">Rivawynwood@gmail.com</a> or call <a href="tel:+17863094347">(786) 309-4347</a>.</p>
+            <h4>Your request is ready to send</h4>
+            <p>Your email app should have opened with the request to Rivawynwood@gmail.com. Press send there, and the studio will reply to set up your free virtual consultation.</p>
+            <p>Email app didn’t open? Write to <a href="mailto:Rivawynwood@gmail.com">Rivawynwood@gmail.com</a> or call <a class="num" href="tel:+17863094347">(786) 309-4347</a>.</p>
             <div class="confirm-actions">
-              <a class="btn btn-line btn-sm" id="retry-mail" href="mailto:Rivawynwood@gmail.com">Open email again</a>
-              <button class="btn btn-line btn-sm" type="button" id="copy-req">Copy my request</button>
+              <a class="btn btn-line btn-sm" id="retry-mail" href="mailto:Rivawynwood@gmail.com">Open the email again</a>
+              <button class="btn btn-line btn-sm" type="button" id="copy-req">Copy the request</button>
             </div>
           </div>
         </form>
@@ -715,53 +653,47 @@ select.inp{
     </div>
   </section>
 
-  <!-- ============================== 6. VISIT ============================== -->
-  <section id="visit" class="light" aria-labelledby="visit-title" style="padding-block:clamp(88px,12vw,176px)">
-    <div class="wrap">
-      <p class="idx label m-0" data-reveal><span><b>(05)</b> Visit</span></p>
-      <div class="visit-grid" style="margin-top:28px">
-        <div class="v-addr">
-          <h2 class="mega h2-md" id="visit-title" data-reveal>
-            <span class="mask"><span>Visit</span></span>
-            <span class="mask"><span><em class="rose">RIVA.</em></span></span>
-          </h2>
-          <address class="addr" style="margin-top:clamp(36px,5vw,64px)" data-reveal>2041 NW 1st Pl<br>Miami, FL 33127</address>
-          <p class="idx m-0" style="margin-top:16px" data-reveal><b>Wynwood</b> — Miami's art district</p>
-          <div class="flex flex-wrap gap-3" style="margin-top:32px" data-reveal>
-            <a class="btn btn-rose" href="#consult" data-book>Book a free virtual consultation <span class="arr" aria-hidden="true">→</span></a>
-            <a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=2041+NW+1st+Pl%2C+Miami%2C+FL+33127" target="_blank" rel="noopener">Get directions <span class="arr" aria-hidden="true">↗</span></a>
-          </div>
+  <!-- 6. Visit -->
+  <section id="visit" class="light" aria-labelledby="visit-title" style="padding-block:var(--sec)">
+    <div class="wrap visit-grid">
+      <div class="v-main">
+        <h2 class="h2 h2-sm" id="visit-title">Visit the studio</h2>
+        <address class="addr" translate="no">2041 NW 1st Pl<br>Miami, FL 33127</address>
+        <p class="addr-sub">In Wynwood, Miami’s art district.</p>
+        <div class="flex flex-wrap gap-3" style="margin-top:32px">
+          <a class="btn btn-rose" href="#consult" data-book>Book a free virtual consultation</a>
+          <a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=2041+NW+1st+Pl%2C+Miami%2C+FL+33127" target="_blank" rel="noopener">Get directions</a>
         </div>
-        <div class="v-info">
-          <div class="flex items-baseline justify-between gap-4 flex-wrap" data-reveal>
-            <h3 class="h3">Hours</h3>
-            <p class="idx m-0"><span class="dot" data-dot aria-hidden="true"></span><span data-status>Open 7 days</span></p>
-          </div>
-          <table class="hours" style="margin-top:12px" data-reveal>
-            <caption class="sr-only">Studio and gallery hours</caption>
-            <tbody>
-              <tr data-days="0"><th scope="row">Sunday</th><td>2 PM – 8 PM</td></tr>
-              <tr data-days="1 2 3 4"><th scope="row">Monday – Thursday</th><td>12 PM – 10 PM</td></tr>
-              <tr data-days="5 6"><th scope="row">Friday – Saturday</th><td>12 PM – 12 AM</td></tr>
-            </tbody>
-          </table>
-          <h3 class="h3" style="margin-top:48px" data-reveal>Reach the studio</h3>
-          <ul class="rows" style="margin-top:12px" data-reveal>
-            <li><a href="tel:+17863094347"><span><span class="k">Phone</span><strong>(786) 309-4347</strong></span><span class="go" aria-hidden="true">→</span></a></li>
-            <li><a href="mailto:Rivawynwood@gmail.com"><span><span class="k">Email</span><strong>Rivawynwood@gmail.com</strong></span><span class="go" aria-hidden="true">→</span></a></li>
-            <li><a href="https://www.instagram.com/rivawynwood" target="_blank" rel="noopener"><span><span class="k">Instagram</span><strong>@rivawynwood</strong></span><span class="go" aria-hidden="true">↗</span></a></li>
-          </ul>
+      </div>
+      <div class="v-side">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+          <h3 class="h3">Hours</h3>
+          <p class="status"><span class="dot" data-dot aria-hidden="true"></span><span data-status>Open seven days a week</span></p>
         </div>
+        <table class="hours">
+          <caption class="sr-only">Studio and gallery hours</caption>
+          <tbody>
+            <tr data-days="0"><th scope="row">Sunday</th><td>2 PM – 8 PM</td></tr>
+            <tr data-days="1 2 3 4"><th scope="row">Monday – Thursday</th><td>12 PM – 10 PM</td></tr>
+            <tr data-days="5 6"><th scope="row">Friday – Saturday</th><td>12 PM – 12 AM</td></tr>
+          </tbody>
+        </table>
+        <h3 class="h3" style="margin-top:48px">Contact</h3>
+        <ul class="rows">
+          <li><a href="tel:+17863094347"><span>Phone</span><strong class="num">(786) 309-4347</strong></a></li>
+          <li><a href="mailto:Rivawynwood@gmail.com"><span>Email</span><strong>Rivawynwood@gmail.com</strong></a></li>
+          <li><a href="https://www.instagram.com/rivawynwood" target="_blank" rel="noopener"><span>Instagram</span><strong>@rivawynwood</strong></a></li>
+        </ul>
       </div>
     </div>
   </section>
 </main>
 
-<!-- ============================== 7. FOOTER ============================== -->
-<footer class="dark" style="padding-top:clamp(56px,8vw,112px)">
+<!-- 7. Footer -->
+<footer class="dark" style="padding-top:clamp(64px,8vw,112px)">
   <div class="wrap">
-    <p class="foot-word" aria-hidden="true">RIVA<span style="color:var(--rose)">.</span></p>
-    <div class="foot-grid" style="margin-top:clamp(28px,4vw,56px)">
+    <p class="foot-word" aria-hidden="true" translate="no">RIVA<span>.</span></p>
+    <div class="foot-grid">
       <div>
         <h2>RIVA Wynwood Tattoo &amp; Art Gallery</h2>
         <address>2041 NW 1st Pl<br>Miami, FL 33127</address>
@@ -769,25 +701,24 @@ select.inp{
       <div>
         <h2>Contact</h2>
         <ul>
-          <li><a href="tel:+17863094347">(786) 309-4347</a></li>
+          <li><a class="num" href="tel:+17863094347">(786) 309-4347</a></li>
           <li><a href="mailto:Rivawynwood@gmail.com">Rivawynwood@gmail.com</a></li>
-          <li><a href="https://www.instagram.com/rivawynwood" target="_blank" rel="noopener">Instagram — @rivawynwood</a></li>
+          <li><a href="https://www.instagram.com/rivawynwood" target="_blank" rel="noopener">Instagram: @rivawynwood</a></li>
         </ul>
       </div>
       <div>
         <h2>Hours</h2>
-        <p class="m-0" style="color:var(--stone-light)">Sun 2 PM–8 PM<br>Mon–Thu 12 PM–10 PM<br>Fri–Sat 12 PM–12 AM</p>
+        <p class="m-0 num" style="color:var(--stone-light)">Sun 2 PM–8 PM<br>Mon–Thu 12 PM–10 PM<br>Fri–Sat 12 PM–12 AM</p>
       </div>
     </div>
-    <div class="foot-small idx">
-      <p class="m-0">Custom tattoos &amp; art gallery · Wynwood, Miami, FL</p>
-      <p class="m-0">© <span id="year">2026</span> RIVA Wynwood Tattoo &amp; Art Gallery</p>
+    <div class="foot-small">
+      <p>Custom tattoos &amp; art gallery · Wynwood, Miami, FL</p>
+      <p>© <span id="year">2026</span> RIVA Wynwood Tattoo &amp; Art Gallery</p>
     </div>
   </div>
 </footer>
 
-<!-- mobile action bar -->
-<div class="actionbar dark" role="region" aria-label="Quick actions">
+<div class="actionbar dark" role="region" aria-label="Call or book">
   <a class="btn btn-line" href="tel:+17863094347">Call</a>
   <a class="btn btn-rose" href="#consult" data-book>Book a consultation</a>
 </div>
@@ -796,17 +727,15 @@ select.inp{
 (function(){
   "use strict";
 
-  /* ---------- claim link ---------- */
+  /* claim link */
   const CLAIM_URL = "";
   const claim = document.getElementById("claim-btn");
   if (CLAIM_URL) { claim.href = CLAIM_URL; claim.target = "_blank"; claim.rel = "noopener"; }
   else { claim.addEventListener("click", function(e){ e.preventDefault(); }); }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const root = document.documentElement;
 
-  /* ---------- book → form, one tap from anywhere ---------- */
-  const form = document.getElementById("req-form");
+  /* every "Book" goes straight to the form and puts the cursor in Name */
   document.addEventListener("click", function(e){
     const t = e.target.closest("[data-book]");
     if (!t) return;
@@ -816,61 +745,58 @@ select.inp{
     if (history.replaceState) history.replaceState(null, "", "#consult");
   });
 
-  /* ---------- reveals (text fades; photos only rise, never hidden) ---------- */
-  const revealEls = document.querySelectorAll("[data-reveal], [data-rise]");
+  /* marquee pause (WCAG 2.2.2) */
+  const mq = document.getElementById("marquee"), mqBtn = document.getElementById("mq-toggle");
+  mqBtn.addEventListener("click", function(){
+    const paused = mq.classList.toggle("is-paused");
+    mqBtn.setAttribute("aria-pressed", String(paused));
+    mqBtn.setAttribute("aria-label", paused ? "Play the moving text" : "Pause the moving text");
+    mqBtn.querySelector(".i-pause").style.display = paused ? "none" : "";
+    mqBtn.querySelector(".i-play").style.display = paused ? "" : "none";
+  });
+
+  /* portfolio: pieces rise (transform only) as they arrive */
+  const pieces = document.querySelectorAll("[data-rise]");
   if (reduce || !("IntersectionObserver" in window)) {
-    revealEls.forEach(function(el){ el.classList.add("in"); });
+    pieces.forEach(function(el){ el.classList.add("in"); });
   } else {
     const io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    revealEls.forEach(function(el){
+      entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+    pieces.forEach(function(el){
       const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("in");
-      else io.observe(el);
+      if (r.top < innerHeight && r.bottom > 0) el.classList.add("in"); else io.observe(el);
     });
   }
 
-  /* ---------- gentle parallax + scale as pieces travel; header progress ---------- */
-  const frames = document.querySelectorAll("[data-par]");
-  const progress = document.getElementById("progress");
-  const visible = new Set();
+  /* portfolio: gentle parallax + scale inside each frame, only while on screen */
   if (!reduce && "IntersectionObserver" in window) {
-    const pio = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){ if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); });
-      tick();
-    }, { rootMargin: "120px 0px 120px 0px" });
-    frames.forEach(function(f){ pio.observe(f); });
-  }
-  let ticking = false;
-  function tick(){
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function(){
-      ticking = false;
-      const vh = window.innerHeight;
-      const max = root.scrollHeight - vh;
-      progress.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ")";
-      if (reduce) return;
-      visible.forEach(function(f){
+    const live = new Set();
+    let queued = false;
+    const draw = function(){
+      queued = false;
+      const vh = innerHeight;
+      live.forEach(function(f){
         const r = f.getBoundingClientRect();
-        let p = ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2); // -1 … 1
+        let p = ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2);
         p = Math.max(-1, Math.min(1, p));
-        const scale = 1.1 - 0.045 * (1 - Math.abs(p));   // 1.10 at the edges → 1.055 centred
-        const shift = p * 4;                              // ±4%, always inside the scaled slack
-        f.firstElementChild.style.transform = "translate3d(0," + shift.toFixed(2) + "%,0) scale(" + scale.toFixed(4) + ")";
+        const s = 1.09 - 0.035 * (1 - Math.abs(p));   // 1.09 at the edges, 1.055 centred
+        f.firstElementChild.style.transform = "translate3d(0," + (p * 3.5).toFixed(2) + "%,0) scale(" + s.toFixed(4) + ")";
       });
-    });
+    };
+    const queue = function(){ if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    const pio = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) live.add(en.target); else live.delete(en.target); });
+      queue();
+    }, { rootMargin: "100px 0px" });
+    document.querySelectorAll("[data-par]").forEach(function(f){ pio.observe(f); });
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
   }
-  window.addEventListener("scroll", tick, { passive: true });
-  window.addEventListener("resize", tick);
-  tick();
 
-  /* ---------- open now (Miami time) ---------- */
+  /* open now, in Miami time, from the published hours */
   const HOURS = { 0:[14,20], 1:[12,22], 2:[12,22], 3:[12,22], 4:[12,22], 5:[12,24], 6:[12,24] };
-  function fmt(h){ if (h === 0 || h === 24) return "12 AM"; if (h === 12) return "12 PM"; return (h % 12) + (h > 12 ? " PM" : " AM"); }
+  const fmt = function(h){ return h === 0 || h === 24 ? "midnight" : h === 12 ? "12 PM" : (h % 12) + (h > 12 ? " PM" : " AM"); };
   function now(){
     try {
       const parts = new Intl.DateTimeFormat("en-US", { timeZone:"America/New_York", weekday:"short", hour:"numeric", minute:"numeric", hourCycle:"h23" }).formatToParts(new Date());
@@ -881,9 +807,9 @@ select.inp{
   function status(){
     const n = now(); if (n.day < 0) return;
     const t = HOURS[n.day], open = n.mins >= t[0] * 60 && n.mins < t[1] * 60;
-    const text = open ? "Open now · until " + fmt(t[1])
-      : n.mins < t[0] * 60 ? "Closed · opens today at " + fmt(t[0])
-      : "Closed · opens tomorrow at " + fmt(HOURS[(n.day + 1) % 7][0]);
+    const text = open ? "Open now until " + fmt(t[1])
+      : n.mins < t[0] * 60 ? "Closed now, opens at " + fmt(t[0])
+      : "Closed now, opens tomorrow at " + fmt(HOURS[(n.day + 1) % 7][0]);
     document.querySelectorAll("[data-status]").forEach(function(el){ el.textContent = text; });
     document.querySelectorAll("[data-dot]").forEach(function(el){ el.classList.toggle("open", open); });
     document.querySelectorAll(".hours tr").forEach(function(tr){ tr.classList.toggle("today", tr.dataset.days.split(" ").indexOf(String(n.day)) !== -1); });
@@ -891,17 +817,16 @@ select.inp{
   status(); setInterval(status, 60000);
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  /* ---------- consultation form → mailto ---------- */
-  const day = document.getElementById("f-day");
+  /* consultation form → mailto */
+  const form = document.getElementById("req-form");
   const d0 = new Date();
-  day.min = d0.getFullYear() + "-" + String(d0.getMonth() + 1).padStart(2, "0") + "-" + String(d0.getDate()).padStart(2, "0");
+  document.getElementById("f-day").min = d0.getFullYear() + "-" + String(d0.getMonth() + 1).padStart(2, "0") + "-" + String(d0.getDate()).padStart(2, "0");
   const confirmBox = document.getElementById("req-confirm");
   let lastBody = "";
   const val = function(id){ return document.getElementById(id).value.trim(); };
-
   function flag(id, bad){
     const el = document.getElementById(id);
-    el.setAttribute("aria-invalid", bad ? "true" : "false");
+    if (bad) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
     document.getElementById("e-" + id.slice(2)).hidden = !bad;
     return bad ? el : null;
   }
@@ -915,25 +840,24 @@ select.inp{
     ].filter(Boolean)[0] || null;
   }
   ["f-name","f-phone","f-email","f-idea"].forEach(function(id){
-    document.getElementById(id).addEventListener("input", function(){ if (this.getAttribute("aria-invalid") === "true") validate(); });
+    document.getElementById(id).addEventListener("input", function(){ if (this.hasAttribute("aria-invalid")) validate(); });
   });
-  function prettyDate(v){
+  const prettyDate = function(v){
     if (!v) return "No preference";
     const d = new Date(v + "T12:00:00");
     return isNaN(d) ? v : d.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric", year:"numeric" });
-  }
-
+  };
   form.addEventListener("submit", function(e){
     e.preventDefault();
     const bad = validate();
     if (bad) { bad.focus(); return; }
     const name = val("f-name");
     lastBody = [
-      "Consultation request — RIVA Wynwood Tattoo & Art Gallery",
+      "Consultation request for RIVA Wynwood Tattoo & Art Gallery",
       "",
       "Name: " + name,
       "Phone: " + val("f-phone"),
-      "Email: " + (val("f-email") || "Not provided"),
+      "Email: " + (val("f-email") || "Not given"),
       "",
       "What I want to get tattooed:",
       val("f-idea"),
@@ -945,7 +869,7 @@ select.inp{
       "Preferred time: " + val("f-time"),
       "",
       "Anything else:",
-      val("f-notes") || "—",
+      val("f-notes") || "Nothing else",
       "",
       "I'd like to set up a free virtual consultation."
     ].join("\n");
@@ -957,12 +881,11 @@ select.inp{
     confirmBox.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
     window.location.href = href;
   });
-
   document.getElementById("copy-req").addEventListener("click", function(){
     const btn = this;
-    const ok = function(){ btn.textContent = "Copied — paste into an email or DM"; };
+    const ok = function(){ btn.textContent = "Copied to your clipboard"; };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(lastBody).then(ok, function(){ btn.textContent = "Couldn't copy — email us directly"; });
+      navigator.clipboard.writeText(lastBody).then(ok, function(){ btn.textContent = "Copy failed. Email the studio directly"; });
     } else {
       const ta = document.createElement("textarea");
       ta.value = lastBody; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
