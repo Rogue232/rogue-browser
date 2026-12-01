@@ -44,7 +44,7 @@
   --ink-line:#34302a;
   --ochre:#7d5814;
   --ochre-lit:#d9a441;
-  --muted:#5b5246;
+  --muted:#4a4238;
   --muted-lit:#b8ae9e;
   --error:#a3231b;
   --error-lit:#ff8a7a;
@@ -83,7 +83,7 @@ p{margin:0;text-wrap:pretty}
 :focus-visible{outline:3px solid var(--ochre-lit);outline-offset:3px;border-radius:var(--r)}
 .paper :focus-visible{outline-color:var(--ochre)}
 
-.skip{position:fixed;left:12px;top:12px;z-index:100;background:var(--paper);color:var(--ink);padding:12px 16px;font-weight:600;transform:translateY(-160%)}
+.skip{position:fixed;left:12px;top:12px;z-index:100;background:var(--ochre-lit);color:var(--ink);padding:12px 16px;font-weight:600;transform:translateY(-160%);outline:3px solid var(--paper);outline-offset:0}
 .skip:focus{transform:none}
 
 /* ---------- Top: claim bar + header, sticky as one ---------- */
@@ -93,8 +93,8 @@ p{margin:0;text-wrap:pretty}
 .claim p{font-weight:600;font-variant-numeric:tabular-nums}
 .claim a{
   display:inline-flex;align-items:center;min-height:32px;padding:0 14px;
-  background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600;border-radius:var(--r);
-  transition:transform 160ms var(--ease-out), background-color 160ms ease;
+  background:transparent;color:var(--ink);border:2px solid var(--ink);text-decoration:none;font-weight:600;border-radius:var(--r);
+  transition:transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
 }
 .claim a:active{transform:scale(.97)}
 .claim a:focus-visible{outline-color:var(--ink)}
@@ -120,10 +120,8 @@ p{margin:0;text-wrap:pretty}
 @media (hover:hover) and (pointer:fine){
   .btn-solid:hover{background:#e8b65a}
   .btn-line:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-  .claim a:hover{background:#2a2620}
+  .claim a:hover{background:var(--ink);color:var(--ochre-lit)}
 }
-.paper .btn-solid{background:var(--ink);color:var(--paper)}
-@media (hover:hover) and (pointer:fine){.paper .btn-solid:hover{background:#2a2620}}
 .hdr .btn{min-height:44px;padding:0 18px;margin-left:8px}
 
 /* ---------- Hero ---------- */
@@ -174,8 +172,8 @@ section{position:relative}
 .wall-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;margin-top:clamp(28px, 4vw, 48px);color:var(--muted-lit)}
 
 /* Artist */
-.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px, 6vw, 96px);align-items:center}
-.split-photo{margin:0;background:var(--paper-2);border-radius:var(--r);overflow:hidden;aspect-ratio:4/5}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px, 6vw, 96px);align-items:start}
+.split-photo{order:2;margin:0;background:var(--paper-2);border-radius:var(--r);overflow:hidden;aspect-ratio:4/5}
 .split-photo img{width:100%;height:100%;object-fit:cover}
 .artist h2{font-size:clamp(2.75rem, 6.2vw, 5.75rem)}
 .artist .lede{font-family:var(--f-display);font-weight:600;font-stretch:90%;font-variation-settings:"wdth" 90;font-size:clamp(1.35rem, 2vw, 1.75rem);line-height:1.25;margin-top:28px;max-width:26ch}
@@ -188,7 +186,7 @@ section{position:relative}
 .svc-photo img{width:100%;height:100%;object-fit:cover;min-height:420px}
 .svc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink-line)}
 .svc-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;padding-block:clamp(24px, 3vw, 36px);border-bottom:1px solid var(--ink-line)}
-.svc-list h3{font-size:clamp(2rem, 3.6vw, 3.25rem)}
+.svc-list h3{font-size:clamp(1.75rem, 2.6vw, 2.5rem)}
 .svc-list p{grid-column:1;color:var(--muted-lit);max-width:46ch}
 .svc-list .tlink{grid-column:2;grid-row:1 / span 2;align-self:center;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
 
@@ -218,9 +216,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
 .status:empty{display:none}
 
 .visit{background:var(--ink);color:var(--paper);border-radius:var(--r);padding:clamp(28px, 3.4vw, 48px);align-self:start}
-.visit h2{font-size:clamp(1.25rem, 1.6vw, 1.5rem);font-family:var(--f-text);font-weight:600;font-stretch:100%;font-variation-settings:normal;letter-spacing:0;line-height:1.3;color:var(--muted-lit)}
+.visit h3{font-size:clamp(1.75rem, 2.6vw, 2.5rem);color:var(--paper)}
 .addr{font-style:normal;margin-top:14px}
-.addr-big{display:block;font-family:var(--f-display);font-weight:800;font-stretch:75%;font-variation-settings:"wdth" 75;font-size:clamp(3.25rem, 6.4vw, 6rem);line-height:.88;letter-spacing:-.01em}
+.addr-big{display:block;font-family:var(--f-display);font-weight:800;font-stretch:75%;font-variation-settings:"wdth" 75;font-size:clamp(2.75rem, 6.4vw, 6rem);line-height:.88;letter-spacing:-.01em}
 .addr-sub{display:block;margin-top:12px;color:#e4ddd0;font-size:1.0625rem}
 .hours{margin:28px 0 0;display:grid;grid-template-columns:auto 1fr;gap:10px 24px;font-variant-numeric:tabular-nums;border-top:1px solid var(--ink-line);padding-top:24px}
 .hours dt{color:var(--muted-lit)}
@@ -278,8 +276,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
   .mark{font-size:1.3rem}
   .mark-word{white-space:nowrap}
   .hdr .btn{padding:0 14px}
-  .hero{min-height:calc(100svh - var(--top-h) - 74px)}
-  .hero-meta .actions{display:none} /* the bar below carries Call + Book on phones */
+  .hero-meta .actions{width:100%}
+  .hero-meta .actions .btn{flex:1 1 100%}
   form{grid-template-columns:1fr}
   .svc-list li{grid-template-columns:1fr}
   .svc-list .tlink{grid-column:1;grid-row:auto;justify-self:start}
@@ -337,7 +335,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
   <section class="ink sec" id="work" aria-labelledby="work-title">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="work-title">Recent work</h2>
+        <h2 id="work-title">Recent tattoo work</h2>
         <p>Custom pieces out of the 1st Ave studio. Shanky posts new work on Instagram as it heals.</p>
       </div>
       <div class="wall">
@@ -390,7 +388,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
             <a class="tlink" href="#book" data-service="Piercing">Book a piercing</a>
           </li>
           <li>
-            <h3>Consultation</h3>
+            <h3>Tattoo consultation</h3>
             <p>Talk through the idea, size and placement before anything is booked in.</p>
             <a class="tlink" href="#book" data-service="Consultation">Book a consult</a>
           </li>
@@ -442,7 +440,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
       </div>
 
       <aside class="visit" id="visit" aria-labelledby="visit-title">
-        <h2 id="visit-title">Visit the studio</h2>
+        <h3 id="visit-title">Visit the studio</h3>
         <address class="addr">
           <span class="addr-big">2419 1st&nbsp;Ave</span>
           <span class="addr-sub">Seattle, WA, in Belltown</span>
