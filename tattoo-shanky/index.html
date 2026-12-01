@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en" data-type="place">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tattoo Shanky — Custom Tattoos &amp; Piercings in Belltown, Seattle</title>
+<meta name="description" content="Tattoo Shanky is a solo tattoo and piercing studio at 2419 1st Ave in Belltown, Seattle. Custom tattoos and piercings by Shanky, 14+ years of experience. Open daily from noon.">
+<meta name="page-type" content="place">
+<meta name="site-kind" content="other">
+<meta name="page-kind" content="place">
+<meta name="theme-color" content="#100e0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tattoo Shanky — Custom Tattoos &amp; Piercings in Belltown">
+<meta property="og:description" content="Solo tattoo and piercing studio at 2419 1st Ave, Seattle. Open daily 12–9 PM, Friday and Saturday until 10 PM.">
+<meta property="og:image" content="images/hero.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23100e0b'/%3E%3Cpath d='M18 46 46 18' stroke='%23d9a441' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='18' r='5' fill='%23f2ede3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TattooParlor",
+  "name": "Tattoo Shanky",
+  "telephone": "+1-206-588-2114",
+  "email": "tattooshanky@gmail.com",
+  "address": {"@type": "PostalAddress", "streetAddress": "2419 1st Ave", "addressLocality": "Seattle", "addressRegion": "WA", "addressCountry": "US"},
+  "openingHoursSpecification": [
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday"], "opens": "12:00", "closes": "21:00"},
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday","Saturday"], "opens": "12:00", "closes": "22:00"}
+  ],
+  "sameAs": ["https://www.instagram.com/tattooshanky/"]
+}
+</script>
+<style>
+/* Tattoo Shanky — place page.
+   Palette: stencil paper + warm ink + flash ochre. Work lives on ink bands, words on paper.
+   Type: Bricolage Grotesque (condensed, heavy) for display; Instrument Sans for text. */
+:root{
+  --paper:#f2ede3;
+  --paper-2:#e6dfd1;
+  --ink:#100e0b;
+  --ink-2:#1b1814;
+  --ink-line:#34302a;
+  --ochre:#7d5814;
+  --ochre-lit:#d9a441;
+  --muted:#5b5246;
+  --muted-lit:#b8ae9e;
+  --error:#a3231b;
+  --error-lit:#ff8a7a;
+
+  --f-display:"Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --f-text:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --gutter:clamp(20px, 4.2vw, 64px);
+  --max:1360px;
+  --top-h:96px;           /* claim bar + header */
+  --ease-out:cubic-bezier(0.23, 1, 0.32, 1);
+  --r:2px;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top-h) + 12px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:400 1.0625rem/1.6 var(--f-text);
+  text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+::selection{background:var(--ochre-lit);color:var(--ink)}
+input,textarea{caret-color:var(--ochre)}
+::placeholder{color:#776d60;opacity:1}
+a,button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;font-stretch:75%;font-variation-settings:"wdth" 75;line-height:.92;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--gutter)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+/* Focus: one ring, always visible, never under the header */
+:focus-visible{outline:3px solid var(--ochre-lit);outline-offset:3px;border-radius:var(--r)}
+.paper :focus-visible{outline-color:var(--ochre)}
+
+.skip{position:fixed;left:12px;top:12px;z-index:100;background:var(--paper);color:var(--ink);padding:12px 16px;font-weight:600;transform:translateY(-160%)}
+.skip:focus{transform:none}
+
+/* ---------- Top: claim bar + header, sticky as one ---------- */
+.top{position:sticky;top:0;z-index:50}
+.claim{background:var(--ochre-lit);color:var(--ink);font-size:.875rem}
+.claim .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+.claim p{font-weight:600;font-variant-numeric:tabular-nums}
+.claim a{
+  display:inline-flex;align-items:center;min-height:32px;padding:0 14px;
+  background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600;border-radius:var(--r);
+  transition:transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.claim a:active{transform:scale(.97)}
+.claim a:focus-visible{outline-color:var(--ink)}
+.hdr{background:var(--ink);color:var(--paper);border-bottom:1px solid var(--ink-line)}
+.hdr .wrap{display:flex;align-items:center;gap:24px;min-height:56px}
+.mark{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-display);font-weight:800;font-stretch:75%;font-variation-settings:"wdth" 75;font-size:1.5rem;line-height:1;letter-spacing:.005em;min-height:44px}
+.mark svg{flex:none}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:500;color:var(--muted-lit);background:linear-gradient(currentColor,currentColor) 12px calc(100% - 10px)/0 1px no-repeat;transition:color 160ms ease, background-size 220ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.nav a:hover{color:var(--paper);background-size:calc(100% - 24px) 1px}}
+
+/* ---------- Buttons: one pair ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:48px;padding:0 22px;border-radius:var(--r);
+  font:600 1rem/1 var(--f-text);text-decoration:none;cursor:pointer;border:2px solid transparent;
+  transition:transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.97)}
+.btn-solid{background:var(--ochre-lit);color:var(--ink)}
+.btn-line{border-color:currentColor;color:inherit;background:transparent}
+@media (hover:hover) and (pointer:fine){
+  .btn-solid:hover{background:#e8b65a}
+  .btn-line:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .claim a:hover{background:#2a2620}
+}
+.paper .btn-solid{background:var(--ink);color:var(--paper)}
+@media (hover:hover) and (pointer:fine){.paper .btn-solid:hover{background:#2a2620}}
+.hdr .btn{min-height:44px;padding:0 18px;margin-left:8px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;background:var(--ink);color:var(--paper);min-height:calc(100svh - var(--top-h));display:flex;align-items:flex-end;isolation:isolate}
+.hero-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 40%;background:var(--ink-2)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top, rgba(16,14,11,.94) 0%, rgba(16,14,11,.72) 32%, rgba(16,14,11,0) 64%)}
+.hero .wrap{padding-block:clamp(48px, 9vh, 104px)}
+.hero h1{font-size:clamp(3.4rem, 7.4vw, 6rem)}
+.hero h1 span{display:block}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px;margin-top:clamp(24px, 4vh, 40px)}
+.hero-meta p{max-width:44ch;font-size:clamp(1.0625rem, 1.3vw, 1.25rem);color:#e4ddd0}
+.hero-meta strong{color:var(--paper);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+
+/* The one orchestrated entrance: headline lines rise once on load. Text only; images untouched. */
+@media (prefers-reduced-motion:no-preference){
+  .hero h1 span{animation:rise 900ms var(--ease-out) both}
+  .hero h1 span:nth-child(2){animation-delay:70ms}
+  .hero h1 span:nth-child(3){animation-delay:130ms}
+  .hero-meta{animation:rise 900ms var(--ease-out) 220ms both}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}}
+}
+
+/* ---------- Sections ---------- */
+section{position:relative}
+.ink{background:var(--ink);color:var(--paper)}
+.paper{background:var(--paper);color:var(--ink)}
+.sec{padding-block:clamp(72px, 11vw, 152px)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);align-items:end;gap:24px 48px;margin-bottom:clamp(36px, 5vw, 64px)}
+.sec-head h2{font-size:clamp(2.75rem, 6.6vw, 6rem)}
+.sec-head p{color:var(--muted-lit);max-width:40ch}
+.paper .sec-head p{color:var(--muted)}
+.tlink{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color 160ms ease, color 160ms ease}
+.ink .tlink{color:var(--ochre-lit)}
+.paper .tlink{color:var(--ochre)}
+@media (hover:hover) and (pointer:fine){.tlink:hover{text-decoration-thickness:2px}}
+
+/* Work wall */
+.wall{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(8px, 1.1vw, 16px)}
+.wall figure{margin:0;background:var(--ink-2);overflow:hidden;border-radius:var(--r)}
+.wall img{width:100%;height:100%;object-fit:cover}
+.w1{grid-column:1 / span 7;grid-row:span 2;aspect-ratio:4/5}
+.w2,.w3{grid-column:8 / span 5}
+.w2 img,.w3 img{aspect-ratio:auto}
+.w4{grid-column:1 / span 4;aspect-ratio:3/4}
+.w5{grid-column:5 / span 4;aspect-ratio:3/4}
+.w6{grid-column:9 / span 4;aspect-ratio:3/4}
+.wall-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;margin-top:clamp(28px, 4vw, 48px);color:var(--muted-lit)}
+
+/* Artist */
+.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px, 6vw, 96px);align-items:center}
+.split-photo{margin:0;background:var(--paper-2);border-radius:var(--r);overflow:hidden;aspect-ratio:4/5}
+.split-photo img{width:100%;height:100%;object-fit:cover}
+.artist h2{font-size:clamp(2.75rem, 6.2vw, 5.75rem)}
+.artist .lede{font-family:var(--f-display);font-weight:600;font-stretch:90%;font-variation-settings:"wdth" 90;font-size:clamp(1.35rem, 2vw, 1.75rem);line-height:1.25;margin-top:28px;max-width:26ch}
+.artist .body{margin-top:20px;color:var(--muted);max-width:44ch}
+.artist .actions{margin-top:36px}
+
+/* Services */
+.svc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px, 6vw, 96px);align-items:stretch}
+.svc-photo{margin:0;background:var(--ink-2);border-radius:var(--r);overflow:hidden;min-height:100%}
+.svc-photo img{width:100%;height:100%;object-fit:cover;min-height:420px}
+.svc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink-line)}
+.svc-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;padding-block:clamp(24px, 3vw, 36px);border-bottom:1px solid var(--ink-line)}
+.svc-list h3{font-size:clamp(2rem, 3.6vw, 3.25rem)}
+.svc-list p{grid-column:1;color:var(--muted-lit);max-width:46ch}
+.svc-list .tlink{grid-column:2;grid-row:1 / span 2;align-self:center;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+
+/* Book + visit */
+.book-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px, 6vw, 96px)}
+.book h2{font-size:clamp(2.75rem, 6.6vw, 6rem)}
+.book .intro{margin-top:20px;color:var(--muted);max-width:48ch}
+form{margin-top:clamp(28px, 4vw, 44px);display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field{display:grid;gap:8px;align-content:start}
+.field.full{grid-column:1 / -1}
+label{font-weight:600;font-size:.9375rem}
+.opt{font-weight:400;color:var(--muted)}
+input,select,textarea{
+  width:100%;font:inherit;color:var(--ink);background:#fbf8f2;
+  border:1.5px solid #8a8072;border-radius:var(--r);padding:12px 14px;min-height:52px;
+  transition:border-color 160ms ease, box-shadow 160ms ease;
+}
+textarea{min-height:132px;resize:vertical}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23100e0b' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:44px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--ochre-lit)}
+[aria-invalid="true"]{border-color:var(--error)}
+.err{color:var(--error);font-size:.9375rem;font-weight:500;min-height:0}
+.err:empty{display:none}
+.form-foot{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:4px}
+.form-foot p{color:var(--muted);font-size:.9375rem;max-width:40ch}
+.status{grid-column:1 / -1;font-weight:500}
+.status:empty{display:none}
+
+.visit{background:var(--ink);color:var(--paper);border-radius:var(--r);padding:clamp(28px, 3.4vw, 48px);align-self:start}
+.visit h2{font-size:clamp(1.25rem, 1.6vw, 1.5rem);font-family:var(--f-text);font-weight:600;font-stretch:100%;font-variation-settings:normal;letter-spacing:0;line-height:1.3;color:var(--muted-lit)}
+.addr{font-style:normal;margin-top:14px}
+.addr-big{display:block;font-family:var(--f-display);font-weight:800;font-stretch:75%;font-variation-settings:"wdth" 75;font-size:clamp(3.25rem, 6.4vw, 6rem);line-height:.88;letter-spacing:-.01em}
+.addr-sub{display:block;margin-top:12px;color:#e4ddd0;font-size:1.0625rem}
+.hours{margin:28px 0 0;display:grid;grid-template-columns:auto 1fr;gap:10px 24px;font-variant-numeric:tabular-nums;border-top:1px solid var(--ink-line);padding-top:24px}
+.hours dt{color:var(--muted-lit)}
+.hours dd{margin:0;text-align:right}
+.contact{list-style:none;margin:24px 0 0;padding:24px 0 0;border-top:1px solid var(--ink-line);display:grid;gap:2px}
+.contact a{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px;text-decoration:none;font-weight:500;overflow-wrap:anywhere}
+.contact a > span{color:var(--muted-lit);font-weight:400}
+.contact a b{font-weight:600;text-align:right;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size 220ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.contact a:hover b{background-size:100% 1px}}
+.visit .btn{margin-top:28px;width:100%}
+
+/* Footer */
+.foot{background:var(--ink);color:var(--muted-lit);padding-block:48px;font-size:.9375rem;border-top:1px solid var(--ink-line)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;align-items:center}
+.foot .mark{color:var(--paper)}
+.foot nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.foot nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+@media (hover:hover) and (pointer:fine){.foot nav a:hover{color:var(--paper)}}
+
+/* Mobile action bar */
+.mbar{display:none}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1024px){
+  .nav a{padding:0 9px}
+}
+@media (max-width:860px){
+  :root{--top-h:100px}
+  .nav{display:none}
+  .hdr .btn{margin-left:auto}
+  .sec-head{grid-template-columns:1fr}
+  .split,.svc,.book-grid{grid-template-columns:1fr}
+  .svc-photo{order:2}
+  .svc-photo img{min-height:0;aspect-ratio:4/5}
+  .wall{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .w1{grid-column:1 / -1;grid-row:auto}
+  .w2,.w3,.w4,.w5{grid-column:auto;aspect-ratio:3/4}
+  .w6{grid-column:1 / -1;aspect-ratio:4/5}
+  .mbar{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    padding:10px 20px calc(10px + env(safe-area-inset-bottom));
+    background:var(--ink);border-top:1px solid var(--ink-line);
+  }
+  .mbar .btn{width:100%;min-height:50px}
+  .mbar .btn-line{color:var(--paper)}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media (max-width:560px){
+  :root{--gutter:20px}
+  .claim{font-size:.8125rem}
+  .claim .wrap{gap:8px}
+  .claim a{padding:0 10px}
+  .mark{font-size:1.3rem}
+  .mark-word{white-space:nowrap}
+  .hdr .btn{padding:0 14px}
+  .hero{min-height:calc(100svh - var(--top-h) - 74px)}
+  .hero-meta .actions{display:none} /* the bar below carries Call + Book on phones */
+  form{grid-template-columns:1fr}
+  .svc-list li{grid-template-columns:1fr}
+  .svc-list .tlink{grid-column:1;grid-row:auto;justify-self:start}
+  .wall-foot .btn{width:100%}
+  .artist .actions .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:0ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="top">
+  <div class="claim">
+    <div class="wrap">
+      <p>$150 to launch + $75/mo</p>
+      <a href="CLAIM_URL">Claim this site</a>
+    </div>
+  </div>
+  <header class="hdr">
+    <div class="wrap">
+      <a class="mark" href="#main" aria-label="Tattoo Shanky, back to top">
+        <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 50 48 16" stroke="#d9a441" stroke-width="8" stroke-linecap="round"/><circle cx="48" cy="16" r="6" fill="#f2ede3"/></svg>
+        <span class="mark-word" translate="no">Tattoo Shanky</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#artist">Artist</a>
+        <a href="#services">Services</a>
+        <a href="#visit">Visit</a>
+      </nav>
+      <a class="btn btn-solid" href="#book">Book now</a>
+    </div>
+  </header>
+</div>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-img" src="images/hero.jpg" alt="Fresh tattoo work by Shanky at Tattoo Shanky in Belltown, Seattle" width="1920" height="1280" fetchpriority="high">
+    <div class="wrap">
+      <h1 id="hero-title"><span>Custom tattoos</span><span>&amp; piercings</span><span>in Belltown</span></h1>
+      <div class="hero-meta">
+        <p><strong translate="no">Tattoo Shanky</strong> is a solo studio at 2419 1st Ave, Seattle. Shanky has 14+ years of experience. Open daily from 12 PM.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="#book">Book a session</a>
+          <a class="btn btn-line" href="tel:+12065882114">Call (206) 588-2114</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ink sec" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="work-title">Recent work</h2>
+        <p>Custom pieces out of the 1st Ave studio. Shanky posts new work on Instagram as it heals.</p>
+      </div>
+      <div class="wall">
+        <figure class="w1"><img src="images/work-1.jpg" alt="Tattoo by Shanky, piece 1 of the recent work gallery" width="1200" height="1500"></figure>
+        <figure class="w2"><img src="images/work-2.jpg" alt="Tattoo by Shanky, piece 2 of the recent work gallery" width="1200" height="900"></figure>
+        <figure class="w3"><img src="images/work-3.jpg" alt="Tattoo by Shanky, piece 3 of the recent work gallery" width="1200" height="900"></figure>
+        <figure class="w4"><img src="images/work-4.jpg" alt="Tattoo by Shanky, piece 4 of the recent work gallery" width="900" height="1200"></figure>
+        <figure class="w5"><img src="images/work-5.jpg" alt="Tattoo by Shanky, piece 5 of the recent work gallery" width="900" height="1200"></figure>
+        <figure class="w6"><img src="images/work-6.jpg" alt="Tattoo by Shanky, piece 6 of the recent work gallery" width="900" height="1200"></figure>
+      </div>
+      <div class="wall-foot">
+        <p>See everything on Instagram, <a class="tlink" href="https://www.instagram.com/tattooshanky/" rel="noopener"><span translate="no">@tattooshanky</span></a>.</p>
+        <a class="btn btn-solid" href="#book">Book your piece</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper sec artist" id="artist" aria-labelledby="artist-title">
+    <div class="wrap split">
+      <figure class="split-photo"><img src="images/work-7.jpg" alt="Tattoo by Shanky, a recent custom piece" width="1200" height="1500"></figure>
+      <div>
+        <h2 id="artist-title">Shanky, the artist</h2>
+        <p class="lede">One artist, one chair. The person you talk to about the idea is the one who tattoos it.</p>
+        <p class="body">Tattoo Shanky is a solo studio in Belltown. Shanky brings 14+ years of experience to every custom tattoo and every piercing that comes through the door on 1st Ave.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="#book">Book with Shanky</a>
+          <a class="btn btn-line" href="https://www.instagram.com/tattooshanky/" rel="noopener">Follow @tattooshanky</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ink sec" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="services-title">What you can book</h2>
+        <p>Pick one in the form below, or tell Shanky you’re not sure yet. Either way, it starts with a conversation.</p>
+      </div>
+      <div class="svc">
+        <figure class="svc-photo"><img src="images/work-8.jpg" alt="Tattoo by Shanky, a recent custom piece" width="1000" height="1250"></figure>
+        <ul class="svc-list">
+          <li>
+            <h3>Custom tattoo</h3>
+            <p>Bring an idea, a reference, or just a placement. The design is drawn for you.</p>
+            <a class="tlink" href="#book" data-service="Custom tattoo">Book a tattoo</a>
+          </li>
+          <li>
+            <h3>Piercing</h3>
+            <p>Piercings in the same studio, by the same artist.</p>
+            <a class="tlink" href="#book" data-service="Piercing">Book a piercing</a>
+          </li>
+          <li>
+            <h3>Consultation</h3>
+            <p>Talk through the idea, size and placement before anything is booked in.</p>
+            <a class="tlink" href="#book" data-service="Consultation">Book a consult</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper sec book" id="book" aria-labelledby="book-title">
+    <div class="wrap book-grid">
+      <div>
+        <h2 id="book-title">Book a session</h2>
+        <p class="intro">Fill this in and your email app opens with a message to Shanky, ready to send. Rather talk? Call <a class="tlink" href="tel:+12065882114">(206) 588-2114</a>.</p>
+
+        <form id="book-form" action="mailto:tattooshanky@gmail.com" method="post" enctype="text/plain" novalidate>
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="Name" type="text" autocomplete="name" required aria-describedby="e-name">
+            <p class="err" id="e-name" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone</label>
+            <input id="f-phone" name="Phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone">
+            <p class="err" id="e-phone" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-service">Service</label>
+            <select id="f-service" name="Service">
+              <option>Custom tattoo</option>
+              <option>Piercing</option>
+              <option>Consultation</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-when">Preferred day/time <span class="opt">(optional)</span></label>
+            <input id="f-when" name="Preferred day/time" type="text" autocomplete="off" placeholder="Saturday after 4 PM…">
+          </div>
+          <div class="field full">
+            <label for="f-notes">Anything else <span class="opt">(optional)</span></label>
+            <textarea id="f-notes" name="Anything else" rows="4" autocomplete="off" placeholder="Idea, size, placement, piercing type…"></textarea>
+          </div>
+          <div class="form-foot">
+            <button class="btn btn-solid" type="submit">Open email to book</button>
+            <p>Nothing is sent until you press send in your email app.</p>
+          </div>
+          <p class="status" id="f-status" role="status"></p>
+        </form>
+      </div>
+
+      <aside class="visit" id="visit" aria-labelledby="visit-title">
+        <h2 id="visit-title">Visit the studio</h2>
+        <address class="addr">
+          <span class="addr-big">2419 1st&nbsp;Ave</span>
+          <span class="addr-sub">Seattle, WA, in Belltown</span>
+        </address>
+        <dl class="hours">
+          <dt>Sunday – Thursday</dt><dd>12 PM – 9 PM</dd>
+          <dt>Friday – Saturday</dt><dd>12 PM – 10 PM</dd>
+        </dl>
+        <ul class="contact">
+          <li><a href="tel:+12065882114"><span>Phone</span><b>(206) 588-2114</b></a></li>
+          <li><a href="mailto:tattooshanky@gmail.com"><span>Email</span><b>tattooshanky@gmail.com</b></a></li>
+          <li><a href="https://www.instagram.com/tattooshanky/" rel="noopener"><span>Instagram</span><b><span translate="no">@tattooshanky</span></b></a></li>
+        </ul>
+        <a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=Tattoo+Shanky+2419+1st+Ave+Seattle+WA" rel="noopener">Get directions</a>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="mark" href="#main" aria-label="Tattoo Shanky, back to top">
+      <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 50 48 16" stroke="#d9a441" stroke-width="8" stroke-linecap="round"/><circle cx="48" cy="16" r="6" fill="#f2ede3"/></svg>
+      <span>Tattoo Shanky</span>
+    </a>
+    <p>Custom tattoos and piercings. 2419 1st Ave, Seattle, WA.</p>
+    <nav aria-label="Footer">
+      <a href="#work">Work</a>
+      <a href="#book">Book</a>
+      <a href="tel:+12065882114">Call</a>
+      <a href="https://www.instagram.com/tattooshanky/" rel="noopener">Instagram</a>
+    </nav>
+  </div>
+</footer>
+
+<nav class="mbar" aria-label="Quick actions">
+  <a class="btn btn-line" href="tel:+12065882114">Call</a>
+  <a class="btn btn-solid" href="#book">Book</a>
+</nav>
+
+<script>
+(function () {
+  var form = document.getElementById('book-form');
+  var service = document.getElementById('f-service');
+  var status = document.getElementById('f-status');
+
+  // "Book a tattoo / piercing / consult" links preselect the service.
+  document.querySelectorAll('[data-service]').forEach(function (a) {
+    a.addEventListener('click', function () { service.value = a.getAttribute('data-service'); });
+  });
+
+  function setError(input, msg) {
+    var el = document.getElementById(input.getAttribute('aria-describedby'));
+    if (msg) { input.setAttribute('aria-invalid', 'true'); el.textContent = msg; }
+    else { input.removeAttribute('aria-invalid'); el.textContent = ''; }
+    return !msg;
+  }
+
+  var nameIn = document.getElementById('f-name');
+  var phoneIn = document.getElementById('f-phone');
+  [nameIn, phoneIn].forEach(function (i) {
+    i.addEventListener('input', function () { if (i.getAttribute('aria-invalid')) setError(i, ''); });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ok = true;
+    var name = nameIn.value.trim();
+    var phone = phoneIn.value.trim();
+    if (!setError(nameIn, name ? '' : 'Add your name so Shanky knows who to reply to.')) ok = false;
+    var digits = phone.replace(/\D/g, '');
+    if (!setError(phoneIn, digits.length >= 7 ? '' : 'Add a phone number Shanky can call or text back.')) ok = false;
+    if (!ok) { (name ? phoneIn : nameIn).focus(); return; }
+
+    var when = document.getElementById('f-when').value.trim();
+    var notes = document.getElementById('f-notes').value.trim();
+    var subject = 'Booking request: ' + service.value + ' (' + name + ')';
+    var body = [
+      'Name: ' + name,
+      'Phone: ' + phone,
+      'Service: ' + service.value,
+      'Preferred day/time: ' + (when || '-'),
+      '',
+      'Anything else:',
+      notes || '-'
+    ].join('\n');
+    window.location.href = 'mailto:tattooshanky@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    status.textContent = 'Your email app should open with the message filled in. If nothing opened, email tattooshanky@gmail.com or call (206) 588-2114.';
+  });
+})();
+</script>
+</body>
+</html>
