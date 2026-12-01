@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MXF Tattoo Studios — Henderson, Nevada</title>
+<meta name="description" content="MXF Tattoo Studios in Henderson, Nevada. Color, black & grey, realism, lettering and fine line tattoos. 16 Pacific Ave, Henderson, NV 89015. Call (725) 324-5582.">
+<meta name="theme-color" content="#1E1C1A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500&family=Pirata+One&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TattooParlor",
+  "name": "MXF Tattoo Studios",
+  "telephone": "+1-725-324-5582",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "16 Pacific Ave",
+    "addressLocality": "Henderson",
+    "addressRegion": "NV",
+    "postalCode": "89015",
+    "addressCountry": "US"
+  }
+}
+</script>
+<style>
+:root{
+  --ink:#1E1C1A;
+  --bone:#ECE5D8;
+  --ash:#75705F;
+  --teal:#1F6E6B;
+  --ink-2:#262321;
+  --line:rgba(236,229,216,.14);
+  --line-ink:rgba(30,28,26,.16);
+  --gutter:clamp(16px,4vw,56px);
+  --display:"Archivo",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --script:"Pirata One","Archivo",serif;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ink);color:var(--bone);
+  font-family:var(--display);font-variation-settings:"wdth" 100;
+  font-size:17px;line-height:1.55;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--teal);color:var(--bone)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--teal);color:var(--bone);padding:10px 14px}
+.skip:focus{left:8px}
+
+/* grain overlay so the dark canvas reads as paper/skin, not flat screen */
+body::after{
+  content:"";position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.06;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ash{color:var(--ash)}
+.wrap{padding-inline:var(--gutter)}
+
+/* ---------- NAV ---------- */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px var(--gutter);
+  mix-blend-mode:normal;transition:background .4s var(--ease),border-color .4s;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{background:rgba(30,28,26,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;font-weight:900;font-variation-settings:"wdth" 125;font-size:22px;letter-spacing:-.02em}
+.brand small{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.1em;color:var(--ash);text-transform:uppercase;font-variation-settings:normal}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav ul a{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;position:relative;padding:6px 0}
+.nav ul a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--teal);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.nav ul a:hover::after{transform:scaleX(1);transform-origin:left}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--teal);color:var(--bone);
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  padding:12px 18px;border:1px solid var(--teal);
+  transition:background .3s var(--ease),color .3s var(--ease);
+  min-height:44px;
+}
+.btn:hover{background:transparent;color:var(--bone)}
+.btn .dot{width:7px;height:7px;border-radius:50%;background:var(--bone)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--teal);background:var(--teal)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--bone);font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;min-height:44px;cursor:pointer}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100svh;display:grid;grid-template-rows:1fr auto;padding-top:96px;position:relative;overflow:hidden}
+.hero-top{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;align-content:start;padding-top:clamp(24px,6vh,72px)}
+.hero-top .c1{grid-column:1/5}
+.hero-top .c2{grid-column:6/9}
+.hero-top .c3{grid-column:10/13;text-align:right}
+.hero-top .c3 p{margin-left:auto}
+.hero-top p{margin:6px 0 0;font-size:15px;line-height:1.5;max-width:30ch}
+.hero-word{
+  position:relative;line-height:.78;margin:0;
+  font-weight:900;font-variation-settings:"wdth" 125;
+  font-size:clamp(110px,30vw,560px);letter-spacing:-.065em;
+  white-space:nowrap;padding-inline:calc(var(--gutter) - .04em);
+  display:flex;align-items:flex-end;
+}
+.hero-word .ltr{display:inline-block;transform:translateY(105%);animation:rise 1.1s var(--ease) forwards}
+.hero-word .ltr:nth-child(2){animation-delay:.08s}
+.hero-word .ltr:nth-child(3){animation-delay:.16s}
+.hero-word .x{color:transparent;-webkit-text-stroke:2px var(--bone)}
+@keyframes rise{to{transform:none}}
+.hero-script{
+  position:absolute;right:var(--gutter);bottom:clamp(48px,14vw,240px);
+  font-family:var(--script);font-weight:400;font-size:clamp(34px,6.5vw,104px);
+  line-height:1;color:var(--bone);transform:rotate(-6deg);
+  -webkit-text-stroke:10px var(--ink);paint-order:stroke fill;
+  opacity:0;animation:fade 1s .7s var(--ease) forwards;
+}
+.hero-script::after{content:"";display:block;height:3px;background:var(--teal);margin-top:6px;width:70%;margin-left:auto}
+@keyframes fade{to{opacity:1}}
+.hero-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding:14px var(--gutter) 18px;
+}
+.hero-bar .styles{display:flex;gap:18px;flex-wrap:wrap}
+.hero-bar .styles span::before{content:"";display:inline-block;width:6px;height:6px;background:var(--teal);margin-right:8px;vertical-align:middle;transform:translateY(-1px)}
+
+/* ---------- MARQUEE ---------- */
+.marquee{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;background:var(--ink)}
+.marquee-track{display:flex;width:max-content;animation:scroll 38s linear infinite}
+.marquee-track span{
+  font-weight:800;font-variation-settings:"wdth" 70;text-transform:uppercase;
+  font-size:clamp(36px,6vw,84px);line-height:1;letter-spacing:-.01em;padding-right:.5em;white-space:nowrap;
+}
+.marquee-track span.o{color:transparent;-webkit-text-stroke:1px var(--ash)}
+.marquee-track span.s{font-family:var(--script);font-weight:400;text-transform:none;font-variation-settings:normal;color:var(--bone)}
+.marquee-track i{display:inline-block;width:.32em;height:.32em;background:var(--teal);border-radius:50%;margin:0 .5em;vertical-align:middle;transform:translateY(-.1em)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ---------- SECTION HEADINGS ---------- */
+section{position:relative}
+.sec-head{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;align-items:end;padding-block:clamp(72px,12vw,160px) clamp(28px,4vw,48px)}
+.sec-head .num{grid-column:1/3}
+.sec-head h2{
+  grid-column:3/11;margin:0;font-weight:900;text-transform:uppercase;
+  font-variation-settings:"wdth" 62;font-size:clamp(56px,11vw,176px);line-height:.84;letter-spacing:-.02em;
+}
+.sec-head h2 em{font-family:var(--script);font-style:normal;font-weight:400;text-transform:none;font-variation-settings:normal;letter-spacing:0;font-size:.78em}
+.sec-head .aside{grid-column:11/13;font-size:14px;color:var(--ash)}
+
+/* ---------- INDEX (styles list) ---------- */
+.index{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.index li{border-bottom:1px solid var(--line)}
+.index a{
+  display:grid;grid-template-columns:80px 1fr auto 40px;align-items:center;gap:16px;
+  padding:clamp(18px,2.4vw,30px) var(--gutter);position:relative;overflow:hidden;
+}
+.index a::before{content:"";position:absolute;inset:0;background:var(--bone);transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease);z-index:0}
+.index a > *{position:relative;z-index:1;transition:color .4s var(--ease),transform .5s var(--ease)}
+.index .n{font-family:var(--mono);font-size:12px;color:var(--ash)}
+.index .t{
+  font-weight:800;text-transform:uppercase;font-variation-settings:"wdth" 100;
+  font-size:clamp(34px,6.4vw,104px);line-height:.9;letter-spacing:-.035em;
+}
+.index .d{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ash);text-align:right;max-width:26ch}
+.index .arr{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}
+.index .arr svg{width:14px;height:14px;stroke:currentColor}
+@media (hover:hover){
+  .index a:hover::before{transform:scaleY(1)}
+  .index a:hover > *{color:var(--ink)}
+  .index a:hover .t{transform:translateX(24px);font-variation-settings:"wdth" 125}
+  .index a:hover .arr{background:var(--teal);border-color:var(--teal);color:var(--bone)}
+}
+.index li:nth-child(1) .t{font-variation-settings:"wdth" 110}
+.index li:nth-child(3) .t{font-weight:900}
+.index li:nth-child(4) .t{font-family:var(--script);font-weight:400;text-transform:none;letter-spacing:0;font-variation-settings:normal}
+.index li:nth-child(5) .t{font-weight:300;font-variation-settings:"wdth" 62;letter-spacing:.02em}
+
+/* floating preview tile following cursor on index */
+.peek{
+  position:fixed;top:0;left:0;z-index:40;pointer-events:none;
+  width:min(300px,28vw);aspect-ratio:4/5;
+  opacity:0;transform:translate(-50%,-50%) scale(.85) rotate(-3deg);
+  transition:opacity .3s var(--ease),transform .4s var(--ease);
+}
+.peek.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-3deg)}
+@media (hover:none){.peek{display:none}}
+
+/* ---------- PLATE (image frame / swappable placeholder) ---------- */
+.plate{
+  position:relative;overflow:hidden;background:var(--ink-2);
+  border:1px solid var(--line);isolation:isolate;
+}
+.plate img{width:100%;height:100%;object-fit:cover;filter:grayscale(.1) contrast(1.05)}
+.plate .glyph{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-weight:900;font-variation-settings:"wdth" 62;color:transparent;
+  -webkit-text-stroke:1px rgba(236,229,216,.35);font-size:clamp(120px,22vw,340px);line-height:1;
+  letter-spacing:-.04em;user-select:none;
+}
+.plate .glyph.script{font-family:var(--script);font-weight:400;font-variation-settings:normal;-webkit-text-stroke:0;color:rgba(236,229,216,.85);letter-spacing:0}
+.plate .glyph.fine{font-weight:200;-webkit-text-stroke:0;color:rgba(236,229,216,.7);font-variation-settings:"wdth" 62}
+.plate .glyph.solid{color:rgba(236,229,216,.9);-webkit-text-stroke:0}
+.plate.bg-grey{background:radial-gradient(120% 90% at 30% 20%,#4a4640 0%,#2a2724 45%,#161513 100%)}
+.plate.bg-real{background:radial-gradient(80% 70% at 60% 40%,#8d8676 0%,#4b473f 35%,#1a1917 80%)}
+.plate.bg-color{background:radial-gradient(70% 60% at 30% 30%,rgba(31,110,107,.85) 0%,rgba(31,110,107,.25) 40%,transparent 70%),radial-gradient(60% 60% at 80% 80%,rgba(236,229,216,.35),transparent 60%),#22201d}
+.plate.bg-letter{background:linear-gradient(160deg,#2b2825,#151412)}
+.plate.bg-fine{background:#ECE5D8}
+.plate.bg-fine .glyph.fine{color:var(--ink)}
+.plate figcaption{
+  position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--bone);
+  mix-blend-mode:difference;
+}
+.plate.bg-fine figcaption{mix-blend-mode:normal;color:var(--ink)}
+
+/* ---------- WORK GRID ---------- */
+.work{padding-bottom:clamp(64px,10vw,140px)}
+.grid{
+  display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(10px,1.6vw,24px);
+}
+.grid .plate{margin:0}
+.g1{grid-column:1/6;aspect-ratio:4/5}
+.g2{grid-column:7/13;aspect-ratio:16/11;margin-top:18vh!important}
+.g3{grid-column:2/5;aspect-ratio:3/4}
+.g4{grid-column:5/10;aspect-ratio:1/1}
+.g5{grid-column:10/13;aspect-ratio:3/5;margin-top:-12vh!important}
+.grid-note{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+
+/* ---------- MANIFESTO (bone) ---------- */
+.bone{background:var(--bone);color:var(--ink)}
+.bone .ash{color:var(--ash)}
+.manifesto{padding-block:clamp(80px,14vw,200px)}
+.manifesto .kicker{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line-ink);padding-bottom:14px;margin-bottom:clamp(32px,6vw,72px)}
+.manifesto h2{
+  margin:0;font-weight:800;font-variation-settings:"wdth" 75;text-transform:uppercase;
+  font-size:clamp(40px,7.4vw,124px);line-height:.92;letter-spacing:-.025em;max-width:16ch;
+}
+.manifesto h2 .s{font-family:var(--script);font-weight:400;text-transform:none;font-variation-settings:normal;letter-spacing:0;color:var(--ink);position:relative;white-space:nowrap}
+.manifesto h2 .s::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.07em;background:var(--teal)}
+.manifesto h2 .out{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.manifesto .cols{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:clamp(40px,7vw,96px)}
+.manifesto .cols p{margin:0;font-size:18px;line-height:1.55;max-width:42ch}
+.manifesto .cols .a{grid-column:5/9}
+.manifesto .cols .b{grid-column:9/13}
+
+/* ---------- STYLE CARDS ---------- */
+.disciplines{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line-ink)}
+.disc{padding:28px 20px 32px;border-right:1px solid var(--line-ink);min-height:260px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.disc:last-child{border-right:0}
+.disc .big{font-weight:900;font-variation-settings:"wdth" 125;font-size:clamp(56px,6vw,96px);line-height:.8;letter-spacing:-.05em}
+.disc:nth-child(4) .big{font-family:var(--script);font-weight:400;font-variation-settings:normal;letter-spacing:0}
+.disc:nth-child(5) .big{font-weight:200}
+.disc h3{margin:0 0 6px;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.01em}
+.disc p{margin:0;font-size:14px;line-height:1.5;color:var(--ash)}
+
+/* ---------- BOOK ---------- */
+.book{padding-block:clamp(80px,14vw,200px);text-align:left;overflow:hidden}
+.book .lead{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.phone-big{
+  display:block;margin-top:clamp(32px,6vw,72px);
+  font-weight:900;font-variation-settings:"wdth" 62;
+  font-size:clamp(64px,15.5vw,260px);line-height:.85;letter-spacing:-.03em;
+  transition:color .35s var(--ease);
+  word-break:keep-all;
+}
+.phone-big .paren{color:var(--ash)}
+.phone-big:hover{color:var(--bone)}
+.phone-big:hover .paren{color:var(--teal)}
+.phone-rule{height:4px;background:var(--teal);transform-origin:left;transform:scaleX(.08);transition:transform 1.2s var(--ease);margin-top:18px}
+.book.in .phone-rule{transform:scaleX(1)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:clamp(48px,7vw,96px)}
+.step{border-top:1px solid var(--line);padding-top:16px}
+.step h3{margin:10px 0 6px;font-size:22px;font-weight:700;font-variation-settings:"wdth" 90}
+.step p{margin:0;font-size:15px;color:rgba(236,229,216,.72);max-width:34ch}
+
+/* ---------- VISIT ---------- */
+.visit{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding-block:clamp(72px,10vw,140px)}
+.visit .left{grid-column:1/7}
+.visit .right{grid-column:8/13;display:flex;flex-direction:column;gap:28px}
+.visit h2{margin:14px 0 0;font-weight:900;font-variation-settings:"wdth" 62;text-transform:uppercase;font-size:clamp(56px,9vw,150px);line-height:.84;letter-spacing:-.02em}
+.visit h2 em{font-family:var(--script);font-style:normal;font-weight:400;text-transform:none;font-variation-settings:normal;letter-spacing:0;display:block;font-size:.72em;margin-top:.12em}
+.info{border-top:1px solid var(--line-ink);padding-top:14px}
+.info .v{font-size:clamp(22px,2.4vw,32px);font-weight:700;font-variation-settings:"wdth" 85;line-height:1.15;margin-top:8px;display:block}
+.info a.v:hover{text-decoration:underline;text-decoration-color:var(--teal);text-decoration-thickness:3px;text-underline-offset:6px}
+.coords{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.bone .btn.ghost{border-color:var(--ink);color:var(--ink)}
+.bone .btn.ghost:hover{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+
+/* ---------- FOOTER ---------- */
+footer{padding-top:clamp(48px,7vw,96px);overflow:hidden}
+.foot-top{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.foot-top .c{grid-column:span 3}
+.foot-top .c p,.foot-top .c a{display:block;margin:8px 0 0;font-size:15px}
+.foot-top .c a:hover{color:var(--bone);text-decoration:underline;text-decoration-color:var(--teal);text-underline-offset:4px}
+.foot-word{
+  font-weight:900;font-variation-settings:"wdth" 125;font-size:clamp(100px,32vw,620px);
+  line-height:.74;letter-spacing:-.07em;margin:0;padding-top:.06em;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1px rgba(236,229,216,.22);
+  user-select:none;transform:translateY(.08em);
+}
+.foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:16px}
+
+/* ---------- REVEAL ---------- */
+.rv{opacity:0;transform:translateY(32px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- MOBILE NAV SHEET ---------- */
+.sheet{
+  position:fixed;inset:0;z-index:60;background:var(--ink);display:flex;flex-direction:column;justify-content:space-between;
+  padding:88px var(--gutter) 28px;transform:translateY(-100%);transition:transform .6s var(--ease);visibility:hidden;
+}
+.sheet.open{transform:none;visibility:visible}
+.sheet nav a{display:block;font-weight:900;font-variation-settings:"wdth" 62;text-transform:uppercase;font-size:clamp(56px,16vw,96px);line-height:.95;border-bottom:1px solid var(--line);padding:8px 0}
+.sheet .close{position:absolute;top:16px;right:var(--gutter)}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1000px){
+  .disciplines{grid-template-columns:repeat(2,1fr)}
+  .disc{border-bottom:1px solid var(--line-ink)}
+  .disc:nth-child(2n){border-right:0}
+  .disc:last-child{grid-column:1/-1}
+  .manifesto .cols .a{grid-column:1/7}
+  .manifesto .cols .b{grid-column:7/13}
+}
+@media (max-width:820px){
+  .nav ul,.nav .btn{display:none}
+  .menu-btn{display:inline-flex;align-items:center}
+  .hero-top .c1{grid-column:1/13}
+  .hero-top .c2{grid-column:1/7}
+  .hero-top .c3{grid-column:7/13}
+  .sec-head .num{grid-column:1/13}
+  .sec-head h2{grid-column:1/13}
+  .sec-head .aside{grid-column:1/13}
+  .index a{grid-template-columns:36px 1fr 40px}
+  .index .d{display:none}
+  .g1{grid-column:1/8}
+  .g2{grid-column:8/13;aspect-ratio:3/4;margin-top:12vh!important}
+  .g3{grid-column:1/6}
+  .g4{grid-column:6/13}
+  .g5{grid-column:3/11;aspect-ratio:4/3;margin-top:0!important}
+  .manifesto .cols .a,.manifesto .cols .b{grid-column:1/13}
+  .steps{grid-template-columns:1fr}
+  .visit .left,.visit .right{grid-column:1/13}
+  .foot-top .c{grid-column:span 6}
+}
+@media (max-width:520px){
+  body{font-size:16px}
+  .hero-top .c2,.hero-top .c3{grid-column:1/13;text-align:left}
+  .hero-top .c3 p{margin-left:0}
+  .hero-script{bottom:auto;top:-.2em;-webkit-text-stroke:6px var(--ink)}
+  .hero-word{margin-top:.5em}
+  .hero>div:last-child{position:relative}
+  .disciplines{grid-template-columns:1fr}
+  .disc{border-right:0;min-height:0}
+  .disc:last-child{grid-column:auto}
+  .foot-top .c{grid-column:1/13}
+  .brand small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .hero-word .ltr,.hero-script,.rv{transform:none;opacity:1}
+  .marquee-track{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="MXF Tattoo Studios — home">MXF <small>Tattoo Studios</small></a>
+  <ul>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#styles">Styles</a></li>
+    <li><a href="#studio">Studio</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <a class="btn" href="tel:+17253245582"><span class="dot" aria-hidden="true"></span>(725) 324-5582</a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sheet">Menu</button>
+</header>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <button class="menu-btn close" id="closeBtn">Close</button>
+  <nav aria-label="Mobile">
+    <a href="#work">Work</a>
+    <a href="#styles">Styles</a>
+    <a href="#studio">Studio</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <div>
+    <p class="mono ash">16 Pacific Ave, Henderson, NV 89015</p>
+    <a class="btn" href="tel:+17253245582"><span class="dot" aria-hidden="true"></span>Call (725) 324-5582</a>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top" aria-label="Intro">
+  <div class="hero-top wrap">
+    <div class="c1">
+      <span class="mono ash">MXF Tattoo Studios</span>
+      <p>Color, black &amp; grey, realism, lettering and fine line — tattooed in Henderson, Nevada.</p>
+    </div>
+    <div class="c2">
+      <span class="mono ash">Studio</span>
+      <p>16 Pacific Ave<br>Henderson, NV 89015</p>
+    </div>
+    <div class="c3">
+      <span class="mono ash">Henderson, NV — <span id="clock">--:--</span></span>
+      <p><a href="tel:+17253245582">(725) 324-5582</a></p>
+    </div>
+  </div>
+
+  <div>
+    <h1 class="hero-word" aria-label="MXF Tattoo Studios">
+      <span class="ltr" aria-hidden="true">M</span><span class="ltr x" aria-hidden="true">X</span><span class="ltr" aria-hidden="true">F</span>
+    </h1>
+    <div class="hero-script" aria-hidden="true">Henderson</div>
+    <div class="hero-bar">
+      <div class="styles mono">
+        <span>Color</span><span>Black &amp; Grey</span><span>Realism</span><span>Lettering</span><span>Fine Line</span>
+      </div>
+      <a class="mono ash" href="#work">Scroll ↓</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Black &amp; Grey</span><i></i><span class="o">Realism</span><i></i><span class="s">Lettering</span><i></i><span>Color</span><i></i><span class="o">Fine Line</span><i></i><span class="s">Henderson, NV</span><i></i>
+    <span>Black &amp; Grey</span><i></i><span class="o">Realism</span><i></i><span class="s">Lettering</span><i></i><span>Color</span><i></i><span class="o">Fine Line</span><i></i><span class="s">Henderson, NV</span><i></i>
+  </div>
+</div>
+
+<!-- ============ STYLES INDEX ============ -->
+<section id="styles" aria-labelledby="styles-h">
+  <div class="sec-head wrap">
+    <span class="num mono ash">(01) — Index</span>
+    <h2 id="styles-h" class="rv">Five <em>disciplines</em></h2>
+    <p class="aside rv">One studio. Every line weight, from a single needle to full color.</p>
+  </div>
+  <ul class="index" id="index">
+    <li><a href="#work" data-peek="color"><span class="n">01</span><span class="t">Color</span><span class="d">Saturated, built to hold</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke-width="1.5"><path d="M1 13 13 1M5 1h8v8"/></svg></span></a></li>
+    <li><a href="#work" data-peek="grey"><span class="n">02</span><span class="t">Black &amp; Grey</span><span class="d">Soft gradients, deep blacks</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke-width="1.5"><path d="M1 13 13 1M5 1h8v8"/></svg></span></a></li>
+    <li><a href="#work" data-peek="real"><span class="n">03</span><span class="t">Realism</span><span class="d">Portraits &amp; photographic detail</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke-width="1.5"><path d="M1 13 13 1M5 1h8v8"/></svg></span></a></li>
+    <li><a href="#work" data-peek="letter"><span class="n">04</span><span class="t">Lettering</span><span class="d">Script, block &amp; Chicano-rooted hands</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke-width="1.5"><path d="M1 13 13 1M5 1h8v8"/></svg></span></a></li>
+    <li><a href="#work" data-peek="fine"><span class="n">05</span><span class="t">Fine Line</span><span class="d">Delicate, precise, quiet</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke-width="1.5"><path d="M1 13 13 1M5 1h8v8"/></svg></span></a></li>
+  </ul>
+</section>
+
+<div class="peek" id="peek" aria-hidden="true">
+  <figure class="plate" id="peekPlate" style="width:100%;height:100%;margin:0"><span class="glyph" id="peekGlyph"></span></figure>
+</div>
+
+<!-- ============ WORK ============ -->
+<!--
+  PORTFOLIO PLATES: each <figure class="plate"> is an image slot.
+  To use real tattoo photography, replace the <span class="glyph"> with:
+  <img src="your-photo.jpg" alt="Describe the tattoo" loading="lazy">
+-->
+<section class="work wrap" id="work" aria-labelledby="work-h">
+  <div class="sec-head" style="padding-inline:0">
+    <span class="num mono ash">(02) — Work</span>
+    <h2 id="work-h" class="rv">Ink on <em>skin</em></h2>
+    <p class="aside rv">Selected pieces across the five disciplines.</p>
+  </div>
+  <div class="grid">
+    <figure class="plate bg-grey g1 rv"><span class="glyph solid">B&amp;G</span><figcaption><span>02 / Black &amp; Grey</span><span>MXF</span></figcaption></figure>
+    <figure class="plate bg-color g2 rv"><span class="glyph">Color</span><figcaption><span>01 / Color</span><span>MXF</span></figcaption></figure>
+    <figure class="plate bg-letter g3 rv"><span class="glyph script">Aa</span><figcaption><span>04 / Lettering</span><span>MXF</span></figcaption></figure>
+    <figure class="plate bg-real g4 rv"><span class="glyph">Real</span><figcaption><span>03 / Realism</span><span>MXF</span></figcaption></figure>
+    <figure class="plate bg-fine g5 rv"><span class="glyph fine">Fine</span><figcaption><span>05 / Fine Line</span><span>MXF</span></figcaption></figure>
+  </div>
+  <div class="grid-note">
+    <span class="mono ash">Henderson, Nevada</span>
+    <a class="mono" href="tel:+17253245582">Ask about your piece → (725) 324-5582</a>
+  </div>
+</section>
+
+<!-- ============ MANIFESTO ============ -->
+<section class="bone manifesto" id="studio" aria-labelledby="studio-h">
+  <div class="wrap">
+    <div class="kicker">
+      <span class="mono ash">(03) — The Studio</span>
+      <span class="mono ash">Henderson, NV 89015</span>
+    </div>
+    <h2 id="studio-h" class="rv">Black &amp; grey, <span class="out">color</span> and <span class="s">lettering</span> out of Henderson.</h2>
+    <div class="cols">
+      <p class="a rv">MXF Tattoo Studios works across the full range — color, black &amp; grey, realism, lettering and fine line. Whatever the scale or the style, the work is made to read clearly and age well.</p>
+      <p class="b rv">Lettering sits at the center of it. The studio carries the Chicano lettering tradition in its DNA — the flowing script and heavy block letterforms that turned names, dates and words into some of the most personal tattoos there are.</p>
+    </div>
+  </div>
+  <div class="disciplines wrap" style="margin-top:clamp(56px,8vw,112px);padding-inline:0">
+    <div class="disc rv"><span class="big">Co</span><div><h3>Color</h3><p>Full-color pieces with bold, lasting saturation.</p></div></div>
+    <div class="disc rv"><span class="big">Bg</span><div><h3>Black &amp; Grey</h3><p>Smooth shading and contrast in black ink.</p></div></div>
+    <div class="disc rv"><span class="big">Re</span><div><h3>Realism</h3><p>Lifelike detail, depth and texture.</p></div></div>
+    <div class="disc rv"><span class="big">Le</span><div><h3>Lettering</h3><p>Script and block lettering, Chicano-rooted.</p></div></div>
+    <div class="disc rv"><span class="big">Fl</span><div><h3>Fine Line</h3><p>Thin, precise linework and small detail.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ BOOK ============ -->
+<section class="book wrap" id="book" aria-labelledby="book-h">
+  <div class="lead">
+    <span class="mono ash">(04) — Book</span>
+    <span class="mono ash">Call the studio</span>
+  </div>
+  <h2 id="book-h" class="mono ash" style="margin:28px 0 0;font-weight:400">Start your tattoo with a call</h2>
+  <a class="phone-big rv" href="tel:+17253245582" aria-label="Call MXF Tattoo Studios at (725) 324-5582"><span class="paren">(</span>725<span class="paren">)</span> 324&#8209;5582</a>
+  <div class="phone-rule" aria-hidden="true"></div>
+  <div class="steps">
+    <div class="step rv"><span class="mono ash">Step 01</span><h3>Call</h3><p>Reach the studio at (725) 324-5582.</p></div>
+    <div class="step rv"><span class="mono ash">Step 02</span><h3>Talk it through</h3><p>Share your idea, placement and the style you’re after — color, black &amp; grey, realism, lettering or fine line.</p></div>
+    <div class="step rv"><span class="mono ash">Step 03</span><h3>Come in</h3><p>Visit the studio at 16 Pacific Ave in Henderson.</p></div>
+  </div>
+</section>
+
+<!-- ============ VISIT ============ -->
+<section class="bone" id="visit" aria-labelledby="visit-h">
+  <div class="visit wrap">
+    <div class="left">
+      <span class="mono ash">(05) — Visit</span>
+      <h2 id="visit-h" class="rv">16 Pacific <em>Henderson, Nevada</em></h2>
+    </div>
+    <div class="right">
+      <div class="info rv">
+        <span class="mono ash">Address</span>
+        <a class="v" href="https://www.google.com/maps/search/?api=1&amp;query=16+Pacific+Ave+Henderson+NV+89015" target="_blank" rel="noopener">16 Pacific Ave<br>Henderson, NV 89015</a>
+      </div>
+      <div class="info rv">
+        <span class="mono ash">Phone</span>
+        <a class="v" href="tel:+17253245582">(725) 324-5582</a>
+      </div>
+      <div class="coords rv">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=16+Pacific+Ave+Henderson+NV+89015" target="_blank" rel="noopener"><span class="dot" aria-hidden="true"></span>Get directions</a>
+        <a class="btn ghost" href="tel:+17253245582">Call now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="foot-top wrap">
+    <div class="c"><span class="mono ash">Studio</span><p>MXF Tattoo Studios</p></div>
+    <div class="c"><span class="mono ash">Address</span><a href="https://www.google.com/maps/search/?api=1&amp;query=16+Pacific+Ave+Henderson+NV+89015" target="_blank" rel="noopener">16 Pacific Ave, Henderson, NV 89015</a></div>
+    <div class="c"><span class="mono ash">Phone</span><a href="tel:+17253245582">(725) 324-5582</a></div>
+    <div class="c"><span class="mono ash">Styles</span><p>Color · Black &amp; Grey · Realism · Lettering · Fine Line</p></div>
+  </div>
+  <div class="foot-bottom wrap">
+    <span class="mono ash">© <span id="yr">2026</span> MXF Tattoo Studios</span>
+    <a class="mono ash" href="#top">Back to top ↑</a>
+  </div>
+  <p class="foot-word" aria-hidden="true">MXF</p>
+</footer>
+
+<script>
+(function(){
+  var nav=document.getElementById('nav');
+  function onScroll(){nav.classList.toggle('scrolled',window.scrollY>40)}
+  onScroll();window.addEventListener('scroll',onScroll,{passive:true});
+
+  // Henderson local time
+  var clock=document.getElementById('clock');
+  function tick(){
+    try{clock.textContent=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date())}catch(e){}
+  }
+  tick();setInterval(tick,30000);
+  document.getElementById('yr').textContent=new Date().getFullYear();
+
+  // reveal on scroll
+  var els=document.querySelectorAll('.rv, .book');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+    },{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+    els.forEach(function(el){io.observe(el)});
+  }else{els.forEach(function(el){el.classList.add('in')})}
+
+  // mobile sheet
+  var sheet=document.getElementById('sheet'),mb=document.getElementById('menuBtn'),cb=document.getElementById('closeBtn');
+  function setSheet(open){
+    sheet.classList.toggle('open',open);sheet.setAttribute('aria-hidden',String(!open));
+    mb.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';
+    if(open){cb.focus()}else{mb.focus()}
+  }
+  mb.addEventListener('click',function(){setSheet(true)});
+  cb.addEventListener('click',function(){setSheet(false)});
+  sheet.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',function(){setSheet(false)})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('open'))setSheet(false)});
+
+  // index hover preview that trails the cursor
+  var peek=document.getElementById('peek'),plate=document.getElementById('peekPlate'),glyph=document.getElementById('peekGlyph');
+  var map={
+    color:{bg:'bg-color',g:'Co',c:''},
+    grey:{bg:'bg-grey',g:'Bg',c:'solid'},
+    real:{bg:'bg-real',g:'Re',c:''},
+    letter:{bg:'bg-letter',g:'Le',c:'script'},
+    fine:{bg:'bg-fine',g:'Fl',c:'fine'}
+  };
+  var tx=0,ty=0,x=0,y=0,raf=null;
+  function loop(){x+=(tx-x)*.16;y+=(ty-y)*.16;peek.style.left=x+'px';peek.style.top=y+'px';raf=requestAnimationFrame(loop)}
+  if(window.matchMedia('(hover:hover)').matches){
+    document.querySelectorAll('#index a').forEach(function(a){
+      a.addEventListener('mouseenter',function(e){
+        var m=map[a.dataset.peek];
+        plate.className='plate '+m.bg;glyph.className='glyph '+m.c;glyph.textContent=m.g;
+        tx=x=e.clientX;ty=y=e.clientY;peek.classList.add('on');if(!raf)loop();
+      });
+      a.addEventListener('mousemove',function(e){tx=e.clientX;ty=e.clientY});
+      a.addEventListener('mouseleave',function(){peek.classList.remove('on');cancelAnimationFrame(raf);raf=null});
+    });
+  }
+})();
+</script>
+</body>
+</html>
