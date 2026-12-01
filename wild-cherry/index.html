@@ -1,376 +1,362 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="place">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wild Cherry Tattoo Studio — Floral Linework &amp; Fine-Line Tattoos in Little Havana, Miami</title>
-<meta name="description" content="Wild Cherry Tattoo Studio: floral linework, fine-line, and custom tattoos at 1106 SW 1st St in Little Havana, Miami. Book a consultation.">
+<title>Wild Cherry Tattoo Studio | Floral and fine-line tattoos in Little Havana, Miami</title>
+<meta name="description" content="Floral linework, fine-line and custom tattoos at 1106 SW 1st St, Little Havana, Miami. Open Tuesday to Sunday, 11 AM to 7 PM. Book a consultation.">
+<meta name="page-type" content="place">
+<meta name="site-kind" content="other">
+<meta name="page-kind" content="place">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F3EFE4">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Wild Cherry Tattoo Studio">
-<meta property="og:description" content="Floral linework, fine-line, and custom tattoos in Little Havana, Miami.">
+<meta property="og:description" content="Floral linework, fine-line and custom tattoos in Little Havana, Miami.">
 <meta property="og:image" content="images/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2326331F'/%3E%3Ccircle cx='13' cy='20' r='5' fill='%23A63D2A'/%3E%3Ccircle cx='21' cy='21' r='4' fill='%23A63D2A'/%3E%3Cpath d='M13 15C14 10 17 7 22 6M21 17c0-4 0-7 1-11' stroke='%23F3EFE4' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="images/hero.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<!-- Tailwind is loaded deferred for utility support only. Preflight is off and every layout rule
-     lives in the custom CSS below, so the page renders completely even with JavaScript off. -->
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  // Motion is opt-in: only with IntersectionObserver and no reduced-motion preference.
+  // Without this class the page renders in its final, complete state.
+  (function () {
+    try {
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion');
+      }
+    } catch (e) {}
+  })();
+</script>
+<!-- Tailwind is loaded deferred with preflight off. Every layout rule lives in the CSS below,
+     so the page is complete with JavaScript disabled. -->
 <script src="https://cdn.tailwindcss.com/3.4.16" defer onload="tailwind.config={corePlugins:{preflight:false},theme:{extend:{colors:{leaf:'#26331F',cream:'#F3EFE4',blush:'#D9A08F',cherry:'#A63D2A'}}}}"></script>
 <style>
+  /*
+    Wild Cherry design tokens
+    Colour (locked): leaf #26331F ink + brand band, cream #F3EFE4 ground, blush #D9A08F second surface, cherry #A63D2A actions and rules only
+    Type: Bodoni Moda (display; its hairline strokes echo fine-line needle work) + Public Sans (text and UI)
+    Scale: 14 / 15 / 17 / 19 / 28 / 37 / 50 / 68 / display
+    Radius: 0 on photographs, 2px on controls and buttons
+  */
   :root{
     --leaf:#26331F;
     --cream:#F3EFE4;
     --blush:#D9A08F;
     --cherry:#A63D2A;
-    --leaf-74:rgba(38,51,31,.76);
-    --leaf-55:rgba(38,51,31,.58);
-    --leaf-15:rgba(38,51,31,.15);
-    --cream-78:rgba(243,239,228,.8);
-    --cream-20:rgba(243,239,228,.2);
-    --blush-30:rgba(217,160,143,.32);
-    --serif:"Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ink-2:rgba(38,51,31,.78);
+    --line:rgba(38,51,31,.16);
+    --line-strong:rgba(38,51,31,.6);
+    --cream-2:rgba(243,239,228,.8);
+    --cream-line:rgba(243,239,228,.2);
+    --display:"Bodoni Moda", "Didot", "Bodoni 72", "Iowan Old Style", Georgia, serif;
+    --text:"Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     --gutter:20px;
-    --max:1360px;
+    --max:1320px;
     --stack-h:112px;
     --bar-h:0px;
-    --ease:cubic-bezier(.16,1,.3,1);
-    --ease-soft:cubic-bezier(.22,.61,.36,1);
+    --r:2px;
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --ease-drawer:cubic-bezier(.32,.72,0,1);
   }
   @media (min-width:640px){ :root{ --gutter:32px; } }
-  @media (min-width:1024px){ :root{ --gutter:56px; --stack-h:116px; } }
+  @media (min-width:1024px){ :root{ --gutter:60px; --stack-h:116px; } }
   @media (max-width:767.98px){ :root{ --bar-h:72px; } }
 
-  /* ---------- Reset ---------- */
+  /* Reset */
   *,*::before,*::after{ box-sizing:border-box; }
   html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-top:calc(var(--stack-h) + 16px); scroll-padding-bottom:calc(var(--bar-h) + 24px); }
   @media (prefers-reduced-motion:no-preference){ html{ scroll-behavior:smooth; } }
-  body{ margin:0; background:var(--cream); color:var(--leaf); font-family:var(--sans); font-size:17px; line-height:1.6; font-weight:400; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; overflow-x:hidden; text-rendering:optimizeLegibility; padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); }
-  h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{ margin:0; padding:0; }
+  body{ margin:0; background:var(--cream); color:var(--leaf); font-family:var(--text); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; overflow-x:clip; padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); }
+  h1,h2,h3,p,ul,ol,dl,dd,figure{ margin:0; padding:0; }
   ul,ol{ list-style:none; }
   img{ display:block; max-width:100%; height:auto; }
-  a{ color:inherit; text-decoration:none; }
+  a{ color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  a,button,select,input,textarea,label{ touch-action:manipulation; }
   button,input,select,textarea{ font:inherit; color:inherit; }
-  button{ cursor:pointer; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  h1,h2,h3{ text-wrap:balance; }
+  p,li,dd{ text-wrap:pretty; }
   ::selection{ background:var(--blush); color:var(--leaf); }
   :focus{ outline:none; }
-  :focus-visible{ outline:2px solid var(--cherry); outline-offset:3px; border-radius:2px; }
+  :focus-visible{ outline:2px solid var(--cherry); outline-offset:3px; }
   .on-dark :focus-visible{ outline-color:var(--cream); }
+  .num{ font-variant-numeric:tabular-nums; }
 
-  .sr-only{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  .skip{ position:absolute; left:var(--gutter); top:-100px; z-index:100; background:var(--leaf); color:var(--cream); padding:12px 18px; border-radius:999px; font-size:15px; }
-  .skip:focus{ top:12px; }
+  .skip{ position:fixed; left:var(--gutter); top:12px; z-index:100; background:var(--leaf); color:var(--cream); padding:12px 18px; border-radius:var(--r); font-size:15px; transform:translateY(-200%); }
+  .skip:focus-visible{ transform:none; }
 
-  .wrap{ width:100%; max-width:var(--max); margin-inline:auto; padding-inline:var(--gutter); }
+  .wrap{ width:100%; max-width:calc(var(--max) + var(--gutter) * 2); margin-inline:auto; padding-inline:var(--gutter); }
+  .grid{ display:grid; gap:40px; }
+  @media (min-width:960px){ .grid{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; } }
 
-  /* ---------- Type ---------- */
-  .eyebrow{ font-family:var(--sans); font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; }
-  .display{ font-family:var(--serif); font-weight:400; letter-spacing:-.015em; line-height:.98; }
-  .display em{ font-style:italic; }
-  .h2{ font-family:var(--serif); font-weight:400; font-size:clamp(2.75rem, 6.4vw, 5.75rem); line-height:1; letter-spacing:-.02em; }
-  .h2 em{ font-style:italic; }
-  .lede{ font-size:clamp(1.0625rem, 1.3vw, 1.25rem); line-height:1.6; color:var(--leaf-74); max-width:36em; }
-  .muted{ color:var(--leaf-74); }
-  .rule{ display:block; width:48px; height:1px; background:var(--cherry); border:0; }
+  /* Type */
+  .h2{ font-family:var(--display); font-weight:400; font-size:clamp(2.5rem, 5.4vw, 4.25rem); line-height:1.04; letter-spacing:-.02em; }
+  .h3{ font-family:var(--display); font-weight:400; font-size:clamp(1.75rem, 3vw, 2.3rem); line-height:1.1; letter-spacing:-.01em; }
+  .lede{ font-size:clamp(1.0625rem, 1.25vw, 1.1875rem); line-height:1.6; color:var(--ink-2); max-width:34em; }
 
-  /* ---------- Buttons ---------- */
-  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:0 26px; border-radius:999px; font-family:var(--sans); font-size:15px; font-weight:500; letter-spacing:.01em; line-height:1; border:1px solid transparent; transition:background-color .35s var(--ease-soft), color .35s var(--ease-soft), border-color .35s var(--ease-soft), transform .35s var(--ease-soft); white-space:nowrap; }
-  .btn svg{ width:16px; height:16px; flex:none; transition:transform .45s var(--ease); }
-  .btn:hover svg{ transform:translateX(3px); }
+  /* Buttons: one style family, two weights */
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:0 24px; border-radius:var(--r); font-family:var(--text); font-size:15px; font-weight:500; line-height:1; border:1px solid transparent; white-space:nowrap; user-select:none;
+        transition:background-color .2s ease, color .2s ease, border-color .2s ease, transform .16s var(--ease-out); }
+  .btn:active{ transform:scale(.97); }
   .btn-primary{ background:var(--cherry); color:var(--cream); }
-  .btn-primary:hover{ background:var(--leaf); }
-  .btn-ghost{ border-color:var(--leaf-55); color:var(--leaf); background:transparent; }
-  .btn-ghost:hover{ border-color:var(--leaf); background:var(--leaf); color:var(--cream); }
-  .on-dark .btn-primary:hover{ background:var(--cream); color:var(--leaf); }
-  .btn-sm{ min-height:44px; padding:0 18px; font-size:14px; }
+  .btn-ghost{ border-color:var(--line-strong); color:var(--leaf); background:transparent; }
+  .btn-sm{ min-height:44px; padding:0 16px; font-size:14px; }
+  @media (hover:hover) and (pointer:fine){
+    .btn-primary:hover{ background:var(--leaf); }
+    .btn-ghost:hover{ border-color:var(--leaf); background:var(--leaf); color:var(--cream); }
+  }
 
-  .textlink{ display:inline-flex; align-items:center; min-height:44px; gap:8px; border-bottom:1px solid currentColor; padding-bottom:2px; line-height:1.2; transition:color .3s var(--ease-soft); }
-  .textlink:hover{ color:var(--cherry); }
+  /* Text links: underline always visible, colour answers the pointer */
+  .ul{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.22em; transition:color .2s ease, text-decoration-color .2s ease; }
+  @media (hover:hover) and (pointer:fine){ .ul:hover{ color:var(--cherry); } }
+  .link-row{ display:inline-flex; align-items:center; min-height:44px; }
 
-  /* ---------- Top stack: claim bar + header ---------- */
+  /* ---------- Top stack ---------- */
   .topstack{ position:sticky; top:0; z-index:50; }
   .claim{ background:var(--blush); color:var(--leaf); }
   .claim .wrap{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding-block:4px; }
-  .claim-price{ font-size:13px; font-weight:600; letter-spacing:.02em; }
-  .claim-btn{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 16px; border-radius:999px; background:var(--leaf); color:var(--cream); font-size:13px; font-weight:500; border:0; white-space:nowrap; transition:background-color .3s var(--ease-soft); }
-  .claim-btn:hover{ background:var(--cherry); }
+  .claim-price{ font-size:13px; font-weight:600; }
+  .claim-btn{ display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border-radius:var(--r); background:var(--leaf); color:var(--cream); font-size:13px; font-weight:500; border:0; white-space:nowrap; transition:background-color .2s ease, transform .16s var(--ease-out); }
+  .claim-btn:active{ transform:scale(.97); }
+  @media (hover:hover) and (pointer:fine){ .claim-btn:hover{ background:var(--cherry); } }
   @media (min-width:768px){ .claim .wrap{ justify-content:center; gap:20px; } }
-  @media (max-width:359.98px){ .claim-price{ font-size:12px; } .claim-btn{ padding:0 12px; font-size:12px; } }
+  @media (max-width:359.98px){ .claim-price{ font-size:12px; } .claim-btn{ padding:0 10px; font-size:12px; } }
 
-  .site-header{ background:rgba(243,239,228,.94); border-bottom:1px solid var(--leaf-15); }
-  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    .site-header{ background:rgba(243,239,228,.82); -webkit-backdrop-filter:saturate(1.2) blur(14px); backdrop-filter:saturate(1.2) blur(14px); }
-  }
+  .site-header{ position:relative; background:var(--cream); border-bottom:1px solid var(--line); }
   .site-header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:60px; }
   @media (min-width:1024px){ .site-header .wrap{ min-height:64px; } }
-  .wordmark{ display:inline-flex; flex-direction:column; justify-content:center; min-height:44px; line-height:1; }
-  .wordmark-name{ font-family:var(--serif); font-size:25px; letter-spacing:-.01em; }
-  .wordmark-name em{ font-style:italic; }
-  .wordmark-sub{ font-size:9.5px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; margin-top:4px; color:var(--leaf-74); }
+  .wordmark{ display:inline-flex; align-items:center; gap:8px; min-height:44px; font-family:var(--display); font-size:22px; letter-spacing:-.01em; line-height:1; white-space:nowrap; }
+  .wordmark em{ font-style:italic; }
+  .wordmark small{ font-family:var(--text); font-size:14px; letter-spacing:0; color:var(--ink-2); }
+  @media (max-width:479.98px){ .wordmark small{ display:none; } }
   .nav{ display:none; }
   @media (min-width:960px){
-    .nav{ display:flex; gap:4px; }
-    .nav a{ display:inline-flex; align-items:center; min-height:44px; padding:0 14px; font-size:14px; color:var(--leaf-74); position:relative; transition:color .3s var(--ease-soft); }
-    .nav a::after{ content:""; position:absolute; left:14px; right:14px; bottom:9px; height:1px; background:var(--cherry); transform:scaleX(0); transform-origin:left; transition:transform .5s var(--ease); }
-    .nav a:hover, .nav a[aria-current="true"]{ color:var(--leaf); }
-    .nav a:hover::after, .nav a[aria-current="true"]::after{ transform:scaleX(1); }
+    .nav{ display:flex; gap:28px; }
+    .nav a{ display:inline-flex; align-items:center; min-height:44px; font-size:15px; color:var(--ink-2); background-image:linear-gradient(var(--cherry),var(--cherry)); background-size:0 1px; background-position:0 calc(50% + 12px); background-repeat:no-repeat; transition:background-size .3s var(--ease-out), color .2s ease; }
+    .nav a:hover, .nav a[aria-current="true"]{ color:var(--leaf); background-size:100% 1px; }
   }
   .book-short{ display:none; }
   @media (max-width:374.98px){ .book-long{ display:none; } .book-short{ display:inline; } }
   .progress{ position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--cherry); transform:scaleX(0); transform-origin:left; pointer-events:none; }
 
   /* ---------- Hero ---------- */
-  .hero{ position:relative; }
-  .hero .wrap{ display:grid; gap:32px; padding-top:36px; padding-bottom:56px; }
-  .hero-meta{ display:flex; flex-wrap:wrap; gap:6px 18px; color:var(--leaf-74); }
-  .hero-meta span{ display:inline-flex; align-items:center; gap:18px; }
-  @media (max-width:479.98px){ .hero-meta .since{ display:none; } }
-  .hero-meta span + span::before{ content:""; width:4px; height:4px; border-radius:50%; background:var(--cherry); display:inline-block; margin-right:0; }
-  .hero h1{ margin-top:22px; }
-  .hero-title{ display:block; font-size:clamp(4.5rem, 13vw, 10.5rem); }
-  .hero-title .l2{ display:block; font-style:italic; padding-left:.42em; }
-  .hero-sub{ display:block; font-family:var(--sans); font-size:12px; font-weight:600; letter-spacing:.28em; text-transform:uppercase; margin-top:18px; color:var(--leaf); }
-  .hero-line{ margin-top:26px; font-size:clamp(1.0625rem, 1.4vw, 1.3rem); line-height:1.55; max-width:30em; color:var(--leaf-74); }
-  .hero-ctas{ display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
-  .hero-ctas .btn{ flex:1 1 auto; }
-  @media (min-width:480px){ .hero-ctas .btn{ flex:0 0 auto; } }
-  .hero-figure{ position:relative; }
+  .hero .wrap{ display:grid; gap:28px; padding-top:28px; padding-bottom:56px; }
+  .hero h1{ font-weight:400; }
+  .hero-name{ display:block; font-family:var(--display); line-height:.92; letter-spacing:-.035em; }
+  .hero-name > span{ display:block; }
+  .hero-name .l2{ font-style:italic; }
+  .hero-kind{ display:block; margin-top:16px; font-family:var(--text); font-size:clamp(1.0625rem, 1.4vw, 1.3rem); font-weight:500; line-height:1.3; }
+  .hero-line{ margin-top:14px; font-size:clamp(1.0625rem, 1.3vw, 1.2rem); line-height:1.55; max-width:29em; color:var(--ink-2); }
+  .hero-ctas{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:28px; }
+  .hero-ctas .btn{ padding:0 12px; }
+  @media (min-width:480px){ .hero-ctas{ display:flex; flex-wrap:wrap; gap:12px; } .hero-ctas .btn{ padding:0 24px; } }
+  .hero-facts{ margin-top:28px; padding-top:16px; border-top:1px solid var(--line); display:grid; gap:2px; font-size:15px; color:var(--ink-2); }
+  .hero-facts a{ color:var(--leaf); justify-self:start; }
   .hero-figure .frame{ aspect-ratio:4/5; }
-  .hero-cap{ display:flex; justify-content:space-between; gap:16px; margin-top:12px; font-size:12px; color:var(--leaf-74); letter-spacing:.04em; }
-  .hero-scroll{ display:none; }
+  @media (max-width:899.98px){
+    .hero-name{ font-size:clamp(3.1rem, 14.5vw, 6rem); }
+    .hero-name > span{ display:inline; }
+    .hero-name .l2::before{ content:" "; }
+  }
   @media (min-width:900px){
     .hero .wrap{ grid-template-columns:minmax(0,1fr) auto; align-items:stretch; gap:56px; min-height:calc(100vh - var(--stack-h)); min-height:calc(100svh - var(--stack-h)); padding-top:40px; padding-bottom:40px; }
-    .hero-copy{ display:flex; flex-direction:column; justify-content:space-between; padding-bottom:8px; }
-    .hero-figure{ display:flex; flex-direction:column; }
-    .hero-figure .frame{ aspect-ratio:auto; height:calc(100vh - var(--stack-h) - 112px); height:calc(100svh - var(--stack-h) - 112px); min-height:520px; width:calc((100vh - var(--stack-h) - 112px) * .8); width:calc((100svh - var(--stack-h) - 112px) * .8); max-width:44vw; min-width:380px; }
-    .hero-scroll{ display:flex; align-items:center; gap:14px; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--leaf-74); margin-top:40px; }
-    .hero-scroll i{ display:block; width:56px; height:1px; background:var(--leaf-55); position:relative; overflow:hidden; }
-    .hero-scroll i::after{ content:""; position:absolute; inset:0; background:var(--cherry); transform:translateX(-100%); }
-  }
-  @media (min-width:900px) and (prefers-reduced-motion:no-preference){
-    .hero-scroll i::after{ animation:line 2.8s var(--ease) infinite; }
-    @keyframes line{ 0%{ transform:translateX(-100%);} 55%{ transform:translateX(0);} 100%{ transform:translateX(100%);} }
+    .hero-copy{ display:flex; flex-direction:column; justify-content:space-between; }
+    .hero-name{ font-size:clamp(5.5rem, 10.5vw, 10.5rem); }
+    .hero-name .l2{ padding-left:.5em; }
+    .hero-figure .frame{ aspect-ratio:auto; height:calc(100svh - var(--stack-h) - 80px); min-height:520px; width:calc((100svh - var(--stack-h) - 80px) * .8); max-width:44vw; min-width:380px; }
+    .hero-facts{ max-width:30em; }
   }
 
-  /* ---------- Frames (photos) ---------- */
-  .frame{ position:relative; overflow:hidden; background:var(--blush-30); border-radius:2px; }
+  /* ---------- Photographs ---------- */
+  .frame{ position:relative; overflow:hidden; background:rgba(217,160,143,.3); }
   .frame .plx{ position:absolute; inset:0; }
   .frame img{ width:100%; height:100%; object-fit:cover; }
 
   /* ---------- Sections ---------- */
-  .section{ padding-block:clamp(96px, 13vw, 196px); }
-  .section-head{ display:grid; gap:24px; }
-  @media (min-width:960px){ .section-head{ grid-template-columns:repeat(12, minmax(0,1fr)); column-gap:24px; align-items:end; } }
+  .section{ padding-block:clamp(96px, 12vw, 176px); }
+  [id]{ scroll-margin-top:calc(var(--stack-h) + 16px); }
 
   /* ---------- Portfolio ---------- */
-  .work-intro{ display:grid; gap:40px; }
-  .work-intro .eyebrow{ color:var(--cherry); }
-  .work-intro h2{ margin-top:18px; }
-  .work-intro .lede{ margin-top:24px; }
-  .index{ border-top:1px solid var(--leaf-15); display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto repeat(4, auto); grid-auto-flow:column; column-gap:20px; }
-  .index li{ border-bottom:1px solid var(--leaf-15); }
-  .index a{ display:flex; align-items:baseline; gap:12px; min-height:52px; padding:14px 0; font-size:14px; transition:color .3s var(--ease-soft), padding .5s var(--ease); }
-  .index a:hover{ color:var(--cherry); padding-left:6px; }
-  .index .n{ font-family:var(--serif); font-size:20px; font-style:italic; color:var(--cherry); min-width:1.6em; }
-  .index .t{ color:var(--leaf-74); }
-  .index a:hover .t{ color:inherit; }
-  .index-label{ grid-column:1/-1; grid-row:1; padding:14px 0; font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--leaf-74); border-bottom:1px solid var(--leaf-15); }
+  .work{ padding-top:clamp(72px, 8vw, 128px); }
+  .work-intro{ align-items:end; }
+  .work-intro .lede{ margin-top:20px; }
+  .index{ border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(4, auto); grid-auto-flow:column; column-gap:20px; }
+  .index li{ border-bottom:1px solid var(--line); }
+  .index a{ display:flex; align-items:baseline; gap:12px; min-height:52px; padding:14px 0; font-size:15px; color:var(--ink-2); transition:color .2s ease; }
+  .index .n{ font-family:var(--display); font-size:19px; color:var(--cherry); min-width:1.2em; }
+  .index .t{ background-image:linear-gradient(currentColor,currentColor); background-size:0 1px; background-position:0 100%; background-repeat:no-repeat; transition:background-size .3s var(--ease-out); }
+  @media (hover:hover) and (pointer:fine){ .index a:hover{ color:var(--leaf); } .index a:hover .t{ background-size:100% 1px; } }
   @media (min-width:960px){
-    .work-intro{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:end; }
     .work-intro .copy{ grid-column:1 / span 6; }
     .work-intro .index{ grid-column:8 / span 5; }
   }
 
-  .chapter{ margin-top:clamp(110px, 14vw, 220px); }
-  .chapter-head{ display:grid; gap:18px; padding-top:28px; border-top:1px solid var(--leaf-15); }
-  .chapter-num{ font-family:var(--serif); font-style:italic; font-size:clamp(3.5rem, 7vw, 6.5rem); line-height:.8; color:var(--cherry); }
-  .chapter-title{ font-family:var(--serif); font-weight:400; font-size:clamp(2.25rem, 4.6vw, 4rem); line-height:1; letter-spacing:-.015em; }
-  .chapter-meta{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--leaf-74); }
-  .chapter-text{ color:var(--leaf-74); max-width:30em; }
+  .room{ margin-top:clamp(112px, 13vw, 200px); }
+  .room-head{ padding-top:24px; border-top:1px solid var(--line); align-items:start; gap:14px; }
+  .room-head .h3{ font-size:clamp(2.25rem, 4.4vw, 3.75rem); }
+  .room-range{ font-size:15px; color:var(--ink-2); padding-top:6px; }
+  .room-text{ color:var(--ink-2); max-width:30em; }
   @media (min-width:960px){
-    .chapter-head{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:start; }
-    .chapter-num{ grid-column:1 / span 2; }
-    .chapter-headline{ grid-column:3 / span 5; }
-    .chapter-text{ grid-column:9 / span 4; padding-top:10px; }
+    .room-range{ grid-column:1 / span 2; padding-top:16px; }
+    .room-head .h3{ grid-column:3 / span 5; }
+    .room-text{ grid-column:9 / span 4; padding-top:12px; }
   }
-  .chapter-headline .chapter-meta{ margin-bottom:14px; display:block; }
 
-  .plates{ margin-top:clamp(56px, 7vw, 112px); display:grid; gap:clamp(72px, 10vw, 160px); }
-  .plate figcaption{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-top:14px; padding-top:12px; border-top:1px solid var(--leaf-15); font-size:13px; color:var(--leaf-74); }
-  .plate figcaption .no{ font-family:var(--serif); font-style:italic; font-size:22px; color:var(--leaf); line-height:1; }
+  .plates{ margin-top:clamp(56px, 7vw, 104px); display:grid; gap:clamp(80px, 10vw, 152px); }
   .plate .frame{ aspect-ratio:4/5; }
-
-  .row-feature .plate{ width:100%; max-width:820px; margin-inline:auto; }
+  .plate figcaption{ margin-top:12px; font-family:var(--display); font-size:19px; color:var(--cherry); }
+  .row-feature .plate{ width:100%; max-width:800px; margin-inline:auto; }
   .row-pair{ display:grid; gap:56px; }
-  .row-pair .plate:nth-child(2){ width:80%; margin-left:auto; }
-  .row-pair.reverse .plate:nth-child(1){ width:80%; }
+  .row-pair .plate:nth-child(2){ width:78%; margin-left:auto; }
+  .row-pair.reverse .plate:nth-child(1){ width:78%; }
   .row-pair.reverse .plate:nth-child(2){ width:100%; }
-  .row-note{ display:grid; gap:40px; }
-  .note{ font-family:var(--serif); font-size:clamp(1.9rem, 3.6vw, 3.25rem); line-height:1.08; letter-spacing:-.01em; }
-  .note em{ font-style:italic; }
-  .note-by{ display:block; margin-top:20px; font-family:var(--sans); font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--leaf-74); }
+  .row-note{ display:grid; gap:36px; }
+  .note p{ font-family:var(--display); font-size:clamp(1.6rem, 2.6vw, 2.25rem); line-height:1.18; letter-spacing:-.01em; max-width:16em; }
   @media (min-width:768px){
     .row-pair{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:start; }
     .row-pair .plate:nth-child(1){ grid-column:1 / span 5; }
-    .row-pair .plate:nth-child(2){ grid-column:7 / span 6; width:100%; margin-top:clamp(120px, 18vw, 280px); }
+    .row-pair .plate:nth-child(2){ grid-column:7 / span 6; width:100%; margin-top:clamp(120px, 17vw, 260px); }
     .row-pair.reverse .plate:nth-child(1){ grid-column:1 / span 6; width:100%; }
-    .row-pair.reverse .plate:nth-child(2){ grid-column:8 / span 5; margin-top:clamp(120px, 18vw, 280px); }
-    .row-note{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:center; }
+    .row-pair.reverse .plate:nth-child(2){ grid-column:8 / span 5; margin-top:clamp(120px, 17vw, 260px); }
+    .row-note{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:end; }
     .row-note .plate{ grid-column:6 / span 7; }
-    .row-note .note-wrap{ grid-column:1 / span 4; }
+    .row-note .note{ grid-column:1 / span 4; padding-bottom:44px; }
     .row-note.flip .plate{ grid-column:1 / span 6; grid-row:1; }
-    .row-note.flip .note-wrap{ grid-column:8 / span 5; grid-row:1; }
+    .row-note.flip .note{ grid-column:8 / span 5; grid-row:1; }
   }
 
-  .nudge{ margin-top:clamp(72px, 9vw, 128px); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 14px; text-align:center; }
-  .nudge::before, .nudge::after{ content:""; flex:0 0 40px; height:1px; background:var(--cherry); }
-  .nudge p{ font-family:var(--serif); font-style:italic; font-size:clamp(1.25rem, 2vw, 1.6rem); line-height:1.3; }
-  .nudge a{ font-family:var(--sans); font-size:15px; font-weight:500; color:var(--cherry); }
-  .nudge a:hover{ color:var(--leaf); }
-  @media (max-width:559.98px){
-    .nudge{ flex-direction:column; }
-    .nudge::before{ order:-1; margin-bottom:12px; }
-    .nudge::after{ display:none; }
-  }
+  .nudge{ margin-top:clamp(72px, 8vw, 120px); padding-top:20px; border-top:1px solid var(--cherry); display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 24px; }
+  .nudge p{ font-family:var(--display); font-size:clamp(1.3rem, 2vw, 1.6rem); line-height:1.3; }
+  .nudge a{ font-size:16px; font-weight:500; color:var(--cherry); }
+  @media (hover:hover) and (pointer:fine){ .nudge a:hover{ color:var(--leaf); } }
 
-  /* ---------- About (dark) ---------- */
+  /* ---------- About: the one brand band ---------- */
   .about{ background:var(--leaf); color:var(--cream); }
-  .about .eyebrow{ color:var(--blush); }
-  .about .h2{ margin-top:18px; max-width:12em; }
-  .about-grid{ display:grid; gap:48px; margin-top:clamp(48px, 6vw, 88px); }
-  .about-body p{ font-size:clamp(1.0625rem, 1.35vw, 1.25rem); line-height:1.65; color:var(--cream-78); max-width:32em; }
-  .about-body p + p{ margin-top:1.1em; }
-  .facts{ border-top:1px solid var(--cream-20); }
-  .facts div{ display:grid; grid-template-columns:9.5em 1fr; gap:16px; padding:18px 0; border-bottom:1px solid var(--cream-20); }
-  .facts dt{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--blush); padding-top:4px; }
-  .facts dd{ font-size:16px; color:var(--cream); }
-  @media (max-width:479.98px){ .facts div{ grid-template-columns:1fr; gap:4px; } }
+  .about .h2{ max-width:13em; }
+  .about-body{ margin-top:clamp(40px, 5vw, 72px); }
+  .about-body p{ font-size:clamp(1.0625rem, 1.3vw, 1.2rem); line-height:1.65; color:var(--cream-2); max-width:32em; }
   @media (min-width:960px){
-    .about-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; }
-    .about-body{ grid-column:1 / span 6; }
-    .facts{ grid-column:8 / span 5; align-self:start; }
+    .about-body p:first-child{ grid-column:1 / span 5; }
+    .about-body p:last-child{ grid-column:7 / span 5; }
   }
 
-  /* ---------- Booking steps (blush) ---------- */
+  /* ---------- Booking steps ---------- */
   .steps-sec{ background:var(--blush); color:var(--leaf); }
-  .steps-sec .eyebrow{ color:var(--leaf); }
-  .steps-sec .h2{ margin-top:18px; }
-  .steps{ display:grid; gap:0; margin-top:clamp(48px, 6vw, 88px); counter-reset:step; border-top:1px solid rgba(38,51,31,.3); }
-  .step{ display:grid; grid-template-columns:auto 1fr; gap:4px 24px; padding:32px 0; border-bottom:1px solid rgba(38,51,31,.3); }
-  .step-n{ font-family:var(--serif); font-style:italic; font-size:clamp(3rem, 5vw, 4.5rem); line-height:.85; grid-row:span 2; min-width:1.3em; }
-  .step h3{ font-family:var(--serif); font-weight:400; font-size:clamp(1.6rem, 2.4vw, 2.1rem); line-height:1.1; }
-  .step p{ margin-top:8px; color:var(--leaf); max-width:30em; }
+  .steps{ margin-top:clamp(44px, 5vw, 80px); display:grid; border-top:1px solid rgba(38,51,31,.32); }
+  .step{ display:grid; grid-template-columns:auto 1fr; gap:4px 20px; padding:28px 0; border-bottom:1px solid rgba(38,51,31,.32); }
+  .step-n{ font-family:var(--display); font-size:clamp(2.5rem, 4vw, 3.5rem); line-height:.9; grid-row:span 2; min-width:1.1em; }
+  .step p{ margin-top:6px; max-width:30em; }
   @media (min-width:960px){
-    .steps{ grid-template-columns:repeat(3,minmax(0,1fr)); border-top:0; gap:24px; }
-    .step{ grid-template-columns:1fr; border-bottom:0; border-top:1px solid rgba(38,51,31,.35); padding:28px 0 0; gap:0; }
+    .steps{ grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:24px; border-top:0; }
+    .step{ grid-template-columns:1fr; border-bottom:0; border-top:1px solid rgba(38,51,31,.4); padding:24px 24px 0 0; gap:0; }
     .step-n{ grid-row:auto; margin-bottom:28px; }
   }
-  .steps-foot{ margin-top:40px; display:flex; flex-wrap:wrap; align-items:center; gap:16px 28px; }
-  .steps-foot p{ font-size:15px; max-width:34em; }
+  .steps-foot{ margin-top:36px; font-size:16px; }
 
-  /* ---------- Consultation form ---------- */
-  .consult .eyebrow{ color:var(--cherry); }
-  .consult-grid{ display:grid; gap:48px; }
-  .consult-intro .h2{ margin-top:18px; }
-  .consult-intro .lede{ margin-top:24px; }
-  .consult-notes{ margin-top:36px; display:grid; gap:0; border-top:1px solid var(--leaf-15); }
-  .consult-notes li{ display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--leaf-15); font-size:15px; color:var(--leaf-74); }
-  .consult-notes li::before{ content:""; flex:none; width:6px; height:6px; margin-top:.6em; border-radius:50%; background:var(--cherry); }
-  .consult-notes a{ color:var(--leaf); border-bottom:1px solid var(--leaf-55); }
-  .consult-notes a:hover{ color:var(--cherry); border-color:var(--cherry); }
+  /* ---------- Consultation ---------- */
+  .consult-grid{ align-items:start; gap:44px; }
+  .consult-intro .lede{ margin-top:20px; }
+  .notes{ margin-top:32px; border-top:1px solid var(--line); }
+  .notes li{ padding:14px 0; border-bottom:1px solid var(--line); font-size:16px; color:var(--ink-2); }
+  .notes a{ color:var(--leaf); }
   @media (min-width:1024px){
-    .consult-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:start; }
     .consult-intro{ grid-column:1 / span 5; position:sticky; top:calc(var(--stack-h) + 40px); }
     .form-card{ grid-column:7 / span 6; }
   }
-  .form-card{ background:rgba(217,160,143,.22); border:1px solid var(--leaf-15); border-radius:4px; padding:28px 20px 32px; }
-  @media (min-width:640px){ .form-card{ padding:44px 40px 48px; } }
-  .form-title{ font-family:var(--serif); font-size:clamp(1.75rem, 2.6vw, 2.25rem); line-height:1.1; }
-  .form-hint{ margin-top:8px; font-size:14px; color:var(--leaf-74); }
+  .form-card{ background:rgba(217,160,143,.22); border:1px solid var(--line); border-radius:var(--r); padding:28px 20px 32px; }
+  @media (min-width:640px){ .form-card{ padding:40px 40px 44px; } }
+  .form-card > .h3{ font-size:clamp(1.6rem, 2.4vw, 2rem); }
+  .form-hint{ margin-top:8px; font-size:15px; color:var(--ink-2); }
   .fields{ display:grid; gap:22px; margin-top:28px; }
   @media (min-width:640px){ .fields{ grid-template-columns:1fr 1fr; column-gap:20px; } .field.full{ grid-column:1 / -1; } }
-  .field label{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14px; font-weight:600; margin-bottom:8px; color:var(--leaf); }
-  .field label .opt{ font-weight:400; font-size:13px; color:var(--leaf-74); }
-  .field label .req{ font-weight:400; font-size:13px; color:var(--cherry); }
-  .control{ display:block; width:100%; min-height:50px; padding:12px 14px; background:var(--cream); border:1px solid var(--leaf-55); border-radius:3px; font-size:16px; line-height:1.4; color:var(--leaf); transition:border-color .25s var(--ease-soft), box-shadow .25s var(--ease-soft); -webkit-appearance:none; appearance:none; }
-  .control::placeholder{ color:rgba(38,51,31,.55); }
-  .control:hover{ border-color:var(--leaf); }
-  .control:focus-visible, .control:focus{ outline:none; border-color:var(--cherry); box-shadow:0 0 0 3px rgba(166,61,42,.25); }
-  textarea.control{ min-height:132px; resize:vertical; }
+  .field label{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:15px; font-weight:600; margin-bottom:8px; }
+  .field label .tag{ font-weight:400; font-size:14px; color:var(--ink-2); }
+  .control{ display:block; width:100%; min-height:50px; padding:12px 14px; background:var(--cream); border:1px solid var(--line-strong); border-radius:var(--r); font-size:16px; line-height:1.4; color:var(--leaf); -webkit-appearance:none; appearance:none; transition:border-color .15s ease, box-shadow .15s ease; }
+  @media (hover:hover) and (pointer:fine){ .control:hover{ border-color:var(--leaf); } }
+  .control:focus-visible, .control:focus{ outline:none; border-color:var(--cherry); box-shadow:0 0 0 3px rgba(166,61,42,.28); }
+  textarea.control{ min-height:128px; resize:vertical; }
   .select{ position:relative; }
-  .select::after{ content:""; position:absolute; right:18px; top:50%; width:8px; height:8px; border-right:1.5px solid var(--leaf); border-bottom:1.5px solid var(--leaf); transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+  .select::after{ content:""; position:absolute; right:18px; top:50%; width:7px; height:7px; border-right:1.5px solid var(--leaf); border-bottom:1.5px solid var(--leaf); transform:translateY(-70%) rotate(45deg); pointer-events:none; }
   .select .control{ padding-right:44px; cursor:pointer; }
-  .field-help{ margin-top:6px; font-size:13px; color:var(--leaf-74); }
+  .help{ margin-top:6px; font-size:14px; color:var(--ink-2); }
   .control[aria-invalid="true"]{ border-color:var(--cherry); }
-  .err{ display:none; margin-top:6px; font-size:13px; color:var(--cherry); font-weight:500; }
-  .err.show{ display:block; }
-  .form-actions{ margin-top:30px; display:grid; gap:14px; }
+  .err{ margin-top:6px; font-size:14px; color:var(--cherry); font-weight:500; }
+  .err[hidden]{ display:none; }
+  .form-actions{ margin-top:28px; display:grid; gap:12px; }
   .form-actions .btn{ width:100%; min-height:56px; font-size:16px; }
-  .form-actions p{ font-size:13px; color:var(--leaf-74); text-align:center; }
-  .confirm{ margin-top:24px; padding:22px 22px 24px; background:var(--leaf); color:var(--cream); border-radius:4px; }
+  .form-actions p{ font-size:14px; color:var(--ink-2); text-align:center; }
+  .confirm{ margin-top:24px; padding:22px; background:var(--leaf); color:var(--cream); border-radius:var(--r); }
   .confirm[hidden]{ display:none; }
-  .confirm h3{ font-family:var(--serif); font-weight:400; font-size:1.75rem; line-height:1.1; }
-  .confirm p{ margin-top:10px; font-size:15px; color:var(--cream-78); }
-  .confirm a{ color:var(--cream); border-bottom:1px solid var(--cream-78); }
-  .confirm a:hover{ color:var(--blush); border-color:var(--blush); }
+  .confirm .h3{ font-size:1.6rem; }
+  .confirm p{ margin-top:10px; font-size:15px; color:var(--cream-2); }
+  .confirm a{ color:var(--cream); }
 
   /* ---------- Visit ---------- */
   .visit{ padding-top:0; }
-  .visit-inner{ border-top:1px solid var(--leaf-15); padding-top:clamp(64px, 8vw, 120px); }
-  .visit .eyebrow{ color:var(--cherry); }
-  .visit .h2{ margin-top:18px; }
-  .visit-grid{ display:grid; gap:44px; margin-top:clamp(44px, 6vw, 80px); }
-  .visit-block h3{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--leaf-74); margin:0 0 14px; }
-  .visit-block address{ font-style:normal; font-family:var(--serif); font-size:clamp(1.6rem, 2.4vw, 2.1rem); line-height:1.15; }
-  .visit-block .textlink{ margin-top:12px; font-size:15px; }
-  .hours{ display:grid; border-top:1px solid var(--leaf-15); }
-  .hours div{ display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--leaf-15); font-size:15px; }
-  .hours dt{ color:var(--leaf); }
-  .hours dd{ color:var(--leaf-74); text-align:right; }
-  .hours .closed dd{ color:var(--cherry); }
-  .contact-list{ display:grid; }
-  .contact-list a{ display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:56px; padding:10px 0; border-bottom:1px solid var(--leaf-15); font-size:16px; transition:color .3s var(--ease-soft), padding .5s var(--ease); word-break:break-word; }
-  .contact-list a:first-child{ border-top:1px solid var(--leaf-15); }
-  .contact-list a:hover{ color:var(--cherry); padding-left:6px; }
-  .contact-list .k{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--leaf-74); flex:none; }
-  .contact-list .v{ text-align:right; }
-  .visit-cta{ margin-top:clamp(56px, 7vw, 96px); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; padding:28px 0 0; border-top:1px solid var(--leaf-15); }
-  .visit-cta p{ font-family:var(--serif); font-size:clamp(1.6rem, 2.6vw, 2.25rem); line-height:1.1; }
-  .visit-cta p em{ font-style:italic; }
-  @media (min-width:960px){ .visit-grid{ grid-template-columns:1.1fr 1fr 1.1fr; column-gap:48px; } }
+  .visit-inner{ border-top:1px solid var(--line); padding-top:clamp(64px, 8vw, 112px); }
+  .type-moment{ margin-top:clamp(28px, 4vw, 48px); font-family:var(--display); font-size:clamp(2.6rem, 8vw, 7rem); line-height:1; letter-spacing:-.03em; }
+  .type-moment a{ background-image:linear-gradient(var(--cherry),var(--cherry)); background-size:0 2px; background-position:0 100%; background-repeat:no-repeat; transition:background-size .4s var(--ease-out); }
+  @media (hover:hover) and (pointer:fine){ .type-moment a:hover{ background-size:100% 2px; } }
+  .type-sub{ margin-top:14px; font-size:17px; color:var(--ink-2); }
+  .type-sub a{ color:var(--leaf); }
+  .visit-grid{ margin-top:clamp(48px, 6vw, 80px); gap:44px; }
+  .visit-grid h3{ font-family:var(--text); font-size:15px; font-weight:600; margin-bottom:12px; }
+  .hours{ border-top:1px solid var(--line); }
+  .hours div{ display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); font-size:16px; }
+  .hours dd{ color:var(--ink-2); text-align:right; }
+  .contact a{ display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:52px; padding:8px 0; border-bottom:1px solid var(--line); font-size:16px; overflow-wrap:anywhere; transition:color .2s ease; }
+  .contact a:first-child{ border-top:1px solid var(--line); }
+  .contact .k{ color:var(--ink-2); flex:none; }
+  .contact .v{ text-align:right; }
+  @media (hover:hover) and (pointer:fine){ .contact a:hover{ color:var(--cherry); } }
+  .visit-cta{ margin-top:clamp(56px, 7vw, 88px); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; padding-top:28px; border-top:1px solid var(--line); }
+  .visit-cta p{ font-family:var(--display); font-size:clamp(1.5rem, 2.4vw, 2rem); line-height:1.15; }
+  @media (min-width:960px){
+    .visit-grid .hours-col{ grid-column:1 / span 5; }
+    .visit-grid .contact-col{ grid-column:7 / span 6; }
+  }
 
   /* ---------- Footer ---------- */
-  .site-footer{ background:var(--leaf); color:var(--cream); padding-block:clamp(64px, 8vw, 112px) 40px; }
-  .foot-name{ font-family:var(--serif); font-size:clamp(3rem, 10vw, 8.5rem); line-height:.95; letter-spacing:-.02em; }
+  .site-footer{ background:var(--leaf); color:var(--cream); padding-block:clamp(56px, 7vw, 96px) 36px; }
+  .foot-name{ font-family:var(--display); font-size:clamp(1.75rem, 3vw, 2.4rem); line-height:1.1; }
   .foot-name em{ font-style:italic; }
-  .foot-grid{ display:grid; gap:28px; margin-top:48px; padding-top:28px; border-top:1px solid var(--cream-20); font-size:15px; }
-  .foot-grid h2{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--blush); margin:0 0 10px; font-family:var(--sans); }
-  .foot-grid address{ font-style:normal; color:var(--cream-78); line-height:1.6; }
-  .foot-grid a{ display:inline-flex; align-items:center; min-height:44px; color:var(--cream-78); transition:color .3s var(--ease-soft); }
-  .foot-grid a:hover{ color:var(--cream); }
-  .foot-grid ul li{ line-height:1; }
-  .small-print{ margin-top:48px; padding-top:20px; border-top:1px solid var(--cream-20); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; font-size:13px; color:var(--cream-78); }
+  .foot-grid{ display:grid; gap:24px; margin-top:36px; padding-top:28px; border-top:1px solid var(--cream-line); font-size:16px; }
+  .foot-grid h2{ font-family:var(--text); font-size:14px; font-weight:600; color:var(--blush); margin:0 0 6px; }
+  .foot-grid address{ font-style:normal; color:var(--cream-2); }
+  .foot-grid a{ display:inline-flex; align-items:center; min-height:44px; color:var(--cream-2); overflow-wrap:anywhere; transition:color .2s ease; }
+  @media (hover:hover) and (pointer:fine){ .foot-grid a:hover{ color:var(--cream); } }
+  .small-print{ margin-top:40px; padding-top:20px; border-top:1px solid var(--cream-line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; font-size:14px; color:var(--cream-2); }
   @media (min-width:768px){ .foot-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
 
-  /* ---------- Mobile action bar ---------- */
-  .action-bar{ position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--leaf); border-top:1px solid rgba(243,239,228,.12); padding:12px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px)); display:grid; grid-template-columns:1fr 1.6fr; gap:10px; }
-  .action-bar .btn{ min-height:48px; width:100%; }
-  .action-bar .call{ border-color:rgba(243,239,228,.55); color:var(--cream); background:transparent; }
-  .action-bar .call:hover{ background:var(--cream); color:var(--leaf); }
-  .action-bar .btn-primary:hover{ background:var(--cream); color:var(--leaf); }
+  /* ---------- Phone action bar ---------- */
+  .action-bar{ position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--leaf); padding:12px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px)); display:grid; grid-template-columns:1fr 1.7fr; gap:10px; transition:transform .32s var(--ease-drawer); }
+  .action-bar .btn{ width:100%; min-height:48px; }
+  .action-bar .call{ border-color:rgba(243,239,228,.55); color:var(--cream); }
+  .action-bar .call svg{ width:16px; height:16px; }
+  .action-bar.is-away{ transform:translateY(110%); transition-duration:.24s; }
   @media (min-width:768px){ .action-bar{ display:none; } }
 
-  /* ---------- Motion (JS-enhanced only; never hides photos) ---------- */
-  .motion .reveal{ opacity:0; transform:translate3d(0,26px,0); transition:opacity 1.1s var(--ease), transform 1.3s var(--ease); transition-delay:var(--d, 0s); }
+  /* ---------- Motion (only with html.motion; photographs are never hidden) ---------- */
+  @keyframes rise-in{ from{ transform:translate3d(0,105%,0); } to{ transform:none; } }
+  @keyframes fade-up{ from{ opacity:0; transform:translate3d(0,14px,0); } to{ opacity:1; transform:none; } }
+  @keyframes settle{ from{ transform:scale(1.06); } to{ transform:none; } }
+  .motion .hero-name > span{ overflow:hidden; padding-bottom:.1em; margin-bottom:-.1em; }
+  .motion .hero-name > span > span{ display:inline-block; animation:rise-in 1.1s var(--ease-out) both; animation-delay:var(--d,0s); }
+  .motion .hero-in{ animation:fade-up .9s var(--ease-out) both; animation-delay:var(--d,0s); }
+  .motion .hero-figure img{ animation:settle 1.6s var(--ease-out) backwards; }
+
+  .motion .reveal{ opacity:0; transform:translate3d(0,20px,0); transition:opacity .9s var(--ease-out), transform .9s var(--ease-out); transition-delay:var(--d,0s); }
   .motion .reveal.is-in{ opacity:1; transform:none; }
-  .motion .rise{ transform:translate3d(0,64px,0); transition:transform 1.6s var(--ease); transition-delay:var(--d, 0s); }
+  .motion .rise{ transform:translate3d(0,56px,0); transition:transform 1.3s var(--ease-out); transition-delay:var(--d,0s); }
   .motion .rise.is-in{ transform:none; }
   .motion [data-plx]{ transform:scale(1.06); will-change:transform; }
-  .motion .draw{ transform:scaleX(0); transform-origin:left; transition:transform 1.4s var(--ease); }
-  .motion .draw.is-in{ transform:scaleX(1); }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{ animation:none!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
-    .motion .reveal, .motion .rise, .motion .draw, .motion [data-plx]{ opacity:1!important; transform:none!important; }
+    .reveal,.rise,[data-plx]{ opacity:1!important; transform:none!important; }
   }
 </style>
 </head>
@@ -384,12 +370,9 @@
       <button type="button" class="claim-btn" id="claim-btn">Claim this site — $150</button>
     </div>
   </div>
-  <header class="site-header" style="position:relative">
+  <header class="site-header">
     <div class="wrap">
-      <a href="#top" class="wordmark" aria-label="Wild Cherry Tattoo Studio — back to top">
-        <span class="wordmark-name">Wild <em>Cherry</em></span>
-        <span class="wordmark-sub">Tattoo Studio</span>
-      </a>
+      <a href="#top" class="wordmark" translate="no" aria-label="Wild Cherry Tattoo Studio, back to top">Wild <em>Cherry</em> <small>Tattoo Studio</small></a>
       <nav class="nav" aria-label="Primary">
         <a href="#work" data-nav="work">Work</a>
         <a href="#about" data-nav="about">Studio</a>
@@ -404,273 +387,241 @@
 
 <main id="main">
 
-  <!-- 1. HERO -->
-  <section class="hero" id="top" aria-label="Introduction">
+  <!-- 1. Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="wrap">
       <div class="hero-copy">
         <div>
-          <p class="hero-meta eyebrow reveal"><span>Little Havana</span><span>Miami, Florida</span><span class="since">Since Dec 2024</span></p>
-          <h1 class="reveal" style="--d:.08s">
-            <span class="display hero-title">Wild<span class="l2">Cherry</span></span>
-            <span class="hero-sub">Tattoo Studio</span>
+          <h1 id="hero-title">
+            <span class="hero-name" translate="no"><span><span>Wild</span></span><span class="l2"><span style="--d:.12s">Cherry</span></span></span>
+            <span class="hero-kind hero-in" style="--d:.3s">Tattoo Studio in Little Havana, Miami</span>
           </h1>
-          <p class="hero-line reveal" style="--d:.18s">Floral linework, fine-line, and custom tattoos — every piece planned with you by consultation, made in Little Havana, Miami.</p>
-          <div class="hero-ctas reveal" style="--d:.26s">
-            <a href="#consult" class="btn btn-primary">Book a consultation
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
+          <p class="hero-line hero-in" style="--d:.38s">Floral linework, fine-line and custom tattoos, each one planned with you in a consultation before your appointment.</p>
+          <div class="hero-ctas hero-in" style="--d:.46s">
+            <a href="#consult" class="btn btn-primary">Book a consultation</a>
             <a href="#work" class="btn btn-ghost">See the work</a>
           </div>
         </div>
-        <p class="hero-scroll" aria-hidden="true"><i></i>Scroll — eight pieces</p>
+        <p class="hero-facts hero-in" style="--d:.54s">
+          <a class="ul" href="https://www.google.com/maps/search/?api=1&amp;query=1106+SW+1st+St+Miami+FL+33130" target="_blank" rel="noopener">1106 SW 1st St, Little Havana</a>
+          <span class="num">Open Tuesday to Sunday, 11 AM–7 PM. Closed Mondays.</span>
+        </p>
       </div>
       <figure class="hero-figure">
         <div class="frame">
-          <div class="plx" data-plx>
-            <img src="images/hero.jpg" alt="Floral fine-line tattoo by Wild Cherry Tattoo Studio in Little Havana, Miami" width="1600" height="2000" fetchpriority="high" decoding="async">
-          </div>
+          <img src="images/hero.jpg" alt="Floral fine-line tattoo by Wild Cherry Tattoo Studio in Little Havana, Miami" width="1600" height="2000" fetchpriority="high" decoding="async">
         </div>
-        <figcaption class="hero-cap"><span>Wild Cherry Tattoo Studio</span><span>From the portfolio</span></figcaption>
       </figure>
     </div>
   </section>
 
-  <!-- 2. PORTFOLIO -->
-  <section class="section" id="work" aria-labelledby="work-title" style="padding-top:clamp(72px, 9vw, 140px)">
+  <!-- 2. Portfolio -->
+  <section class="section work" id="work" aria-labelledby="work-title">
     <div class="wrap">
-      <div class="work-intro">
+      <div class="grid work-intro">
         <div class="copy">
-          <p class="eyebrow reveal">The portfolio</p>
-          <h2 class="h2 reveal" id="work-title" style="--d:.06s">Selected <em>work</em></h2>
-          <p class="lede reveal" style="--d:.12s">A quiet exhibition of finished pieces from the studio, hung in three rooms. Take your time — and when something speaks to you, a consultation is one tap away.</p>
+          <h2 class="h2" id="work-title">The portfolio</h2>
+          <p class="lede">Eight finished pieces from the studio, hung in three rooms: floral linework, fine line and custom work.</p>
         </div>
-        <ol class="index reveal" style="--d:.16s" aria-label="Index of work">
-          <li class="index-label" aria-hidden="true">Index — 01 to 08</li>
-          <li><a href="#plate-01"><span class="n">01</span><span class="t">Floral linework</span></a></li>
-          <li><a href="#plate-02"><span class="n">02</span><span class="t">Floral linework</span></a></li>
-          <li><a href="#plate-03"><span class="n">03</span><span class="t">Floral linework</span></a></li>
-          <li><a href="#plate-04"><span class="n">04</span><span class="t">Fine line</span></a></li>
-          <li><a href="#plate-05"><span class="n">05</span><span class="t">Fine line</span></a></li>
-          <li><a href="#plate-06"><span class="n">06</span><span class="t">Fine line</span></a></li>
-          <li><a href="#plate-07"><span class="n">07</span><span class="t">Custom work</span></a></li>
-          <li><a href="#plate-08"><span class="n">08</span><span class="t">Custom work</span></a></li>
+        <ol class="index" aria-label="Index of the eight pieces">
+          <li><a href="#plate-01"><span class="n num">1</span><span class="t">Floral linework</span></a></li>
+          <li><a href="#plate-02"><span class="n num">2</span><span class="t">Floral linework</span></a></li>
+          <li><a href="#plate-03"><span class="n num">3</span><span class="t">Floral linework</span></a></li>
+          <li><a href="#plate-04"><span class="n num">4</span><span class="t">Fine line</span></a></li>
+          <li><a href="#plate-05"><span class="n num">5</span><span class="t">Fine line</span></a></li>
+          <li><a href="#plate-06"><span class="n num">6</span><span class="t">Fine line</span></a></li>
+          <li><a href="#plate-07"><span class="n num">7</span><span class="t">Custom work</span></a></li>
+          <li><a href="#plate-08"><span class="n num">8</span><span class="t">Custom work</span></a></li>
         </ol>
       </div>
 
-      <!-- Room I -->
-      <article class="chapter" aria-labelledby="ch1-title">
-        <header class="chapter-head">
-          <p class="chapter-num reveal" aria-hidden="true">I</p>
-          <div class="chapter-headline reveal" style="--d:.06s">
-            <span class="chapter-meta">Room I · Plates 01–03</span>
-            <h3 class="chapter-title" id="ch1-title">Floral linework</h3>
-          </div>
-          <p class="chapter-text reveal" style="--d:.12s">Petals, stems, and leaves drawn in clean, continuous line — shaped to follow the body rather than sit on top of it.</p>
+      <!-- Room 1 -->
+      <article class="room" aria-labelledby="room1-title">
+        <header class="grid room-head">
+          <p class="room-range reveal">Pieces 1 to 3</p>
+          <h3 class="h3 reveal" id="room1-title" style="--d:.06s">Floral linework</h3>
+          <p class="room-text reveal" style="--d:.12s">Petals, stems and leaves drawn in clean, continuous line, shaped to follow the body.</p>
         </header>
         <div class="plates">
           <div class="row-feature">
             <figure class="plate rise" id="plate-01">
               <div class="frame"><div class="plx" data-plx>
-                <img src="images/work-1.jpg" alt="Floral linework tattoo by Wild Cherry Tattoo Studio, portfolio piece 01" width="1200" height="1500" loading="lazy" decoding="async">
+                <img src="images/work-1.jpg" alt="Floral linework tattoo by Wild Cherry Tattoo Studio, piece 1" width="1200" height="1500" loading="lazy" decoding="async">
               </div></div>
-              <figcaption><span class="no">01</span><span>Floral linework</span></figcaption>
+              <figcaption class="num">1</figcaption>
             </figure>
           </div>
           <div class="row-pair">
             <figure class="plate rise" id="plate-02">
               <div class="frame"><div class="plx" data-plx>
-                <img src="images/work-2.jpg" alt="Fine-line floral tattoo by Wild Cherry Tattoo Studio, portfolio piece 02" width="1200" height="1500" loading="lazy" decoding="async">
+                <img src="images/work-2.jpg" alt="Fine-line floral tattoo by Wild Cherry Tattoo Studio, piece 2" width="1200" height="1500" loading="lazy" decoding="async">
               </div></div>
-              <figcaption><span class="no">02</span><span>Floral linework</span></figcaption>
+              <figcaption class="num">2</figcaption>
             </figure>
-            <figure class="plate rise" id="plate-03" style="--d:.12s">
+            <figure class="plate rise" id="plate-03" style="--d:.1s">
               <div class="frame"><div class="plx" data-plx>
-                <img src="images/work-3.jpg" alt="Botanical linework tattoo by Wild Cherry Tattoo Studio, portfolio piece 03" width="1200" height="1500" loading="lazy" decoding="async">
+                <img src="images/work-3.jpg" alt="Botanical linework tattoo by Wild Cherry Tattoo Studio, piece 3" width="1200" height="1500" loading="lazy" decoding="async">
               </div></div>
-              <figcaption><span class="no">03</span><span>Floral linework</span></figcaption>
+              <figcaption class="num">3</figcaption>
             </figure>
           </div>
         </div>
         <div class="nudge reveal">
           <p>Want something like this?</p>
-          <a href="#consult" class="textlink">Book a free consultation</a>
+          <a href="#consult" class="ul link-row">Book a free consultation</a>
         </div>
       </article>
 
-      <!-- Room II -->
-      <article class="chapter" aria-labelledby="ch2-title">
-        <header class="chapter-head">
-          <p class="chapter-num reveal" aria-hidden="true">II</p>
-          <div class="chapter-headline reveal" style="--d:.06s">
-            <span class="chapter-meta">Room II · Plates 04–06</span>
-            <h3 class="chapter-title" id="ch2-title">Fine line</h3>
-          </div>
-          <p class="chapter-text reveal" style="--d:.12s">Delicate, precise work with a light hand — small pieces that still carry a lot of detail and care.</p>
+      <!-- Room 2 -->
+      <article class="room" aria-labelledby="room2-title">
+        <header class="grid room-head">
+          <p class="room-range reveal">Pieces 4 to 6</p>
+          <h3 class="h3 reveal" id="room2-title" style="--d:.06s">Fine line</h3>
+          <p class="room-text reveal" style="--d:.12s">Small, precise pieces in thin line, where the placement and the size matter most.</p>
         </header>
         <div class="plates">
           <div class="row-note">
-            <div class="note-wrap reveal">
-              <p class="note">Quiet lines, <em>placed with intention.</em></p>
-              <span class="note-by">Wild Cherry Tattoo Studio</span>
+            <div class="note reveal">
+              <p>For a fine-line piece, tell the studio where it goes and roughly how many inches it should be.</p>
             </div>
             <figure class="plate rise" id="plate-04">
               <div class="frame"><div class="plx" data-plx>
-                <img src="images/work-4.jpg" alt="Fine-line tattoo by Wild Cherry Tattoo Studio, portfolio piece 04" width="1200" height="1500" loading="lazy" decoding="async">
+                <img src="images/work-4.jpg" alt="Fine-line tattoo by Wild Cherry Tattoo Studio, piece 4" width="1200" height="1500" loading="lazy" decoding="async">
               </div></div>
-              <figcaption><span class="no">04</span><span>Fine line</span></figcaption>
+              <figcaption class="num">4</figcaption>
             </figure>
           </div>
           <div class="row-pair reverse">
             <figure class="plate rise" id="plate-05">
               <div class="frame"><div class="plx" data-plx>
-                <img src="images/work-5.jpg" alt="Fine-line floral tattoo by Wild Cherry Tattoo Studio, portfolio piece 05" width="1200" height="1500" loading="lazy" decoding="async">
+                <img src="images/work-5.jpg" alt="Fine-line floral tattoo by Wild Cherry Tattoo Studio, piece 5" width="1200" height="1500" loading="lazy" decoding="async">
               </div></div>
-              <figcaption><span class="no">05</span><span>Fine line</span></figcaption>
+              <figcaption class="num">5</figcaption>
             </figure>
-            <figure class="plate rise" id="plate-06" style="--d:.12s">
+            <figure class="plate rise" id="plate-06" style="--d:.1s">
               <div class="frame"><div class="plx" data-plx>
-                <img src="images/work-6.jpg" alt="Delicate fine-line tattoo by Wild Cherry Tattoo Studio, portfolio piece 06" width="1200" height="1500" loading="lazy" decoding="async">
+                <img src="images/work-6.jpg" alt="Delicate fine-line tattoo by Wild Cherry Tattoo Studio, piece 6" width="1200" height="1500" loading="lazy" decoding="async">
               </div></div>
-              <figcaption><span class="no">06</span><span>Fine line</span></figcaption>
+              <figcaption class="num">6</figcaption>
             </figure>
           </div>
         </div>
         <div class="nudge reveal">
           <p>Want something like this?</p>
-          <a href="#consult" class="textlink">Book a free consultation</a>
+          <a href="#consult" class="ul link-row">Book a free consultation</a>
         </div>
       </article>
 
-      <!-- Room III -->
-      <article class="chapter" aria-labelledby="ch3-title">
-        <header class="chapter-head">
-          <p class="chapter-num reveal" aria-hidden="true">III</p>
-          <div class="chapter-headline reveal" style="--d:.06s">
-            <span class="chapter-meta">Room III · Plates 07–08</span>
-            <h3 class="chapter-title" id="ch3-title">Custom work</h3>
-          </div>
-          <p class="chapter-text reveal" style="--d:.12s">Your idea, drawn for your placement and size. Every custom piece starts as a conversation and is planned with the artist.</p>
+      <!-- Room 3 -->
+      <article class="room" aria-labelledby="room3-title">
+        <header class="grid room-head">
+          <p class="room-range reveal">Pieces 7 and 8</p>
+          <h3 class="h3 reveal" id="room3-title" style="--d:.06s">Custom work</h3>
+          <p class="room-text reveal" style="--d:.12s">Your idea, drawn for your placement and size and planned with the artist before the appointment.</p>
         </header>
         <div class="plates">
           <div class="row-feature">
             <figure class="plate rise" id="plate-07">
               <div class="frame"><div class="plx" data-plx>
-                <img src="images/work-7.jpg" alt="Custom floral tattoo by Wild Cherry Tattoo Studio, portfolio piece 07" width="1200" height="1500" loading="lazy" decoding="async">
+                <img src="images/work-7.jpg" alt="Custom floral tattoo by Wild Cherry Tattoo Studio, piece 7" width="1200" height="1500" loading="lazy" decoding="async">
               </div></div>
-              <figcaption><span class="no">07</span><span>Custom work</span></figcaption>
+              <figcaption class="num">7</figcaption>
             </figure>
           </div>
           <div class="row-note flip">
             <figure class="plate rise" id="plate-08">
               <div class="frame"><div class="plx" data-plx>
-                <img src="images/work-8.jpg" alt="Custom fine-line tattoo by Wild Cherry Tattoo Studio, portfolio piece 08" width="1200" height="1500" loading="lazy" decoding="async">
+                <img src="images/work-8.jpg" alt="Custom fine-line tattoo by Wild Cherry Tattoo Studio, piece 8" width="1200" height="1500" loading="lazy" decoding="async">
               </div></div>
-              <figcaption><span class="no">08</span><span>Custom work</span></figcaption>
+              <figcaption class="num">8</figcaption>
             </figure>
-            <div class="note-wrap reveal">
-              <p class="note">Every piece begins <em>as a conversation.</em></p>
-              <span class="note-by">Booking by consultation</span>
+            <div class="note reveal">
+              <p>Bring a reference photo or describe the idea in your own words. The consultation form has room for both.</p>
             </div>
           </div>
         </div>
         <div class="nudge reveal">
           <p>Want something like this?</p>
-          <a href="#consult" class="textlink">Book a free consultation</a>
+          <a href="#consult" class="ul link-row">Book a free consultation</a>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- 3. ABOUT -->
+  <!-- 3. About -->
   <section class="section about on-dark" id="about" aria-labelledby="about-title">
     <div class="wrap">
-      <p class="eyebrow reveal">The studio</p>
-      <h2 class="h2 reveal" id="about-title" style="--d:.06s">A floral &amp; fine-line studio in <em>Little Havana.</em></h2>
-      <div class="about-grid">
-        <div class="about-body reveal" style="--d:.1s">
-          <p>Wild Cherry Tattoo Studio has been open on SW 1st Street since December 2024. The work is floral linework, fine line, and custom pieces.</p>
-          <p>Every tattoo is booked by consultation, so each piece is planned with the artist — your idea, your placement, your size — before you ever sit in the chair.</p>
-        </div>
-        <dl class="facts reveal" style="--d:.16s">
-          <div><dt>Open since</dt><dd>December 2024</dd></div>
-          <div><dt>The work</dt><dd>Floral linework, fine line &amp; custom tattoos</dd></div>
-          <div><dt>Booking</dt><dd>By consultation</dd></div>
-          <div><dt>Studio</dt><dd>1106 SW 1st St, Miami, FL 33130</dd></div>
-        </dl>
+      <h2 class="h2" id="about-title">A floral and fine-line studio in Little Havana</h2>
+      <div class="grid about-body">
+        <p>Wild Cherry Tattoo Studio opened on SW 1st Street in December 2024. The work is floral linework, fine line and custom pieces.</p>
+        <p>Every tattoo is booked by consultation, so the piece is planned with the artist, from the idea to the placement and size, before you sit down for it.</p>
       </div>
     </div>
   </section>
 
-  <!-- 4. HOW BOOKING WORKS -->
+  <!-- 4. How booking works -->
   <section class="section steps-sec" id="booking" aria-labelledby="booking-title">
     <div class="wrap">
-      <p class="eyebrow reveal">How booking works</p>
-      <h2 class="h2 reveal" id="booking-title" style="--d:.06s">Three simple <em>steps.</em></h2>
+      <h2 class="h2" id="booking-title">How booking works</h2>
       <ol class="steps">
-        <li class="step reveal">
-          <span class="step-n" aria-hidden="true">01</span>
-          <h3>Send the consultation form</h3>
-          <p>Tell the studio your idea, the placement, and the size you have in mind.</p>
+        <li class="step">
+          <span class="step-n" aria-hidden="true">1</span>
+          <h3 class="h3">Send the consultation form</h3>
+          <p>Describe your idea, the placement and the size you have in mind.</p>
         </li>
-        <li class="step reveal" style="--d:.1s">
-          <span class="step-n" aria-hidden="true">02</span>
-          <h3>Plan the piece together</h3>
-          <p>The studio replies to plan your tattoo with you. A nonrefundable deposit holds your appointment.</p>
+        <li class="step">
+          <span class="step-n" aria-hidden="true">2</span>
+          <h3 class="h3">Plan the piece with the studio</h3>
+          <p>The studio replies to plan your tattoo. A nonrefundable deposit holds your appointment.</p>
         </li>
-        <li class="step reveal" style="--d:.2s">
-          <span class="step-n" aria-hidden="true">03</span>
-          <h3>Come in and get tattooed</h3>
-          <p>Visit the studio in Little Havana on your day and get your piece.</p>
+        <li class="step">
+          <span class="step-n" aria-hidden="true">3</span>
+          <h3 class="h3">Come in and get tattooed</h3>
+          <p>Visit the studio on SW 1st Street on your day and get your piece.</p>
         </li>
       </ol>
-      <div class="steps-foot reveal">
-        <a href="#consult" class="btn btn-primary">Start your consultation
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <p>Prefer Instagram? You can also send a DM to <a class="textlink" style="min-height:0" href="https://www.instagram.com/wildcherrytattoostudio" target="_blank" rel="noopener">@wildcherrytattoostudio</a>.</p>
-      </div>
+      <p class="steps-foot">You can also book by Instagram message to <a class="ul" href="https://www.instagram.com/wildcherrytattoostudio" target="_blank" rel="noopener">@wildcherrytattoostudio</a>.</p>
     </div>
   </section>
 
-  <!-- 5. CONSULTATION FORM -->
+  <!-- 5. Consultation form -->
   <section class="section consult" id="consult" aria-labelledby="consult-title">
-    <div class="wrap consult-grid">
+    <div class="wrap grid consult-grid">
       <div class="consult-intro">
-        <p class="eyebrow reveal">Consultation</p>
-        <h2 class="h2 reveal" id="consult-title" tabindex="-1" style="--d:.06s">Book a <em>consultation.</em></h2>
-        <p class="lede reveal" style="--d:.12s">Tell the studio about the tattoo you have in mind. The more you share — idea, placement, size — the better the first conversation.</p>
-        <ul class="consult-notes reveal" style="--d:.18s">
-          <li>Sending opens your email app with everything filled in — just press send.</li>
-          <li>A nonrefundable deposit is required to book your appointment.</li>
-          <li><span>Rather message? DM <a href="https://www.instagram.com/wildcherrytattoostudio" target="_blank" rel="noopener">@wildcherrytattoostudio</a> or call <a href="tel:+17864144218">(786) 414-4218</a>.</span></li>
+        <h2 class="h2" id="consult-title" tabindex="-1">Book a consultation</h2>
+        <p class="lede">Tell the studio about the tattoo you want. The idea, the placement and the size are enough to start.</p>
+        <ul class="notes">
+          <li>Sending opens your email app with the request written out. Press send there.</li>
+          <li>A nonrefundable deposit is required to book an appointment.</li>
+          <li>You can also message <a class="ul" href="https://www.instagram.com/wildcherrytattoostudio" target="_blank" rel="noopener">@wildcherrytattoostudio</a> or call <a class="ul num" href="tel:+17864144218">(786) 414-4218</a>.</li>
         </ul>
       </div>
 
-      <div class="form-card reveal" style="--d:.1s">
-        <p class="form-title">Your tattoo idea</p>
-        <p class="form-hint">Fields marked “required” are needed to reply to you.</p>
+      <div class="form-card">
+        <h3 class="h3">Your tattoo idea</h3>
+        <p class="form-hint">Name, phone and the idea are required.</p>
         <form id="req-form" novalidate>
           <div class="fields">
             <div class="field">
-              <label for="f-name">Name <span class="req">required</span></label>
+              <label for="f-name">Name</label>
               <input class="control" id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
-              <p class="err" id="e-name">Please add your name.</p>
+              <p class="err" id="e-name" hidden>Write your name so the studio knows who to reply to.</p>
             </div>
             <div class="field">
-              <label for="f-phone">Phone <span class="req">required</span></label>
-              <input class="control" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone">
-              <p class="err" id="e-phone">Please add a phone number.</p>
+              <label for="f-phone">Phone</label>
+              <input class="control" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" required aria-describedby="e-phone">
+              <p class="err" id="e-phone" hidden>Write a phone number with the area code, 10 digits.</p>
             </div>
             <div class="field full">
-              <label for="f-email">Email <span class="opt">optional</span></label>
-              <input class="control" id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email">
-              <p class="err" id="e-email">That email doesn’t look quite right.</p>
+              <label for="f-email">Email <span class="tag">Optional</span></label>
+              <input class="control" id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="e-email">
+              <p class="err" id="e-email" hidden>Check the email address. It needs an @ and a domain, like name@gmail.com.</p>
             </div>
             <div class="field full">
-              <label for="f-idea">What do you want to get tattooed? <span class="req">required</span></label>
+              <label for="f-idea">What do you want to get tattooed?</label>
               <textarea class="control" id="f-idea" name="idea" rows="5" required aria-describedby="h-idea e-idea"></textarea>
-              <p class="field-help" id="h-idea">Describe the idea — flowers, a meaningful symbol, a reference you love.</p>
-              <p class="err" id="e-idea">Please tell the studio a little about your idea.</p>
+              <p class="help" id="h-idea">The flowers, symbol or design you have in mind.</p>
+              <p class="err" id="e-idea" hidden>Describe the tattoo you want in a few words.</p>
             </div>
             <div class="field">
               <label for="f-style">Style</label>
@@ -686,8 +637,8 @@
             </div>
             <div class="field">
               <label for="f-place">Placement</label>
-              <input class="control" id="f-place" name="placement" type="text" aria-describedby="h-place">
-              <p class="field-help" id="h-place">Where on the body — e.g. forearm, ribs, ankle.</p>
+              <input class="control" id="f-place" name="placement" type="text" autocomplete="off" aria-describedby="h-place">
+              <p class="help" id="h-place">Where on the body, like forearm, ribs or ankle.</p>
             </div>
             <div class="field full">
               <label for="f-size">Approximate size</label>
@@ -713,100 +664,89 @@
                   <option>Sunday</option>
                 </select>
               </div>
-              <p class="field-help" id="h-day">Closed Mondays.</p>
+              <p class="help" id="h-day">Closed Mondays.</p>
             </div>
             <div class="field">
               <label for="f-time">Preferred time</label>
               <div class="select">
-                <select class="control" id="f-time" name="time" aria-describedby="h-time">
+                <select class="control num" id="f-time" name="time" aria-describedby="h-time">
                   <option selected>Any time</option>
-                  <option>Late morning (11 AM–1 PM)</option>
-                  <option>Afternoon (1–4 PM)</option>
-                  <option>Late afternoon (4–7 PM)</option>
+                  <option>11 AM–1 PM</option>
+                  <option>1–4 PM</option>
+                  <option>4–7 PM</option>
                 </select>
               </div>
-              <p class="field-help" id="h-time">Open 11 AM–7 PM.</p>
+              <p class="help" id="h-time">Open 11 AM–7 PM.</p>
             </div>
             <div class="field full">
-              <label for="f-more">Anything else? <span class="opt">optional</span></label>
+              <label for="f-more">Anything else? <span class="tag">Optional</span></label>
               <textarea class="control" id="f-more" name="more" rows="3"></textarea>
             </div>
           </div>
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Send consultation request
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <p>Goes straight to wildcherrytattoomiami@gmail.com from your own email.</p>
+            <button type="submit" class="btn btn-primary">Send consultation request</button>
+            <p>Opens your email app, addressed to wildcherrytattoomiami@gmail.com.</p>
           </div>
           <div class="confirm" id="form-confirm" role="status" aria-live="polite" tabindex="-1" hidden>
-            <h3 id="confirm-title">Thank you — your request is ready.</h3>
-            <p>Your email app should now be open with your consultation request filled in. Press send and the studio will reply to plan your piece.</p>
-            <p>Didn’t open? <a id="confirm-mail" href="mailto:wildcherrytattoomiami@gmail.com">Try again</a>, email <a href="mailto:wildcherrytattoomiami@gmail.com">wildcherrytattoomiami@gmail.com</a>, or DM <a href="https://www.instagram.com/wildcherrytattoostudio" target="_blank" rel="noopener">@wildcherrytattoostudio</a>.</p>
+            <h3 class="h3" id="confirm-title">Your request is written out</h3>
+            <p>Your email app should be open with the consultation request filled in. Press send there and the studio will reply to plan your piece.</p>
+            <p>If nothing opened, <a class="ul" id="confirm-mail" href="mailto:wildcherrytattoomiami@gmail.com">open the email again</a>, write to <a class="ul" href="mailto:wildcherrytattoomiami@gmail.com">wildcherrytattoomiami@gmail.com</a>, or message <a class="ul" href="https://www.instagram.com/wildcherrytattoostudio" target="_blank" rel="noopener">@wildcherrytattoostudio</a>.</p>
           </div>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- 6. VISIT -->
+  <!-- 6. Visit -->
   <section class="section visit" id="visit" aria-labelledby="visit-title">
     <div class="wrap">
       <div class="visit-inner">
-        <p class="eyebrow reveal">Visit</p>
-        <h2 class="h2 reveal" id="visit-title" style="--d:.06s">Find the studio on <em>SW 1st Street.</em></h2>
-        <div class="visit-grid">
-          <div class="visit-block reveal">
-            <h3>Address</h3>
-            <address>1106 SW 1st St<br>Miami, FL 33130</address>
-            <p class="muted" style="margin-top:8px;font-size:15px">Little Havana</p>
-            <a class="textlink" href="https://www.google.com/maps/search/?api=1&amp;query=1106+SW+1st+St+Miami+FL+33130" target="_blank" rel="noopener">Get directions
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </div>
-          <div class="visit-block reveal" style="--d:.08s">
-            <h3>Hours</h3>
-            <dl class="hours">
-              <div class="closed"><dt>Monday</dt><dd>Closed</dd></div>
-              <div><dt>Tuesday – Saturday</dt><dd>11 AM – 7 PM</dd></div>
-              <div><dt>Sunday</dt><dd>11 AM – 7 PM</dd></div>
+        <h2 class="h2" id="visit-title">Visit the studio</h2>
+        <p class="type-moment num"><a href="https://www.google.com/maps/search/?api=1&amp;query=1106+SW+1st+St+Miami+FL+33130" target="_blank" rel="noopener">1106 SW 1st St</a></p>
+        <p class="type-sub">Little Havana, Miami, FL 33130. <a class="ul" href="https://www.google.com/maps/search/?api=1&amp;query=1106+SW+1st+St+Miami+FL+33130" target="_blank" rel="noopener">Get directions</a></p>
+        <div class="grid visit-grid">
+          <div class="hours-col">
+            <h3>Opening hours</h3>
+            <dl class="hours num">
+              <div><dt>Monday</dt><dd>Closed</dd></div>
+              <div><dt>Tuesday to Saturday</dt><dd>11 AM–7 PM</dd></div>
+              <div><dt>Sunday</dt><dd>11 AM–7 PM</dd></div>
             </dl>
           </div>
-          <div class="visit-block reveal" style="--d:.16s">
+          <div class="contact-col">
             <h3>Contact</h3>
-            <div class="contact-list">
-              <a href="tel:+17864144218"><span class="k">Phone</span><span class="v">(786) 414-4218</span></a>
+            <div class="contact">
+              <a href="tel:+17864144218"><span class="k">Phone</span><span class="v num">(786) 414-4218</span></a>
               <a href="mailto:wildcherrytattoomiami@gmail.com"><span class="k">Email</span><span class="v">wildcherrytattoomiami@gmail.com</span></a>
               <a href="https://www.instagram.com/wildcherrytattoostudio" target="_blank" rel="noopener"><span class="k">Instagram</span><span class="v">@wildcherrytattoostudio</span></a>
             </div>
           </div>
         </div>
-        <div class="visit-cta reveal">
-          <p>Have a piece in mind? <em>Let’s plan it.</em></p>
-          <a href="#consult" class="btn btn-primary">Book a consultation
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
+        <div class="visit-cta">
+          <p>Tattoos here are booked by consultation.</p>
+          <a href="#consult" class="btn btn-primary">Book a consultation</a>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<!-- 7. FOOTER -->
+<!-- 7. Footer -->
 <footer class="site-footer on-dark">
   <div class="wrap">
-    <p class="foot-name" aria-hidden="true">Wild <em>Cherry</em></p>
+    <p class="foot-name" translate="no">Wild <em>Cherry</em> Tattoo Studio</p>
     <div class="foot-grid">
       <div>
-        <h2>Wild Cherry Tattoo Studio</h2>
+        <h2>Address</h2>
         <address>1106 SW 1st St<br>Miami, FL 33130</address>
       </div>
       <div>
-        <h2>Call</h2>
-        <a href="tel:+17864144218">(786) 414-4218</a>
+        <h2>Phone</h2>
+        <a class="num" href="tel:+17864144218">(786) 414-4218</a>
       </div>
       <div>
         <h2>Email</h2>
-        <a href="mailto:wildcherrytattoomiami@gmail.com" style="word-break:break-all">wildcherrytattoomiami@gmail.com</a>
+        <a href="mailto:wildcherrytattoomiami@gmail.com">wildcherrytattoomiami@gmail.com</a>
       </div>
       <div>
         <h2>Instagram</h2>
@@ -815,13 +755,13 @@
     </div>
     <div class="small-print">
       <p>Floral linework, fine-line &amp; custom tattoos · Little Havana, Miami, FL</p>
-      <p>© Wild Cherry Tattoo Studio</p>
+      <p>© <span translate="no">Wild Cherry Tattoo Studio</span></p>
     </div>
   </div>
 </footer>
 
-<nav class="action-bar on-dark" aria-label="Quick actions">
-  <a href="tel:+17864144218" class="btn call">
+<nav class="action-bar on-dark" id="action-bar" aria-label="Call or book">
+  <a href="tel:+17864144218" class="btn btn-ghost call">
     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.6 2.5H3.7a1.2 1.2 0 00-1.2 1.3c.5 5.2 4.5 9.2 9.7 9.7a1.2 1.2 0 001.3-1.2v-1.9l-2.6-1.1-1.3 1.3a7 7 0 01-3.4-3.4l1.3-1.3L6.7 3.3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
     Call
   </a>
@@ -829,27 +769,26 @@
 </nav>
 
 <script>
-  // Claim button destination — set this to the checkout link.
+  // Claim button destination. Set this to the checkout link.
   const CLAIM_URL = "";
 
   (function () {
     var doc = document.documentElement;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var hasIO = 'IntersectionObserver' in window;
 
-    /* Claim button */
-    var claimBtn = document.getElementById('claim-btn');
-    claimBtn.addEventListener('click', function () {
+    document.getElementById('claim-btn').addEventListener('click', function () {
       if (CLAIM_URL) window.location.href = CLAIM_URL;
     });
 
-    /* Keep scroll offsets in sync with the real height of the sticky stack */
+    /* Keep anchor offsets equal to the real sticky stack height */
     var stack = document.getElementById('topstack');
     function setStack() { doc.style.setProperty('--stack-h', stack.offsetHeight + 'px'); }
     setStack();
     if ('ResizeObserver' in window) new ResizeObserver(setStack).observe(stack);
     else window.addEventListener('resize', setStack);
 
-    /* Smooth anchor scrolling (respects reduced motion) */
+    /* Anchor links: smooth unless reduced motion; booking links move focus to the form heading */
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a[href^="#"]');
       if (!a) return;
@@ -857,53 +796,42 @@
       var target = id ? document.getElementById(id) : null;
       if (!target) return;
       e.preventDefault();
-      if (id === 'consult') target = document.querySelector('.consult-intro') || target;
-      var top = id === 'top' ? 0 : target.getBoundingClientRect().top + window.scrollY - stack.offsetHeight - 16;
+      if (id === 'consult') target = document.getElementById('consult-title');
+      var top = id === 'top' ? 0 : target.getBoundingClientRect().top + window.scrollY - stack.offsetHeight - 24;
       window.scrollTo({ top: Math.max(0, top), behavior: reduce.matches ? 'auto' : 'smooth' });
       if (history.replaceState) history.replaceState(null, '', '#' + id);
-      if (id === 'consult') {
-        var h = document.getElementById('consult-title');
-        setTimeout(function () { h.focus({ preventScroll: true }); }, reduce.matches ? 0 : 700);
-      }
+      if (id === 'consult') setTimeout(function () { target.focus({ preventScroll: true }); }, reduce.matches ? 0 : 650);
     });
 
-    /* Motion: reveals + parallax. Only enabled with IntersectionObserver and no reduced-motion preference. */
-    var canMotion = 'IntersectionObserver' in window && !reduce.matches;
+    /* Scroll progress, gallery parallax and scale */
+    var progress = document.getElementById('progress');
     var plxEls = [].slice.call(document.querySelectorAll('[data-plx]'));
     var activePlx = new Set();
-    var progress = document.getElementById('progress');
+    var motionOn = doc.classList.contains('motion');
     var ticking = false;
-
     function frame() {
       ticking = false;
       var vh = window.innerHeight;
       var max = doc.scrollHeight - vh;
       progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
-      if (!canMotion) return;
+      if (!motionOn) return;
       activePlx.forEach(function (el) {
         var r = el.parentElement.getBoundingClientRect();
         var p = ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2);
         p = Math.max(-1, Math.min(1, p));
-        var s = 1.035 + 0.045 * Math.abs(p);
-        el.style.transform = 'translate3d(0,' + (p * -3).toFixed(3) + '%,0) scale(' + s.toFixed(4) + ')';
+        el.style.transform = 'translate3d(0,' + (p * -3).toFixed(3) + '%,0) scale(' + (1.035 + 0.045 * Math.abs(p)).toFixed(4) + ')';
       });
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
 
-    function enableMotion() {
-      doc.classList.add('motion');
-      var revealEls = [].slice.call(document.querySelectorAll('.reveal, .rise, .draw'));
+    if (motionOn) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
         });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-      revealEls.forEach(function (el) {
-        // Anything already on screen is revealed immediately on the next frame.
-        var r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight && r.bottom > 0) requestAnimationFrame(function () { el.classList.add('is-in'); });
-        else io.observe(el);
-      });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+      [].slice.call(document.querySelectorAll('.reveal, .rise')).forEach(function (el) { io.observe(el); });
+
       var pio = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           var inner = e.target.querySelector('[data-plx]');
@@ -913,96 +841,96 @@
       }, { rootMargin: '15% 0px 15% 0px' });
       plxEls.forEach(function (el) { pio.observe(el.parentElement); });
     }
-    function disableMotion() {
-      canMotion = false;
+    function stopMotion() {
+      motionOn = false;
       doc.classList.remove('motion');
       plxEls.forEach(function (el) { el.style.transform = ''; });
     }
-    if (canMotion) enableMotion();
-    if (reduce.addEventListener) reduce.addEventListener('change', function (m) { if (m.matches) disableMotion(); });
+    if (reduce.addEventListener) reduce.addEventListener('change', function (m) { if (m.matches) stopMotion(); });
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     frame();
 
-    /* Active nav state */
-    if ('IntersectionObserver' in window) {
+    if (hasIO) {
+      /* Phone action bar steps aside while the hero's own buttons are on screen */
+      var bar = document.getElementById('action-bar');
+      new IntersectionObserver(function (entries) {
+        bar.classList.toggle('is-away', entries[0].isIntersecting);
+      }).observe(document.querySelector('.hero-ctas'));
+
+      /* Current section in the nav */
       var navLinks = {};
       [].slice.call(document.querySelectorAll('[data-nav]')).forEach(function (a) { navLinks[a.dataset.nav] = a; });
       var nio = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
           var id = e.target.id === 'consult' ? 'booking' : e.target.id;
-          if (e.isIntersecting && navLinks[id]) {
-            Object.keys(navLinks).forEach(function (k) { navLinks[k].removeAttribute('aria-current'); });
-            navLinks[id].setAttribute('aria-current', 'true');
-          }
+          Object.keys(navLinks).forEach(function (k) { navLinks[k].removeAttribute('aria-current'); });
+          if (navLinks[id]) navLinks[id].setAttribute('aria-current', 'true');
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
-      ['work', 'about', 'booking', 'consult', 'visit'].forEach(function (id) { nio.observe(document.getElementById(id)); });
+      ['top', 'work', 'about', 'booking', 'consult', 'visit'].forEach(function (id) { nio.observe(document.getElementById(id)); });
     }
 
-    /* Consultation form → mailto */
+    /* Consultation form: build a mailto and confirm on the page */
     var form = document.getElementById('req-form');
     var confirmBox = document.getElementById('form-confirm');
     var checks = [
       { el: 'f-name', err: 'e-name', test: function (v) { return v.trim().length > 0; } },
-      { el: 'f-phone', err: 'e-phone', test: function (v) { return v.replace(/\D/g, '').length >= 7; } },
+      { el: 'f-phone', err: 'e-phone', test: function (v) { return v.replace(/\D/g, '').length >= 10; } },
       { el: 'f-email', err: 'e-email', test: function (v) { return !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); } },
       { el: 'f-idea', err: 'e-idea', test: function (v) { return v.trim().length > 0; } }
     ];
-    function validate() {
-      var first = null;
-      checks.forEach(function (c) {
-        var input = document.getElementById(c.el);
-        var ok = c.test(input.value);
-        input.setAttribute('aria-invalid', ok ? 'false' : 'true');
-        document.getElementById(c.err).classList.toggle('show', !ok);
-        if (!ok && !first) first = input;
-      });
-      return first;
+    function show(c, ok) {
+      document.getElementById(c.el).setAttribute('aria-invalid', ok ? 'false' : 'true');
+      document.getElementById(c.err).hidden = ok;
     }
     checks.forEach(function (c) {
-      document.getElementById(c.el).addEventListener('input', function () {
-        if (this.getAttribute('aria-invalid') === 'true' && c.test(this.value)) {
-          this.setAttribute('aria-invalid', 'false');
-          document.getElementById(c.err).classList.remove('show');
-        }
-      });
+      var input = document.getElementById(c.el);
+      input.addEventListener('blur', function () { if (input.value.trim()) show(c, c.test(input.value)); });
+      input.addEventListener('input', function () { if (input.getAttribute('aria-invalid') === 'true' && c.test(input.value)) show(c, true); });
     });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var bad = validate();
-      if (bad) { bad.focus(); return; }
-      var v = function (id) { var x = document.getElementById(id).value.trim(); return x || 'Not provided'; };
+      var first = null;
+      checks.forEach(function (c) {
+        var ok = c.test(document.getElementById(c.el).value);
+        show(c, ok);
+        if (!ok && !first) first = document.getElementById(c.el);
+      });
+      if (first) { first.focus(); return; }
+
+      var val = function (id) { return document.getElementById(id).value.trim() || 'Not provided'; };
       var name = document.getElementById('f-name').value.trim();
-      var subject = 'Consultation request — ' + name;
       var body = [
         'Hi Wild Cherry Tattoo Studio,',
         '',
         'I would like to book a consultation.',
         '',
-        'Name: ' + v('f-name'),
-        'Phone: ' + v('f-phone'),
-        'Email: ' + v('f-email'),
+        'Name: ' + val('f-name'),
+        'Phone: ' + val('f-phone'),
+        'Email: ' + val('f-email'),
         '',
         'What I want to get tattooed:',
-        v('f-idea'),
+        val('f-idea'),
         '',
-        'Style: ' + v('f-style'),
-        'Placement: ' + v('f-place'),
-        'Approximate size: ' + v('f-size'),
-        'Preferred day: ' + v('f-day'),
-        'Preferred time: ' + v('f-time'),
+        'Style: ' + val('f-style'),
+        'Placement: ' + val('f-place'),
+        'Approximate size: ' + val('f-size'),
+        'Preferred day: ' + val('f-day'),
+        'Preferred time: ' + val('f-time'),
         '',
         'Anything else:',
-        v('f-more'),
+        val('f-more'),
         '',
-        'Thank you!'
+        'Thank you'
       ].join('\r\n');
-      var href = 'mailto:wildcherrytattoomiami@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      var href = 'mailto:wildcherrytattoomiami@gmail.com?subject=' + encodeURIComponent('Consultation request — ' + name) + '&body=' + encodeURIComponent(body);
+
       document.getElementById('confirm-mail').setAttribute('href', href);
-      document.getElementById('confirm-title').textContent = 'Thank you, ' + name.split(' ')[0] + ' — your request is ready.';
+      document.getElementById('confirm-title').textContent = 'Thank you, ' + name.split(/\s+/)[0] + '. Your request is written out';
       confirmBox.hidden = false;
       confirmBox.focus({ preventScroll: true });
       confirmBox.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
