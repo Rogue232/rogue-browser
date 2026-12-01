@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ink WerX Tattoo Studio — Custom Tattoos &amp; Hair Salon · Tucson, AZ</title>
+<meta name="description" content="Ink WerX Tattoo Studio — custom tattoos, with a hair salon under the same roof, at 5809 E Speedway Blvd in Tucson, Arizona. Book a consultation.">
+<meta name="theme-color" content="#3B2F2A">
+<meta property="og:title" content="Ink WerX Tattoo Studio — Tucson, AZ">
+<meta property="og:description" content="Custom tattoos, with a hair salon under the same roof, on Speedway in Tucson, Arizona.">
+<meta property="og:image" content="images/hero.jpg">
+<script>
+  // Marks JS as available before first paint. Reveals only ever apply to text/UI, never photos.
+  document.documentElement.classList.add('js');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="preload" as="image" href="images/hero.jpg" fetchpriority="high">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { paper:'#F4EEE3', adobe:'#D9C3A5', mesquite:'#3B2F2A', pear:'#A92C52' },
+        fontFamily: {
+          display:['Anton','Impact','sans-serif'],
+          serif:['Fraunces','Georgia','serif'],
+          sans:['Manrope','system-ui','sans-serif'],
+          mono:['"IBM Plex Mono"','ui-monospace','monospace']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  :root{
+    --paper:#F4EEE3;
+    --adobe:#D9C3A5;
+    --mesquite:#3B2F2A;
+    --pear:#A92C52;
+    --ink-soft:rgba(59,47,42,.82);
+    --paper-soft:rgba(244,238,227,.8);
+    --line:rgba(59,47,42,.18);
+    --line-dark:rgba(244,238,227,.16);
+    --ease:cubic-bezier(.2,.7,.1,1);
+    --ease-out:cubic-bezier(.16,1,.3,1);
+    --gutter:20px;
+    --stack:116px;
+  }
+  @media (min-width:768px){ :root{ --gutter:40px; --stack:112px; } }
+  @media (min-width:1280px){ :root{ --gutter:64px; } }
+
+  html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  html,body{ overflow-x:hidden; }
+  @supports (overflow:clip){ html,body{ overflow-x:clip; } }
+  body{
+    background:var(--paper); color:var(--mesquite);
+    font-family:'Manrope',system-ui,sans-serif; font-size:17px; line-height:1.6;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  ::selection{ background:var(--pear); color:var(--paper); }
+  img{ display:block; max-width:100%; height:auto; }
+  [hidden]{ display:none !important; }
+  section[id], [id="req-form"]{ scroll-margin-top:calc(var(--stack) + 12px); }
+
+  /* subtle paper grain — decorative texture only, not a photograph */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{ width:100%; max-width:1440px; margin-inline:auto; padding-inline:var(--gutter); position:relative; z-index:2; }
+
+  /* ---------- focus ---------- */
+  :focus{ outline:none; }
+  :focus-visible{ outline:3px solid var(--pear); outline-offset:3px; border-radius:2px; }
+  .on-dark :focus-visible{ outline-color:var(--paper); }
+  .skip{ position:absolute; left:12px; top:-60px; z-index:100; background:var(--mesquite); color:var(--paper); padding:12px 16px; font-weight:700; }
+  .skip:focus{ top:12px; }
+
+  /* ---------- type ---------- */
+  .display{ font-family:'Anton',Impact,sans-serif; font-weight:400; line-height:.9; letter-spacing:-.005em; text-transform:uppercase; }
+  .serif-i{ font-family:'Fraunces',Georgia,serif; font-style:italic; font-weight:400; letter-spacing:-.01em; text-transform:none; }
+  .mono{ font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; }
+  .label{ display:flex; align-items:center; gap:12px; }
+  .label::before{ content:""; width:28px; height:2px; background:var(--pear); flex:none; }
+  .on-dark .label::before{ background:var(--adobe); }
+  .h2{ font-size:clamp(2.75rem,8.5vw,7.5rem); }
+  .lede{ font-size:clamp(1.05rem,1.5vw,1.25rem); color:var(--ink-soft); max-width:36ch; }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    min-height:48px; padding:0 22px; border-radius:999px;
+    font-weight:700; font-size:15px; letter-spacing:.01em; white-space:nowrap;
+    transition:background-color .35s var(--ease), color .35s var(--ease), transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .btn .arr{ transition:transform .45s var(--ease-out); }
+  .btn:hover .arr{ transform:translateX(4px); }
+  .btn-pear{ background:var(--pear); color:var(--paper); box-shadow:0 1px 0 rgba(0,0,0,.08); }
+  .btn-pear:hover{ background:#8f2245; transform:translateY(-1px); box-shadow:0 10px 24px -12px rgba(169,44,82,.7); }
+  .btn-line{ border:1.5px solid var(--mesquite); color:var(--mesquite); }
+  .btn-line:hover{ background:var(--mesquite); color:var(--paper); }
+  .on-dark .btn-line{ border-color:var(--paper); color:var(--paper); }
+  .on-dark .btn-line:hover{ background:var(--paper); color:var(--mesquite); }
+  .btn-sm{ min-height:44px; padding:0 16px; font-size:13.5px; }
+
+  .link-u{ background:linear-gradient(currentColor,currentColor) 0 100%/100% 1.5px no-repeat; transition:background-size .5s var(--ease-out); padding-bottom:2px; }
+  .link-u:hover{ background-size:0 1.5px; background-position:100% 100%; }
+
+  /* ---------- sticky top stack ---------- */
+  .topstack{ position:sticky; top:0; z-index:60; }
+  .claim{ background:var(--mesquite); color:var(--paper); }
+  .claim .wrap{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding-block:4px; }
+  .claim .price{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.04em; }
+  .claim .btn{ min-height:44px; padding:0 14px; font-size:12.5px; }
+  .site-head{
+    background:rgba(244,238,227,.92); backdrop-filter:saturate(1.4) blur(12px); -webkit-backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid transparent; transition:border-color .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .site-head.scrolled{ border-color:var(--line); box-shadow:0 8px 30px -22px rgba(59,47,42,.5); }
+  .site-head .wrap{ display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; }
+  .brand{ display:flex; align-items:baseline; gap:10px; min-height:44px; align-items:center; }
+  .brand .word{ font-family:'Anton',Impact,sans-serif; font-size:26px; line-height:1; letter-spacing:.01em; }
+  .brand .word b{ color:var(--pear); font-weight:400; }
+  .brand .sub{ display:none; }
+  @media (min-width:900px){ .brand .sub{ display:inline; } }
+  .nav a{ position:relative; display:inline-flex; align-items:center; min-height:44px; padding:0 12px; font-weight:600; font-size:14.5px; }
+  .nav a::after{ content:""; position:absolute; left:12px; right:12px; bottom:10px; height:1.5px; background:var(--pear); transform:scaleX(0); transform-origin:right; transition:transform .45s var(--ease-out); }
+  .nav a:hover::after{ transform:scaleX(1); transform-origin:left; }
+  @media (max-width:420px){ .site-head .btn-book{ padding:0 14px; font-size:13px; } }
+
+  /* ---------- hero ---------- */
+  .hero{ padding-top:clamp(28px,5vw,64px); padding-bottom:clamp(56px,8vw,120px); }
+  .hero-grid{ display:grid; gap:36px; align-items:end; }
+  @media (min-width:1024px){ .hero-grid{ grid-template-columns:repeat(12,minmax(0,1fr)); gap:32px; } .hero-copy{ grid-column:1 / 7; padding-bottom:12px; } .hero-media{ grid-column:7 / 13; } }
+  .hero h1{ font-size:clamp(5.2rem,21vw,12.5rem); line-height:.84; margin:18px 0 26px; }
+  .hero h1 .x{ color:var(--pear); }
+  .hero h1 .studio{ display:block; font-family:'Fraunces',Georgia,serif; font-style:italic; text-transform:none; font-size:.26em; line-height:1.1; letter-spacing:-.01em; margin-top:.25em; color:var(--mesquite); }
+  .hero-line{ font-size:clamp(1.15rem,1.8vw,1.45rem); line-height:1.45; max-width:30ch; }
+  .hero-meta{ display:grid; grid-template-columns:1fr 1fr; gap:18px 28px; margin-top:40px; padding-top:22px; border-top:1px solid var(--line); max-width:520px; }
+  .hero-meta dt{ color:var(--ink-soft); margin-bottom:4px; }
+  .hero-meta dd{ font-weight:600; font-size:15px; line-height:1.45; }
+  .frame{ position:relative; overflow:hidden; background:var(--adobe); border-radius:3px; }
+  .frame img{ width:100%; height:100%; object-fit:cover; will-change:transform; transform:scale(1.001); }
+  .hero-media .frame{ aspect-ratio:4/5; max-height:84vh; margin-left:auto; }
+  @media (min-width:1024px){ .hero-media .frame{ height:min(84vh,860px); width:auto; } }
+  .hero-cap{ display:flex; justify-content:space-between; gap:12px; margin-top:12px; color:var(--ink-soft); }
+  .badge{ position:absolute; z-index:3; width:118px; height:118px; left:-18px; bottom:56px; }
+  @media (min-width:1024px){ .badge{ width:150px; height:150px; left:-75px; bottom:90px; } }
+  .badge .spin-ring{ position:absolute; inset:0; animation:spin 28s linear infinite; }
+  .badge .core{ position:absolute; inset:24%; border-radius:50%; background:var(--pear); display:grid; place-items:center; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ---------- marquee ---------- */
+  .marquee{ background:var(--adobe); border-block:1px solid rgba(59,47,42,.25); overflow:hidden; white-space:nowrap; }
+  .marquee .track{ display:inline-flex; gap:0; animation:marq 42s linear infinite; padding-block:16px; }
+  .marquee span{ font-family:'Anton',Impact,sans-serif; text-transform:uppercase; font-size:clamp(1.4rem,3vw,2.2rem); line-height:1; padding-inline:22px; display:inline-flex; align-items:center; gap:44px; }
+  .marquee span::after{ content:"✦"; color:var(--pear); font-size:.6em; }
+  @keyframes marq{ to{ transform:translateX(-50%); } }
+
+  /* ---------- portfolio ---------- */
+  .work{ padding-block:clamp(80px,11vw,170px) clamp(60px,8vw,120px); }
+  .work-head{ display:grid; gap:24px; margin-bottom:clamp(56px,8vw,110px); }
+  @media (min-width:1024px){ .work-head{ grid-template-columns:7fr 5fr; align-items:end; } }
+  .gallery{ display:grid; grid-template-columns:1fr; row-gap:clamp(56px,9vw,72px); }
+  .piece figcaption{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  .piece figcaption .num{ color:var(--pear); font-weight:500; }
+  .piece .frame{ aspect-ratio:4/5; }
+  .piece .frame img{ transition:transform 1.4s var(--ease-out); }
+  .piece:hover .frame img{ transform:scale(1.035); }
+  @media (max-width:767px){
+    .piece:nth-child(even of .piece){ margin-left:14%; }
+    .piece:nth-child(odd of .piece):not(:first-child){ margin-right:8%; }
+  }
+  @media (min-width:768px){
+    .gallery{ grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:clamp(20px,2.5vw,40px); row-gap:clamp(80px,9vw,150px); }
+    .p1{ grid-column:1 / 8; }
+    .p2{ grid-column:9 / 13; align-self:start; margin-top:clamp(120px,22vw,340px); }
+    .p3{ grid-column:2 / 6; }
+    .p4{ grid-column:7 / 12; margin-top:clamp(60px,10vw,160px); }
+    .interlude{ grid-column:1 / 13; }
+    .p5{ grid-column:1 / 6; margin-top:clamp(40px,6vw,100px); }
+    .p6{ grid-column:7 / 13; }
+    .p7{ grid-column:3 / 9; }
+    .p8{ grid-column:9 / 13; align-self:end; }
+  }
+  .interlude{ text-align:center; padding-block:clamp(24px,5vw,60px); }
+  .interlude p{ font-size:clamp(2rem,5.6vw,5rem); line-height:1.05; }
+  .interlude a.cta{ color:var(--pear); }
+  .interlude .rule{ width:64px; height:2px; background:var(--pear); margin:0 auto 28px; }
+
+  /* ---------- artists ---------- */
+  .dark{ background:var(--mesquite); color:var(--paper); }
+  .artists{ padding-block:clamp(80px,11vw,160px); }
+  .artist-list{ border-top:1px solid var(--line-dark); margin-top:clamp(40px,6vw,80px); }
+  .artist{
+    display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:14px 20px;
+    padding:22px 4px; border-bottom:1px solid var(--line-dark); min-height:44px;
+    transition:padding .55s var(--ease-out), background-color .55s var(--ease-out);
+  }
+  .artist .n{ color:var(--adobe); width:2.4em; }
+  .artist .who{ min-width:0; }
+  .artist .name{ font-family:'Anton',Impact,sans-serif; text-transform:uppercase; font-size:clamp(1.9rem,6vw,4.6rem); line-height:.95; overflow-wrap:anywhere; }
+  .artist .role{ color:var(--adobe); margin-top:8px; }
+  .artist .go{ display:flex; align-items:center; gap:10px; color:var(--paper-soft); font-size:14.5px; font-weight:600; }
+  .artist .go .circle{ width:46px; height:46px; border-radius:50%; border:1.5px solid var(--line-dark); display:grid; place-items:center; transition:background-color .45s var(--ease), border-color .45s var(--ease), transform .55s var(--ease-out); }
+  .artist:hover{ background:rgba(244,238,227,.04); padding-left:16px; padding-right:16px; }
+  .artist:hover .go .circle{ background:var(--pear); border-color:var(--pear); transform:rotate(-45deg); }
+  .artist .go .txt{ display:none; }
+  @media (min-width:900px){ .artist .go .txt{ display:inline; } }
+
+  /* ---------- salon ---------- */
+  .salon{ background:var(--adobe); padding-block:clamp(64px,8vw,110px); }
+  .salon-grid{ display:grid; gap:28px; align-items:center; }
+  @media (min-width:900px){ .salon-grid{ grid-template-columns:5fr 6fr 3fr; gap:48px; } }
+  .salon .lede{ color:var(--mesquite); }
+
+  /* ---------- form ---------- */
+  .book{ padding-block:clamp(80px,11vw,170px); }
+  .book-grid{ display:grid; gap:48px; }
+  @media (min-width:1024px){ .book-grid{ grid-template-columns:5fr 7fr; gap:72px; } .book-intro{ position:sticky; top:calc(var(--stack) + 40px); align-self:start; } }
+  .form-card{ background:#FBF8F2; border:1px solid var(--line); border-radius:6px; padding:clamp(22px,3.5vw,48px); box-shadow:0 30px 60px -45px rgba(59,47,42,.45); }
+  .fgrid{ display:grid; gap:22px; }
+  @media (min-width:640px){ .fgrid{ grid-template-columns:1fr 1fr; } .span2{ grid-column:1 / -1; } }
+  .field label{ display:block; font-weight:700; font-size:14.5px; margin-bottom:8px; }
+  .field label .opt{ font-weight:500; color:var(--ink-soft); }
+  .field label .req{ color:var(--pear); }
+  .field .hint{ font-size:13.5px; color:var(--ink-soft); margin-top:6px; }
+  .input{
+    width:100%; min-height:50px; padding:12px 14px; border-radius:4px;
+    background:var(--paper); color:var(--mesquite); font:inherit; font-size:16px;
+    border:1.5px solid rgba(59,47,42,.55);
+    transition:border-color .3s var(--ease), box-shadow .3s var(--ease), background-color .3s var(--ease);
+  }
+  .input:hover{ border-color:var(--mesquite); }
+  .input:focus-visible, .input:focus{ outline:none; border-color:var(--pear); box-shadow:0 0 0 3px rgba(169,44,82,.28); background:#fff; }
+  textarea.input{ min-height:132px; resize:vertical; line-height:1.55; }
+  select.input{ appearance:none; -webkit-appearance:none; padding-right:42px; cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%233B2F2A' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 16px center; }
+  .input[aria-invalid="true"]{ border-color:var(--pear); }
+  .err{ color:var(--pear); font-size:13.5px; font-weight:600; margin-top:6px; }
+  .confirm{ display:none; border-left:3px solid var(--pear); background:var(--paper); padding:22px 22px 22px 24px; border-radius:0 4px 4px 0; }
+  .confirm.show{ display:block; animation:rise .7s var(--ease-out) both; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+
+  /* ---------- visit ---------- */
+  .visit{ padding-block:clamp(80px,10vw,150px); border-top:1px solid var(--line); }
+  .visit-grid{ display:grid; gap:44px; }
+  @media (min-width:900px){ .visit-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:56px; } }
+  .hours li{ display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); font-size:16px; }
+  .hours li.today{ font-weight:700; }
+  .hours li.today .d::after{ content:" · today"; color:var(--pear); font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; font-weight:500; }
+  .status{ display:inline-flex; align-items:center; gap:10px; margin-top:18px; font-weight:600; font-size:15px; }
+  .status .dot{ width:9px; height:9px; border-radius:50%; background:var(--ink-soft); }
+  .status.open .dot{ background:var(--pear); box-shadow:0 0 0 0 rgba(169,44,82,.5); animation:pulse 2.4s var(--ease) infinite; }
+  @keyframes pulse{ 70%{ box-shadow:0 0 0 10px rgba(169,44,82,0); } 100%{ box-shadow:0 0 0 0 rgba(169,44,82,0); } }
+  .contact-list a{ display:flex; align-items:center; min-height:44px; font-weight:600; font-size:clamp(1.05rem,1.6vw,1.25rem); overflow-wrap:anywhere; }
+
+  /* ---------- footer ---------- */
+  .foot{ padding-top:clamp(70px,9vw,130px); padding-bottom:40px; }
+  .foot .big{ font-size:clamp(4.5rem,19vw,17rem); line-height:.82; }
+  .foot .big b{ color:var(--adobe); font-weight:400; }
+  .foot a{ display:inline-flex; align-items:center; min-height:44px; }
+
+  /* ---------- mobile action bar ---------- */
+  .mbar{ position:fixed; left:0; right:0; bottom:0; z-index:70; display:grid; grid-template-columns:1fr 1.4fr; gap:10px;
+    padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background:rgba(59,47,42,.96);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-top:1px solid var(--line-dark); }
+  .mbar .btn{ width:100%; min-height:50px; }
+  @media (max-width:767px){ body{ padding-bottom:calc(76px + env(safe-area-inset-bottom)); } }
+  @media (min-width:768px){ .mbar{ display:none; } }
+
+  /* ---------- reveals: text & UI only, never photos; visible by default without JS ---------- */
+  @media (prefers-reduced-motion:no-preference){
+    .js .reveal{ opacity:0; transform:translateY(26px); transition:opacity 1.1s var(--ease-out), transform 1.1s var(--ease-out); transition-delay:var(--d,0s); }
+    .js .reveal.in{ opacity:1; transform:none; }
+  }
+
+  /* ---------- reduced motion: everything still, everything visible ---------- */
+  @media (prefers-reduced-motion:reduce){
+    html{ scroll-behavior:auto; }
+    *,*::before,*::after{ animation:none !important; transition:none !important; }
+    .reveal{ opacity:1 !important; transform:none !important; }
+    .frame img{ transform:none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ STICKY TOP: claim bar + header ============ -->
+<div class="topstack">
+  <div class="claim on-dark" role="region" aria-label="Site offer">
+    <div class="wrap">
+      <p class="price">$150 to launch + $75/mo</p>
+      <a id="claim-btn" class="btn btn-pear" href="#" rel="noopener">Claim this site — $150</a>
+    </div>
+  </div>
+  <header class="site-head" id="site-head">
+    <div class="wrap">
+      <a href="#top" class="brand" aria-label="Ink WerX Tattoo Studio — back to top">
+        <span class="word">Ink Wer<b>X</b></span>
+        <span class="sub mono" style="color:var(--ink-soft)">Tattoo Studio · Tucson</span>
+      </a>
+      <nav class="nav hidden md:flex items-center" aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#artists">Artists</a>
+        <a href="#salon">Salon</a>
+        <a href="#visit">Visit</a>
+      </nav>
+      <a href="#req-form" class="btn btn-pear btn-sm btn-book">Book a consultation</a>
+    </div>
+  </header>
+</div>
+
+<main id="main">
+
+  <!-- ============ 1. HERO ============ -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="mono label reveal">5809 E Speedway Blvd · Tucson, Arizona</p>
+        <h1 id="hero-title" class="display reveal" style="--d:.08s">Ink Wer<span class="x">X</span><span class="studio">Tattoo Studio</span></h1>
+        <p class="hero-line reveal" style="--d:.16s">Custom tattoos <span class="serif-i">— and a hair salon under the same roof —</span> on Speedway in Tucson, Arizona.</p>
+        <div class="flex flex-wrap gap-3 mt-8 reveal" style="--d:.24s">
+          <a href="#req-form" class="btn btn-pear">Book a consultation <span class="arr" aria-hidden="true">→</span></a>
+          <a href="#work" class="btn btn-line">See the work <span class="arr" aria-hidden="true">↓</span></a>
+        </div>
+        <dl class="hero-meta reveal" style="--d:.32s">
+          <div><dt class="mono">Today</dt><dd id="hero-today">Mon–Thu 12–8 PM · Fri 12–11 PM · Sat 12 PM–12 AM</dd></div>
+          <div><dt class="mono">Call</dt><dd><a class="link-u" href="tel:+15204754751">(520) 475-4751</a></dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-media relative">
+        <div class="relative" style="width:fit-content;max-width:100%;margin-left:auto">
+          <div class="frame" data-parallax="-0.05">
+            <img src="images/hero.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — featured portfolio piece" width="1200" height="1500" fetchpriority="high" decoding="async" data-zoom>
+          </div>
+          <div class="badge" aria-hidden="true">
+            <svg class="spin-ring" viewBox="0 0 200 200">
+              <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+              <circle cx="100" cy="100" r="99" fill="#F4EEE3"/>
+              <text font-family="IBM Plex Mono, monospace" font-size="14.5" letter-spacing="3.2" fill="#3B2F2A"><textPath href="#circ">CUSTOM TATTOOS · HAIR SALON · TUCSON AZ ·</textPath></text>
+            </svg>
+            <div class="core">
+              <!-- sacred heart mark -->
+              <svg width="46%" viewBox="0 0 48 52" fill="none" stroke="#F4EEE3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M24 48C12 39 5 32 5 23.5 5 17.5 9.5 13 15 13c4 0 7 2.2 9 5.5C26 15.2 29 13 33 13c5.5 0 10 4.5 10 10.5C43 32 36 39 24 48Z"/>
+                <path d="M24 13V3M19.5 7.5h9"/>
+                <path d="M17 9.5c-1.5-2-1-4 .5-5.5M31 9.5c1.5-2 1-4-.5-5.5"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <p class="hero-cap mono"><span>00 — Custom tattoo, Ink WerX</span><span>Tucson, AZ</span></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span>Custom tattoos</span><span>Hair salon, same roof</span><span>5809 E Speedway Blvd</span><span>Tucson, Arizona</span><span>Book a consultation</span>
+      <span>Custom tattoos</span><span>Hair salon, same roof</span><span>5809 E Speedway Blvd</span><span>Tucson, Arizona</span><span>Book a consultation</span>
+    </div>
+  </div>
+
+  <!-- ============ 2. PORTFOLIO ============ -->
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="work-head">
+        <div>
+          <p class="mono label reveal">(01) The work</p>
+          <h2 id="work-title" class="display h2 mt-5 reveal" style="--d:.08s">Finished work,<br><span class="serif-i" style="font-size:.78em">straight from the chair.</span></h2>
+        </div>
+        <p class="lede reveal" style="--d:.16s">Every piece here was drawn and tattooed at Ink WerX on Speedway. Have a look, then bring us your idea.</p>
+      </div>
+
+      <div class="gallery">
+        <figure class="piece p1">
+          <div class="frame" data-parallax="0.04"><img src="images/work-1.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — portfolio piece 01" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <figcaption class="mono"><span><span class="num">01</span> — Custom tattoo, Ink WerX</span><span aria-hidden="true">Tucson</span></figcaption>
+        </figure>
+        <figure class="piece p2">
+          <div class="frame" data-parallax="-0.06"><img src="images/work-2.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — portfolio piece 02" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <figcaption class="mono"><span><span class="num">02</span> — Custom tattoo, Ink WerX</span></figcaption>
+        </figure>
+        <figure class="piece p3">
+          <div class="frame" data-parallax="0.05"><img src="images/work-3.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — portfolio piece 03" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <figcaption class="mono"><span><span class="num">03</span> — Custom tattoo, Ink WerX</span></figcaption>
+        </figure>
+        <figure class="piece p4">
+          <div class="frame" data-parallax="-0.04"><img src="images/work-4.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — portfolio piece 04" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <figcaption class="mono"><span><span class="num">04</span> — Custom tattoo, Ink WerX</span></figcaption>
+        </figure>
+
+        <div class="interlude">
+          <div class="rule reveal" aria-hidden="true"></div>
+          <p class="serif-i reveal" style="--d:.08s">Want something like this?<br><a class="cta link-u" href="#req-form">Book a consultation.</a></p>
+        </div>
+
+        <figure class="piece p5">
+          <div class="frame" data-parallax="0.05"><img src="images/work-5.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — portfolio piece 05" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <figcaption class="mono"><span><span class="num">05</span> — Custom tattoo, Ink WerX</span></figcaption>
+        </figure>
+        <figure class="piece p6">
+          <div class="frame" data-parallax="-0.05"><img src="images/work-6.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — portfolio piece 06" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <figcaption class="mono"><span><span class="num">06</span> — Custom tattoo, Ink WerX</span><span aria-hidden="true">Tucson</span></figcaption>
+        </figure>
+        <figure class="piece p7">
+          <div class="frame" data-parallax="0.04"><img src="images/work-7.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — portfolio piece 07" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <figcaption class="mono"><span><span class="num">07</span> — Custom tattoo, Ink WerX</span></figcaption>
+        </figure>
+        <figure class="piece p8">
+          <div class="frame" data-parallax="-0.06"><img src="images/work-8.jpg" alt="Custom tattoo by Ink WerX Tattoo Studio, Tucson — portfolio piece 08" width="1000" height="1250" loading="lazy" decoding="async"></div>
+          <figcaption class="mono"><span><span class="num">08</span> — Custom tattoo, Ink WerX</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-6 mt-20 pt-8" style="border-top:1px solid var(--line)">
+        <p class="lede reveal" style="max-width:none">More fresh work goes up on Instagram first.</p>
+        <a class="btn btn-line reveal" style="--d:.08s" href="https://www.instagram.com/ink_werx" target="_blank" rel="noopener">Follow @ink_werx <span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. ARTISTS ============ -->
+  <section class="artists dark on-dark" id="artists" aria-labelledby="artists-title">
+    <div class="wrap">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="mono label reveal" style="color:var(--adobe)">(02) The artists</p>
+          <h2 id="artists-title" class="display h2 mt-5 reveal" style="--d:.08s">Five artists.<br><span class="serif-i" style="font-size:.78em;color:var(--adobe)">One shop on Speedway.</span></h2>
+        </div>
+        <p class="lg:col-span-4 reveal" style="--d:.16s;color:var(--paper-soft);max-width:34ch">Each artist posts their own work. Tap through, find the hand that fits your idea, and name them on the form.</p>
+      </div>
+
+      <ul class="artist-list">
+        <li>
+          <a class="artist reveal" href="https://www.instagram.com/ricciinkaz" target="_blank" rel="noopener">
+            <span class="n mono">01</span>
+            <span class="who"><span class="name block">Ricci</span><span class="role mono block">Owner / Artist · @ricciinkaz</span></span>
+            <span class="go"><span class="txt">See their work on Instagram</span><span class="circle" aria-hidden="true">↗</span></span>
+            <span class="sr-only">(opens Instagram in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a class="artist reveal" href="https://www.instagram.com/saposotatted" target="_blank" rel="noopener">
+            <span class="n mono">02</span>
+            <span class="who"><span class="name block">@saposotatted</span><span class="role mono block">Artist</span></span>
+            <span class="go"><span class="txt">See their work on Instagram</span><span class="circle" aria-hidden="true">↗</span></span>
+            <span class="sr-only">(opens Instagram in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a class="artist reveal" href="https://www.instagram.com/artoftmac" target="_blank" rel="noopener">
+            <span class="n mono">03</span>
+            <span class="who"><span class="name block">@artoftmac</span><span class="role mono block">Artist</span></span>
+            <span class="go"><span class="txt">See their work on Instagram</span><span class="circle" aria-hidden="true">↗</span></span>
+            <span class="sr-only">(opens Instagram in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a class="artist reveal" href="https://www.instagram.com/alazharr_romo" target="_blank" rel="noopener">
+            <span class="n mono">04</span>
+            <span class="who"><span class="name block">@alazharr_romo</span><span class="role mono block">Artist</span></span>
+            <span class="go"><span class="txt">See their work on Instagram</span><span class="circle" aria-hidden="true">↗</span></span>
+            <span class="sr-only">(opens Instagram in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a class="artist reveal" href="https://www.instagram.com/fstattooz19" target="_blank" rel="noopener">
+            <span class="n mono">05</span>
+            <span class="who"><span class="name block">@fstattooz19</span><span class="role mono block">Artist</span></span>
+            <span class="go"><span class="txt">See their work on Instagram</span><span class="circle" aria-hidden="true">↗</span></span>
+            <span class="sr-only">(opens Instagram in a new tab)</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 4. SALON ============ -->
+  <section class="salon" id="salon" aria-labelledby="salon-title">
+    <div class="wrap salon-grid">
+      <div>
+        <p class="mono label reveal">(03) The salon</p>
+        <h2 id="salon-title" class="display mt-5 reveal" style="--d:.08s;font-size:clamp(2.6rem,6vw,5rem)">Hair, too.<br><span class="serif-i" style="font-size:.8em">Same roof.</span></h2>
+      </div>
+      <p class="lede reveal" style="--d:.14s;max-width:44ch">Ink WerX is also home to a hair salon — same address, same front door at 5809 E Speedway Blvd. To book a chair, give the shop a call.</p>
+      <div class="reveal" style="--d:.2s">
+        <a href="tel:+15204754751" class="btn btn-line w-full md:w-auto">Call (520) 475-4751</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. CONSULTATION FORM ============ -->
+  <section class="book" id="book" aria-labelledby="book-title">
+    <div class="wrap book-grid">
+      <div class="book-intro">
+        <p class="mono label reveal">(04) Consultation</p>
+        <h2 id="book-title" class="display h2 mt-5 reveal" style="--d:.08s">Book a<br><span class="serif-i" style="font-size:.8em;color:var(--pear)">consultation.</span></h2>
+        <p class="lede mt-6 reveal" style="--d:.16s">Tell us what you want to wear. Pick an artist or leave it open, give a rough size and placement, and we'll take it from there.</p>
+        <ul class="mt-8 space-y-3 reveal" style="--d:.22s;color:var(--ink-soft);font-size:15.5px">
+          <li class="flex gap-3"><span class="mono" style="color:var(--pear)">01</span><span>Fill in the form — only name, phone and your idea are required.</span></li>
+          <li class="flex gap-3"><span class="mono" style="color:var(--pear)">02</span><span>Your email app opens with everything filled in. Hit send.</span></li>
+          <li class="flex gap-3"><span class="mono" style="color:var(--pear)">03</span><span>Rather talk? Call <a class="link-u font-semibold" style="color:var(--mesquite)" href="tel:+15204754751">(520) 475-4751</a>.</span></li>
+        </ul>
+      </div>
+
+      <div class="form-card">
+        <form id="req-form" novalidate aria-describedby="form-note">
+          <div class="fgrid">
+            <div class="field">
+              <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="f-name" name="name" type="text" autocomplete="name" required aria-required="true">
+              <p class="err" id="f-name-err" hidden>Please add your name.</p>
+            </div>
+            <div class="field">
+              <label for="f-phone">Phone <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-required="true">
+              <p class="err" id="f-phone-err" hidden>Please add a phone number so the studio can reach you.</p>
+            </div>
+            <div class="field span2">
+              <label for="f-email">Email <span class="opt">(optional)</span></label>
+              <input class="input" id="f-email" name="email" type="email" autocomplete="email" inputmode="email">
+            </div>
+            <div class="field span2">
+              <label for="f-artist">Which artist?</label>
+              <select class="input" id="f-artist" name="artist">
+                <option>No preference</option>
+                <option>Ricci @ricciinkaz</option>
+                <option>@saposotatted</option>
+                <option>@artoftmac</option>
+                <option>@alazharr_romo</option>
+                <option>@fstattooz19</option>
+              </select>
+            </div>
+            <div class="field span2">
+              <label for="f-idea">What do you want to get tattooed? <span class="req" aria-hidden="true">*</span></label>
+              <textarea class="input" id="f-idea" name="idea" required aria-required="true" aria-describedby="f-idea-hint"></textarea>
+              <p class="hint" id="f-idea-hint">Describe the idea — subject, mood, anything it should include.</p>
+              <p class="err" id="f-idea-err" hidden>Tell us a little about the idea.</p>
+            </div>
+            <div class="field">
+              <label for="f-style">Style</label>
+              <select class="input" id="f-style" name="style">
+                <option>Custom piece</option>
+                <option>Black &amp; grey</option>
+                <option>Color</option>
+                <option>Fine line</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-placement">Placement</label>
+              <input class="input" id="f-placement" name="placement" type="text" aria-describedby="f-placement-hint">
+              <p class="hint" id="f-placement-hint">e.g. forearm, calf, back</p>
+            </div>
+            <div class="field span2">
+              <label for="f-size">Approximate size</label>
+              <select class="input" id="f-size" name="size">
+                <option>Small — under 3 inches</option>
+                <option>Medium — 3 to 6 inches</option>
+                <option>Large — over 6 inches</option>
+                <option>Multi-session piece</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-day">Preferred day</label>
+              <input class="input" id="f-day" name="day" type="date" aria-describedby="f-day-hint">
+              <p class="hint" id="f-day-hint">Open Monday–Saturday. Closed Sundays.</p>
+            </div>
+            <div class="field">
+              <label for="f-time">Preferred time</label>
+              <input class="input" id="f-time" name="time" type="time" min="12:00" step="900" aria-describedby="f-time-hint">
+              <p class="hint" id="f-time-hint">Doors open at 12 PM.</p>
+            </div>
+            <div class="field span2">
+              <label for="f-notes">Anything else?</label>
+              <textarea class="input" id="f-notes" name="notes" style="min-height:104px"></textarea>
+            </div>
+            <div class="span2 flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
+              <button type="submit" class="btn btn-pear">Send consultation request <span class="arr" aria-hidden="true">→</span></button>
+              <p id="form-note" class="text-sm" style="color:var(--ink-soft)">Opens your email app, addressed to inkwerxstudio@gmail.com.</p>
+            </div>
+          </div>
+        </form>
+
+        <div id="form-confirm" class="confirm mt-6" role="status" aria-live="polite" tabindex="-1">
+          <p class="display" style="font-size:1.9rem">Almost there<span style="color:var(--pear)">.</span></p>
+          <p class="mt-2">Your email app should now be open with your consultation request filled in — just hit <strong>send</strong>.</p>
+          <p class="mt-3 text-sm" style="color:var(--ink-soft)">Didn't open? <a id="confirm-mailto" class="link-u font-semibold" style="color:var(--mesquite)" href="mailto:inkwerxstudio@gmail.com">Try again</a>, email <a class="link-u" href="mailto:inkwerxstudio@gmail.com">inkwerxstudio@gmail.com</a>, or call <a class="link-u" href="tel:+15204754751">(520) 475-4751</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. VISIT ============ -->
+  <section class="visit" id="visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-6 mb-14">
+        <div>
+          <p class="mono label reveal">(05) Visit</p>
+          <h2 id="visit-title" class="display h2 mt-5 reveal" style="--d:.08s">Come by<br><span class="serif-i" style="font-size:.8em">the shop.</span></h2>
+        </div>
+        <a href="#req-form" class="btn btn-pear reveal" style="--d:.14s">Book a consultation <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="visit-grid">
+        <div class="reveal">
+          <h3 class="mono" style="color:var(--ink-soft)">Address</h3>
+          <address class="not-italic mt-4" style="font-size:clamp(1.3rem,2.2vw,1.75rem);line-height:1.3;font-weight:600">5809 E Speedway Blvd<br>Tucson, AZ 85712</address>
+          <a class="btn btn-line mt-6" href="https://www.google.com/maps/search/?api=1&amp;query=5809+E+Speedway+Blvd+Tucson+AZ+85712" target="_blank" rel="noopener">Get directions <span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+
+        <div class="reveal" style="--d:.08s">
+          <h3 class="mono" style="color:var(--ink-soft)">Hours</h3>
+          <ul class="hours mt-3" id="hours">
+            <li data-days="1,2,3,4"><span class="d">Mon – Thu</span><span>12 PM – 8 PM</span></li>
+            <li data-days="5"><span class="d">Friday</span><span>12 PM – 11 PM</span></li>
+            <li data-days="6"><span class="d">Saturday</span><span>12 PM – 12 AM</span></li>
+            <li data-days="0"><span class="d">Sunday</span><span>Closed</span></li>
+          </ul>
+          <p class="status" id="status" hidden><span class="dot" aria-hidden="true"></span><span id="status-text"></span></p>
+        </div>
+
+        <div class="reveal" style="--d:.16s">
+          <h3 class="mono" style="color:var(--ink-soft)">Contact</h3>
+          <ul class="contact-list mt-3">
+            <li><a class="link-u" style="display:inline-flex" href="tel:+15204754751">(520) 475-4751</a></li>
+            <li><a class="link-u" style="display:inline-flex" href="mailto:inkwerxstudio@gmail.com">inkwerxstudio@gmail.com</a></li>
+            <li><a class="link-u" style="display:inline-flex" href="https://www.instagram.com/ink_werx" target="_blank" rel="noopener">@ink_werx on Instagram<span class="sr-only"> (opens in a new tab)</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 7. FOOTER ============ -->
+<footer class="foot dark on-dark">
+  <div class="wrap">
+    <p class="display big" aria-hidden="true">Ink Wer<b>X</b></p>
+    <div class="grid gap-8 md:grid-cols-4 mt-12 pt-8" style="border-top:1px solid var(--line-dark)">
+      <div>
+        <p class="font-bold">Ink WerX Tattoo Studio</p>
+        <p style="color:var(--paper-soft)">Custom tattoos, with a hair salon under the same roof.</p>
+      </div>
+      <address class="not-italic" style="color:var(--paper-soft)">5809 E Speedway Blvd<br>Tucson, AZ 85712</address>
+      <ul>
+        <li><a class="link-u" href="tel:+15204754751">(520) 475-4751</a></li>
+        <li><a class="link-u" href="mailto:inkwerxstudio@gmail.com">inkwerxstudio@gmail.com</a></li>
+        <li><a class="link-u" href="https://www.instagram.com/ink_werx" target="_blank" rel="noopener">Instagram @ink_werx<span class="sr-only"> (opens in a new tab)</span></a></li>
+      </ul>
+      <div class="md:text-right">
+        <a href="#req-form" class="btn btn-pear">Book a consultation</a>
+      </div>
+    </div>
+    <div class="flex flex-wrap justify-between gap-4 mt-14 mono" style="color:var(--paper-soft)">
+      <p>Custom tattoos &amp; hair salon · Tucson, AZ</p>
+      <p>© <span id="year">2026</span> Ink WerX Tattoo Studio</p>
+    </div>
+  </div>
+</footer>
+
+<!-- mobile action bar -->
+<nav class="mbar on-dark" aria-label="Quick actions">
+  <a href="tel:+15204754751" class="btn btn-line">Call</a>
+  <a href="#req-form" class="btn btn-pear">Book</a>
+</nav>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Claim link ---------- */
+  var CLAIM_URL = "";
+  var claim = document.getElementById('claim-btn');
+  if (CLAIM_URL) { claim.href = CLAIM_URL; claim.target = '_blank'; }
+  else { claim.addEventListener('click', function(e){ e.preventDefault(); }); }
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Header state ---------- */
+  var head = document.getElementById('site-head');
+  function onScrollHead(){ head.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScrollHead, { passive:true }); onScrollHead();
+
+  /* ---------- Reveals (text/UI only) ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    reveals.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { rootMargin:'0px 0px -8% 0px', threshold:0.08 });
+    reveals.forEach(function(el){ io.observe(el); });
+    // Safety: anything already scrolled past (e.g. deep links) is shown immediately.
+    window.addEventListener('load', function(){ reveals.forEach(function(el){ if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in'); }); });
+  }
+
+  /* ---------- Gentle parallax + scale on photo frames (photos are always fully visible) ---------- */
+  if (!reduce && 'IntersectionObserver' in window) {
+    var frames = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+    var active = new Set();
+    var pio = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ en.isIntersecting ? active.add(en.target) : active.delete(en.target); });
+      tick();
+    }, { rootMargin:'15% 0px' });
+    frames.forEach(function(f){ pio.observe(f); });
+
+    var ticking = false;
+    function tick(){
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function(){
+        var vh = window.innerHeight;
+        active.forEach(function(f){
+          var r = f.getBoundingClientRect();
+          var p = ((r.top + r.height/2) - vh/2) / vh;           // -1 … 1 around viewport centre
+          p = Math.max(-1.2, Math.min(1.2, p));
+          var speed = parseFloat(f.getAttribute('data-parallax')) || 0;
+          var img = f.querySelector('img');
+          var scale = 1.02 + Math.min(1, Math.abs(p)) * 0.06;   // 1.08 entering/leaving → 1.02 centred; always covers the shift
+          img.style.transform = 'translate3d(0,' + (p * speed * 60).toFixed(2) + '%,0) scale(' + scale.toFixed(4) + ')';
+        });
+        ticking = false;
+      });
+    }
+    window.addEventListener('scroll', tick, { passive:true });
+    window.addEventListener('resize', tick);
+  }
+
+  /* ---------- Hours / open now (Tucson time, America/Phoenix) ---------- */
+  var OPEN = { 0:null, 1:[12,20], 2:[12,20], 3:[12,20], 4:[12,20], 5:[12,23], 6:[12,24] };
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function fmt(h){ if (h===24||h===0) return '12 AM'; if (h===12) return '12 PM'; return (h>12? h-12 : h) + (h>=12?' PM':' AM'); }
+  try {
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone:'America/Phoenix', weekday:'short', hour:'numeric', minute:'numeric', hourCycle:'h23' }).formatToParts(new Date());
+    var get = function(t){ var p = parts.find(function(x){ return x.type===t; }); return p ? p.value : ''; };
+    var day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(get('weekday'));
+    var hr = parseInt(get('hour'),10) % 24 + parseInt(get('minute'),10)/60;
+    if (day >= 0) {
+      document.querySelectorAll('#hours li').forEach(function(li){
+        if (li.getAttribute('data-days').split(',').indexOf(String(day)) > -1) li.classList.add('today');
+      });
+      var o = OPEN[day], msg, isOpen = false;
+      if (o && hr >= o[0] && hr < o[1]) { isOpen = true; msg = 'Open now — until ' + fmt(o[1]); }
+      else if (o && hr < o[0]) { msg = 'Closed now — opens today at 12 PM'; }
+      else { var n = (day+1)%7; while(!OPEN[n]) n = (n+1)%7; msg = 'Closed now — opens ' + DAYS[n] + ' at 12 PM'; }
+      var st = document.getElementById('status');
+      document.getElementById('status-text').textContent = msg;
+      st.classList.toggle('open', isOpen); st.hidden = false;
+      document.getElementById('hero-today').textContent = o ? (DAYS[day] + ' · 12 PM – ' + fmt(o[1])) : 'Sunday · Closed (open Mon–Sat from 12 PM)';
+    }
+  } catch(e) {}
+
+  /* ---------- Form: min date + Sunday notice ---------- */
+  var dayInput = document.getElementById('f-day');
+  var dayHint = document.getElementById('f-day-hint');
+  var t = new Date(); dayInput.min = new Date(t.getTime() - t.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  dayInput.addEventListener('change', function(){
+    if (!dayInput.value) { dayHint.textContent = 'Open Monday–Saturday. Closed Sundays.'; dayHint.style.color=''; return; }
+    var d = new Date(dayInput.value + 'T12:00:00');
+    if (d.getDay() === 0) { dayHint.textContent = 'Heads up: the studio is closed Sundays — maybe pick Monday–Saturday.'; dayHint.style.color = 'var(--pear)'; }
+    else { dayHint.textContent = 'Open Monday–Saturday. Closed Sundays.'; dayHint.style.color=''; }
+  });
+
+  /* ---------- Form submit → mailto ---------- */
+  var form = document.getElementById('req-form');
+  var confirmBox = document.getElementById('form-confirm');
+  var required = [['f-name','f-name-err'],['f-phone','f-phone-err'],['f-idea','f-idea-err']];
+  function val(id){ return (document.getElementById(id).value || '').trim(); }
+
+  required.forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener('input', function(){
+      if (this.value.trim()) { this.removeAttribute('aria-invalid'); document.getElementById(pair[1]).hidden = true; }
+    });
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var firstBad = null;
+    required.forEach(function(pair){
+      var el = document.getElementById(pair[0]), err = document.getElementById(pair[1]);
+      if (!el.value.trim()) {
+        el.setAttribute('aria-invalid','true'); el.setAttribute('aria-describedby', pair[1] + (el.id==='f-idea' ? ' f-idea-hint' : ''));
+        err.hidden = false; if (!firstBad) firstBad = el;
+      } else { el.removeAttribute('aria-invalid'); err.hidden = true; }
+    });
+    if (firstBad) { firstBad.focus(); return; }
+
+    var name = val('f-name');
+    var dayVal = val('f-day');
+    var dayText = dayVal ? new Date(dayVal + 'T12:00:00').toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' }) : '';
+    var timeVal = val('f-time'), timeText = '';
+    if (timeVal) { var hm = timeVal.split(':'); var h = +hm[0]; timeText = ((h%12)||12) + ':' + hm[1] + (h>=12?' PM':' AM'); }
+
+    var lines = [
+      'Consultation request — Ink WerX Tattoo Studio',
+      '',
+      'Name: ' + name,
+      'Phone: ' + val('f-phone'),
+      'Email: ' + (val('f-email') || '—'),
+      'Which artist?: ' + val('f-artist'),
+      '',
+      'What do you want to get tattooed?',
+      val('f-idea'),
+      '',
+      'Style: ' + val('f-style'),
+      'Placement: ' + (val('f-placement') || '—'),
+      'Approximate size: ' + val('f-size'),
+      'Preferred day: ' + (dayText || '—'),
+      'Preferred time: ' + (timeText || '—'),
+      '',
+      'Anything else?',
+      val('f-notes') || '—'
+    ];
+    var href = 'mailto:inkwerxstudio@gmail.com'
+      + '?subject=' + encodeURIComponent('Consultation request — ' + name)
+      + '&body=' + encodeURIComponent(lines.join('\n'));
+
+    document.getElementById('confirm-mailto').href = href;
+    confirmBox.classList.add('show');
+    window.location.href = href;
+    setTimeout(function(){
+      confirmBox.focus({ preventScroll:true });
+      confirmBox.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'center' });
+    }, 150);
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
