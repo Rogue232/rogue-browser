@@ -15,3 +15,10 @@ What changed
 
 `dev/` is local-only: `node dev/shoot.cjs <tag>` screenshots every screen at 1440 and 390 using `dev/supabase-stub.js`,
 a fake Supabase client with sample café data. It never ships.
+
+Single-file pages
+- `single/` holds the same five pages, each one self-contained: portal.css, every portal script and supabase-js 2.45.4
+  are inlined. Only the Hanken Grotesk font and Google Analytics load from outside. Deploy them at the same paths
+  (`/portal/index.html`, `/portal/dashboard.html` ...) since the pages link to each other there.
+- Rebuild after any change: `node dev/build-single.mjs <path to supabase.js 2.45.4>`.
+  `node dev/build-single.mjs x --stub && node dev/test-single.cjs` checks them with sample data and no other files.
