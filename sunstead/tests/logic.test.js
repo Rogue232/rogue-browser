@@ -72,12 +72,19 @@ test('a product whose IDs are blank is never matched', () => {
   IDS.core.priceId = 'price_test_core';
 });
 
-test('prices match the Dec 2 lineup; legacy prices are kept for grandfathered clients', () => {
-  assert.equal(PLANS.core.cents, 13000);
+test('prices match the Dec 6 lineup; legacy prices are kept for grandfathered clients', () => {
+  assert.equal(PLANS.core.cents, 15000);
+  assert.equal(PLANS.autopilot.cents, 25000);
+  assert.equal(PLANS.front_desk.cents, 50000);
+  assert.equal(PLANS.core.freeMonth, true);
+  assert.equal(PLANS.autopilot.freeMonth, true);
+  assert.equal(PLANS.front_desk.freeMonth, false, 'Front Desk has no free month');
+  assert.equal(EXTRAS.phone_setup.cents, 35000);
+  assert.equal(PLANS.front_desk.setupKey, 'phone_setup');
   assert.equal(BUILDS.one_pager_launch.cents, 25000);
   assert.equal(BUILDS.website_launch.cents, 50000);
   assert.equal(EXTRAS.extra_page.cents, 10000);
-  assert.deepEqual(OFFERED_PLANS, ['core']);
+  assert.deepEqual(OFFERED_PLANS, ['core', 'autopilot', 'front_desk']);
   assert.deepEqual(OFFERED_BUILDS, ['one_pager_launch', 'website_launch']);
   assert.equal(PLANS.upkeep.cents, 7500); assert.equal(PLANS.upkeep.legacy, true);
   assert.equal(PLANS.upkeep_large.cents, 15000);
@@ -105,11 +112,13 @@ test('payment links carry the account id and email', () => {
 });
 
 test('upgrades only offer offered plans; grandfathered clients keep their plan', () => {
-  assert.deepEqual(upgradeTargets(null).map((p) => p.key), ['core']);
+  assert.deepEqual(upgradeTargets(null).map((p) => p.key), ['core', 'autopilot', 'front_desk']);
   assert.deepEqual(upgradeTargets('upkeep'), []);
   assert.deepEqual(upgradeTargets('upkeep_large'), []);
   assert.deepEqual(upgradeTargets('managed'), []);
-  assert.deepEqual(upgradeTargets('core'), []);
+  assert.deepEqual(upgradeTargets('core').map((p) => p.key), ['autopilot', 'front_desk']);
+  assert.deepEqual(upgradeTargets('autopilot').map((p) => p.key), ['front_desk']);
+  assert.deepEqual(upgradeTargets('front_desk'), []);
 });
 
 test('request validation says what to fix', () => {

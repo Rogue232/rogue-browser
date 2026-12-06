@@ -1,0 +1,671 @@
+// The main pages: Home, Plans, How it works, FAQ, About, Contact (+ thanks) and the 404.
+// Voice: plain and factual. "We" is Sunstead; Nick is named where a person does the work. Prices are
+// stated plainly and come from the catalog. No texting, no promised lead numbers, no invented results.
+import {
+  P, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
+  CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON,
+} from './lib.mjs';
+
+// ------------------------------------------------------------------- facts used more than once
+const FREE_MONTH = 'First month free. Your first charge is 30 days after your site goes live.';
+const FD_BILLING = `Front Desk has no free month: ${P.frontDesk} a month starts the day your phone line goes live.`;
+const LEADS_RULE = 'Form submissions count as leads. On Front Desk, answered calls tagged “New lead” count as phone leads. The two are always counted and reported separately, and spam is never counted.';
+
+// ====================================================================== HOME
+export function home() {
+  const trades = [
+    { photo: 'barbershop-chair-barber-website', alt: 'A barber chair and clippers at a barbershop station', name: 'Barbershops', href: '/barbershop-websites-tampa/' },
+    { photo: 'tattoo-artist-tattoo-shop-website', alt: 'A tattoo artist in blue gloves working on an arm', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/' },
+    { photo: 'florida-pool-home-hvac-roofing-website', alt: 'A Florida home with a lit pool at dusk', name: 'Pressure washing and home services', href: '/pressure-washing-websites-tampa/' },
+    { photo: 'st-petersburg-pelican-small-business-websites', alt: 'A brown pelican on a seawall in St. Petersburg', name: 'Small businesses in St. Pete', href: '/small-business-websites-st-petersburg/' },
+    { photo: 'striped-lawn-lawn-care-website', alt: 'A freshly mowed lawn with stripes in front of a house', name: 'Lawn care' },
+    { photo: 'welder-sparks-fabrication-website', alt: 'A welder in a helmet working with sparks', name: 'Welding and fabrication' },
+    { photo: 'plumber-pipe-wrenches-plumbing-website', alt: 'Pipe wrenches and plumbing fittings on a tiled floor', name: 'Plumbing' },
+    { photo: 'auto-detailing-truck-detailer-website', alt: 'The door of a polished yellow vintage truck', name: 'Auto detailing' },
+  ];
+  const body = html`
+<section class="hero" aria-labelledby="hero-h">
+  <div class="hero__art">${img('tampa-bay-sunset-illustration', '', { eager: true, sizes: '100vw' })}</div>
+  <div class="wrap hero__row">
+    <div class="hero__card">
+      <h1 id="hero-h">Websites for Tampa Bay businesses, kept working</h1>
+      <p class="lead">A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.core} a month and keep your site checked, set up to be found on Google, and sending you every quote request.</p>
+      <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
+      <p class="small muted" style="margin-top:16px">Nick replies within one business day.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="builds" aria-labelledby="builds-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="builds-h">Two builds, priced up front</h2>
+      <p>Both go live on your own domain with a quote form that sends every request to your email. You approve a preview before anything goes live.</p>
+    </div>
+    ${buildCards()}
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="plans-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="plans-h">Three plans. Each one includes everything in the plan before it.</h2>
+      <p>Every build goes live on one of these. Plans are software we set up once for your business, so the checks, alerts and follow-ups run on their own.</p>
+    </div>
+    ${planCards()}
+    <div class="btn-row">${btn('/plans/', 'Compare the plans', 'secondary')}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="trades-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="trades-h">Built for the trades and shops of Tampa Bay</h2>
+      <p>Most of our clients get their work from people searching Google for a service and a town, then calling or sending a request. The sites are built for exactly that.</p>
+    </div>
+    <ul class="trades">${trades.map((t) => t.href
+      ? `<li><a class="trade" href="${t.href}"><div class="photo">${img(t.photo, t.alt, { sizes: '(min-width: 900px) 25vw, 50vw' })}</div><h3>${t.name}</h3></a></li>`
+      : `<li class="trade"><div class="photo">${img(t.photo, t.alt, { sizes: '(min-width: 900px) 25vw, 50vw' })}</div><h3>${t.name}</h3></li>`)}</ul>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="work-h">Two sites we built</h2>
+      <p>Both are live and looked after by Sunstead.</p>
+    </div>
+    <div class="work">${workItems()}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="how-h">From your first message to a live site</h2>
+    </div>
+    <ol class="steps steps--row">
+      <li><div><h3>Free site check</h3><p>Send your website address. Nick tells you what’s working and what needs fixing. No site yet? Ask for a free preview.</p></div></li>
+      <li><div><h3>Start your build</h3><p>Pay the build fee: ${P.onePager} or ${P.website}. Front Desk adds its ${P.phoneSetup} phone setup.</p></div></li>
+      <li><div><h3>Approve your preview</h3><p>Ready within 5 business days for a one-pager or 10 for a website, once we have your details.</p></div></li>
+      <li><div><h3>Go live</h3><p>Your plan starts. On Core and Autopilot the first month is free.</p></div></li>
+    </ol>
+    <div class="btn-row">${btn('/how-it-works/', 'See every step', 'secondary')}</div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="nick-h">
+  <div class="wrap split">
+    <div class="stack-4">
+      <h2 id="nick-h">One person builds and runs every site</h2>
+      <p class="lead">Hi, I’m Nick. I run Sunstead Studio from Tampa Bay. I build every site myself, and when you send a change from your dashboard, I make it myself.</p>
+      <p>No call center and no account manager: you email <a href="mailto:${EMAIL}">${EMAIL}</a> and I answer.</p>
+      <div class="btn-row">${btn('/about/', 'Read about Sunstead', 'secondary')}</div>
+    </div>
+    <div class="photo photo--43">${img('florida-canal-sunset-tampa-bay', 'Sunset over a canal and waterfront homes in Tampa Bay')}</div>
+  </div>
+</section>
+
+${closeBand()}`;
+  return page({
+    path: '/',
+    title: 'Websites for Tampa Bay service businesses | Sunstead Studio',
+    description: `Websites for Tampa Bay trades and shops: a one-pager for ${P.onePager} or a website for ${P.website} one-time, then a plan from ${P.core} a month that keeps it working.`,
+    body,
+    preload: '<link rel="preload" as="image" href="/img/tampa-bay-sunset-illustration.webp" imagesrcset="/img/tampa-bay-sunset-illustration-640.webp 640w, /img/tampa-bay-sunset-illustration.webp 1600w" imagesizes="100vw" fetchpriority="high">\n',
+  });
+}
+
+function workItems() {
+  return html`
+  <article class="work-item" aria-labelledby="w-lincoln">
+    <div class="stack-4">
+      <h3 id="w-lincoln">Lincoln Welding &amp; Fabrication</h3>
+      <p>A Tampa Bay crew that builds and erects metal buildings and does reroofs, metal roofs, gutters and trim. The rebuild puts their project photos up front with a quote request a tap away.</p>
+      <ul class="tags"><li>Full redesign, Nov 2026</li><li>Services pages</li><li>Project gallery</li><li>Quote form</li><li>Job and subcontractor forms</li></ul>
+      <p><a class="text-link" href="https://sunstead-portfolio.netlify.app/lincoln/" rel="noopener">See the Lincoln Welding site</a></p>
+    </div>
+    <a class="shot" href="https://sunstead-portfolio.netlify.app/lincoln/" rel="noopener" tabindex="-1" aria-hidden="true">${img('lincoln-welding-fabrication-website', 'The Lincoln Welding & Fabrication website home page', { sizes: '(min-width: 960px) 55vw, 100vw' })}</a>
+  </article>
+  <article class="work-item work-item--flip" aria-labelledby="w-carone">
+    <div class="stack-4">
+      <h3 id="w-carone">Carone Care Maintenance</h3>
+      <p>One maintenance company in Fort Myers for pressure washing, painting, concrete, drywall, handyman work and junk removal, with a before-and-after gallery and a form that takes quote requests.</p>
+      <ul class="tags"><li>Five services</li><li>Results gallery</li><li>Quote form</li></ul>
+      <p><a class="text-link" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener">See the Carone Care site</a></p>
+    </div>
+    <a class="shot" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener" tabindex="-1" aria-hidden="true">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page', { sizes: '(min-width: 960px) 55vw, 100vw' })}</a>
+  </article>`;
+}
+
+// ===================================================================== PLANS
+export function plans() {
+  const phone = String(siteConfig.SALES_PHONE || '').trim();
+  const tel = phone.replace(/[^\d+]/g, '');
+  // Only built when the sales phone is set: no button, no placeholder number otherwise.
+  const tryIt = phone && tel.length >= 10 ? html`
+        <div class="tryit">
+          <h3>Call us and try it</h3>
+          <p>Our own line is answered by the same AI phone agent Front Desk clients get. Call it, ask what you would ask a business, and see what the summary email looks like on our side.</p>
+          <a class="btn btn--primary" href="tel:${esc(tel)}">Call ${esc(phone)}${CHEVRON}</a>
+        </div>` : '';
+
+  const section = (p, { who, setup, billing, extra = '' }, alt) => html`
+<section class="section${alt ? ' section--alt' : ''}" id="${p.id}" aria-labelledby="${p.id}-h">
+  <div class="wrap plan-block">
+    <div class="plan-block__head">
+      ${glyph(p.n)}
+      <h2 id="${p.id}-h">${p.name}</h2>
+      <p class="plan-block__tag">${p.tag}</p>
+      <p class="price"><span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
+      <p class="price-note">${billing}</p>
+      <div class="box" style="margin-top:16px">
+        <h3>Who it’s for</h3>
+        <p>${who}</p>
+      </div>
+    </div>
+    <div>
+      <div class="box">
+        <h3>What’s included</h3>
+        <ul class="checks">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.full.map((i) => `<li>${i}</li>`)}</ul>
+      </div>
+      <div class="box">
+        <h3>How setup works</h3>
+        ${setup}
+      </div>
+      ${extra}
+    </div>
+  </div>
+</section>`;
+
+  const [core, auto, fd] = PLAN_CARDS;
+  core.full = ['A daily automatic check that your site is up and its forms work', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, and your sitemap submitted to Google', 'Your Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'];
+  auto.full = ['An instant reply email to every new lead, sent in your name within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'];
+  fd.full = ['An AI phone line that answers your missed calls: after hours, when you’re busy, and when nobody picks up', 'An email summary of every call it answers', 'You keep your existing number: calls you don’t answer forward to the line'];
+
+  const compareRows = [
+    ['Daily automatic site check', 1], ['Titles, descriptions and schema for each service and town', 1], ['Sitemap submitted to Google', 1],
+    ['Google Business Profile set up correctly', 1], ['Instant email alert for every quote request', 1], ['Monthly lead count', 1],
+    ['Up to 2 small updates a month', 1], ['Hosting', 1],
+    ['Reply email to every new lead within a minute', 2], ['Quote follow-ups on day 2 and day 7', 2], ['Review request when a job is done', 2],
+    ['Won and lost counts in your report', 2], ['Chat assistant on your website', 2],
+    ['AI phone line for missed calls', 3], ['Email summary of every answered call', 3],
+  ];
+  const mark = (on) => (on ? '<span class="yes" role="img" aria-label="Included"></span>' : '<span class="no" aria-label="Not included">–</span>');
+
+  const body = html`
+<section class="page-hero" aria-labelledby="h1">
+  <div class="wrap page-hero__grid page-hero__grid--media">
+    <div class="page-hero__text">
+      <h1 id="h1" class="h1--long">Three plans. Each one includes everything in the plan before it.</h1>
+      <p class="lead">Every Sunstead build goes live on a plan. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans come with a build and aren’t sold on their own.</p>
+      <dl class="facts">
+        <div><dt>Core</dt><dd>${P.core}/mo</dd></div>
+        <div><dt>Autopilot</dt><dd>${P.autopilot}/mo</dd></div>
+        <div><dt>Front Desk</dt><dd>${P.frontDesk}/mo</dd></div>
+      </dl>
+      <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
+    </div>
+    <div class="photo photo--54">${img('striped-lawn-lawn-care-website', 'A freshly mowed striped lawn in front of a home', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="overview-h">
+  <div class="wrap">
+    <div class="head"><h2 id="overview-h">The three plans side by side</h2><p>Plans are software we set up once for your business. After that the checks, alerts, replies and phone answering run on their own; Nick handles your updates.</p></div>
+    ${planCards()}
+  </div>
+</section>
+
+${section(core, {
+    who: 'Owners who want a site that works every day, shows up when people search for their service and town, and sends every quote request straight to their inbox.',
+    setup: '<p>We set it up while we build your site: the daily check, the titles and descriptions for each service and town, the LocalBusiness schema, your sitemap and your Google Business Profile. The email alerts go to the address you choose. There is nothing for you to install.</p>',
+    billing: FREE_MONTH,
+  })}
+${section(auto, {
+    who: 'Owners who are often on a job when requests come in, and want every lead answered and followed up without doing it by hand.',
+    setup: '<p>We write the reply and the two follow-ups with you, in your words and signed with your name, and connect the review request to your Google review link. We set up the chat assistant on your site with your services, towns and hours.</p><p>When you mark a job won or lost, its follow-ups stop. When you mark a job done, the review request goes out. Every message is an email: Autopilot never sends texts.</p>',
+    billing: FREE_MONTH,
+  }, true)}
+${section(fd, {
+    who: 'Owners who miss calls while they’re working, after hours or on another line, and want every one of those calls answered.',
+    setup: html`<p>The ${P.phoneSetup} phone setup is charged once, at signup, together with your build fee. It covers:</p>
+        <ul class="checks" style="margin-top:12px"><li>A phone number for your Front Desk line</li><li>The phone agent, built on your business details: services, towns, hours and how you want calls handled</li><li>Call forwarding set up with your carrier, so calls you don’t answer go to the line</li><li>Live test calls before it answers any real calls</li></ul>`,
+    billing: `Plus ${P.phoneSetup} one-time phone setup. ${FD_BILLING}`,
+    extra: tryIt,
+  })}
+
+<section class="section section--alt" id="builds" aria-labelledby="builds-h">
+  <div class="wrap">
+    <div class="head"><h2 id="builds-h">The builds</h2><p>Your site is built once and then runs on your plan. You approve a preview before it goes live.</p></div>
+    ${buildCards()}
+  </div>
+</section>
+
+<section class="section" id="compare" aria-labelledby="compare-h">
+  <div class="wrap">
+    <div class="head"><h2 id="compare-h">Compare what each plan does</h2></div>
+    <div class="compare-wrap">
+      <table class="compare">
+        <caption class="visually-hidden">What each plan includes</caption>
+        <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">Core<span>${P.core}/mo</span></th><th scope="col">Autopilot<span>${P.autopilot}/mo</span></th><th scope="col">Front Desk<span>${P.frontDesk}/mo</span></th></tr></thead>
+        <tbody>${compareRows.map(([label, from]) => `<tr><th scope="row">${label}</th><td>${mark(from <= 1)}</td><td>${mark(from <= 2)}</td><td>${mark(from <= 3)}</td></tr>`)}
+          <tr><th scope="row">First month free</th><td>${mark(1)}</td><td>${mark(1)}</td><td>${mark(0)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="the-fine-print" aria-labelledby="terms-h">
+  <div class="wrap split split--top">
+    <div class="stack-4">
+      <h2 id="terms-h">Billing, changes and ownership</h2>
+      <p class="lead muted">The short version of our <a href="/terms.html">terms</a>.</p>
+    </div>
+    <dl class="terms box">
+      <div><dt>Free month</dt><dd>On Core and Autopilot, your first charge is 30 days after your site goes live. ${FD_BILLING}</dd></div>
+      <div><dt>Changing plans</dt><dd>The new rate starts on your next billing cycle. If you move off Front Desk, phone answering ends at the end of the period you’ve paid for.</dd></div>
+      <div><dt>Refund</dt><dd>Cancel within 30 days of your site going live and your build fee is refunded.</dd></div>
+      <div><dt>Your domain</dt><dd>Always yours.</dd></div>
+      <div><dt>Your site files</dt><dd>Yours once your first monthly payment has gone through. Want only the files? <a href="/contact/?need=unsure">Ask us</a>.</dd></div>
+      <div><dt>How leads are counted</dt><dd>${LEADS_RULE}</dd></div>
+    </dl>
+  </div>
+</section>
+
+${closeBand()}`;
+  return page({
+    path: '/plans/',
+    title: `Website plans: Core ${P.core}, Autopilot ${P.autopilot}, Front Desk ${P.frontDesk} a month`,
+    description: `Core ${P.core}/mo, Autopilot ${P.autopilot}/mo, Front Desk ${P.frontDesk}/mo. Each includes the plan before it. Builds are ${P.onePager} or ${P.website} one-time, then your plan.`,
+    body,
+    schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'Plans', path: '/plans/' }]), {
+      '@type': 'OfferCatalog', name: 'Sunstead Studio plans and builds',
+      itemListElement: [
+        ['Core plan', 150, 'MON'], ['Autopilot plan', 250, 'MON'], ['Front Desk plan', 500, 'MON'],
+      ].map(([name, price, unit]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name }, priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'USD', unitCode: unit } }))
+        .concat([['One-pager build', 250], ['Website build', 500], ['Front Desk phone setup', 350]].map(([name, price]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name }, price, priceCurrency: 'USD' }))),
+    }],
+  });
+}
+
+// ============================================================== HOW IT WORKS
+export function how() {
+  const steps = [
+    {
+      t: 'Get your free site check',
+      p: 'Send your website address through the form. Nick looks at it and replies within one business day with what’s working and what needs fixing. No website yet? Ask for a free preview instead.',
+      side: '<p><strong>Costs:</strong> nothing.</p><p class="muted">You get the findings either way, with no obligation to go further.</p>',
+    },
+    {
+      t: 'Choose your build and your plan',
+      p: `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. You pay the build fee when you start. If you choose Front Desk, its ${P.phoneSetup} phone setup is charged at the same time.`,
+      side: '<p><strong>You send:</strong> your business details, services, towns, hours, photos if you have them, and your domain if you own one.</p>',
+    },
+    {
+      t: 'Approve your preview',
+      p: 'Your preview is ready within 5 business days for a one-pager or 10 for a website, counted from when we have your details. Two revision rounds are included, so it reads like your business before it goes anywhere.',
+      side: '<p><strong>You do:</strong> look at it on your phone and tell us what to change.</p>',
+    },
+    {
+      t: 'Go live',
+      p: 'Your site goes live on your domain. We submit your sitemap, set up your Google Business Profile correctly and switch on your plan: the daily check, the alerts, and on Autopilot the replies and follow-ups. On Front Desk we forward your calls only after live test calls.',
+      side: `<p><strong>Billing:</strong> ${FREE_MONTH.replace('First month free.', 'On Core and Autopilot the first month is free.')} ${FD_BILLING}</p>`,
+    },
+    {
+      t: 'Every month after',
+      p: 'The site is checked every day. Every quote request reaches your inbox the minute it’s sent. Your monthly report shows your lead count. Send up to 2 small updates a month from your dashboard and Nick makes them.',
+      side: '<p><strong>You do:</strong> answer your leads. On Autopilot and Front Desk, mark jobs won, lost or done so the follow-ups and review requests know when to go.</p>',
+    },
+  ];
+  const body = html`
+<section class="page-hero" aria-labelledby="h1">
+  <div class="wrap page-hero__grid page-hero__grid--media">
+    <div class="page-hero__text">
+      <h1 id="h1" class="h1--long">How a Sunstead website gets built and goes live</h1>
+      <p class="lead">Five steps from your first message to a live site, then the same things every month. Here is what happens at each step, what we need from you and what it costs.</p>
+      <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
+    </div>
+    <div class="photo photo--54">${img('welder-sparks-fabrication-website', 'A welder in a helmet working with sparks', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="steps-h">
+  <div class="wrap">
+    <div class="head"><h2 id="steps-h">The five steps</h2></div>
+    <ol class="steps steps--big">${steps.map((s) => `<li><div><h3>${s.t}</h3><p>${s.p}</p></div><div class="step__side stack-2">${s.side}</div></li>`)}</ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="leads-h">
+  <div class="wrap split">
+    <div class="stack-4">
+      <h2 id="leads-h">How your leads are counted</h2>
+      <p class="lead">${LEADS_RULE}</p>
+      <p>We report what came in. We don’t promise a number of leads, because nobody honestly can.</p>
+    </div>
+    <div class="photo photo--43">${img('phone-in-hand-missed-call-answering', 'Hands holding a phone next to a coffee cup')}</div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="dash-h">
+  <div class="wrap split split--flip">
+    <div class="stack-4">
+      <h2 id="dash-h">Your dashboard</h2>
+      <p class="lead">Every client gets a sign-in at sunsteadstudio.com/portal. Send a change, see where it stands, upload photos and message Nick, all in one place.</p>
+      <div class="btn-row">${btn('/portal/', 'Sign in to your dashboard', 'secondary')}</div>
+    </div>
+    <div class="photo photo--43">${img('plumber-pipe-wrenches-plumbing-website', 'Pipe wrenches and plumbing fittings on a tiled floor')}</div>
+  </div>
+</section>
+
+${closeBand()}`;
+  return page({
+    path: '/how-it-works/',
+    title: 'How a Sunstead website gets built and goes live | Sunstead Studio',
+    description: 'Free site check, your build, a preview you approve, go live, then every month. What happens at each step, what we need from you and what it costs.',
+    body,
+    schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'How it works', path: '/how-it-works/' }]), {
+      '@type': 'HowTo', name: 'How a Sunstead website gets built and goes live',
+      step: steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.p })),
+    }],
+  });
+}
+
+// ======================================================================= FAQ
+export const FAQ_GROUPS = [
+  {
+    title: 'Prices and billing', items: [
+      { q: 'How much does a website cost?', a: [`A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. The plans are Core at ${P.core} a month, Autopilot at ${P.autopilot} and Front Desk at ${P.frontDesk}. <a href="/plans/">See the plans</a>.`] },
+      { q: 'When does my plan start charging?', a: [`On Core and Autopilot the first month is free: your first charge is 30 days after your site goes live, never at signup. ${FD_BILLING}`] },
+      { q: `What is the ${P.phoneSetup} phone setup?`, a: [`It’s a one-time charge for Front Desk only, paid at signup together with your build fee. It covers your Front Desk phone number, the phone agent built on your business details, call forwarding set up with your carrier, and live test calls before the line answers real calls.`] },
+      { q: 'Can I pay for Core once a year?', a: [`Yes. Core is ${P.coreYear} a year if you’d rather pay once.`] },
+      { q: 'Can I buy a plan without a build?', a: ['No. Plans come with a Sunstead build and aren’t sold on their own. Already have a site somebody else built? Start with a free site check and we’ll tell you whether it can be moved or should be rebuilt.'] },
+      { q: 'Can I change plans later?', a: ['Yes. The new rate starts on your next billing cycle. If you move off Front Desk, its phone answering ends at the end of the period you’ve already paid for.'] },
+    ],
+  },
+  {
+    title: 'Builds', items: [
+      { q: 'What’s the difference between a one-pager and a website?', a: ['A one-pager is a single page: what you do, where you work, how to reach you and a quote form. A website has up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.'] },
+      { q: 'What if I need more than 6 pages?', a: [`Extra pages are ${P.extraPage} each.`] },
+      { q: 'How long does a build take?', a: ['Your preview is ready within 5 business days for a one-pager or 10 for a website, counted from when we have your business details, services, towns, hours and domain. Two revision rounds are included.'] },
+      { q: 'Can you build a client portal for my customers?', a: ['Ask us. Tell us what your customers need to do in it and we’ll reply with what it would take.'] },
+    ],
+  },
+  {
+    title: 'Plans, leads and the phone line', items: [
+      { q: 'What counts as a small update?', a: ['An edit to your existing pages: new hours, a price, a photo, a service added to a list. Fixes such as a broken link or a typo are always included and never count. Extra pages, redesigns and new features are quoted before any work starts.'] },
+      { q: 'Does any plan send text messages?', a: ['No. Alerts, replies, follow-ups and review requests all go out by email. Front Desk answers phone calls and emails you a summary of each one.'] },
+      { q: 'How does the AI phone line work?', a: ['You keep your number. When you don’t pick up, after hours, when you’re busy or when nobody answers, the call forwards to your Front Desk line and the phone agent answers it using your business details. After each call you get an email summary.'] },
+      { q: 'How are leads counted?', a: [LEADS_RULE] },
+      { q: 'Can you promise me more leads?', a: ['No, and nobody can honestly promise a number. What we can tell you is what each plan does: Core keeps your site working and set up to be found, Autopilot answers and follows up every request, and Front Desk answers the calls you miss. Your monthly report shows what came in.'] },
+    ],
+  },
+  {
+    title: 'Ownership and cancelling', items: [
+      { q: 'Do I own my domain?', a: ['Yes. Your domain is always yours.'] },
+      { q: 'Do I own my website?', a: ['Your site files are yours once your first monthly plan payment has gone through. Want to buy only the files? Ask us.'] },
+      { q: 'What if I cancel?', a: ['Cancel within 30 days of your site going live and your build fee is refunded. After that, plans are month-to-month with no cancellation fees: your site stays online through the end of the period you’ve paid for. The <a href="/terms.html">terms</a> have the details.'] },
+    ],
+  },
+  {
+    title: 'The free site check', items: [
+      { q: 'What is the free site check?', a: ['Send your website address and Nick replies within one business day with what’s working and what needs fixing. No website yet? Ask for a free preview of yours instead.'] },
+      { q: 'Who will I be talking to?', a: [`Nick, who builds every Sunstead site. Email <a href="mailto:${EMAIL}">${EMAIL}</a> any time.`] },
+    ],
+  },
+];
+
+export function faq() {
+  const all = FAQ_GROUPS.flatMap((g) => g.items);
+  const body = html`
+<section class="page-hero page-hero--text" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="page-hero__text">
+      <h1 id="h1">Questions about Sunstead websites and plans</h1>
+      <p class="lead">Prices, billing, builds, the phone line and what you own. Something missing? Email <a href="mailto:${EMAIL}">${EMAIL}</a> and Nick replies within one business day.</p>
+    </div>
+  </div>
+</section>
+<section class="section section--alt" aria-label="Questions and answers">
+  <div class="wrap">
+    ${FAQ_GROUPS.map((g, i) => html`<div class="faq-group faq-layout">
+      <h2 id="faq-${i}">${g.title}</h2>
+      ${faqList(g.items)}
+    </div>`)}
+  </div>
+</section>
+${closeBand()}`;
+  return page({
+    path: '/faq/',
+    title: 'Questions about Sunstead websites and plans | Sunstead Studio',
+    description: `Straight answers on prices, billing, builds, the Front Desk phone line, how leads are counted and what you own. Builds from ${P.onePager} one-time.`,
+    body,
+    schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq/' }]), faqSchema(all)],
+  });
+}
+
+// ===================================================================== ABOUT
+export function about() {
+  const body = html`
+<section class="page-hero" aria-labelledby="h1">
+  <div class="wrap page-hero__grid page-hero__grid--media">
+    <div class="page-hero__text">
+      <h1 id="h1" class="h1--long">Sunstead Studio builds and runs websites for Tampa Bay businesses</h1>
+      <p class="lead">One person builds every site: Nick. Sunstead is based in Tampa Bay and works with owners who get their work from people searching Google, then calling or sending a request.</p>
+      <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
+    </div>
+    <div class="photo photo--54">${img('tampa-skyline-small-business-websites', 'Downtown Tampa towers above palm trees and a park', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="nick-h">
+  <div class="wrap split split--top">
+    <div class="stack-4">
+      <h2 id="nick-h">Hi, I’m Nick</h2>
+    </div>
+    <div class="prose lead">
+      <p>I run Sunstead Studio from Tampa Bay. I build every site myself, and when you send a change from your dashboard, I make it myself. No call center, no account manager.</p>
+      <p>Everything on a Sunstead plan is software I set up once for your business: the daily check, the alerts, the replies and follow-ups, the phone line. After that it runs on its own, and my time goes to your updates and to anything that needs fixing.</p>
+      <p>You can reach me at <a href="mailto:${EMAIL}">${EMAIL}</a> or on <a href="${INSTAGRAM}" rel="noopener">Instagram</a>. I reply within one business day.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="head"><h2 id="work-h">Sites we built</h2><p>Both are live and looked after by Sunstead.</p></div>
+    <div class="work">${workItems()}</div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="promise-h">
+  <div class="wrap">
+    <div class="head"><h2 id="promise-h">What you can count on</h2></div>
+    <div class="grid grid--3">
+      <article class="card tone tone--sky"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. The price on the page is the price.</p></article>
+      <article class="card tone tone--sun"><h3>Your domain stays yours</h3><p>Always. Your site files are yours once your first monthly payment has gone through.</p></article>
+      <article class="card tone tone--orange"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
+    </div>
+  </div>
+</section>
+
+${closeBand()}`;
+  return page({
+    path: '/about/',
+    title: 'About Sunstead Studio, websites for Tampa Bay businesses',
+    description: 'Sunstead Studio is one person, Nick, building and running websites for Tampa Bay service businesses. Who builds your site, how plans work and the sites we built.',
+    body,
+    schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }]), { '@type': 'AboutPage', name: 'About Sunstead Studio', about: { '@id': 'https://sunsteadstudio.com/#business' } }],
+  });
+}
+
+// =================================================================== CONTACT
+const INDUSTRIES = ['Barbershop or salon', 'Tattoo shop', 'Pressure washing', 'Lawn care or landscaping', 'Pool service', 'HVAC', 'Roofing', 'Plumbing', 'Electrical', 'Welding or fabrication', 'Auto detailing', 'Cleaning', 'Handyman or home repair', 'Painting', 'Other'];
+
+const errorSlot = (name) => `<p class="field__error" data-error-for="${name}" id="${name}-error" hidden><span></span></p>`;
+
+export function contact() {
+  const yesNo = (name, legend, hint = '') => html`
+        <fieldset class="field">
+          <legend id="${name}-legend">${legend}</legend>
+          ${hint ? `<p class="hint" id="${name}-hint">${hint}</p>` : ''}
+          <div class="choices" data-group="${name}" role="radiogroup" aria-labelledby="${name}-legend" aria-describedby="${name}-error${hint ? ` ${name}-hint` : ''}">
+            <label class="choice"><input type="radio" name="${name}" value="yes" required><span>Yes</span></label>
+            <label class="choice"><input type="radio" name="${name}" value="no"><span>No</span></label>
+          </div>
+          ${errorSlot(name)}
+        </fieldset>`;
+
+  const body = html`
+<section class="page-hero" aria-labelledby="h1" style="padding-bottom:var(--section)">
+  <div class="wrap form-layout">
+    <div class="form-intro page-hero__text">
+      <h1 id="h1">Get your free site check</h1>
+      <p class="lead">Tell us about your business. Nick replies within one business day.</p>
+    </div>
+    <div class="form-notes">
+      <ul class="checks">
+        <li>Have a site? You get what’s working and what needs fixing.</li>
+        <li>No site yet? Ask for a free preview of yours.</li>
+        <li>Ready to build? A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan.</li>
+      </ul>
+      <p class="small muted">Prefer email? <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+    </div>
+
+    <form class="form" name="sunstead-inquiry" method="POST" action="/contact/thanks/" data-netlify="true" netlify-honeypot="bot-field" data-quote>
+      <input type="hidden" name="form-name" value="sunstead-inquiry">
+      <input type="hidden" name="source" value="contact">
+      <p class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+      <div class="field">
+        <label for="need">What would you like?</label>
+        <select id="need" name="need" required aria-describedby="need-error">
+          <option value="check" selected>A free site check (I have a website)</option>
+          <option value="preview">A free preview (no website yet)</option>
+          <option value="build-onepager">A one-pager build, ${P.onePager} one-time</option>
+          <option value="build-website">A website build, ${P.website} one-time</option>
+          <option value="portal">A client portal</option>
+          <option value="unsure">Not sure yet</option>
+        </select>
+        ${errorSlot('need')}
+      </div>
+
+      <div class="form-row form-row--2">
+        <div class="field">
+          <label for="business">Business name</label>
+          <input id="business" name="business" type="text" autocomplete="organization" required aria-describedby="business-error">
+          ${errorSlot('business')}
+        </div>
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+          ${errorSlot('name')}
+        </div>
+      </div>
+
+      <div class="form-row form-row--2">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-error">
+          ${errorSlot('email')}
+        </div>
+        <div class="field">
+          <label for="phone">Phone <span class="opt">(optional)</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9 \\(\\)\\+\\.\\-]{10,20}" aria-describedby="phone-error">
+          ${errorSlot('phone')}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="services">Services you offer</label>
+        <textarea id="services" name="services" rows="3" required aria-describedby="services-hint services-error" placeholder="Driveway cleaning, roof soft wash, house wash"></textarea>
+        <p class="hint" id="services-hint">A short list is enough.</p>
+        ${errorSlot('services')}
+      </div>
+
+      <div class="form-row form-row--2">
+        <div class="field">
+          <label for="industry">Your trade</label>
+          <select id="industry" name="industry" required aria-describedby="industry-error">
+            <option value="" selected disabled>Choose one</option>
+            ${INDUSTRIES.map((i) => `<option>${i}</option>`)}
+          </select>
+          ${errorSlot('industry')}
+        </div>
+        <div class="field">
+          <label for="towns">Towns you serve</label>
+          <input id="towns" name="towns" type="text" required aria-describedby="towns-error" placeholder="Tampa, Brandon, Riverview">
+          ${errorSlot('towns')}
+        </div>
+      </div>
+
+      ${yesNo('domain', 'Do you own a domain?', 'A web address like yourbusiness.com.')}
+      <div class="field reveal" data-reveal="domain" hidden>
+        <label for="link">Your website address <span class="opt">(optional)</span></label>
+        <input id="link" name="link" type="url" inputmode="url" spellcheck="false" autocomplete="url" placeholder="https://yourbusiness.com" aria-describedby="link-error">
+        ${errorSlot('link')}
+      </div>
+      ${yesNo('gbp', 'Do you have a Google Business Profile?', 'The listing that shows your business on Google Maps.')}
+
+      <div class="field">
+        <label for="details">Anything else? <span class="opt">(optional)</span></label>
+        <textarea id="details" name="details" rows="3"></textarea>
+      </div>
+
+      <div class="form__foot">
+        <button class="btn btn--primary btn--full" type="submit" data-label="Send my request"><span class="btn__label">Send my request</span>${CHEVRON}</button>
+        <p class="small">Nick replies within one business day at the email you give. We use your details only to reply; see our <a href="/privacy.html">privacy policy</a>.</p>
+      </div>
+    </form>
+  </div>
+</section>`;
+  return page({
+    path: '/contact/',
+    title: 'Get your free site check | Sunstead Studio',
+    description: `Send your business details for a free site check or to start your build: ${P.onePager} for a one-pager or ${P.website} for a website, one-time. Nick replies within one business day.`,
+    body,
+    schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact/' }]), { '@type': 'ContactPage', name: 'Get your free site check', about: { '@id': 'https://sunsteadstudio.com/#business' } }],
+  });
+}
+
+export function thanks() {
+  const body = html`
+<section class="page-hero page-hero--text" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="page-hero__text">
+      <h1 id="h1">Thanks, your request is in</h1>
+      <p class="lead">Nick replies within one business day at the email you gave. If it’s not in your inbox by then, check spam for a message from ${EMAIL}.</p>
+    </div>
+    <ol class="steps" style="margin-top:48px;max-width:760px">
+      <li><div><h3>Nick reads your request</h3><p>A site check comes back with what’s working and what needs fixing. A preview or a build request comes back with what we’d build and what we need from you.</p></div></li>
+      <li><div><h3>You decide</h3><p>Nothing is billed until you choose a build. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan.</p></div></li>
+    </ol>
+    <div class="btn-row">${btn('/plans/', 'See the plans', 'secondary')}${btn('/', 'Back to the home page', 'secondary')}</div>
+  </div>
+</section>`;
+  return page({
+    path: '/contact/thanks/', current: '/contact/',
+    title: 'Request received | Sunstead Studio',
+    description: 'Your request is in. Nick from Sunstead Studio replies within one business day.',
+    body, noindex: true,
+  });
+}
+
+export function notFound() {
+  const body = html`
+<section class="page-hero page-hero--text" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="page-hero__text">
+      <h1 id="h1">This page isn’t here</h1>
+      <p class="lead">The address may have changed when the site was rebuilt. These pages are:</p>
+    </div>
+    <ul class="checks" style="margin-top:32px">
+      <li><a href="/">Home</a></li><li><a href="/plans/">Plans and prices</a></li><li><a href="/how-it-works/">How it works</a></li>
+      <li><a href="/faq/">Questions</a></li><li><a href="/about/">About</a></li><li><a href="/contact/">Get your free site check</a></li>
+    </ul>
+  </div>
+</section>`;
+  return page({ path: '/404.html', current: '', title: 'Page not found | Sunstead Studio', description: 'This page is not here. Find plans, prices and the free site check from the links on this page.', body, noindex: true });
+}

@@ -7,8 +7,8 @@ const IDS = require('./stripe-ids');
 
 // Every plan, cheapest first. Used for the upgrade ladder. Legacy plans stay so existing
 // (grandfathered) clients keep working; only OFFERED_PLANS are sold.
-const PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'managed'];
-const OFFERED_PLANS = ['core'];
+const PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'];
+const OFFERED_PLANS = ['core', 'autopilot', 'front_desk'];
 const OFFERED_BUILDS = ['one_pager_launch', 'website_launch'];
 
 // Live getters read stripe-ids.js at call time, so filling in the config needs no other change.
@@ -28,9 +28,24 @@ function withStripe(product) {
 }
 
 const PLANS = {
+  // The three plans sold today. Each includes everything in the plan before it. Email only: no plan
+  // sends texts. Core and Autopilot start with a free month; Front Desk has none and bills from the day
+  // its phone line goes live (setupKey: the one-time phone setup charged with the build fee).
   core: withStripe({
-    key: 'core', kind: 'plan', mode: 'subscription', name: 'Core', cents: 13000, offered: true,
-    perks: ['Your site kept working: if it breaks, we fix it', 'An instant alert when a quote request comes in', 'Your lead count every month', 'Up to 2 small updates a month', 'Google reviews and tap-to-call on your site', 'Your domain and files are yours', 'Cancel anytime'],
+    key: 'core', kind: 'plan', mode: 'subscription', name: 'Core', cents: 15000, offered: true, freeMonth: true,
+    tagline: 'Built to be found.',
+    perks: ['A daily automatic check of your site', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, sitemap submitted', 'Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'],
+  }),
+  autopilot: withStripe({
+    key: 'autopilot', kind: 'plan', mode: 'subscription', name: 'Autopilot', cents: 25000, offered: true, freeMonth: true,
+    tagline: 'Follow-up that runs itself.',
+    perks: ['Everything in Core', 'An instant reply email to every new lead, in your name, within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'],
+  }),
+  front_desk: withStripe({
+    key: 'front_desk', kind: 'plan', mode: 'subscription', name: 'Front Desk', cents: 50000, offered: true, freeMonth: false,
+    setupKey: 'phone_setup',
+    tagline: 'Never miss a lead.',
+    perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'],
   }),
   // Legacy (grandfathered only).
   upkeep: withStripe({
@@ -60,6 +75,10 @@ const BUILDS = {
 // One-time extras bought on top of a build. They never replace the client's build.
 const EXTRAS = {
   extra_page: withStripe({ key: 'extra_page', kind: 'extra', mode: 'payment', name: 'Extra page', cents: 10000, offered: true }),
+  // Front Desk's one-time phone setup: the number, the agent built on the business's details, call
+  // forwarding set up with the carrier, and live test calls before it takes real calls. Charged at
+  // signup together with the build fee.
+  phone_setup: withStripe({ key: 'phone_setup', kind: 'extra', mode: 'payment', name: 'Front Desk phone setup', cents: 35000, offered: true }),
 };
 
 // Monthly add-ons that sit next to a plan. Portal Management: Sunstead builds, hosts and runs a
@@ -73,8 +92,8 @@ const ALL = [...Object.values(PLANS), ...Object.values(BUILDS), ...Object.values
 
 // Recognises a Stripe purchase. Tries the Payment Link first, then the Price. The product found must
 // also match the checkout's mode (a subscription link can never activate a one-time build, or the
-// reverse). Amounts are deliberately not an input: two products can share a price ($150 Priority vs
-// the $150 Dec 1 launch fee), but they never share a link or a price ID.
+// reverse). Amounts are deliberately not an input: two products can share a price ($150 Core vs the
+// legacy $150 Priority), but they never share a link or a price ID.
 function identify({ mode, paymentLinkId, priceId } = {}) {
   const fits = (p) => !mode || p.mode === mode;
   let found = paymentLinkId ? ALL.find((p) => p.linkId && p.linkId === paymentLinkId && fits(p)) : null;

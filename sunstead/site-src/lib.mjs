@@ -1,0 +1,321 @@
+// Shared pieces for every public page: the head, header, footer, schema and image tags.
+// Prices are read from netlify/lib/catalog.js (the same file the checkout and the webhook use), so a
+// price printed on the site can never drift from the price the backend knows.
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const require = createRequire(import.meta.url);
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const catalog = require(path.join(ROOT, 'netlify/lib/catalog.js'));
+export const siteConfig = require(path.join(ROOT, 'netlify/lib/site-config.js'));
+
+export const ORIGIN = 'https://sunsteadstudio.com';
+export const EMAIL = 'hello@sunsteadstudio.com';
+export const INSTAGRAM = 'https://www.instagram.com/sunsteadstudio/';
+export const GA_ID = 'G-FQL6ZLLMZ0';
+export const YEAR = 2026;
+
+// ---------------------------------------------------------------- prices
+const dollars = (cents) => '$' + (cents / 100).toLocaleString('en-US', { maximumFractionDigits: 0 });
+const { PLANS, BUILDS, EXTRAS } = catalog;
+export const P = {
+  onePager: dollars(BUILDS.one_pager_launch.cents),
+  website: dollars(BUILDS.website_launch.cents),
+  extraPage: dollars(EXTRAS.extra_page.cents),
+  phoneSetup: dollars(EXTRAS.phone_setup.cents),
+  core: dollars(PLANS.core.cents),
+  autopilot: dollars(PLANS.autopilot.cents),
+  frontDesk: dollars(PLANS.front_desk.cents),
+  coreYear: '$1,500',
+};
+export const TAG = { core: PLANS.core.tagline, autopilot: PLANS.autopilot.tagline, frontDesk: PLANS.front_desk.tagline };
+
+// ---------------------------------------------------------------- html
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const html = (strings, ...vals) => strings.reduce((out, s, i) => out + s + (i < vals.length ? (Array.isArray(vals[i]) ? vals[i].join('') : (vals[i] ?? '')) : ''), '');
+
+// ---------------------------------------------------------------- images
+// Reads a WebP's pixel size so every <img> carries width and height (no layout shift).
+function webpSize(file) {
+  const b = readFileSync(file);
+  const fmt = b.toString('ascii', 12, 16);
+  if (fmt === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  if (fmt === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  if (fmt === 'VP8L') { const n = b.readUInt32LE(21); return { w: (n & 0x3fff) + 1, h: ((n >> 14) & 0x3fff) + 1 }; }
+  throw new Error('Not a WebP: ' + file);
+}
+// img('welder-sparks-fabrication-website', 'alt', { sizes, eager }) → a responsive <img> with both sizes.
+export function img(name, alt, { sizes = '(min-width: 960px) 50vw, 100vw', eager = false, cls = '' } = {}) {
+  const big = webpSize(path.join(ROOT, 'img', name + '.webp'));
+  const small = webpSize(path.join(ROOT, 'img', name + '-640.webp'));
+  const load = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
+  return `<img src="/img/${name}.webp" srcset="/img/${name}-640.webp ${small.w}w, /img/${name}.webp ${big.w}w" sizes="${sizes}" width="${big.w}" height="${big.h}" alt="${esc(alt)}" ${load}${cls ? ` class="${cls}"` : ''}>`;
+}
+
+// ---------------------------------------------------------------- icons
+export const LOGO = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="21" r="9" fill="#E86A2C"/><g stroke="#F2C230" stroke-width="2.4" stroke-linecap="round"><path d="M24 5v3M10.5 9.5l2.1 2.1M37.5 9.5l-2.1 2.1M6 21h3M39 21h3"/></g><path d="M4 31 24 19l20 12M10 31v11h28V31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export const CHEVRON = '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_MENU = '<svg class="i-open" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICON_CLOSE = '<svg class="i-close" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+export const glyph = (n) => `<span class="glyph" data-n="${n}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+
+// Buttons say what they do: a verb and an object.
+export const btn = (href, label, kind = 'primary', extra = '') =>
+  `<a class="btn btn--${kind}${extra ? ' ' + extra : ''}" href="${href}">${esc(label)}${kind === 'primary' ? CHEVRON : ''}</a>`;
+export const CTA_CHECK = () => btn('/contact/?need=check', 'Get your free site check');
+export const CTA_BUILD = (need = 'build-website', label = 'Start your build') => btn(`/contact/?need=${need}`, label, 'secondary');
+
+// ---------------------------------------------------------------- navigation
+export const NAV = [
+  { href: '/plans/', label: 'Plans' },
+  { href: '/how-it-works/', label: 'How it works' },
+  { href: '/faq/', label: 'FAQ' },
+  { href: '/about/', label: 'About' },
+];
+
+export const SEO_PAGES = [
+  { href: '/barbershop-websites-tampa/', label: 'Barbershop websites in Tampa' },
+  { href: '/tattoo-shop-websites-tampa/', label: 'Tattoo shop websites in Tampa' },
+  { href: '/pressure-washing-websites-tampa/', label: 'Pressure washing websites in Tampa Bay' },
+  { href: '/small-business-websites-st-petersburg/', label: 'Small business websites in St. Petersburg' },
+  { href: '/website-management-tampa/', label: 'Website management in Tampa' },
+];
+
+function header(current) {
+  const links = NAV.map((n) => `<li><a href="${n.href}"${n.href === current ? ' aria-current="page"' : ''}>${n.label}</a></li>`).join('');
+  return html`<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"${current === '/' ? ' aria-current="page"' : ''}>${LOGO}<span>Sunstead Studio</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">${ICON_MENU}${ICON_CLOSE}<span class="menu-btn__label">Menu</span></button>
+    <nav class="site-nav" id="site-menu" aria-label="Main">
+      <div class="wrap">
+        <ul>${links}</ul>
+        <div class="nav-extra">
+          ${btn('/contact/?need=check', 'Get your free site check')}
+          <a class="btn btn--secondary" href="/portal/">Client sign-in</a>
+        </div>
+      </div>
+    </nav>
+    <div class="head-actions">
+      <a class="signin" href="/portal/">Client sign-in</a>
+      <a class="btn btn--primary btn--sm" href="/contact/?need=check">Get your free site check</a>
+    </div>
+  </div>
+</header>`;
+}
+
+function footer() {
+  const pages = [{ href: '/', label: 'Home' }, ...NAV, { href: '/contact/', label: 'Contact' }];
+  return html`<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/">${LOGO}<span>Sunstead Studio</span></a>
+        <p>Websites for Tampa Bay service businesses, built once and kept working.</p>
+        <ul class="small" style="margin-top:16px">
+          <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
+          <li><a href="${INSTAGRAM}" rel="noopener">Instagram: @sunsteadstudio</a></li>
+          <li><span>Tampa Bay, Florida. Replies within one business day.</span></li>
+        </ul>
+      </div>
+      <nav aria-label="Pages">
+        <h2>Pages</h2>
+        <ul>${pages.map((p) => `<li><a href="${p.href}">${p.label}</a></li>`)}<li><a href="/portal/">Client sign-in</a></li></ul>
+      </nav>
+      <div>
+        <h2>Prices</h2>
+        <ul class="foot-prices">
+          <li><a href="/plans/#builds">One-pager</a><span>${P.onePager} one-time</span></li>
+          <li><a href="/plans/#builds">Website</a><span>${P.website} one-time</span></li>
+          <li><a href="/plans/#core">Core</a><span>${P.core}/mo</span></li>
+          <li><a href="/plans/#autopilot">Autopilot</a><span>${P.autopilot}/mo</span></li>
+          <li><a href="/plans/#front-desk">Front Desk</a><span>${P.frontDesk}/mo</span></li>
+        </ul>
+      </div>
+      <nav aria-label="Websites by trade and town">
+        <h2>Websites by trade and town</h2>
+        <ul>${SEO_PAGES.map((p) => `<li><a href="${p.href}">${p.label}</a></li>`)}</ul>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <p>© ${YEAR} Sunstead Studio</p>
+      <ul>
+        <li><a href="/privacy.html">Privacy</a></li>
+        <li><a href="/terms.html">Terms</a></li>
+        <li><a href="https://sunsteadstudio.com">Site by Sunstead Studio</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>`;
+}
+
+// The registry form: Netlify reads the fields of "sunstead-inquiry" from the HTML at deploy time. Every
+// page carries the full field list once, hidden, so a field is never dropped whichever page Netlify
+// reads first. Field names are the live ones plus the new quote-form fields; do not rename them.
+export const FORM_FIELDS = ['need', 'business', 'name', 'email', 'phone', 'services', 'industry', 'towns', 'domain', 'link', 'gbp', 'details', 'source', 'city', 'contact', 'website'];
+const registryForm = () => `<form name="sunstead-inquiry" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">${FORM_FIELDS.map((f) => `<input type="hidden" name="${f}">`).join('')}<input type="hidden" name="bot-field"></form>`;
+
+// ---------------------------------------------------------------- schema
+export const AREAS = ['Tampa', 'St. Petersburg', 'Clearwater', 'Brandon', 'Riverview', 'Largo', 'Wesley Chapel', 'Seminole', 'Pinellas Park', 'Gulfport'];
+export const BUSINESS = {
+  '@type': 'ProfessionalService',
+  '@id': ORIGIN + '/#business',
+  name: 'Sunstead Studio',
+  url: ORIGIN + '/',
+  email: EMAIL,
+  logo: ORIGIN + '/favicon-192.png',
+  image: ORIGIN + '/og-image.png',
+  description: 'Websites for Tampa Bay service businesses: a one-pager or a website built once, then a monthly plan that keeps it working and sends the owner every lead.',
+  address: { '@type': 'PostalAddress', addressRegion: 'FL', addressCountry: 'US' },
+  areaServed: AREAS.map((name) => ({ '@type': 'City', name })),
+  priceRange: `${P.onePager}–${P.website} one-time; plans ${P.core}–${P.frontDesk}/mo`,
+  sameAs: [INSTAGRAM],
+};
+const ldScript = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
+export const breadcrumb = (items) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: ORIGIN + it.path })),
+});
+
+// ---------------------------------------------------------------- page
+const cssHash = () => crypto.createHash('sha1').update(readFileSync(path.join(ROOT, 'assets/site.css'))).digest('hex').slice(0, 8);
+const jsHash = () => crypto.createHash('sha1').update(readFileSync(path.join(ROOT, 'assets/site.js'))).digest('hex').slice(0, 8);
+
+// page({ path, title, description, body, current, schema: [], noindex, image })
+export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.png', preload = '' }) {
+  if (!title || title.length > 70) throw new Error(`Title missing or too long (${title?.length}) on ${p}: ${title}`);
+  if (!description || description.length > 165) throw new Error(`Description missing or too long (${description?.length}) on ${p}`);
+  const url = ORIGIN + p;
+  const graph = { '@context': 'https://schema.org', '@graph': [BUSINESS, ...schema] };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sunstead Studio">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${ORIGIN}${image}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf3e3">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+${preload}<link rel="stylesheet" href="/assets/site.css?v=${cssHash()}">
+<script>document.documentElement.classList.add('js')</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>
+${ldScript(graph)}
+</head>
+<body>
+${header(current)}
+<main id="main" tabindex="-1">
+${body}
+</main>
+${footer()}
+${registryForm()}
+<script src="/assets/site.js?v=${jsHash()}" defer></script>
+</body>
+</html>
+`;
+}
+
+// ---------------------------------------------------------------- shared blocks
+export function closeBand({ title = 'Get your free site check', text = 'Send your website address and we’ll tell you what’s working and what needs fixing. No website yet? Ask for a free preview instead. Nick replies within one business day.', build = 'build-website' } = {}) {
+  return html`<section class="section section--ink close-band" aria-labelledby="close-h">
+  <div class="wrap close-grid">
+    <div class="stack-4">
+      <h2 id="close-h">${title}</h2>
+      <p>${text}</p>
+    </div>
+    <div class="btn-row">${CTA_CHECK()}${CTA_BUILD(build)}</div>
+  </div>
+</section>`;
+}
+
+// The three plans as cards. Plan cards link to their section on /plans/, never to a checkout.
+export const PLAN_CARDS = [
+  {
+    key: 'core', id: 'core', n: 1, name: 'Core', price: P.core, tag: TAG.core,
+    terms: 'First month free. Your first charge is 30 days after your site goes live.',
+    items: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town', 'Your Google Business Profile set up correctly', 'An email alert for every quote request', 'Your lead count every month', 'Up to 2 small updates a month', 'Hosting included'],
+  },
+  {
+    key: 'autopilot', id: 'autopilot', n: 2, name: 'Autopilot', price: P.autopilot, tag: TAG.autopilot,
+    terms: 'First month free. Your first charge is 30 days after your site goes live.',
+    carry: 'Everything in Core',
+    items: ['A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'],
+  },
+  {
+    key: 'front_desk', id: 'front-desk', n: 3, name: 'Front Desk', price: P.frontDesk, tag: TAG.frontDesk,
+    terms: `Plus ${P.phoneSetup} one-time phone setup. No free month: billing starts the day your phone line goes live.`,
+    carry: 'Everything in Autopilot',
+    items: ['An AI phone line that answers your missed calls', 'After hours, when you’re busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number'],
+  },
+];
+
+export function planCards({ link = true, headingLevel = 3 } = {}) {
+  const h = `h${headingLevel}`;
+  return `<div class="plans">${PLAN_CARDS.map((p) => html`
+  <article class="plan" aria-labelledby="plan-${p.id}">
+    <div class="plan__top"><${h} class="plan__name" id="plan-${p.id}">${p.name}</${h}>${glyph(p.n)}</div>
+    <p class="plan__tag">${p.tag}</p>
+    <div>
+      <p class="price"><span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
+    </div>
+    <p class="plan__terms">${p.terms}</p>
+    <ul class="checks">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.items.map((i) => `<li>${i}</li>`)}</ul>
+    ${link ? `<p class="plan__foot"><a class="text-link" href="/plans/#${p.id}">See what’s in ${p.name}</a></p>` : ''}
+  </article>`).join('')}
+</div>`;
+}
+
+export const BUILD_CARDS = [
+  {
+    need: 'build-onepager', name: 'One-pager', price: P.onePager, cta: 'Start your one-pager',
+    what: 'One page that says what you do, where you work and how to reach you, with a quote form that sends every request to your email.',
+    items: ['Your services and the towns you serve', 'A quote form and tap-to-call', 'Ready within 5 business days of getting your details', 'Two revision rounds'],
+  },
+  {
+    need: 'build-website', name: 'Website', price: P.website, cta: 'Start your website',
+    what: 'Up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.',
+    items: [`Extra pages are ${P.extraPage} each`, 'A quote form and tap-to-call on every page', 'Ready within 10 business days of getting your details', 'Two revision rounds'],
+  },
+];
+
+export function buildCards({ headingLevel = 3 } = {}) {
+  const h = `h${headingLevel}`;
+  return `<div class="grid grid--2">${BUILD_CARDS.map((b, i) => html`
+  <article class="card tone ${i ? 'tone--orange' : 'tone--sky'}" aria-labelledby="build-${b.need}">
+    <${h} id="build-${b.need}">${b.name}</${h}>
+    <p class="price"><span class="price__n">${b.price}</span><span class="price__unit">one-time, then your plan</span></p>
+    <p>${b.what}</p>
+    <ul class="checks">${b.items.map((x) => `<li>${x}</li>`)}</ul>
+    <div class="card__foot">${btn(`/contact/?need=${b.need}`, b.cta, 'secondary')}</div>
+  </article>`).join('')}
+</div>
+<p class="small muted" style="margin-top:24px">Need a client portal? <a href="/contact/?need=portal">Ask us</a>.</p>`;
+}
+
+export function faqList(items) {
+  return `<div class="faq">${items.map((q) => html`
+  <details>
+    <summary>${q.q}</summary>
+    <div class="answer">${q.a.map((p) => `<p>${p}</p>`)}</div>
+  </details>`).join('')}
+</div>`;
+}
+export const faqSchema = (items) => ({
+  '@type': 'FAQPage',
+  mainEntity: items.map((q) => ({ '@type': 'Question', name: q.q.replace(/<[^>]+>/g, ''), acceptedAnswer: { '@type': 'Answer', text: q.a.join(' ').replace(/<[^>]+>/g, '') } })),
+});

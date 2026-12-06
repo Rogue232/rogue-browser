@@ -1,4 +1,5 @@
 // THE ONE PLACE STRIPE IDS LIVE. Filled Dec 2, 2026 from the live Stripe dashboard session.
+// The one other public setting (Sunstead's own sales phone number) sits next to this file: ./site-config.js.
 //
 // For every product, three values:
 //   url     — the Payment Link's address (https://buy.stripe.com/...). Clients are sent here.
@@ -14,14 +15,27 @@
 //
 // These are not secrets (no keys here). Secret keys stay in Netlify environment variables.
 module.exports = {
-  // ---- Offered now (public lineup, Dec 2 2026) ----
-  core:             { url: 'https://buy.stripe.com/28E9AM1fJgyi2wr1zJ9Zm0d', linkId: 'plink_1UiNdZ2OAFCAfHDMpL36bxQw', priceId: 'price_1UiNch2OAFCAfHDMY7bnvP0b' }, // Core plan, $130/mo subscription, tax included, NO trial on the link
+  // ---- Offered now (public lineup, Dec 6 2026: Core $150, Autopilot $250, Front Desk $500) ----
+  // TO FILL IN: Stripe has no product yet for the $150 Core price, Autopilot, Front Desk or the $350 Front
+  // Desk phone setup. Create each in Stripe, then paste its link address, plink_ and price_ here.
+  // Until a product's url is filled in, the client dashboard says its checkout "isn't open yet" instead
+  // of sending anyone to a wrong price.
+  // Core: the url is blank on purpose. The old link charges $130; it is kept below only so payments
+  // from the clients who signed up at $130 keep being recognised (their rate stays locked). When the
+  // $150 price exists, put its price_ ID first in the array and its link in url/linkId; keep the old
+  // $130 price_ ID in the array so those clients' renewals still match.
+  core:             { url: '', linkId: 'plink_1UiNdZ2OAFCAfHDMpL36bxQw', priceId: ['price_1UiNch2OAFCAfHDMY7bnvP0b'] }, // old $130/mo link + price (recognition only). Deactivate that link in Stripe.
+  autopilot:        { url: '', linkId: '', priceId: '' }, // Autopilot, $250/mo subscription, first month free (trial set when the subscription is created at go-live)
+  front_desk:       { url: '', linkId: '', priceId: '' }, // Front Desk, $500/mo subscription, NO free month: starts the day the phone line goes live
+  phone_setup:      { url: '', linkId: '', priceId: '' }, // Front Desk phone setup, $350 one-time, charged at signup with the build fee
   one_pager_launch: { url: 'https://buy.stripe.com/aFa00c9Mf5TE1snfqz9Zm0e', linkId: 'plink_1UiNfS2OAFCAfHDMIXibTYvx', priceId: 'price_1UiNeS2OAFCAfHDMJ8UFkrX7' }, // One-pager launch fee, $250 one-time, tax on top
   website_launch:   { url: 'https://buy.stripe.com/bJe9AM1fJ5TE0jguD9Zm0f', linkId: 'plink_1UiNhU2OAFCAfHDMOwaFGJOM', priceId: 'price_1UiNgv2OAFCAfHDMdRLSfS5P' }, // Website launch fee, $500 one-time, tax on top
   extra_page:       { url: 'https://buy.stripe.com/3cI6oAgaD81Mfjd4LV9Zm0g', linkId: 'plink_1UiNil2OAFCAfHDMFMHH4ECO', priceId: 'price_1UiNi92OAFCAfHDMPWEY9bIJ' }, // Extra page beyond the six, $100 one-time each, adjustable quantity
 
   // ---- Legacy: grandfathered clients only, never shown publicly ----
   // The Dec 1 cohort pays $150 on preview_build + $75/mo on upkeep.
+  // Note: upkeep_large ('Priority', $150/mo) is legacy and shares the $150 amount with today's Core.
+  // They never share a link or price ID, which is how the webhook tells them apart.
   // upkeep / upkeep_large / managed each have TWO live links (Nov 15 no-trial + Nov 16 with 30-day
   // trial) sharing ONE priceId — the priceId below matches payments from either link.
   upkeep:            { url: 'https://buy.stripe.com/eVq4gs9Mfdm6b2X4LV9Zm07', linkId: 'plink_1UcZhr2OAFCAfHDMlTLvD8Kf', priceId: 'price_1Uc67C2OAFCAfHDM9t5I94Hk' }, // $75/mo (trial link; no-trial twin plink_1Uc67J2OAFCAfHDM5mvX05Ou, same price)
