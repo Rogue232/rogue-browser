@@ -49,8 +49,7 @@ async function ensureTester(api, state, key = 'tester') {
       start_speaker: 'user',
       general_tools: [{ type: 'end_call', name: 'end_call', description: 'Hang up when the call is done.' }],
       default_dynamic_variables: { persona: 'You are a caller asking what a website costs.' },
-      model: 'gpt-4.1-mini',
-      model_temperature: 0.6,
+      model_config: { type: 'cascading', primary: { model: 'gpt-4.1-mini' }, temperature: 0.6 },
     });
     state.tester_llm_id = llm.llm_id;
     writeState(state);

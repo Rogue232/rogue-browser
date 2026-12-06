@@ -3,9 +3,9 @@
 const AGENT_NAME = 'Maya';                 // the name the agent gives on every call (Nick's decision)
 const AI_DISCLOSURE = 'the AI assistant';  // said right after the name: "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line."
 const AREA_CODE = 813;                     // the demo line's area code. No other area code is tried.
-const VOICE_ID = '';                       // a Retell voice_id to force one; empty = pick from the preferences below
-const VOICE_PREFER = { providers: ['elevenlabs', 'cartesia'], gender: 'female', accent: /american|us/i };
-const MODEL = { primary: 'gpt-4.1', backup: 'gpt-4.1-mini', temperature: 0.2 };
+const VOICE_ID = '11labs-Grace';           // the voice (ElevenLabs "Grace": American, adult, warm). '' = pick from the preferences below
+const VOICE_PREFER = { providers: ['elevenlabs', 'cartesia'], gender: 'female', accent: /american|us/i, age: /middle/i };
+const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temperature: 0.2 }; // fast tier: shorter pauses before each reply
 // ===============================================================================
 //
 // Sets up (or updates) Sunstead's demo phone line on Retell: the prompt and knowledge, the voice
@@ -47,8 +47,9 @@ function pickVoice(voices) {
   if (VOICE_ID) return voices.find((v) => v.voice_id === VOICE_ID) || { voice_id: VOICE_ID, voice_name: VOICE_ID, provider: '?' };
   const fits = voices.filter((v) => VOICE_PREFER.providers.includes(v.provider) && (!VOICE_PREFER.gender || v.gender === VOICE_PREFER.gender));
   const american = fits.filter((v) => VOICE_PREFER.accent.test(String(v.accent || '')));
-  const pool = american.length ? american : fits;
-  // Providers in order of preference, then a name that suggests a conversational voice.
+  const adult = american.filter((v) => VOICE_PREFER.age.test(String(v.age || '')));
+  const pool = adult.length ? adult : american.length ? american : fits;
+  // Providers in order of preference.
   pool.sort((a, b) => VOICE_PREFER.providers.indexOf(a.provider) - VOICE_PREFER.providers.indexOf(b.provider));
   return pool[0] || null;
 }
@@ -85,18 +86,9 @@ async function main() {
     start_speaker: 'agent',
     general_tools: [END_CALL_TOOL],
     default_dynamic_variables: { repeat_caller: 'no', calls_today: '1', known_customer: '' },
-    model_config: { type: 'cascading', primary: { model: MODEL.primary }, backup: { model: MODEL.backup }, temperature: MODEL.temperature },
+    model_config: { type: 'cascading', primary: { model: MODEL.primary, tier: MODEL.tier }, backup: { model: MODEL.backup }, temperature: MODEL.temperature },
   };
-  const legacyModel = (b) => { const { model_config, ...rest } = b; return { ...rest, model: MODEL.primary, model_temperature: MODEL.temperature }; };
-  async function saveLlm(body) {
-    return state.llm_id ? api('PATCH', `/update-retell-llm/${state.llm_id}`, body) : api('POST', '/create-retell-llm', body);
-  }
-  let llm;
-  try { llm = await saveLlm(llmBody); } catch (e) {
-    if (e.status !== 400 && e.status !== 422) throw e;
-    console.log('This Retell account takes the older model fields; retrying with them.');
-    llm = await saveLlm(legacyModel(llmBody));
-  }
+  const llm = state.llm_id ? await api('PATCH', `/update-retell-llm/${state.llm_id}`, llmBody) : await api('POST', '/create-retell-llm', llmBody);
   state.llm_id = llm.llm_id || state.llm_id;
   writeState(state);
   console.log(`LLM ready: ${state.llm_id}`);
