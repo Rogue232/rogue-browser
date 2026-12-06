@@ -128,7 +128,10 @@ async function setPause(paused, by, reason) {
 const addr = (s) => { const m = String(s || '').match(/<([^>]+)>/); return (m ? m[1] : String(s || '')).trim().toLowerCase(); };
 // Never held: alerts to the owner (monitoring keeps running) and form-lead alerts to a business
 // owner, which send from the alerts address (lead alerts keep working exactly as they do today).
+// Autopilot emails to leads (msg.autopilot) are always held: they send from the alerts address too,
+// but they are outbound mail to the public, not alerts.
 function isExempt(msg, { owner, alertFrom }) {
+  if (msg && msg.autopilot) return false;
   const to = (Array.isArray(msg.to) ? msg.to : [msg.to]).filter(Boolean).map(addr);
   if (to.length && to.every((a) => a === addr(owner))) return true;
   if (alertFrom && msg.from && addr(msg.from) === addr(alertFrom)) return true;
@@ -140,7 +143,7 @@ async function hold(msg) {
     body: {
       to_addresses: (Array.isArray(msg.to) ? msg.to : [msg.to]).filter(Boolean).map(String),
       subject: String(msg.subject || ''), body: String(msg.text || ''),
-      reply_to: msg.replyTo || null, from_address: msg.from || null, status: 'held',
+      reply_to: Array.isArray(msg.replyTo) ? msg.replyTo.join(', ') : (msg.replyTo || null), from_address: msg.from || null, status: 'held',
     },
     prefer: 'return=representation',
   });
@@ -160,7 +163,8 @@ async function flushOutbox({ deliver, limit = 50 } = {}) {
     const claimed = await sb.db('PATCH', `outbox?id=eq.${row.id}&status=eq.held`, { body: { status: 'sending' }, prefer: 'return=representation' });
     if (!claimed || !claimed.length) continue;
     try {
-      await deliver({ to: row.to_addresses, subject: row.subject, text: row.body, replyTo: row.reply_to || undefined, from: row.from_address || undefined });
+      const replyTo = row.reply_to && row.reply_to.includes(',') ? row.reply_to.split(',').map((a) => a.trim()).filter(Boolean) : (row.reply_to || undefined);
+      await deliver({ to: row.to_addresses, subject: row.subject, text: row.body, replyTo, from: row.from_address || undefined });
       await sb.db('PATCH', `outbox?id=eq.${row.id}`, { body: { status: 'sent', sent_at: new Date().toISOString(), attempts: (row.attempts || 0) + 1, error: null } });
       result.sent += 1;
     } catch (e) {

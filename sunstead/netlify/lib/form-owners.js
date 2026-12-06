@@ -9,11 +9,29 @@
 // A form with no row is NOT dropped — form-forward sends it to hello@ only,
 // flagged as unconfigured, so a human adds the row. See
 // ~/workspace/freelance/ops/form-forward-design.md.
+//
+// Autopilot (netlify/lib/autopilot.js) runs only for a row with `autopilot: true`, and only while
+// AUTOPILOT_ENABLED=on is set in Netlify. A row without it gets the lead alert exactly as before.
+// Autopilot rows also carry what the lead emails need: ownerFirstName (the sign-off), reviewUrl (the
+// Google review link for the Job done email) and timezone (follow-ups go out in business hours).
 const forms = {
   'carone-quote': {
     business: 'Carone Care Maintenance',
     ownerEmail: 'ccarone103@gmail.com',
     domains: ['caronecarellc.com', 'www.caronecarellc.com'],
+  },
+  // Sunstead's own test business for Autopilot. No website has this form, so the only way in is a
+  // signed post to form-forward (FORM_FORWARD_SECRET). Every email it sends lands at hello@ or at the
+  // test lead's own address. Not a client: is_test keeps it out of client reports.
+  'sunstead-autopilot-test': {
+    business: 'Sunstead Test Plumbing',
+    ownerEmail: 'hello@sunsteadstudio.com',
+    domains: [],
+    autopilot: true,
+    test: true,
+    ownerFirstName: 'Nick',
+    reviewUrl: 'https://example.com/sunstead-test-review',
+    timezone: 'America/New_York',
   },
 };
 
@@ -34,4 +52,9 @@ function findOwner(formName, siteUrl) {
   return null;
 }
 
-module.exports = { forms, findOwner };
+// The row for a form name, or null. Used by the Autopilot follow-ups, which only know the lead's key.
+function businessByKey(key) {
+  return key && forms[key] ? { formName: key, ...forms[key] } : null;
+}
+
+module.exports = { forms, findOwner, businessByKey };

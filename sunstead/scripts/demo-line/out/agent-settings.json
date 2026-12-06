@@ -1,0 +1,114 @@
+{
+  "language": "en-US",
+  "voice_speed": 0.96,
+  "voice_temperature": 0.8,
+  "enable_backchannel": true,
+  "backchannel_frequency": 0.5,
+  "interruption_sensitivity": 0.8,
+  "responsiveness": 0.85,
+  "enable_dynamic_responsiveness": true,
+  "denoising_mode": "noise-and-background-speech-cancellation",
+  "boosted_keywords": [
+    "Sunstead",
+    "Sunstead Studio",
+    "Autopilot",
+    "Front Desk",
+    "one-pager",
+    "HVAC"
+  ],
+  "reminder_trigger_ms": 9000,
+  "reminder_max_count": 1,
+  "end_call_after_silence_ms": 25000,
+  "max_call_duration_ms": 300000,
+  "begin_message_delay_ms": 400,
+  "data_storage_setting": "everything",
+  "post_call_analysis_data": [
+    {
+      "type": "string",
+      "name": "caller_name",
+      "description": "The caller’s name as they gave it. Empty if they gave none."
+    },
+    {
+      "type": "string",
+      "name": "caller_phone",
+      "description": "The best phone number the caller gave, digits only. \"caller ID\" if they said to use the number they called from. Empty if none."
+    },
+    {
+      "type": "string",
+      "name": "caller_email",
+      "description": "The email address the caller gave, exactly as finally spelled. Empty if none."
+    },
+    {
+      "type": "boolean",
+      "name": "email_confirmed",
+      "description": "True only if the agent spelled the email back and the caller confirmed it."
+    },
+    {
+      "type": "enum",
+      "name": "interest",
+      "description": "What the caller called about.",
+      "choices": [
+        "Website",
+        "Lead services",
+        "Both",
+        "Not stated"
+      ]
+    },
+    {
+      "type": "string",
+      "name": "trade",
+      "description": "The caller’s trade or kind of business, if given."
+    },
+    {
+      "type": "string",
+      "name": "town",
+      "description": "The caller’s town or area, if given."
+    },
+    {
+      "type": "string",
+      "name": "has_website",
+      "description": "Whether they have a website now: yes, no, or unknown. Add who built it only if they said."
+    },
+    {
+      "type": "string",
+      "name": "missed_per_week",
+      "description": "Roughly how many calls or quote requests they miss a week, in their words. Empty if not discussed."
+    },
+    {
+      "type": "string",
+      "name": "job_value",
+      "description": "What one job is worth to them, in their words. Empty if not discussed."
+    },
+    {
+      "type": "enum",
+      "name": "plan_discussed",
+      "description": "The plan the agent suggested, if any.",
+      "choices": [
+        "Core",
+        "Autopilot",
+        "Front Desk",
+        "None"
+      ]
+    },
+    {
+      "type": "string",
+      "name": "wanted",
+      "description": "One plain sentence: what the caller wanted, and anything Nick needs to answer by email."
+    },
+    {
+      "type": "enum",
+      "name": "tag",
+      "choices": [
+        "New lead",
+        "Existing customer",
+        "Complaint",
+        "Spam"
+      ],
+      "description": "Complaint: an existing client upset about their site, bill or service. Existing customer: an existing Sunstead client (the number matched a client, or they said so) who is not complaining. Spam: a sales pitch to Sunstead, robocall, recording, survey, wrong number, or a call where nobody spoke. New lead: anyone else asking about Sunstead’s builds or plans, including partial details and repeat callers with a real question."
+    }
+  ],
+  "webhook_url": "https://sunsteadstudio.com/.netlify/functions/retell-webhook",
+  "webhook_events": [
+    "call_analyzed"
+  ]
+}

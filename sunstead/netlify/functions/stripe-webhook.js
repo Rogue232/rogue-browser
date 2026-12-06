@@ -11,6 +11,7 @@ const { applyPaidCheckout } = require('../lib/apply');
 const { ensureAnalyticsSite } = require('../lib/analytics-provision');
 const { sendEmail, templates, OWNER } = require('../lib/email');
 const { json } = require('../lib/http');
+const { teardownFrontDesk } = require('../lib/vendors');
 
 const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'];
 
@@ -176,6 +177,9 @@ async function onSubscriptionChanged(sub, deleted) {
   }
   if (ended) {
     await sb.updateProfile(account.id, { plan_status: 'inactive', next_billing_date: null });
+    // Front Desk ended (the subscription itself, not a cancel request still running): release the
+    // client's Retell number and agent in this same run. Never throws; failures are flagged.
+    if (account.plan === 'front_desk') await teardownFrontDesk(account, { trigger: 'subscription_ended' });
     return;
   }
   const patch = { plan_status: 'active', next_billing_date: periodEnd(sub), trial_ends_at: sub.status === 'trialing' ? toIso(sub.trial_end) : null };
@@ -192,6 +196,10 @@ async function onSubscriptionChanged(sub, deleted) {
     patch.pending_plan = null;
   }
   await sb.updateProfile(account.id, patch);
+  // Moved off Front Desk (the subscription's price is now another plan): the phone line goes too.
+  if (account.plan === 'front_desk' && patch.plan && patch.plan !== 'front_desk') {
+    await teardownFrontDesk(account, { trigger: 'moved_off_front_desk' });
+  }
   // A subscription that (re)activates outside a checkout — renewal, trial converting, a plan
   // switch in the billing portal — also gets analytics if it's somehow still missing. Never throws.
   await ensureAnalyticsSite({ ...account, plan: patch.plan || account.plan, plan_status: 'active' });

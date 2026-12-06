@@ -1,0 +1,5 @@
+# Local secrets and state: never committed, never in the deploy zip
+.env
+.env.*
+scripts/demo-line/.env
+scripts/demo-line/.state.json

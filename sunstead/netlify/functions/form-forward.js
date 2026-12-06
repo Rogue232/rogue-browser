@@ -28,6 +28,7 @@ const crypto = require('crypto');
 const { sendEmail, templates, OWNER } = require('../lib/email');
 const { json, parseBody } = require('../lib/http');
 const { findOwner } = require('../lib/form-owners');
+const autopilot = require('../lib/autopilot');
 
 const TEST_TAG = 'TEST-SWEEP';
 
@@ -97,6 +98,7 @@ exports.handler = async (event) => {
   const business = owner ? owner.business : null;
 
   const sends = [];
+  let lead = null;
   if (isTest) {
     console.log(`[form-forward] ${TEST_TAG} probe received — form "${formName}" (${business || 'unknown'}); routing to ${OWNER} only`);
     sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, test: true }) }));
@@ -104,9 +106,13 @@ exports.handler = async (event) => {
     if (owner) {
       const name = submitterField(payload, ['name', 'full_name', 'fullname', 'customer_name']);
       const email = submitterField(payload, ['email', 'email_address', 'emailAddress']);
+      // Autopilot businesses only (off for every real client today): record the lead first so the
+      // alert can carry its signed Won / Lost / Job done links. Returns null when off or on any problem,
+      // and then the alert below is the plain one.
+      lead = await autopilot.openLead({ owner, data: payload.data });
       sends.push(sendEmail({
         to: owner.ownerEmail,
-        ...templates.formLeadOwner(name, fieldLines),
+        ...templates.formLeadOwner(name, fieldLines, lead ? { links: autopilot.tapLinks(lead.id) } : undefined),
         ...(email ? { replyTo: email } : {}),
       }));
     }
@@ -114,6 +120,9 @@ exports.handler = async (event) => {
   }
 
   const results = await Promise.allSettled(sends);
+  // The lead's instant reply goes out after the alerts. Its result never changes this response: the
+  // alert is what form-forward answers for, and the scheduled run retries a reply that didn't go.
+  if (lead) await autopilot.sendInstant(lead, owner);
   const failed = results.filter((r) => r.status === 'rejected');
   if (failed.length) {
     console.error(`[form-forward] ${failed.length} send(s) failed for form "${formName}":`, failed.map((f) => String(f.reason)));

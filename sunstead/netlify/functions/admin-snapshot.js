@@ -25,13 +25,22 @@ exports.handler = async (event) => {
     const signups = core.countSince(people, 'created_at', t - 7 * DAY, t + 1);
     const signupsPrev = core.countSince(people, 'created_at', t - 14 * DAY, t - 7 * DAY);
     const rs = core.requestStats(data.requests, now);
-    const items = core.attention({ clients: data.clients, requests: data.requests, payments: data.payments, unread: core.unreadByBusiness(data.conversations, data.messages) }, now);
+    const items = core.attention({ clients: data.clients, requests: data.requests, payments: data.payments, unread: core.unreadByBusiness(data.conversations, data.messages), vendor: core.vendorItems(data.vendorRun, data.teardowns) }, now);
     const lines = [
       `Monthly recurring revenue: ${core.money(m.total)}/mo (${core.change(m.total, monthAgo && monthAgo.mrr_cents, core.money, '30 days ago').text})`,
       `Paying clients: ${m.paying}${m.addonCount ? ` · Portal add-ons: ${m.addonCount}` : ''}${m.comp ? ` · Complimentary: ${m.comp}` : ''}`,
       `Signups this week: ${signups} (${core.change(signups, signupsPrev, null, 'last week').text})`,
       `Open requests: ${rs.open}${rs.overdue ? ` · ${rs.overdue} open more than 48 hours` : ''}${rs.waiting ? ` · ${rs.waiting} waiting on the client` : ''}`,
     ];
+    // Per-client vendor costs: the last monthly audit, and phone lines released in the last 30 days.
+    if (data.vendorRun) {
+      const n = (data.vendorRun.exceptions || []).length;
+      lines.push(`Cost audit (${String(data.vendorRun.ran_at).slice(0, 10)}): ${n ? `${n} to fix` : 'everything matched'}`);
+    }
+    const recent = (data.teardowns || []).filter((x) => Date.parse(x.created_at) > t - 30 * DAY && x.external_id);
+    if (recent.length) {
+      lines.push(`Phone lines released, last 30 days: ${recent.map((x) => `${x.business_name || 'a client'} ${core.phoneLabel(x.external_id)} ${x.ok ? 'released' : 'FAILED'} ${String(x.created_at).slice(0, 10)}`).join('; ')}`);
+    }
     await sendEmail({ to: admin.email, ...templates.ownerSnapshot(lines, items) });
     return json(200, { sent: true, to: admin.email });
   } catch (e) {

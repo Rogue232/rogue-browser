@@ -22,7 +22,13 @@ async function loadNumbers() {
     sb.db('GET', 'messages?select=business_id,created_at,from_sunstead&from_sunstead=eq.false&order=created_at.desc&limit=2000'),
     sb.db('GET', 'admin_snapshots?select=*&order=day.desc&limit=400'),
   ]);
-  return { clients: clients || [], requests: requests || [], payments: payments || [], conversations: conversations || [], messages: messages || [], snaps: snaps || [] };
+  // Per-client vendor costs (migration-vendors-dec6.sql). Optional: before that migration runs, or if
+  // these reads fail, the owner view and snapshot simply leave them out.
+  const [vendorRuns, teardowns] = await Promise.all([
+    sb.db('GET', 'vendor_audit_runs?select=*&order=ran_at.desc&limit=1').catch(() => []),
+    sb.db('GET', 'vendor_teardowns?select=*&order=created_at.desc&limit=100').catch(() => []),
+  ]);
+  return { clients: clients || [], requests: requests || [], payments: payments || [], conversations: conversations || [], messages: messages || [], snaps: snaps || [], vendorRun: (vendorRuns && vendorRuns[0]) || null, teardowns: teardowns || [] };
 }
 
 // Writes (or rewrites) today's snapshot. Safe to call many times a day.

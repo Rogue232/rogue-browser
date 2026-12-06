@@ -9,7 +9,7 @@
   var SS = window.SS, A = window.SSAdminCore, C = window.SSCharts, D = window.SSDash, esc = SS.esc, money = A.money;
   var $ = function (id) { return document.getElementById(id); };
   var DAY = 86400000;
-  var state = { me: null, clients: [], names: {}, requests: [], payments: [], conversations: [], clientMsgs: [], snaps: [], costs: [], sites: [], daily: [], unread: {}, loaded: false };
+  var state = { me: null, clients: [], names: {}, requests: [], payments: [], conversations: [], clientMsgs: [], snaps: [], costs: [], sites: [], daily: [], vendorRun: null, teardowns: [], unread: {}, loaded: false };
 
   /* ======================= building blocks ======================= */
   function head(eyebrow, title, desc, actions, id) {
@@ -70,12 +70,16 @@
       SS.client.from('admin_snapshots').select('*').order('day', { ascending: true }).limit(400),
       SS.client.from('admin_costs').select('*').order('created_at', { ascending: false }),
       SS.client.from('analytics_sites').select('id,business_id'),
-      SS.client.from('analytics_daily').select('site_id,day,visitors').gte('day', since).limit(20000)
+      SS.client.from('analytics_daily').select('site_id,day,visitors').gte('day', since).limit(20000),
+      // Per-client vendor costs (optional: empty until supabase/migration-vendors-dec6.sql has run).
+      SS.client.from('vendor_audit_runs').select('*').order('ran_at', { ascending: false }).limit(1),
+      SS.client.from('vendor_teardowns').select('*').order('created_at', { ascending: false }).limit(50)
     ]);
     if (q.slice(0, 7).some(function (r) { return r.error; })) throw new Error('load');
     state.clients = q[0].data; state.requests = q[1].data; state.payments = q[2].data; state.conversations = q[3].data;
     state.clientMsgs = q[4].data; state.snaps = q[5].data; state.costs = q[6].data;
     state.sites = q[7].data || []; state.daily = q[8].data || [];
+    state.vendorRun = (!q[9].error && q[9].data && q[9].data[0]) || null; state.teardowns = (!q[10].error && q[10].data) || [];
     state.names = {}; state.clients.forEach(function (c) { state.names[c.id] = c; });
     state.unread = A.unreadByBusiness(state.conversations, state.clientMsgs);
     state.loaded = true;
@@ -117,13 +121,14 @@
   /* ======================= Overview ======================= */
   function greeting() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
   function attentionCard() {
-    var items = A.attention({ clients: state.clients, requests: state.requests, payments: state.payments, unread: state.unread, planLookup: planLookup() }, now());
+    var items = A.attention({ clients: state.clients, requests: state.requests, payments: state.payments, unread: state.unread, planLookup: planLookup(), vendor: A.vendorItems(state.vendorRun, state.teardowns) }, now());
     if (!items.length) return '<section class="card attn calm" aria-labelledby="attnTitle"><span class="eyebrow">Needs attention</span><h2 id="attnTitle" style="margin-top:6px">Nothing needs attention.</h2></section>';
-    var ICON = { request: 'R', trial: 'T', payment: '$', message: 'M' };
+    var ICON = { request: 'R', trial: 'T', payment: '$', message: 'M', vendor: '!' };
     // Each pill says what is actually wrong, coloured by how pressing it is.
     var label = function (i) {
       if (i.kind === 'request') return i.tone === 'high' ? 'Over 4 days' : 'Over 48h';
       if (i.kind === 'trial') return (i.title.match(/in (\d+ days?)/) || [0, 'Soon'])[1] + ' left';
+      if (i.kind === 'vendor') return /^Orphan/.test(i.title) || /orphan/.test(i.detail) ? 'Orphan risk' : 'Cost leak';
       return i.kind === 'payment' ? 'Unmatched' : 'Unread';
     };
     return '<section class="card attn" aria-labelledby="attnTitle">' + cardHead('Needs attention', items.length + (items.length === 1 ? ' thing' : ' things') + ' to look at', null, null, 'attnTitle') +
@@ -132,7 +137,7 @@
       }).join('') + '</ul>' + (items.length > 5 ? '<p class="small muted" style="margin-top:12px">And ' + (items.length - 5) + ' more — see ' + moreLinks(items.slice(5)) + '.</p>' : '') + '</section>';
   }
   function moreLinks(rest) {
-    var where = { request: ['requests', 'Requests'], trial: ['signups', 'Signups & Trials'], payment: ['payments', 'Payments'], message: ['messages', 'Messages'] }, seen = {};
+    var where = { request: ['requests', 'Requests'], trial: ['signups', 'Signups & Trials'], payment: ['payments', 'Payments'], message: ['messages', 'Messages'], vendor: ['costs', 'Costs'] }, seen = {};
     return rest.filter(function (i) { if (seen[i.kind]) return false; seen[i.kind] = true; return true; })
       .map(function (i) { return '<a class="link" href="#/' + where[i.kind][0] + '">' + where[i.kind][1] + '</a>'; }).join(', ');
   }
@@ -316,7 +321,25 @@
           list(mg.perClient.map(function (x) {
             return row({ href: '#/clients/' + x.client.id, name: x.client.business_name || x.client.email, meta: 'Pays ' + money(x.revenue) + '/mo · costs ' + money(x.costs) + '/mo', right: pill(money(x.margin) + '/mo', x.margin >= 0 ? 'active' : 'inactive') });
           }), ['Nothing to compare yet', 'Paying clients appear here with their margin.']) + '</section>' +
-      '</div>';
+      '</div>' + vendorCard();
+  }
+  // Per-client vendor costs: the last monthly audit (exceptions named by client) and the log of phone
+  // lines released when Front Desk ended. Filled by netlify/lib/vendors.js.
+  function vendorCard() {
+    var run = state.vendorRun, ex = (run && run.exceptions) || [];
+    var status = !run ? 'The first monthly check runs with the next daily snapshot.' : ex.length ? 'Last check ' + SS.fmtDate(run.ran_at) + ': ' + ex.length + (ex.length === 1 ? ' thing' : ' things') + ' to fix.' : 'Last check ' + SS.fmtDate(run.ran_at) + ': everything matched.';
+    return '<div class="grid-2 even-2" style="margin-top:16px">' +
+      '<section class="card" aria-labelledby="vaTitle">' + cardHead('Monthly check', 'Per-client vendor costs', 'Retell numbers and agents, and domains at Porkbun, against who is paying. ' + status, null, 'vaTitle') +
+        list(ex.map(function (x) {
+          return '<li><div class="rrow"><span class="avatar attn-ic high" aria-hidden="true">!</span><span class="rrow-main"><b class="rrow-name">' + esc((x.client ? x.client + ': ' : '') + x.item) + '</b><span class="rrow-meta">' + esc(x.problem + '. ' + x.action + '.') + '</span></span></div></li>';
+        }), run ? ['Everything matches', 'No vendor is billing for a client who isn’t paying for it.'] : ['Not checked yet', 'The check runs once a month and emails you only when something doesn’t match.']) + '</section>' +
+      '<section class="card" aria-labelledby="tdTitle">' + cardHead('Front Desk', 'Phone lines released', 'When Front Desk ends or a client moves off it, their Retell number and agent are deleted in the same run.', null, 'tdTitle') +
+        list(state.teardowns.slice(0, 12).map(function (t) {
+          var what = t.external_id ? (t.kind === 'phone_number' ? A.phoneLabel(t.external_id) : t.kind + ' ' + t.external_id) : 'Retell line';
+          var tone = t.ok ? 'active' : t.resolved_at ? 'free' : 'inactive';
+          return '<li><div class="rrow"><span class="rrow-main"><b class="rrow-name">' + esc((t.business_name || 'A client') + ' · ' + what) + '</b><span class="rrow-meta">' + esc(SS.fmtDate(t.created_at) + ' · ' + (t.trigger === 'moved_off_front_desk' ? 'moved off Front Desk' : 'subscription ended') + ' · ' + (t.result || '')) + '</span></span><span class="rrow-right">' + pill(t.ok ? 'Released' : t.resolved_at ? 'Resolved' : 'Failed', tone) + '</span></div></li>';
+        }), ['Nothing released yet', 'Lines released when Front Desk ends are listed here.']) + '</section>' +
+    '</div>';
   }
   function costDialog(cost) {
     var c = cost || { category: 'hosting', cadence: 'monthly', starts_on: new Date().toISOString().slice(0, 10) };

@@ -39,6 +39,10 @@
 [functions."admin-snapshot-run"]
   schedule = "17 12 * * *"
 
+# Autopilot follow-ups (day 2, day 7). Does nothing until AUTOPILOT_ENABLED=on is set in Netlify.
+[functions."autopilot-run"]
+  schedule = "*/15 * * * *"
+
 # Fleet: emails held during a Fleet Pause go out once the owner resumes (this catches any the resume call didn't finish).
 [functions."fleet-outbox-run"]
   schedule = "*/10 * * * *"

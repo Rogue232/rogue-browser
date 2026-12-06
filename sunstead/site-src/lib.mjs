@@ -59,6 +59,15 @@ export function img(name, alt, { sizes = '(min-width: 960px) 50vw, 100vw', eager
 export const LOGO = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="21" r="9" fill="#E86A2C"/><g stroke="#F2C230" stroke-width="2.4" stroke-linecap="round"><path d="M24 5v3M10.5 9.5l2.1 2.1M37.5 9.5l-2.1 2.1M6 21h3M39 21h3"/></g><path d="M4 31 24 19l20 12M10 31v11h28V31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const CHEVRON = '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_MENU = '<svg class="i-open" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICON_PHONE = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.6 2.9 4.4 3.3c-.8.2-1.3.9-1.2 1.7.6 6 5.8 11.2 11.8 11.8.8.1 1.5-.4 1.7-1.2l.4-2.2c.1-.6-.2-1.2-.8-1.4l-2.4-1c-.5-.2-1.1-.1-1.5.3l-.8.9c-1.9-.9-3.4-2.4-4.3-4.3l.9-.8c.4-.4.5-1 .3-1.5l-1-2.4c-.2-.6-.8-.9-1.4-.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+// The demo line's call link: only when netlify/lib/site-config.js has a number (set, and every critical
+// test call passed). Without it nothing is printed: no icon, no placeholder.
+function callLink(cls) {
+  const shown = String(siteConfig.SALES_PHONE || '').trim();
+  const tel = shown.replace(/\D/g, '');
+  if (tel.length !== 10) return '';
+  return `<a class="${cls}" href="tel:+1${tel}" aria-label="Call ${shown}, Sunstead Studio’s phone line">${ICON_PHONE}<span class="head-call__n">${shown}</span></a>`;
+}
 const ICON_CLOSE = '<svg class="i-close" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 export const glyph = (n) => `<span class="glyph" data-n="${n}" aria-hidden="true"><i></i><i></i><i></i></span>`;
 
@@ -90,7 +99,7 @@ function header(current) {
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="/"${current === '/' ? ' aria-current="page"' : ''}>${LOGO}<span translate="no">Sunstead Studio</span></a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">${ICON_MENU}${ICON_CLOSE}<span class="menu-btn__label">Menu</span></button>
+    ${callLink('head-call head-call--m')}<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">${ICON_MENU}${ICON_CLOSE}<span class="menu-btn__label">Menu</span></button>
     <nav class="site-nav" id="site-menu" aria-label="Main">
       <div class="wrap">
         <ul>${links}</ul>
@@ -101,8 +110,8 @@ function header(current) {
       </div>
     </nav>
     <div class="head-actions">
-      <a class="signin" href="/portal/">Client sign-in</a>
-      <a class="btn btn--primary btn--sm" href="/contact/?need=check">Get your free site check</a>
+      ${callLink('head-call')}<a class="signin" href="/portal/">Client sign-in</a>
+      <a class="btn btn--primary btn--sm" href="/contact/?need=check">${siteConfig.SALES_PHONE ? '<span class="cta-long">Get your free site check</span><span class="cta-short">Free site check</span>' : 'Get your free site check'}</a>
     </div>
   </div>
 </header>`;

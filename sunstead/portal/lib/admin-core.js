@@ -135,6 +135,7 @@
     (input.payments || []).forEach(function (p) {
       items.push({ kind: 'payment', title: money(p.amount_cents) + ' payment didn’t match an account', detail: (p.email || 'Unknown email') + ' · ' + (p.mode === 'subscription' ? 'monthly' : 'one-time'), route: 'payments', tone: 'high' });
     });
+    (input.vendor || []).forEach(function (v) { items.push(v); });
     Object.keys(input.unread || {}).forEach(function (id) {
       var n = input.unread[id]; if (!n) return;
       items.push({ kind: 'message', title: n + ' unread message' + (n === 1 ? '' : 's') + ' from ' + (names[id] || 'a client'), detail: 'Messages', route: 'messages/' + id, tone: 'mid' });
@@ -150,6 +151,25 @@
       if (!readAt[m.business_id] || m.created_at > readAt[m.business_id]) out[m.business_id] = (out[m.business_id] || 0) + 1;
     });
     return out;
+  }
+
+  /* ---------------- per-client vendor costs ---------------- */
+  // "Needs attention" items from the latest monthly cost audit (netlify/lib/vendors.js), plus any failed
+  // phone-line release newer than that audit (older ones are already in its exceptions).
+  function vendorItems(latestRun, openTeardowns) {
+    var items = [], runAt = latestRun ? Date.parse(latestRun.ran_at) : 0;
+    (openTeardowns || []).forEach(function (t) {
+      if (t.ok || t.resolved_at || (runAt && Date.parse(t.created_at) <= runAt)) return;
+      items.push({ kind: 'vendor', title: 'Orphan number risk: ' + (t.business_name || 'a client'), detail: (t.external_id ? phoneLabel(t.external_id) : 'Retell line') + ' · release failed ' + dayOf(t.created_at), route: 'costs', tone: 'high' });
+    });
+    ((latestRun && latestRun.exceptions) || []).forEach(function (x) {
+      items.push({ kind: 'vendor', title: (x.client ? x.client + ': ' : '') + x.item, detail: x.problem, route: 'costs', tone: 'high' });
+    });
+    return items;
+  }
+  function phoneLabel(id) {
+    var d = String(id || '').replace(/\D/g, ''), n = d.length === 11 && d.charAt(0) === '1' ? d.slice(1) : d;
+    return n.length === 10 && /^\+?\d+$/.test(String(id)) ? '(' + n.slice(0, 3) + ') ' + n.slice(3, 6) + '-' + n.slice(6) : String(id || '');
   }
 
   /* ---------------- daily snapshot (MRR history) ---------------- */
@@ -232,7 +252,7 @@
     money: money, initials: initials, groupOf: groupOf, isPaying: isPaying, planRate: planRate, revenueOf: revenueOf, mrr: mrr,
     weekStart: weekStart, signupsPerWeek: signupsPerWeek, countSince: countSince, trials: trials, activation: activation,
     requestAge: requestAge, isOverdue: isOverdue, ageLabel: ageLabel, requestStats: requestStats,
-    attention: attention, unreadByBusiness: unreadByBusiness, snapshot: snapshot, snapshotAgo: snapshotAgo, change: change,
+    attention: attention, vendorItems: vendorItems, phoneLabel: phoneLabel, unreadByBusiness: unreadByBusiness, snapshot: snapshot, snapshotAgo: snapshotAgo, change: change,
     validateCost: validateCost, costActive: costActive, monthlyOf: monthlyOf, margins: margins
   };
 });

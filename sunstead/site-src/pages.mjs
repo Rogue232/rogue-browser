@@ -140,14 +140,15 @@ function workItems() {
 
 // ===================================================================== PLANS
 export function plans() {
+  // Only built when site-config has the demo line's number (set, and every critical test call passed):
+  // no button, no placeholder number otherwise.
   const phone = String(siteConfig.SALES_PHONE || '').trim();
-  const tel = phone.replace(/[^\d+]/g, '');
-  // Only built when the sales phone is set: no button, no placeholder number otherwise.
-  const tryIt = phone && tel.length >= 10 ? html`
+  const tel = phone.replace(/\D/g, '');
+  const tryIt = tel.length === 10 ? html`
         <div class="tryit">
-          <h3>Call us and try it</h3>
-          <p>Our own line is answered by the same AI phone agent Front Desk clients get. Call it, ask what you would ask a business, and see what the summary email looks like on our side.</p>
-          <a class="btn btn--primary" href="tel:${esc(tel)}">Call ${esc(phone)}${CHEVRON}</a>
+          <h3>Call and try it</h3>
+          <p>Our own phone line is answered by an AI agent, the kind Front Desk sets up for you. Call it and ask what you’d ask a business. Nick gets the summary by email, the way you would.</p>
+          <a class="btn btn--primary" href="tel:+1${esc(tel)}">Call ${esc(phone)}${CHEVRON}</a>
         </div>` : '';
 
   const section = (p, { who, setup, billing, extra = '' }, alt) => html`

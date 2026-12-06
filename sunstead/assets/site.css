@@ -106,6 +106,12 @@ a, button, select, summary, label, input[type="radio"] { touch-action: manipulat
 .head-actions { display: flex; align-items: center; gap: var(--s-2); }
 .head-actions .signin { color: var(--ink); text-decoration: none; padding: 0 var(--s-3); min-height: 44px; display: inline-flex; align-items: center; font-size: 16px; }
 .nav-extra { display: none; }
+/* the demo line's call link: built only when the line is live and passed its test calls */
+.head-call { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-3); border-radius: var(--r-sm);
+  color: var(--ink); text-decoration: none; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.head-call svg { width: 18px; height: 18px; flex: none; color: var(--link); }
+.head-call:hover { text-decoration: none; }
+.head-call--m { display: none; }
 
 /* phone and tablet: the logo and a Menu button; the menu drops down under the header */
 @media (max-width: 1023px) {
@@ -123,7 +129,22 @@ a, button, select, summary, label, input[type="radio"] { touch-action: manipulat
   html:not(.js) .site-nav { grid-column: 1 / -1; }
   html:not(.js) .head-row { height: auto; min-height: var(--head); flex-wrap: wrap; }
   html:not(.js) .menu-btn { display: none; }
+  .head-row:has(.head-call--m) { grid-template-columns: 1fr auto auto; gap: 0; }
+  .head-call--m { display: inline-flex; min-width: 44px; justify-content: center; }
 }
+/* narrow phones: the icon alone, the number stays in its accessible name */
+@media (max-width: 599px) {
+  .head-call--m { padding: 0; }
+  .head-call--m .head-call__n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* small desktops (up to 1359px): the icon alone and a shorter button label, so the header row never wraps */
+@media (min-width: 1024px) and (max-width: 1359px) {
+  .head-actions .head-call { width: 44px; flex: none; padding: 0; justify-content: center; }
+  .head-actions .head-call__n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .head-actions .cta-long { display: none; }
+}
+.cta-short { display: none; }
+@media (min-width: 1024px) and (max-width: 1359px) { .head-actions .cta-short { display: inline; } }
 @media (min-width: 1024px) {
   .head-row { grid-template-columns: 1fr auto 1fr; }
   .site-nav { grid-column: 1; grid-row: 1; margin-left: calc(-1 * var(--s-3)); }
@@ -150,7 +171,7 @@ a, button, select, summary, label, input[type="radio"] { touch-action: manipulat
   .btn--primary:hover svg { transform: translateX(3px); }
   .btn--secondary:hover { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 4%, transparent); }
   .text-link:hover { text-decoration-color: currentColor; }
-  .site-nav a:hover, .head-actions .signin:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .site-nav a:hover, .head-actions .signin:hover, .head-call:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
 }
 
 /* --------------------------------------------------------------- sections */

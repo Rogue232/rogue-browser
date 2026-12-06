@@ -255,7 +255,17 @@ Open the owner view: ${siteUrl()}/portal/admin.html`,
   },
   // ---- Form forwarding (client-site Netlify Forms -> owner inbox, instantly) ----
   // fieldLines is a pre-rendered "Label: value" block built by form-forward.js.
-  formLeadOwner(submitterName, fieldLines) {
+  // opts.links (Autopilot businesses only): signed WON / LOST / JOB DONE links, added below the reply
+  // line. Without them the alert is exactly what it always was.
+  formLeadOwner(submitterName, fieldLines, opts) {
+    const links = opts && opts.links;
+    const tapBlock = links ? `
+
+When you know how this one went, tap one:
+WON: ${links.won}
+LOST: ${links.lost}
+JOB DONE (sends the customer a review request): ${links.done}
+Won, Lost or Job done stops the automatic follow-ups.` : '';
     return {
       from: ALERT_FROM,
       subject: `New quote request from your website${submitterName ? ` — ${submitterName}` : ''}`,
@@ -263,7 +273,7 @@ Open the owner view: ${siteUrl()}/portal/admin.html`,
 
 ${fieldLines}
 
-You can reply to this email to reach the customer directly.
+You can reply to this email to reach the customer directly.${tapBlock}
 
 — Sunstead Studio (we keep your website working; this alert is part of it)`,
     };
@@ -286,6 +296,30 @@ If this email arrived, the form path works end to end. The Sweep verifies arriva
       text: `Sunstead copy — a submission on the "${formName}" form${business ? ` for ${business}` : ''} was ${known ? 'forwarded to the owner' : 'NOT forwarded: no owner is configured for this form — add a row to netlify/lib/form-owners.js'}.
 
 ${fieldLines}`,
+    };
+  },
+  // ---- Demo phone line (Retell): one summary per answered call, to hello@ ----
+  demoCallSummary(c) {
+    const mins = Math.floor((c.durationMs || 0) / 60000), secs = Math.round(((c.durationMs || 0) % 60000) / 1000);
+    const pretty = (p) => { const d = String(p || '').replace(/\D/g, ''); const n = d.length === 11 && d[0] === '1' ? d.slice(1) : d; return n.length === 10 ? `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}` : (p || ''); };
+    const line = (label, v) => (v ? `${label}: ${v}\n` : '');
+    const transcript = String(c.transcript || '').trim();
+    const cut = transcript.length > 6000 ? `${transcript.slice(0, 6000)}\n[…transcript continues in Retell]` : transcript;
+    return {
+      from: ALERT_FROM,
+      subject: `${c.tag === 'Complaint' ? 'COMPLAINT: ' : ''}Demo line call: ${c.name || 'caller didn’t give a name'} (${c.tag})`,
+      text: `A call to the Sunstead demo line just ended.
+
+Caller: ${c.name || 'not given'}
+Phone: ${c.phone ? pretty(c.phone) : 'not given'}${c.callerId ? ` (caller ID ${pretty(c.callerId)})` : ''}
+Email: ${c.email ? `${c.email}${c.emailConfirmed ? ' (spelled back and confirmed)' : ' (not confirmed)'}` : 'not given'}
+What they wanted: ${c.wanted || 'not recorded'}
+Tag: ${c.tag}
+Duration: ${mins}m ${secs}s${c.ended ? ` (ended: ${c.ended})` : ''}
+Transcript: ${c.transcriptUrl || 'not available'}
+
+${line('Interested in', c.interest)}${line('Trade', c.trade)}${line('Town', c.town)}${line('Has a website now', c.hasWebsite)}${line('Missed calls or quote requests a week', c.missedPerWeek)}${line('One job is worth', c.jobValue)}${line('Plan talked about', c.planDiscussed)}${c.summary ? `\nSummary: ${c.summary}\n` : ''}${cut ? `\nTranscript:\n${cut}\n` : ''}
+Reply to the caller by email. The agent told them Nick follows up by email; it never promises a callback.`,
     };
   },
   ownerPaymentUnmatched(email, amount, mode) {

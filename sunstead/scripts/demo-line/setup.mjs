@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// =================== Settings (change these, then run again) ===================
+const AGENT_NAME = 'Maya';                 // the name the agent gives on every call (Nick's decision)
+const AI_DISCLOSURE = 'the AI assistant';  // said right after the name: "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line."
+const AREA_CODE = 813;                     // the demo line's area code. No other area code is tried.
+const VOICE_ID = '';                       // a Retell voice_id to force one; empty = pick from the preferences below
+const VOICE_PREFER = { providers: ['elevenlabs', 'cartesia'], gender: 'female', accent: /american|us/i };
+const MODEL = { primary: 'gpt-4.1', backup: 'gpt-4.1-mini', temperature: 0.2 };
+// ===============================================================================
+//
+// Sets up (or updates) Sunstead's demo phone line on Retell: the prompt and knowledge, the voice
+// agent, and one phone number in the 813 area code. Safe to run again: it updates what exists
+// (ids kept in scripts/demo-line/.state.json, git-ignored) instead of making duplicates.
+//
+//   node scripts/demo-line/setup.mjs --dry-run        build the prompt from the live FAQ; no API calls
+//   node scripts/demo-line/setup.mjs                  create or update the LLM, agent and number
+//   node scripts/demo-line/setup.mjs --wire-inbound   also point the number's inbound webhook at the
+//                                                     site (repeat-caller rule). Only after the deploy
+//                                                     that has RETELL_API_KEY set in Netlify.
+//   node scripts/demo-line/setup.mjs --probe          check the deployed webhook: a signed post is
+//                                                     accepted, an unsigned one is refused.
+//
+// The key: RETELL_API_KEY from the environment or a local .env (never printed, never committed).
+// The demo number is written to sunstead/.env as DEMO_LINE_NUMBER (git-ignored) for the site build.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { faqFromHtml, buildKnowledge, buildPrompt, opening, agentSettings, END_CALL_TOOL } from './agent.mjs';
+import { retellClient, readState, writeState, setDotEnv, pretty, SITE } from './retell-api.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'out');
+const args = new Set(process.argv.slice(2));
+const DRY = args.has('--dry-run');
+const WEBHOOK = `${SITE}/.netlify/functions/retell-webhook`;
+const HOUSE = 'Sunstead demo line [house]'; // "[house]": Sunstead's own line, so the cost audit skips it
+
+async function liveFaq() {
+  const res = await fetch(`${SITE}/faq/`, { headers: { 'User-Agent': 'sunstead-demo-line-setup' } });
+  if (!res.ok) throw new Error(`Could not fetch the live FAQ (HTTP ${res.status})`);
+  const faq = faqFromHtml(await res.text());
+  if (faq.length < 10) throw new Error(`The live FAQ gave only ${faq.length} questions; refusing to build the agent on partial knowledge`);
+  return faq;
+}
+
+function pickVoice(voices) {
+  if (VOICE_ID) return voices.find((v) => v.voice_id === VOICE_ID) || { voice_id: VOICE_ID, voice_name: VOICE_ID, provider: '?' };
+  const fits = voices.filter((v) => VOICE_PREFER.providers.includes(v.provider) && (!VOICE_PREFER.gender || v.gender === VOICE_PREFER.gender));
+  const american = fits.filter((v) => VOICE_PREFER.accent.test(String(v.accent || '')));
+  const pool = american.length ? american : fits;
+  // Providers in order of preference, then a name that suggests a conversational voice.
+  pool.sort((a, b) => VOICE_PREFER.providers.indexOf(a.provider) - VOICE_PREFER.providers.indexOf(b.provider));
+  return pool[0] || null;
+}
+
+async function main() {
+  const faq = await liveFaq();
+  const knowledge = buildKnowledge(faq);
+  const prompt = buildPrompt({ agentName: AGENT_NAME, aiDisclosure: AI_DISCLOSURE, knowledge });
+  const begin = opening({ agentName: AGENT_NAME, aiDisclosure: AI_DISCLOSURE });
+  const settings = agentSettings({ webhookUrl: WEBHOOK });
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'prompt.txt'), `${prompt}\n`);
+  fs.writeFileSync(path.join(OUT, 'opening.txt'), `${begin}\n`);
+  fs.writeFileSync(path.join(OUT, 'agent-settings.json'), `${JSON.stringify(settings, null, 2)}\n`);
+  console.log(`Knowledge: the lineup + ${faq.length} live FAQ answers. Prompt: ${prompt.length} characters.`);
+  console.log(`Opening: "${begin}"`);
+  console.log(`Review: scripts/demo-line/out/prompt.txt`);
+  if (DRY) { console.log('Dry run: nothing sent to Retell.'); return; }
+
+  const client = retellClient();
+  if (!client) {
+    console.error('No RETELL_API_KEY in the environment or in a local .env file (sunstead/.env). Nothing was changed.');
+    process.exit(1);
+  }
+  const { api, sign } = client;
+  const state = readState();
+
+  if (args.has('--probe')) return probe(sign);
+
+  // 1. The LLM: prompt, opening, end-call tool, model.
+  const llmBody = {
+    general_prompt: prompt,
+    begin_message: begin,
+    start_speaker: 'agent',
+    general_tools: [END_CALL_TOOL],
+    default_dynamic_variables: { repeat_caller: 'no', calls_today: '1', known_customer: '' },
+    model_config: { type: 'cascading', primary: { model: MODEL.primary }, backup: { model: MODEL.backup }, temperature: MODEL.temperature },
+  };
+  const legacyModel = (b) => { const { model_config, ...rest } = b; return { ...rest, model: MODEL.primary, model_temperature: MODEL.temperature }; };
+  async function saveLlm(body) {
+    return state.llm_id ? api('PATCH', `/update-retell-llm/${state.llm_id}`, body) : api('POST', '/create-retell-llm', body);
+  }
+  let llm;
+  try { llm = await saveLlm(llmBody); } catch (e) {
+    if (e.status !== 400 && e.status !== 422) throw e;
+    console.log('This Retell account takes the older model fields; retrying with them.');
+    llm = await saveLlm(legacyModel(llmBody));
+  }
+  state.llm_id = llm.llm_id || state.llm_id;
+  writeState(state);
+  console.log(`LLM ready: ${state.llm_id}`);
+
+  // 2. The voice.
+  const voices = await api('GET', '/list-voices');
+  const voice = pickVoice(Array.isArray(voices) ? voices : []);
+  if (!voice) throw new Error('No ElevenLabs or Cartesia voice matched the preferences; set VOICE_ID at the top of this file');
+  console.log(`Voice: ${voice.voice_name} (${voice.provider}, ${voice.voice_id})${voice.preview_audio_url ? ` preview: ${voice.preview_audio_url}` : ''}`);
+
+  // 3. The agent.
+  const agentBody = { agent_name: HOUSE, voice_id: voice.voice_id, response_engine: { type: 'retell-llm', llm_id: state.llm_id }, ...settings };
+  const agent = state.agent_id ? await api('PATCH', `/update-agent/${state.agent_id}`, agentBody) : await api('POST', '/create-agent', agentBody);
+  state.agent_id = agent.agent_id || state.agent_id;
+  writeState(state);
+  console.log(`Agent ready: ${state.agent_id}`);
+
+  // 4. The number: one 813 number, bound to the agent.
+  const numberBody = { nickname: HOUSE, inbound_agents: [{ agent_id: state.agent_id, weight: 1, agent_version: 'latest' }] };
+  if (args.has('--wire-inbound')) numberBody.inbound_webhook_url = WEBHOOK;
+  if (state.phone_number) {
+    await api('PATCH', `/update-phone-number/${encodeURIComponent(state.phone_number)}`, numberBody);
+  } else {
+    let num;
+    try {
+      num = await api('POST', '/create-phone-number', { area_code: AREA_CODE, country_code: 'US', ...numberBody });
+    } catch (e) {
+      throw new Error(`Could not get a ${AREA_CODE} number from Retell (${e.message}). No other area code was tried.`);
+    }
+    state.phone_number = num.phone_number;
+    writeState(state);
+  }
+  setDotEnv('DEMO_LINE_NUMBER', state.phone_number);
+  console.log(`Demo line: ${pretty(state.phone_number)}${args.has('--wire-inbound') ? ' (inbound webhook on)' : ''}`);
+  console.log('Next: node scripts/demo-line/test-calls.mjs');
+}
+
+async function probe(sign) {
+  const body = JSON.stringify({ event: 'call_inbound', call_inbound: { from_number: '+10000000000', to_number: '+10000000001', call_id: `probe_${Date.now()}` } });
+  const signed = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-retell-signature': await sign(body) }, body });
+  const unsigned = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+  const data = await signed.json().catch(() => ({}));
+  const ok = signed.status === 200 && data.call_inbound && unsigned.status === 401;
+  console.log(`Signed probe: HTTP ${signed.status}${data.call_inbound ? ' with dynamic variables' : ''}. Unsigned probe: HTTP ${unsigned.status}.`);
+  console.log(ok ? 'Webhook check passed: safe to run --wire-inbound.' : 'Webhook check FAILED: is RETELL_API_KEY set in Netlify, and was the site deployed after?');
+  if (!ok) process.exit(1);
+}
+
+main().catch((e) => { console.error(`Setup stopped: ${e.message}`); process.exit(1); });

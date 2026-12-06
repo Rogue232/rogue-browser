@@ -86,14 +86,19 @@ answering at the end of the paid period.
 
 Carone Care's lead alerts and form forwarding (`netlify/functions/form-forward.js`) keep working
 exactly as they do today. Lead alerts send from the alerts address and are never held by Fleet Pause.
+Core clients' alerts are unchanged: the WON / LOST / JOB DONE links appear only for a business with
+Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause like any client email.)
 
 ## Where things live
 
 - **Prices and plans:** `netlify/lib/catalog.js` (source of truth). Browser copies: `portal/app.js`,
   `portal/lib/admin-core.js`, `portal/lib/plan-core.js`. A test checks they agree.
 - **Stripe IDs:** only `netlify/lib/stripe-ids.js`.
-- **Front Desk "Call us and try it" number:** `netlify/lib/site-config.js` (`SALES_PHONE`). Empty means
-  the block is not on the page at all. After changing it, run `npm run build`.
+- **Demo line number (header call link + "Call and try it" in the Front Desk section):**
+  `netlify/lib/site-config.js` (`SALES_PHONE`). Never type a number there: it reads `DEMO_LINE_NUMBER`
+  from the environment or the local, git-ignored `.env`, and it is used only while
+  `scripts/demo-line/test-log.json` has `critical_pass: true`. No number, no log or a failed guardrail
+  means neither the link nor the block is on any page. After either changes, run `npm run build`.
 - **Public pages:** generated from `site-src/` by `npm run build` (writes the HTML, `sitemap.xml`, and
   re-inlines the portal scripts and CSS into `portal/*.html`). Edit `site-src/`, never the generated
   HTML. Styles: `assets/site.css`; script: `assets/site.js`.
@@ -107,6 +112,25 @@ exactly as they do today. Lead alerts send from the alerts address and are never
 - **Fleet:** HQ pushes to `/.netlify/functions/fleet-sync` (signed with `FLEET_SYNC_SECRET`; contract in
   `scripts/hq-sync.mjs`). The admin Fleet view reads it. Fleet Pause: any admin pauses, only the owner
   (`FLEET_OWNER_EMAIL`, default hello@) resumes; outbound email is held in `outbox` while paused.
+- **Demo phone line (Retell):** `scripts/demo-line/`. `setup.mjs` (the agent's name is the first setting
+  at the top) builds the prompt from the locked lineup in `agent.mjs` plus the live FAQ, and creates or
+  updates the LLM, the agent and the one 813 number; `test-calls.mjs` places the scripted test calls
+  (`scenarios.mjs`) and writes `test-log.md`/`test-log.json`. Ids live in `scripts/demo-line/.state.json`
+  (git-ignored). After each call Retell posts to `netlify/functions/retell-webhook.js` (signed with the
+  API key; unsigned or forged posts get 401), which emails hello@ the summary. Its inbound hook counts
+  repeat callers. Sunstead's own Retell items carry "[house]" in their name so the cost audit skips them.
+- **Autopilot engine (built dark):** `netlify/lib/autopilot.js` with `autopilot-tap` (signed WON / LOST /
+  JOB DONE links in lead alerts), `autopilot-run` (day 2 and day 7, every 15 minutes) and
+  `autopilot-reply` (a lead's reply stops the sequence). It runs only when `AUTOPILOT_ENABLED=on` and
+  `AUTOPILOT_LINK_SECRET` are set in Netlify AND the business's row in `netlify/lib/form-owners.js` has
+  `autopilot: true`. Today only the test business has it. Never switch it on for a real client without
+  the owner's say-so. Email only: there is no SMS code path, and none may be added.
+- **Per-client vendor costs:** `netlify/lib/vendors.js`. When a Front Desk subscription ends (or moves
+  to a lower plan), `stripe-webhook` releases the client's Retell number, agent and LLM in the same run,
+  retries once, and flags an orphan-number risk in the admin view and by email if it still fails. Each
+  client's Retell items must be recorded in `vendor_resources` when their line is set up. Once a month
+  the admin snapshot run audits Retell and Porkbun against active clients and emails hello@ only when
+  something doesn't match. Netlify, Google Workspace and Claude are fixed costs and never in this audit.
 - **Database changes:** `supabase/migration-*.sql` (run in the Supabase SQL editor) and `supabase/schema.sql`.
 
 ## Brand
@@ -134,7 +158,12 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (23 as of Dec 6, 2026), including `form-forward`.
+  the deploy lists every function (27 as of Dec 6, 2026), including `form-forward` and `retell-webhook`.
+- Never put `.env`, `scripts/` or `tests/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,
-  `PROFILE_WEBHOOK_SECRET`, `FORM_FORWARD_SECRET`, `SITE_URL`, `FLEET_SYNC_SECRET`, `FLEET_OWNER_EMAIL` (optional).
+  `PROFILE_WEBHOOK_SECRET`, `FORM_FORWARD_SECRET`, `SITE_URL`, `FLEET_SYNC_SECRET`, `FLEET_OWNER_EMAIL` (optional),
+  `RETELL_API_KEY` (demo line webhook, Front Desk teardown, cost audit), `DEMO_LINE_TEST_CALLERS` (optional),
+  `PORKBUN_API_KEY` and `PORKBUN_SECRET_API_KEY` (cost audit), `PORKBUN_HOUSE_DOMAINS` (optional, default
+  sunsteadstudio.com), and, only when the owner switches Autopilot on: `AUTOPILOT_ENABLED`,
+  `AUTOPILOT_LINK_SECRET`, `AUTOPILOT_REPLY_DOMAIN`, `AUTOPILOT_INBOUND_SECRET`.
