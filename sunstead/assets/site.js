@@ -5,6 +5,15 @@
 (function () {
   'use strict';
 
+  // ---- old single-page links (/?page=pricing and so on), in case one reaches the home page
+  var old = { pricing: '/plans/', work: '/about/', faq: '/faq/', quote: '/contact/' };
+  var params = new URLSearchParams(location.search), page = params.get('page');
+  if (location.pathname === '/' && page && old[page]) {
+    params.delete('page');
+    location.replace(old[page] + (params.toString() ? '?' + params.toString() : '') + location.hash);
+    return;
+  }
+
   // ---- phone menu
   var btn = document.querySelector('.menu-btn');
   var nav = document.getElementById('site-menu');

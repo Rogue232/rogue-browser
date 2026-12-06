@@ -2,6 +2,13 @@
 
 One Netlify project: the marketing site (`index.html`), the client portal (`portal/`), and server functions (`netlify/functions/`).
 
+> **Dec 6, 2026 rebuild.** Read `CLAUDE.md` first: it holds the locked prices, plan rules and deploy rules.
+> The public pages are now static pages generated from `site-src/` with `npm run build` (the generated HTML
+> is committed and deployed as is; Netlify still runs no build). New since then: Autopilot and Front Desk
+> plans, the admin Fleet view with HQ sync and Fleet Pause (`FLEET_SYNC_SECRET`, optional `FLEET_OWNER_EMAIL`),
+> and two migrations to run in order: `supabase/migration-plans-dec6.sql`, then `supabase/migration-fleet-dec6.sql`.
+> Sections below that describe the old single-page `index.html` are history.
+
 ## (a) What was built, and why this backend
 
 **Backend: Supabase (auth, Postgres, storage) + Netlify Functions (Stripe webhook, email, server actions).**
@@ -102,6 +109,8 @@ Supabase → **Database → Webhooks → Create a new hook**
 | `RESEND_API_KEY` | Resend → API Keys |
 | `PROFILE_WEBHOOK_SECRET` | The random string from step 5 |
 | `SITE_URL` | `https://sunsteadstudio.com` |
+| `FLEET_SYNC_SECRET` | A long random string you make; the same value goes into HQ's sync job |
+| `FLEET_OWNER_EMAIL` | Optional. The one account that can resume a Fleet Pause (default hello@sunsteadstudio.com) |
 
 3. Trigger a new deploy after adding variables.
 4. Point the domain **sunsteadstudio.com** at the Netlify site (Domain management).

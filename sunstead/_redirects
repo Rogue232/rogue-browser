@@ -1,2 +1,25 @@
-/netlify/* /404 404!
-/package.json /404 404!
+# Old single-page routes (?page=...) now live at their own addresses. The quote links carried
+# ?need=, which the new form still reads (assets/site.js also forwards any ?page= it is handed).
+/  page=quote  need=:need  /contact/?need=:need  301!
+/  page=pricing  /plans/    301!
+/  page=work     /about/    301!
+/  page=faq      /faq/      301!
+/  page=quote    /contact/  301!
+/pricing         /plans/    301
+/pricing/        /plans/    301
+/work            /about/    301
+/work/           /about/    301
+/quote           /contact/  301
+/quote/          /contact/  301
+/how             /how-it-works/  301
+/ig              /ig/       301
+
+# Source, tests, database and notes are in the deploy folder but never served.
+/netlify/*       /404  404!
+/package.json    /404  404!
+/supabase/*      /404  404!
+/tests/*         /404  404!
+/site-src/*      /404  404!
+/scripts/*       /404  404!
+/README.md       /404  404!
+/CLAUDE.md       /404  404!
