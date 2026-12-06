@@ -166,3 +166,33 @@ test('analytics auto-provision: only an active plan with a domain and no existin
   assert.equal(shouldProvisionAnalytics(active, null, null), null, 'no domain on file yet');
   assert.equal(shouldProvisionAnalytics(null, null, 'example.com'), null);
 });
+
+test('Dec 6 lineup: Autopilot, Front Desk and the phone setup are recognised by their own IDs', () => {
+  assert.deepEqual(identify({ mode: 'subscription', priceId: 'price_test_autopilot' }), { kind: 'plan', key: 'autopilot' });
+  assert.deepEqual(identify({ mode: 'subscription', paymentLinkId: 'plink_test_front_desk' }), { kind: 'plan', key: 'front_desk' });
+  // The phone setup is a one-time extra: it never activates a plan and never replaces the build.
+  assert.deepEqual(identify({ mode: 'payment', priceId: 'price_test_phone_setup' }), { kind: 'extra', key: 'phone_setup' });
+  assert.equal(identify({ mode: 'subscription', priceId: 'price_test_phone_setup' }), null);
+  assert.equal(identify({ mode: 'payment', priceId: 'price_test_front_desk' }), null, 'a plan price never matches a one-time checkout');
+});
+
+test('the browser and admin mirrors carry the same prices and order as the catalog', () => {
+  const planCore = require(path.join(__dirname, '..', 'portal', 'lib', 'plan-core.js'));
+  const { PLAN_ORDER } = lib('catalog.js');
+  assert.deepEqual(planCore.PLAN_ORDER, PLAN_ORDER);
+  for (const k of ['core', 'autopilot', 'front_desk']) {
+    assert.equal(planCore.hasFeature(k, 'content_changes'), true, k + ' includes the small monthly updates');
+  }
+  assert.equal(planCore.hasFeature('core', 'lead_replies'), false);
+  assert.equal(planCore.hasFeature('autopilot', 'lead_replies'), true);
+  assert.equal(planCore.hasFeature('front_desk', 'lead_replies'), true, 'Front Desk includes everything in Autopilot');
+  assert.equal(planCore.hasFeature('autopilot', 'phone_line'), false);
+  assert.equal(planCore.hasFeature('front_desk', 'phone_line'), true);
+  const fs = require('node:fs');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'portal', 'app.js'), 'utf8');
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'portal', 'lib', 'admin-core.js'), 'utf8');
+  for (const [k, p] of Object.entries(PLANS)) {
+    assert.match(app, new RegExp(`${k}: \\{ key: '${k}', name: '[^']+', cents: ${p.cents}`), `portal/app.js mirrors ${k} at ${p.cents}`);
+    assert.match(admin, new RegExp(`${k}: ${p.cents}\\b`), `admin-core.js mirrors ${k} at ${p.cents}`);
+  }
+});

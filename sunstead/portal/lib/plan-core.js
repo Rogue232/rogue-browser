@@ -10,14 +10,18 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'managed'];
-  var PLAN_NAMES = { upkeep: 'Upkeep', core: 'Core', upkeep_large: 'Priority', managed: 'Managed' };
+  // Mirrors netlify/lib/catalog.js PLAN_ORDER. Core, Autopilot and Front Desk are sold today; each includes
+  // everything in the one before it. Upkeep, Priority (upkeep_large) and Managed are legacy.
+  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'];
+  var PLAN_NAMES = { upkeep: 'Upkeep', core: 'Core', upkeep_large: 'Priority', autopilot: 'Autopilot', managed: 'Managed', front_desk: 'Front Desk' };
 
   /* What each plan unlocks. Everything not listed here is on every plan:
      the guided editors, analytics,
      site health checks and the monthly health summary. */
   var FEATURES = {
-    content_changes: ['core', 'upkeep_large', 'managed'],
+    content_changes: ['core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'],
+    lead_replies: ['autopilot', 'front_desk'],   // reply email + day 2 / day 7 follow-ups + review request + chat assistant
+    phone_line: ['front_desk'],                  // AI phone line for missed calls, email summary per call
     urgent_fixes: ['upkeep_large', 'managed'],   // same-day urgent fixes
     monthly_report: ['managed'],                 // visits + form submissions + fixes, monthly
     quarterly_refresh: ['managed'],              // a section refresh we plan and do each quarter

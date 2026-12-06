@@ -13,8 +13,8 @@
   try { PlanCore = (typeof module === 'object' && module.exports) ? require('./plan-core.js') : (typeof self !== 'undefined' ? self.SSPlanCore : null); } catch (e) { PlanCore = null; }
 
   var DAY = 86400000;
-  var PLAN_CENTS = { core: 13000, upkeep: 7500, upkeep_large: 15000, managed: 39900 }; // mirrors netlify/lib/catalog.js (upkeep, Priority, Managed are legacy)
-  var PLAN_NAMES = { core: 'Core', upkeep: 'Upkeep', upkeep_large: 'Priority', managed: 'Managed' };
+  var PLAN_CENTS = { core: 15000, autopilot: 25000, front_desk: 50000, upkeep: 7500, upkeep_large: 15000, managed: 39900 }; // mirrors netlify/lib/catalog.js (upkeep, Priority, Managed are legacy)
+  var PLAN_NAMES = { core: 'Core', autopilot: 'Autopilot', front_desk: 'Front Desk', upkeep: 'Upkeep', upkeep_large: 'Priority', managed: 'Managed' };
   var OPEN = { submitted: true, in_progress: true, approved: true }; // Sunstead's move (preview_ready waits on the client)
   var OVERDUE_HOURS = 48;
 

@@ -83,6 +83,7 @@
     return list.reduce(function (p, src) {
       return p.then(function () {
         if (loaded[src]) return loaded[src];
+        if (window.SS_INLINED && window.SS_INLINED[src]) return Promise.resolve();
         loaded[src] = new Promise(function (resolve, reject) {
           var s = document.createElement('script');
           s.src = src; s.onload = resolve; s.onerror = function () { loaded[src] = null; reject(new Error('load ' + src)); };

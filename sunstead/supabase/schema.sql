@@ -17,10 +17,10 @@ create table if not exists public.profiles (
   is_admin              boolean not null default false,
   account_type          text not null default 'free'
                           check (account_type in ('free','paid','comp')),
-  plan                  text check (plan in ('upkeep','core','upkeep_large','managed')),
+  plan                  text check (plan in ('upkeep','core','upkeep_large','managed','autopilot','front_desk')),
   plan_status           text not null default 'none'
                           check (plan_status in ('none','pending','active','inactive')),
-  pending_plan          text check (pending_plan in ('upkeep','core','upkeep_large','managed')),
+  pending_plan          text check (pending_plan in ('upkeep','core','upkeep_large','managed','autopilot','front_desk')),
   build                 text check (build in ('one_pager','standard','preview_build','founding_five','portal_build','one_pager_launch','website_launch')),
   founding_five         boolean not null default false,
   locked_rate_cents     integer,                    -- rate locked at sign-up/upgrade (grandfathering)
@@ -787,3 +787,13 @@ alter table public.profiles add constraint profiles_build_check
 
 -- Lets the webhook find a client by Stripe customer quickly (Core started by hand at go-live).
 create index if not exists profiles_stripe_customer_id_idx on public.profiles (stripe_customer_id);
+
+-- Dec 6, 2026 lineup (same as supabase/migration-plans-dec6.sql): Autopilot and Front Desk.
+
+alter table public.profiles drop constraint if exists profiles_plan_check;
+alter table public.profiles add constraint profiles_plan_check
+  check (plan in ('upkeep','core','upkeep_large','managed','autopilot','front_desk'));
+
+alter table public.profiles drop constraint if exists profiles_pending_plan_check;
+alter table public.profiles add constraint profiles_pending_plan_check
+  check (pending_plan in ('upkeep','core','upkeep_large','managed','autopilot','front_desk'));

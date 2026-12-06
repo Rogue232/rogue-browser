@@ -106,14 +106,15 @@
     return p.trial_ends_at && new Date(p.trial_ends_at).getTime() > Date.now() ? p.trial_ends_at : null;
   }
   var TURNAROUND = { upkeep: 'about 5 business days', upkeep_large: '2–3 business days', managed: 'about 48 hours' };
-  // Core's allowance, in one place (the pricing page says the same).
+  // The allowance on Core, Autopilot and Front Desk, in one place (the plans page says the same).
+  var CORE_LIKE = { core: true, autopilot: true, front_desk: true };
   var CORE_UPDATES = 'Up to 2 small updates a month are included (small means under 15 minutes of work; anything bigger gets a quote first).';
   function requestHtml(p) {
     if (!isActive(p) || !state.history) return '';
     var m = window.SSDash.requestFlow(p, state.history, new Date());
     if (!m) return '';
     return '<div class="meter-block"><div class="meter-head"><span>Requests this billing month</span><b>' + m.sent + ' sent · ' + m.open + ' open</b></div>' +
-      '<p class="small muted">' + (p.plan === 'core' ? CORE_UPDATES + ' Fixes never count as an update.' : 'Changes are unlimited — one request open at a time, live in ' + (TURNAROUND[p.plan] || 'a few business days') + '. Fixes are housekeeping and never count as a request.') + '</p></div>';
+      '<p class="small muted">' + (CORE_LIKE[p.plan] ? CORE_UPDATES + ' Fixes never count as an update.' : 'Changes are unlimited — one request open at a time, live in ' + (TURNAROUND[p.plan] || 'a few business days') + '. Fixes are housekeeping and never count as a request.') + '</p></div>';
   }
   function renderBilling(p) {
     var el = $('billingCard'); if (!el) return;
@@ -135,7 +136,7 @@
       });
     }
     if (!isActive(p) && p.plan_status !== 'pending') buttons += '<button class="btn btn-sm" type="button" data-open-picker="' + (p.plan_status === 'inactive' ? 'inactive' : 'free') + '">' + (p.plan_status === 'inactive' ? 'Restart a plan' : 'Activate your plan') + '</button>';
-    el.innerHTML = '<div class="card-head"><div><span class="eyebrow">' + (full ? 'Billing' : 'Your plan') + '</span><h2 id="' + (full ? 'billTitle' : 'planTitle') + '" style="margin-top:6px">' + (isActive(p) ? esc(planName(p)) : 'No active plan') + '</h2></div></div>' +
+    el.innerHTML = '<div class="card-head"><div><span class="eyebrow">' + (full ? 'Billing' : 'Your plan') + '</span><h2 id="' + (full ? 'billTitle' : 'planTitle') + '" style="margin-top:6px">' + (isActive(p) ? esc(planName(p)) + ' plan' : 'No active plan') + '</h2></div></div>' +
       (full ? '' : requestHtml(p)) +
       '<dl class="kv">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' +
       (buttons ? '<div class="actions" style="margin-top:16px">' + buttons + '</div>' : '') +
@@ -220,7 +221,7 @@
     var el = $('roundStrip'); if (!el || !state.profile) return;
     var p = state.profile, month = new Date().toLocaleString('en-US', { month: 'long' });
     if (!isActive(p)) {
-      el.innerHTML = '<div class="round-strip"><div class="rs-l"><b>How requests work</b><span>On Core, ' + esc(CORE_UPDATES.charAt(0).toLowerCase() + CORE_UPDATES.slice(1)) + ' Fixes never count as an update.</span></div>' +
+      el.innerHTML = '<div class="round-strip"><div class="rs-l"><b>How requests work</b><span>On every plan, ' + esc(CORE_UPDATES.charAt(0).toLowerCase() + CORE_UPDATES.slice(1)) + ' Fixes never count as an update.</span></div>' +
         '<button class="btn btn-sm" type="button" data-open-picker="free">See plans</button></div>';
       return;
     }
@@ -483,7 +484,7 @@
   }
 
   /* ---------- 6. plans and builds ---------- */
-  var PLAN_TAGS = { core: 'Your website, kept working, and every month you see what it brought in.', upkeep: 'For sites that rarely change.', upkeep_large: 'For sites that change often.', managed: 'We improve it without being asked.' };
+  var PLAN_TAGS = { core: 'Built to be found.', autopilot: 'Follow-up that runs itself.', front_desk: 'Never miss a lead.', upkeep: 'For sites that rarely change.', upkeep_large: 'For sites that change often.', managed: 'We improve it without being asked.' };
   function renderPlans(p) {
     // Tabs: the plans we sell, plus a grandfathered client's own plan.
     var shown = SS.OFFERED_PLANS.slice();
@@ -499,17 +500,19 @@
     var action = current ? '<span class="pill active">Your plan</span>' :
       canStart ? '<button class="btn btn-sm" type="button" data-start-plan="' + k + '">' + (isActive(p) ? 'Upgrade to ' : 'Activate ') + esc(pl.name) + '</button>' :
       '<span class="small" style="opacity:.7">' + (lower ? 'Your current plan already covers more than this.' : 'Your rate is locked. To change plans, email hello@sunsteadstudio.com.') + '</span>';
-    var feats = (pl.perks || []).map(function (x) { return '<li><span class="ck">✓</span><span>' + esc(x) + '</span></li>'; }).join('');
+    var feats = (pl.perks || []).map(function (x) { return '<li><span class="ck"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>' + esc(x) + '</span></li>'; }).join('');
     $('plansGrid').innerHTML = '<div class="plan-tabs" role="tablist" aria-label="Choose a plan to explore">' + tabs + '</div>' +
       '<div class="plan-detail' + (k === 'managed' ? ' dark' : '') + '">' +
         '<div class="pd-head"><div><h3 style="font-size:1.5rem">' + esc(pl.name) + '</h3><p class="pd-tag">' + esc(PLAN_TAGS[k]) + '</p></div>' +
         '<div class="pd-price">' + money(pl.cents) + '<small>per month</small></div></div>' +
         '<ul class="feats">' + feats + '</ul>' +
-        '<div class="pd-actions">' + action + '<span class="small" style="opacity:.7">' + (current || pl.legacy ? 'Month to month.' : 'First month free, then ' + money(pl.cents) + '/mo. Your first charge is 30 days after your site goes live. Month to month.') + '</span></div>' +
+        '<div class="pd-actions">' + action + '<span class="small" style="opacity:.7">' + (current || pl.legacy ? 'Month to month.' : pl.freeMonth === false
+          ? 'Plus ' + money(pl.setupCents || 0) + ' one-time phone setup. No free month: ' + money(pl.cents) + '/mo starts the day your phone line goes live. Month to month.'
+          : 'First month free, then ' + money(pl.cents) + '/mo. Your first charge is 30 days after your site goes live. Month to month.') + '</span></div>' +
       '</div>';
     $('buildsGrid').innerHTML = SS.OFFERED_BUILDS.map(function (b) {
       var bd = SS.BUILDS[b];
-      return '<div class="build"><b>' + esc(bd.name) + '</b>' + money(bd.cents) + ' to launch</div>';
+      return '<div class="build"><b>' + esc(bd.name) + '</b>' + money(bd.cents) + ' one-time, then your plan</div>';
     }).join('') + '<div class="build"><b>Extra pages</b>' + money(SS.EXTRA_PAGE_CENTS) + ' each, one-time</div>';
   }
 

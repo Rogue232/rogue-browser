@@ -119,7 +119,7 @@
     var upPct = hc.length ? Math.round((hc.filter(function (c) { return c.ok; }).length / hc.length) * 1000) / 10 : null;
     var done = ((window.SSApp.state.history || []).filter(function (q) { return q.status === 'done' && inWin(String(q.updated_at || '').slice(0, 10)); }));
     var stat = function (label, value) { return '<div class="hstat"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>'; };
-    var html = '<div class="card-head"><div><span class="eyebrow">Monthly report</span><h2 id="repTitle" style="margin-top:6px">' + esc(w.label) + '</h2>' +
+    var html = '<div class="card-head"><div><span class="eyebrow">Monthly report</span><h2 id="repTitle" style="margin-top:6px">Your ' + esc(w.label) + ' report</h2>' +
       '<p class="muted small" style="margin-top:6px">Your short report for last month — health, and what we fixed.</p></div></div>' +
       '<div class="hstats">' +
       stat('Site uptime', upPct == null ? 'No checks yet' : upPct + '%') +

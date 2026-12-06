@@ -30,7 +30,7 @@ window.SUNSTEAD_CONFIG = {
     name: 'Sunstead Studio',
     shortName: 'Sunstead',
     logoUrl: '',
-    colors: { primary: '#E86A2C', accent: '#F2C230', ink: '#292420', surface: '#FAF3E3', teal: '#2FB3A1' }
+    colors: { primary: '#1D7F71', accent: '#F2C230', ink: '#292420', surface: '#FAF3E3', teal: '#2FB3A1' }
   },
   supportEmail: 'hello@sunsteadstudio.com',
   industry: 'general',

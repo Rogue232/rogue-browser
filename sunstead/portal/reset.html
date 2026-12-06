@@ -849,8 +849,13 @@ window.SUNSTEAD_CONFIG = {
   // Mirrors netlify/lib/catalog.js (names, prices, which products are sold). Payment links are NOT here:
   // the browser never needs them — start-checkout returns the link from the server's one Stripe ID list.
   var PLANS = {
-    core: { key: 'core', name: 'Core', cents: 13000, offered: true,
-      perks: ['Your site kept working: if it breaks, we fix it', 'An instant alert when a quote request comes in', 'Your lead count every month', 'Up to 2 small updates a month', 'Google reviews and tap-to-call on your site', 'Your domain and files are yours', 'Cancel anytime'] },
+    // The three plans sold today. Each includes everything in the plan before it. Email only, no texts.
+    core: { key: 'core', name: 'Core', cents: 15000, offered: true, freeMonth: true, tagline: 'Built to be found.',
+      perks: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town; sitemap submitted', 'Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'] },
+    autopilot: { key: 'autopilot', name: 'Autopilot', cents: 25000, offered: true, freeMonth: true, tagline: 'Follow-up that runs itself.',
+      perks: ['Everything in Core', 'A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'] },
+    front_desk: { key: 'front_desk', name: 'Front Desk', cents: 50000, offered: true, freeMonth: false, setupCents: 35000, tagline: 'Never miss a lead.',
+      perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'] },
     // Legacy plans: grandfathered clients only, never sold.
     upkeep: { key: 'upkeep', name: 'Upkeep', cents: 7500, legacy: true,
       perks: ['Unlimited changes — one request at a time', 'Live in about 5 business days', 'Monthly site report', 'Housekeeping included', 'Hosting included', 'Your own dashboard for requests'] },
@@ -859,8 +864,8 @@ window.SUNSTEAD_CONFIG = {
     managed: { key: 'managed', name: 'Managed', cents: 39900, legacy: true,
       perks: ['Unlimited changes — one request at a time', 'About 48-hour turnaround', 'Quarterly section refresh — planned by us', 'Monthly report: visits, submissions & fixes', 'Google Business Profile kept in sync', 'Housekeeping included', 'Hosting included'] }
   };
-  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'managed'];
-  var OFFERED_PLANS = ['core'];
+  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'];
+  var OFFERED_PLANS = ['core', 'autopilot', 'front_desk'];
   var BUILDS = {
     one_pager_launch: { name: 'One-pager', cents: 25000 },
     website_launch: { name: 'Website', cents: 50000 },

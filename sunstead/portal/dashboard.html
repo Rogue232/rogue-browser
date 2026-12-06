@@ -1844,13 +1844,18 @@ window.SUNSTEAD_CONFIG = {
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'managed'];
-  var PLAN_NAMES = { upkeep: 'Upkeep', core: 'Core', upkeep_large: 'Priority', managed: 'Managed' };
+  // Mirrors netlify/lib/catalog.js PLAN_ORDER. Core, Autopilot and Front Desk are sold today; each includes
+  // everything in the one before it. Upkeep, Priority (upkeep_large) and Managed are legacy.
+  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'];
+  var PLAN_NAMES = { upkeep: 'Upkeep', core: 'Core', upkeep_large: 'Priority', autopilot: 'Autopilot', managed: 'Managed', front_desk: 'Front Desk' };
 
   /* What each plan unlocks. Everything not listed here is on every plan:
-     unlimited changes (one open request at a time), the guided editors, analytics,
+     the guided editors, analytics,
      site health checks and the monthly health summary. */
   var FEATURES = {
+    content_changes: ['core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'],
+    lead_replies: ['autopilot', 'front_desk'],   // reply email + day 2 / day 7 follow-ups + review request + chat assistant
+    phone_line: ['front_desk'],                  // AI phone line for missed calls, email summary per call
     urgent_fixes: ['upkeep_large', 'managed'],   // same-day urgent fixes
     monthly_report: ['managed'],                 // visits + form submissions + fixes, monthly
     quarterly_refresh: ['managed'],              // a section refresh we plan and do each quarter
@@ -1955,8 +1960,13 @@ window.SUNSTEAD_CONFIG = {
   // Mirrors netlify/lib/catalog.js (names, prices, which products are sold). Payment links are NOT here:
   // the browser never needs them — start-checkout returns the link from the server's one Stripe ID list.
   var PLANS = {
-    core: { key: 'core', name: 'Core', cents: 13000, offered: true,
-      perks: ['Your site kept working: if it breaks, we fix it', 'An instant alert when a quote request comes in', 'Your lead count every month', 'Up to 2 small updates a month', 'Google reviews and tap-to-call on your site', 'Your domain and files are yours', 'Cancel anytime'] },
+    // The three plans sold today. Each includes everything in the plan before it. Email only, no texts.
+    core: { key: 'core', name: 'Core', cents: 15000, offered: true, freeMonth: true, tagline: 'Built to be found.',
+      perks: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town; sitemap submitted', 'Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'] },
+    autopilot: { key: 'autopilot', name: 'Autopilot', cents: 25000, offered: true, freeMonth: true, tagline: 'Follow-up that runs itself.',
+      perks: ['Everything in Core', 'A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'] },
+    front_desk: { key: 'front_desk', name: 'Front Desk', cents: 50000, offered: true, freeMonth: false, setupCents: 35000, tagline: 'Never miss a lead.',
+      perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'] },
     // Legacy plans: grandfathered clients only, never sold.
     upkeep: { key: 'upkeep', name: 'Upkeep', cents: 7500, legacy: true,
       perks: ['Unlimited changes — one request at a time', 'Live in about 5 business days', 'Monthly site report', 'Housekeeping included', 'Hosting included', 'Your own dashboard for requests'] },
@@ -1965,8 +1975,8 @@ window.SUNSTEAD_CONFIG = {
     managed: { key: 'managed', name: 'Managed', cents: 39900, legacy: true,
       perks: ['Unlimited changes — one request at a time', 'About 48-hour turnaround', 'Quarterly section refresh — planned by us', 'Monthly report: visits, submissions & fixes', 'Google Business Profile kept in sync', 'Housekeeping included', 'Hosting included'] }
   };
-  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'managed'];
-  var OFFERED_PLANS = ['core'];
+  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'];
+  var OFFERED_PLANS = ['core', 'autopilot', 'front_desk'];
   var BUILDS = {
     one_pager_launch: { name: 'One-pager', cents: 25000 },
     website_launch: { name: 'Website', cents: 50000 },
@@ -2109,7 +2119,7 @@ window.SUNSTEAD_CONFIG = {
           '<ul>' + p.perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
           '<button class="btn btn-block" type="button" data-start-plan="' + esc(p.key) + '">' + (current && profile.plan_status === 'active' ? 'Upgrade to ' : 'Activate ') + esc(p.name) + '</button></div>';
       }).join('') + '</div>' +
-      (list.length ? '' : '<p style="margin-top:10px">To change your plan, email <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>.</p>') +
+      (list.length ? '' : '<p style="margin-top:10px">To change your plan, email <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>. Your rate stays locked.</p>') +
       '<p class="small muted" style="margin-top:14px">Your payment goes through Stripe. Sunstead never sees your card.</p>';
     return openDialog(html, function (dialog, close) {
       dialog.addEventListener('click', function (e) {
@@ -2654,14 +2664,15 @@ window.SUNSTEAD_CONFIG = {
     return p.trial_ends_at && new Date(p.trial_ends_at).getTime() > Date.now() ? p.trial_ends_at : null;
   }
   var TURNAROUND = { upkeep: 'about 5 business days', upkeep_large: '2–3 business days', managed: 'about 48 hours' };
-  // Core's allowance, in one place (the pricing page says the same).
+  // The allowance on Core, Autopilot and Front Desk, in one place (the plans page says the same).
+  var CORE_LIKE = { core: true, autopilot: true, front_desk: true };
   var CORE_UPDATES = 'Up to 2 small updates a month are included (small means under 15 minutes of work; anything bigger gets a quote first).';
   function requestHtml(p) {
     if (!isActive(p) || !state.history) return '';
     var m = window.SSDash.requestFlow(p, state.history, new Date());
     if (!m) return '';
     return '<div class="meter-block"><div class="meter-head"><span>Requests this billing month</span><b>' + m.sent + ' sent · ' + m.open + ' open</b></div>' +
-      '<p class="small muted">' + (p.plan === 'core' ? CORE_UPDATES + ' Fixes never count as an update.' : 'Changes are unlimited — one request open at a time, live in ' + (TURNAROUND[p.plan] || 'a few business days') + '. Fixes are housekeeping and never count as a request.') + '</p></div>';
+      '<p class="small muted">' + (CORE_LIKE[p.plan] ? CORE_UPDATES + ' Fixes never count as an update.' : 'Changes are unlimited — one request open at a time, live in ' + (TURNAROUND[p.plan] || 'a few business days') + '. Fixes are housekeeping and never count as a request.') + '</p></div>';
   }
   function renderBilling(p) {
     var el = $('billingCard'); if (!el) return;
@@ -2671,7 +2682,7 @@ window.SUNSTEAD_CONFIG = {
     var el = target || $('planCard'), rows = [];
     rows.push(['Status', statusPill(p)]);
     if (planName(p)) rows.push(['Plan', esc(planName(p))]);
-    if (p.locked_rate_cents) rows.push(['Your rate', money(p.locked_rate_cents) + (planName(p) ? '/mo' : '')]);
+    if (p.locked_rate_cents) rows.push(['Your rate', money(p.locked_rate_cents) + (planName(p) ? '/mo' : '') + ' <span class="muted small">(locked)</span>']);
     if (trialEnds(p)) rows.push(['First month free', 'Trial ends ' + SS.fmtDate(trialEnds(p))]);
     if (isActive(p) && p.next_billing_date) rows.push(['Next billing', SS.fmtDate(p.next_billing_date)]);
     if (p.build) rows.push(['Your build', esc(SS.BUILDS[p.build] ? SS.BUILDS[p.build].name : p.build) + ' · paid']);
@@ -2695,7 +2706,7 @@ window.SUNSTEAD_CONFIG = {
     var el = $('siteCard'), href = siteHref(p.domain), html;
     if (href) {
       html = '<div class="card-head"><div><span class="eyebrow">Your website</span><h2 id="siteTitle" style="margin-top:6px">' + esc(p.domain) + '</h2></div></div>' +
-        '<p class="muted small">' + (isActive(p) ? 'Your site is live on your own domain, with hosting included.' : 'This is the site we\'ll manage once your plan is active.') + '</p>' +
+        '<p class="muted small">' + (isActive(p) ? 'Your site is live on your own domain, with hosting covered while your plan is active.' : 'This is the site we\'ll manage once your plan is active.') + '</p>' +
         '<div class="actions" style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="' + esc(href) + '" target="_blank" rel="noopener">Open my website ↗</a></div>' +
         '<div id="siteHealth" class="site-health"></div>';
     } else {
@@ -2742,6 +2753,7 @@ window.SUNSTEAD_CONFIG = {
   /* ---------- 4. requests ---------- */
   function typeSub(k) {
     if (k === 'fix_request') return { text: 'Housekeeping · never counts as a request', free: true };
+    if (k !== 'fix_request' && k !== 'portal_service' && window.SSPlanCore && state.profile && isActive(state.profile) && !window.SSPlanCore.hasFeature(state.profile, 'content_changes')) return { text: 'Starts on Priority · fixes are free on your plan', free: false };
     var p = state.profile;
     if (p && isActive(p) && state.history) {
       var m = window.SSDash.requestFlow(p, state.history, new Date());
@@ -2767,7 +2779,7 @@ window.SUNSTEAD_CONFIG = {
     var el = $('roundStrip'); if (!el || !state.profile) return;
     var p = state.profile, month = new Date().toLocaleString('en-US', { month: 'long' });
     if (!isActive(p)) {
-      el.innerHTML = '<div class="round-strip"><div class="rs-l"><b>How requests work</b><span>On Core, ' + esc(CORE_UPDATES.charAt(0).toLowerCase() + CORE_UPDATES.slice(1)) + ' Fixes never count as an update.</span></div>' +
+      el.innerHTML = '<div class="round-strip"><div class="rs-l"><b>How requests work</b><span>On every plan, ' + esc(CORE_UPDATES.charAt(0).toLowerCase() + CORE_UPDATES.slice(1)) + ' Fixes never count as an update.</span></div>' +
         '<button class="btn btn-sm" type="button" data-open-picker="free">See plans</button></div>';
       return;
     }
@@ -2933,7 +2945,7 @@ window.SUNSTEAD_CONFIG = {
   }
   async function finishSubmit(type, details, paths) {
     var r = await SS.api('submit-request', { type: type, details: details, attachments: paths, client_token: submitToken() });
-    if (r.status === 403 && r.data.code === 'plan_required') { await refreshProfile(); SS.planPicker(state.profile, r.data.error); return; }
+    if (r.status === 403 && (r.data.code === 'plan_required' || r.data.code === 'changes_not_in_plan')) { await refreshProfile(); SS.planPicker(state.profile, r.data.error); return; }
     if (r.status === 422 && r.data.fields) {
       if (TYPES[type].editor) { editAgain(); window.SSEditors.showErrors($('edHolder'), r.data.fields); } else fieldErrors(r.data.fields);
       show($('formErr'), r.data.error || 'Please fix the highlighted fields.', 'warn'); return;
@@ -3030,7 +3042,7 @@ window.SUNSTEAD_CONFIG = {
   }
 
   /* ---------- 6. plans and builds ---------- */
-  var PLAN_TAGS = { core: 'Your website, kept working, and every month you see what it brought in.', upkeep: 'For sites that rarely change.', upkeep_large: 'For sites that change often.', managed: 'We improve it without being asked.' };
+  var PLAN_TAGS = { core: 'Built to be found.', autopilot: 'Follow-up that runs itself.', front_desk: 'Never miss a lead.', upkeep: 'For sites that rarely change.', upkeep_large: 'For sites that change often.', managed: 'We improve it without being asked.' };
   function renderPlans(p) {
     // Tabs: the plans we sell, plus a grandfathered client's own plan.
     var shown = SS.OFFERED_PLANS.slice();
@@ -3045,18 +3057,20 @@ window.SUNSTEAD_CONFIG = {
     var canStart = SS.plansFor(p).some(function (x) { return x.key === k; });
     var action = current ? '<span class="pill active">Your plan</span>' :
       canStart ? '<button class="btn btn-sm" type="button" data-start-plan="' + k + '">' + (isActive(p) ? 'Upgrade to ' : 'Activate ') + esc(pl.name) + '</button>' :
-      '<span class="small" style="opacity:.7">' + (lower ? 'Your current plan already covers more than this.' : 'To change plans, email hello@sunsteadstudio.com.') + '</span>';
+      '<span class="small" style="opacity:.7">' + (lower ? 'Your current plan already covers more than this.' : 'Your rate is locked. To change plans, email hello@sunsteadstudio.com.') + '</span>';
     var feats = (pl.perks || []).map(function (x) { return '<li><span class="ck"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>' + esc(x) + '</span></li>'; }).join('');
     $('plansGrid').innerHTML = '<div class="plan-tabs" role="tablist" aria-label="Choose a plan to explore">' + tabs + '</div>' +
       '<div class="plan-detail' + (k === 'managed' ? ' dark' : '') + '">' +
         '<div class="pd-head"><div><h3 style="font-size:1.5rem">' + esc(pl.name) + '</h3><p class="pd-tag">' + esc(PLAN_TAGS[k]) + '</p></div>' +
         '<div class="pd-price">' + money(pl.cents) + '<small>per month</small></div></div>' +
         '<ul class="feats">' + feats + '</ul>' +
-        '<div class="pd-actions">' + action + '<span class="small" style="opacity:.7">' + (current || pl.legacy ? 'Month to month.' : 'First month free, then ' + money(pl.cents) + '/mo. Your first charge is 30 days after your site goes live. Month to month.') + '</span></div>' +
+        '<div class="pd-actions">' + action + '<span class="small" style="opacity:.7">' + (current || pl.legacy ? 'Month to month.' : pl.freeMonth === false
+          ? 'Plus ' + money(pl.setupCents || 0) + ' one-time phone setup. No free month: ' + money(pl.cents) + '/mo starts the day your phone line goes live. Month to month.'
+          : 'First month free, then ' + money(pl.cents) + '/mo. Your first charge is 30 days after your site goes live. Month to month.') + '</span></div>' +
       '</div>';
     $('buildsGrid').innerHTML = SS.OFFERED_BUILDS.map(function (b) {
       var bd = SS.BUILDS[b];
-      return '<div class="build"><b>' + esc(bd.name) + '</b>' + money(bd.cents) + ' to launch</div>';
+      return '<div class="build"><b>' + esc(bd.name) + '</b>' + money(bd.cents) + ' one-time, then your plan</div>';
     }).join('') + '<div class="build"><b>Extra pages</b>' + money(SS.EXTRA_PAGE_CENTS) + ' each, one-time</div>';
   }
 
