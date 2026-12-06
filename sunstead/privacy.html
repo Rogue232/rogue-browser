@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#FAF3E3" />
+<meta name="description" content="What information Sunstead Studio collects, why, and what we do with it. We do not sell personal information." />
+<link rel="canonical" href="https://sunsteadstudio.com/privacy.html" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter+Tight:wght@400..700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+<title>Privacy Policy — Sunstead Studio</title>
+<style>
+/* Copied from the main site stylesheet (sunstead-subscription-first.html): tokens, base, type,
+   buttons, header, mobile menu and footer — plus the legal text column below. Fonts: the same
+   three families as the main site, loaded from Google Fonts like the portal pages. */
+/* ============================================================
+   Tokens
+   ============================================================ */
+:root{
+  --cream:#FAF3E3;
+  --cream-2:#F4EAD3;
+  --cream-3:#EDE0C4;
+  --ink:#292420;
+  --ink-2:rgba(41,36,32,.74);
+  --ink-3:rgba(41,36,32,.56);
+  --line:rgba(41,36,32,.14);
+  --line-2:rgba(41,36,32,.24);
+  --orange:#E86A2C;
+  --orange-ink:#B4501C;     /* accessible orange for small text on cream */
+  --yellow:#F2C230;
+  --teal:#2FB3A1;
+  --teal-ink:#1D7F71;
+  --gulf:#2CA6BE;
+  --on-dark:#FAF3E3;
+  --on-dark-2:rgba(250,243,227,.72);
+  --line-dark:rgba(250,243,227,.16);
+
+  --f-display:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-body:"Inter Tight",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --f-mono:"Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+
+  --gutter:clamp(22px,5vw,56px);
+  --maxw:1240px;
+  --sec:clamp(84px,11vw,168px);
+  --r-sm:10px; --r:18px; --r-lg:28px;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+  --header-h:76px;
+  --dock-h:0px;
+}
+@media (max-width:820px){ :root{ --header-h:64px; --dock-h:76px; } }
+/* ============================================================
+   Base
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 24px)}
+body{
+  margin:0;background:var(--cream);color:var(--ink);
+  font-family:var(--f-body);font-size:17px;line-height:1.6;font-weight:420;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:clip;
+  padding-bottom:calc(var(--dock-h) + env(safe-area-inset-bottom));
+  font-feature-settings:"ss01","cv11";
+}
+body.lock{overflow:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+::selection{background:var(--yellow);color:var(--ink)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:6px}
+.wrap{width:100%;max-width:calc(var(--maxw) + var(--gutter)*2);margin:0 auto;padding-inline:var(--gutter)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:fixed;left:16px;top:-60px;z-index:200;background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:999px;transition:top .2s}
+.skip:focus{top:12px}
+
+/* Type */
+.display{font-family:var(--f-display);font-weight:360;letter-spacing:-.025em;line-height:1.02;font-optical-sizing:auto;margin:0}
+h1.display{font-size:clamp(2.55rem,7.4vw,6.6rem);letter-spacing:-.035em;line-height:.98}
+h2.display{font-size:clamp(2.1rem,4.9vw,4.1rem)}
+h3{font-family:var(--f-display);font-weight:450;letter-spacing:-.015em;line-height:1.15;margin:0}
+.display em,h3 em{font-style:italic;font-weight:340;color:var(--orange)}
+p{margin:0}
+.lede{font-size:clamp(1.06rem,1.35vw,1.24rem);line-height:1.6;color:var(--ink-2);max-width:36em}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);display:inline-flex;align-items:center;gap:12px}
+.eyebrow .num{color:var(--orange-ink)}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
+.eyebrow.bare::before{display:none}
+.mono{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+
+/* Buttons & links */
+.btn{
+  --bg:var(--ink);--fg:var(--cream);
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  min-height:54px;padding:0 26px;border-radius:999px;background:var(--bg);color:var(--fg);
+  font-weight:600;font-size:1rem;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;isolation:isolate;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease),color .35s;
+}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--orange);transform:translateY(101%);transition:transform .55s var(--ease);border-radius:inherit}
+.btn:hover::before{transform:translateY(0)}
+.btn:hover{box-shadow:0 14px 30px -14px rgba(232,106,44,.65)}
+.btn:active{transform:scale(.98)}
+.btn .arr{width:18px;height:18px;transition:transform .5s var(--ease)}
+.btn:hover .arr{transform:translateX(4px)}
+.btn-light{--bg:var(--cream);--fg:var(--ink)}
+.btn-light:hover{color:var(--ink)}
+.btn-light::before{background:var(--yellow)}
+.btn-ghost{--bg:transparent;--fg:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn-ghost::before{background:var(--ink)}
+.btn-ghost:hover{color:var(--cream);box-shadow:inset 0 0 0 1px var(--ink)}
+.btn-block{width:100%}
+@media (max-width:430px){.btn{white-space:normal;text-align:center;line-height:1.25;padding:12px 22px}.band{padding:32px 22px}}
+.tlink{position:relative;display:inline-flex;align-items:center;gap:8px;font-weight:600;padding:6px 0}
+.tlink::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;transform-origin:right;transform:scaleX(1);transition:transform .55s var(--ease)}
+.tlink:hover::after{transform-origin:left;animation:uline .7s var(--ease)}
+@keyframes uline{0%{transform:scaleX(1);transform-origin:right}49%{transform:scaleX(0);transform-origin:right}50%{transform:scaleX(0);transform-origin:left}100%{transform:scaleX(1);transform-origin:left}}
+.tlink .arr{width:16px;height:16px;transition:transform .5s var(--ease)}
+.tlink:hover .arr{transform:translateX(4px)}
+
+/* ============================================================
+   Header
+   ============================================================ */
+.site-header{position:sticky;top:0;z-index:60;height:var(--header-h);transition:background-color .4s,box-shadow .4s,height .4s var(--ease)}
+.site-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .4s}
+.site-header.scrolled{background:rgba(250,243,227,.86);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.site-header.scrolled::after{opacity:1}
+@media (min-width:821px){.site-header.scrolled{height:66px}}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{display:inline-flex;align-items:center;gap:12px;flex-shrink:0}
+.logo svg{width:38px;height:38px;transition:transform .8s var(--ease)}
+.logo:hover svg{transform:rotate(-8deg)}
+.logo-name{font-family:var(--f-display);font-size:1.32rem;font-weight:500;letter-spacing:-.02em;line-height:1}
+.logo-name small{display:block;font-family:var(--f-mono);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin-top:5px;font-weight:500}
+.nav-links{display:flex;align-items:center;gap:6px}
+.nav-links .nl{position:relative;padding:10px 14px;font-weight:550;font-size:.96rem;color:var(--ink-2);transition:color .3s}
+.nav-links a.nl::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:1.5px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.nav-links a.nl:hover{color:var(--ink)}
+.nav-links a.nl:hover::after{transform:scaleX(.4)}
+.nav-links a.nl.active{color:var(--ink)}
+.nav-links a.nl.active::after{transform:scaleX(1)}
+.nav-cta{margin-left:14px;min-height:46px;padding:0 20px;font-size:.95rem}
+.menu-btn{display:none;width:48px;height:48px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 1px var(--line-2)}
+.menu-btn span{position:absolute;left:15px;right:15px;height:1.5px;background:var(--ink);transition:transform .5s var(--ease),top .5s var(--ease)}
+.menu-btn span:nth-child(1){top:20px}.menu-btn span:nth-child(2){top:27px}
+.menu-open .menu-btn span:nth-child(1){top:23.5px;transform:rotate(45deg)}
+.menu-open .menu-btn span:nth-child(2){top:23.5px;transform:rotate(-45deg)}
+@media (max-width:820px){
+  .nav-links{display:none}
+  .menu-btn{display:block}
+}
+
+/* Mobile menu overlay */
+.mnav{position:fixed;inset:0;z-index:55;background:var(--cream);padding:calc(var(--header-h) + 28px) var(--gutter) calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;
+  clip-path:inset(0 0 100% 0);transition:clip-path .7s var(--ease-io);visibility:hidden;overflow-y:auto}
+.menu-open .mnav{clip-path:inset(0 0 0 0);visibility:visible}
+.mnav ol{list-style:none;margin:0;padding:0}
+.mnav li{border-bottom:1px solid var(--line);overflow:hidden}
+.mnav li a{display:flex;align-items:baseline;gap:16px;padding:16px 0;font-family:var(--f-display);font-size:clamp(2rem,9vw,2.8rem);letter-spacing:-.03em;line-height:1.1;font-weight:380;transform:translateY(105%);transition:transform .8s var(--ease)}
+.mnav li a small{font-family:var(--f-mono);font-size:.72rem;color:var(--orange-ink);letter-spacing:.1em}
+.mnav li a.active{font-style:italic;color:var(--orange-ink)}
+.menu-open .mnav li a{transform:none}
+.menu-open .mnav li:nth-child(2) a{transition-delay:.05s}.menu-open .mnav li:nth-child(3) a{transition-delay:.1s}.menu-open .mnav li:nth-child(4) a{transition-delay:.15s}.menu-open .mnav li:nth-child(5) a{transition-delay:.2s}.menu-open .mnav li:nth-child(6) a{transition-delay:.25s}
+.mnav-foot{margin-top:32px;display:grid;gap:18px}
+.mnav-foot p{color:var(--ink-3);font-size:.92rem}
+.nl-sign{display:inline-flex;align-items:center;gap:8px}
+.nl-sign svg{width:16px;height:16px}
+@media (max-width:1100px) and (min-width:821px){.nav-links .nl{padding:10px 10px}.nav-links a.nl::after{left:10px;right:10px}.nav-cta{margin-left:6px}.nl-chat{display:none!important}}
+/* ============================================================
+   Footer
+   ============================================================ */
+.site-footer{background:var(--ink);color:var(--on-dark);margin-top:var(--sec);position:relative;padding:clamp(64px,8vw,112px) 0 clamp(32px,4vw,44px)}
+.stripe{position:absolute;left:0;right:0;top:0;height:5px;display:grid;grid-template-columns:2fr 1fr 1fr 6fr}
+.stripe i:nth-child(1){background:var(--orange)}.stripe i:nth-child(2){background:var(--yellow)}.stripe i:nth-child(3){background:var(--teal)}.stripe i:nth-child(4){background:transparent}
+.foot-top{display:grid;gap:44px;padding-bottom:clamp(48px,6vw,72px);border-bottom:1px solid var(--line-dark)}
+@media (min-width:900px){.foot-top{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+.foot-top .logo-name small{color:var(--on-dark-2)}
+.foot-statement{font-family:var(--f-display);font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.2;letter-spacing:-.02em;font-weight:360;margin-top:28px;max-width:16ch}
+.foot-statement em{color:var(--yellow)}
+.foot-col h4{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--on-dark-2);font-weight:500;margin:0 0 16px}
+.foot-col ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.foot-col a,.foot-col li{color:var(--on-dark);display:inline-block;padding:6px 0;opacity:.9}
+.foot-col a{transition:color .3s,transform .4s var(--ease)}
+.foot-col a:hover{color:var(--yellow);transform:translateX(3px)}
+.foot-col li span{color:var(--on-dark-2)}
+.foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding-top:28px;color:var(--on-dark-2);font-size:.88rem}
+@media (min-width:821px){.site-footer{padding-bottom:110px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+}
+/* ============================================================
+   Legal pages — one readable text column
+   ============================================================ */
+:root{--dock-h:0px;--f-mono:"IBM Plex Mono","Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (max-width:820px){ :root{ --dock-h:0px; } }
+.legal{max-width:760px;margin:0 auto;padding-top:clamp(48px,8vw,104px)}
+.legal h1{font-family:var(--f-display);font-weight:360;font-size:clamp(2.4rem,6vw,4rem);letter-spacing:-.03em;line-height:1.02;margin:0}
+.legal .updated{margin-top:16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.legal h2{font-family:var(--f-display);font-weight:450;font-size:clamp(1.35rem,2.4vw,1.7rem);letter-spacing:-.015em;line-height:1.2;margin:48px 0 0;padding-top:28px;border-top:1px solid var(--line)}
+.legal p{margin-top:16px;color:var(--ink-2);line-height:1.7}
+.legal .intro{margin-top:28px;font-size:clamp(1.04rem,1.3vw,1.14rem);color:var(--ink-2)}
+.legal ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.legal li{position:relative;padding-left:22px;color:var(--ink-2);line-height:1.7}
+.legal li::before{content:"";position:absolute;left:2px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.legal strong{color:var(--ink);font-weight:650}
+.legal a{color:var(--orange-ink);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.legal .closing{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ======================= HEADER ======================= -->
+<header class="site-header" id="siteHeader">
+  <div class="wrap nav">
+    <a class="logo" href="/" aria-label="Sunstead Studio home">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="21" r="9" fill="#E86A2C"/>
+        <g stroke="#F2C230" stroke-width="2.4" stroke-linecap="round"><line x1="24" y1="5" x2="24" y2="8"/><line x1="10.5" y1="9.5" x2="12.6" y2="11.6"/><line x1="37.5" y1="9.5" x2="35.4" y2="11.6"/><line x1="6" y1="21" x2="9" y2="21"/><line x1="39" y1="21" x2="42" y2="21"/></g>
+        <path d="M4 31 L24 19 L44 31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M10 31 V42 H38 V31" stroke="#292420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <span class="logo-name">Sunstead<small>Studio</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a class="nl" href="/" data-route-link="home">Home</a>
+      <a class="nl" href="/#/work" data-route-link="work">Work</a>
+      <a class="nl" href="/#/pricing" data-route-link="pricing">Pricing</a>
+      <a class="nl" href="/#/faq" data-route-link="faq">FAQ</a>
+      <a class="nl nl-sign" href="/#/portal" data-route-link="portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Client sign-in</a>
+      <a class="btn nav-cta" href="/#/portal" data-route-link="portal">Sign up free <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mnav" id="mobileNav" aria-label="Menu">
+  <nav aria-label="Mobile">
+    <ol>
+      <li><a href="/" data-route-link="home"><small>01</small>Home</a></li>
+      <li><a href="/#/work" data-route-link="work"><small>02</small>Work</a></li>
+      <li><a href="/#/pricing" data-route-link="pricing"><small>03</small>Pricing</a></li>
+      <li><a href="/#/faq" data-route-link="faq"><small>04</small>FAQ</a></li>
+      <li><a href="/#/quote" data-route-link="quote"><small>05</small>Get your free site check</a></li>
+      <li><a href="/#/portal" data-route-link="portal"><small>06</small>Client sign-in</a></li>
+    </ol>
+  </nav>
+  <div class="mnav-foot">
+    <a class="btn btn-block" href="/#/pricing/plans">See plans — from $130/mo <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p>Tampa Bay, FL · Working with clients anywhere · @sunsteadstudio</p>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <article class="legal">
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: December 2, 2026</p>
+      <p class="intro">Sunstead Studio ("Sunstead", "we", "us") runs sunsteadstudio.com and a client portal. This policy explains what information we collect, why, and what we do with it. We keep this simple because our data use is simple: we collect what we need to build and manage websites and to answer people who contact us. We do not sell personal information. Ever.</p>
+      <p class="intro"><strong>The short version:</strong> we collect the details you send on a form, your account and request details if you are a client, and anonymous visit statistics on our own site. Payments run through Stripe — we never see your full card number. We do not sell personal information.</p>
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>Contact and inquiry details.</strong> When you fill in a form on our site (quote form, website-check form, contact forms), we get your name, email, phone if you give it, business details, and your message. The form reaches us through Netlify and lands in our email (Google Workspace).</li>
+        <li><strong>Account information.</strong> If you create a client portal account: your name, email, and login details (passwords are stored securely by our account provider, never in plain text).</li>
+        <li><strong>Your website materials.</strong> Content you send us to put on your website — text, photos, logos, prices — plus your domain and hosting details needed to run your site.</li>
+        <li><strong>Payment information.</strong> Payments are processed by Stripe. We see that a payment happened and the last few digits of a card; we never see or store your full card number.</li>
+        <li><strong>Client requests and uploads.</strong> If you are a client, the requests you send through your dashboard and any files you upload with them — kept with your account so we can do the work and keep a history of your changes.</li>
+        <li><strong>Usage data.</strong> We use Google Analytics 4 to see how visitors use our site (pages viewed, approximate location, device type). This uses cookies. We do not use it to identify individual visitors.</li>
+      </ul>
+      <h2>How we use it</h2>
+      <ul>
+        <li>To reply to inquiries and provide quotes.</li>
+        <li>To build, take over, host, and manage your website, and to run your plan (including sending you service emails about your site and requests).</li>
+        <li>To process payments and manage subscriptions.</li>
+        <li>To improve our site and services using aggregated, anonymous usage patterns.</li>
+      </ul>
+      <h2>Who else is involved</h2>
+      <p>We use a small set of service providers who process information on our behalf: Google (email and analytics), Supabase (client accounts and request data), Stripe (payments), Resend (transactional email), and Netlify and Cloudflare (hosting). Each only gets what it needs to do its job. We do not sell or rent your information to anyone, and we do not share it for anyone else's marketing.</p>
+      <h2>Text messaging</h2>
+      <p>If you give us a mobile phone number — when you sign up, or when you ask us for updates — we use it to send you text messages about your account and your website. Here is how that works:</p>
+      <ul>
+        <li><strong>What the texts are.</strong> Service texts only: things like an alert when your site gets a quote request, or a notice about your account or service. We send marketing texts only if you separately opt in to them.</li>
+        <li><strong>Frequency and rates.</strong> Message frequency varies — it depends on activity on your site and account. Message and data rates may apply, depending on your carrier and plan.</li>
+        <li><strong>Opting out.</strong> Reply STOP to any text to opt out at any time. Opting out stops the texts; it does not stop service emails about your account, and it does not cancel your plan.</li>
+        <li><strong>Your number stays yours.</strong> We never sell, rent, or share your phone number with third parties for their marketing.</li>
+      </ul>
+      <h2>Marketing use of client websites</h2>
+      <p>Separately from personal information: our Terms of Service cover permission to show client websites in our portfolio and marketing, including how to opt out (email <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>).</p>
+      <h2>Retention</h2>
+      <p>Inquiry emails are kept while a conversation or working relationship is active. Account and request records are kept while your account exists and for a reasonable period after (for billing records and dispute handling). You can ask us to delete your information at any time — see below.</p>
+      <h2>Your choices</h2>
+      <ul>
+        <li>Email <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a> to see, correct, or delete the personal information we hold about you, or to opt out of anything described here.</li>
+        <li>You can block or clear cookies in your browser; the site still works.</li>
+        <li>Service emails about your account and site are part of the service; you can stop them by cancelling.</li>
+      </ul>
+      <h2>Security</h2>
+      <p>Accounts sit behind logins with row-level security on our database, payments run through Stripe, and email runs through Google Workspace with two-step verification. No system is perfect, but access to client information is limited to the people who run Sunstead.</p>
+      <h2>Changes</h2>
+      <p>If we change this policy materially, we will note it here and email active clients. Questions: <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a></p>
+    </article>
+  </div>
+</main>
+
+<!-- ======================= FOOTER ======================= -->
+<footer class="site-footer">
+  <!-- thin retro stripe (use 2 of 2) -->
+  <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <a class="logo" href="/" aria-label="Sunstead Studio home">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="21" r="9" fill="#E86A2C"/>
+        <g stroke="#F2C230" stroke-width="2.4" stroke-linecap="round"><line x1="24" y1="5" x2="24" y2="8"/><line x1="10.5" y1="9.5" x2="12.6" y2="11.6"/><line x1="37.5" y1="9.5" x2="35.4" y2="11.6"/><line x1="6" y1="21" x2="9" y2="21"/><line x1="39" y1="21" x2="42" y2="21"/></g>
+        <path d="M4 31 L24 19 L44 31" stroke="#FAF3E3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M10 31 V42 H38 V31" stroke="#FAF3E3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+          <span class="logo-name">Sunstead<small>Studio</small></span>
+        </a>
+        <p class="foot-statement">Website management, <em>made easy.</em></p>
+      </div>
+      <div class="foot-col">
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/#/work">Work</a></li>
+          <li><a href="/#/pricing">Pricing</a></li>
+          <li><a href="/#/faq">FAQ</a></li>
+          <li><a href="/#/quote">Get your free site check</a></li>
+          <li><a href="/#/portal">Client sign-in</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Price book</h4>
+        <ul>
+          <li>Core <span>· $130/mo</span></li>
+          <li>One-Pager <span>· $250</span></li>
+          <li>Website <span>· $500</span></li>
+          <li>Extra pages <span>· $100 each</span></li>
+          
+          <li>Hosting <span>· on a plan</span></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Studio</h4>
+        <ul>
+          <li>Tampa Bay, FL</li>
+          <li>sunsteadstudio.com</li>
+          <li><a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a></li>
+          <li>@sunsteadstudio</li>
+          <li><a href="/#/quote">Replies in one business day</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Sunstead Studio · Based in Tampa Bay, FL · Working with clients anywhere</span>
+      <span>Hosting covered while your plan is active. You own your domain &amp; files. Always.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var body = document.body;
+  var header = document.getElementById('siteHeader');
+  function onScroll(){ header.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  var menuBtn = document.getElementById('menuBtn');
+  function setMenu(open){
+    body.classList.toggle('menu-open', open);
+    body.classList.toggle('lock', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  menuBtn.addEventListener('click', function(){ setMenu(!body.classList.contains('menu-open')); });
+  document.getElementById('mobileNav').addEventListener('click', function(e){ if(e.target.closest('a')) setMenu(false); });
+  window.addEventListener('resize', function(){ if(window.innerWidth > 820 && body.classList.contains('menu-open')) setMenu(false); });
+})();
+</script>
+</body>
+</html>

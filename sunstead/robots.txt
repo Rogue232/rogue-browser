@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /portal/
+Disallow: /netlify/
+
+Sitemap: https://sunsteadstudio.com/sitemap.xml

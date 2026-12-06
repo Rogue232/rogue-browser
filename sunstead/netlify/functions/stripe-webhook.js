@@ -1,0 +1,233 @@
+// Stripe webhook: activates accounts when a payment completes and keeps plan status in sync.
+// Configure in Stripe: Developers → Webhooks → endpoint https://<your-site>/.netlify/functions/stripe-webhook
+// Events: checkout.session.completed, customer.subscription.created, customer.subscription.updated,
+//         customer.subscription.deleted
+// Products are recognised by the Payment Link used or the Price bought (IDs in netlify/lib/stripe-ids.js),
+// never by the amount.
+const { verifyStripeSignature, stripeRequest } = require('../lib/stripe');
+const { identify, PLANS } = require('../lib/catalog');
+const sb = require('../lib/supabase');
+const { applyPaidCheckout } = require('../lib/apply');
+const { ensureAnalyticsSite } = require('../lib/analytics-provision');
+const { sendEmail, templates, OWNER } = require('../lib/email');
+const { json } = require('../lib/http');
+
+const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'];
+
+function toDate(unixSeconds) {
+  return unixSeconds ? new Date(unixSeconds * 1000).toISOString().slice(0, 10) : null;
+}
+
+async function findAccount(session) {
+  if (session.client_reference_id) {
+    const p = await sb.getProfile(session.client_reference_id);
+    if (p) return p;
+  }
+  const email = (session.customer_details && session.customer_details.email) || session.customer_email;
+  if (email) {
+    const rows = await sb.db('GET', `profiles?select=*&email=ilike.${encodeURIComponent(email.trim())}`);
+    if (rows && rows[0]) return rows[0];
+  }
+  return null;
+}
+
+// What the subscription itself costs per period: the price on its first item.
+// Plans are recognised from this, never from what was charged today (a free first month charges $0).
+function subscriptionAmount(sub) {
+  const item = sub && sub.items && sub.items.data && sub.items.data[0];
+  const unit = item && item.price && item.price.unit_amount;
+  return Number.isInteger(unit) ? unit * (item.quantity || 1) : null;
+}
+
+function toIso(unixSeconds) {
+  return unixSeconds ? new Date(unixSeconds * 1000).toISOString() : null;
+}
+
+// The Price on the subscription's first item (what the plan is, whatever was charged today).
+function subscriptionPriceId(sub) {
+  const item = sub && sub.items && sub.items.data && sub.items.data[0];
+  return (item && item.price && item.price.id) || null;
+}
+
+function periodEnd(sub) {
+  return toDate(sub.current_period_end ?? (sub.items && sub.items.data[0] && sub.items.data[0].current_period_end));
+}
+
+// The Price bought in a one-time checkout. Only asked for when the Payment Link alone didn't identify it.
+async function paymentPriceId(session) {
+  try {
+    const items = await stripeRequest('GET', `checkout/sessions/${session.id}/line_items`, { limit: 1 }, process.env.STRIPE_SECRET_KEY);
+    const row = items && items.data && items.data[0];
+    return (row && row.price && row.price.id) || null;
+  } catch (e) {
+    if (e.status === 404) return null;
+    throw e; // Stripe unreachable: let Stripe retry the event
+  }
+}
+
+// Payment Link first, then Price. Returns the IDs too, so an unmatched payment can be linked later.
+async function identifySession(s, sub) {
+  const paymentLinkId = (typeof s.payment_link === 'string' ? s.payment_link : s.payment_link && s.payment_link.id) || null;
+  let priceId = sub ? subscriptionPriceId(sub) : null;
+  let product = identify({ mode: s.mode, paymentLinkId, priceId });
+  if (!product && s.mode === 'payment') {
+    priceId = await paymentPriceId(s);
+    if (priceId) product = identify({ mode: s.mode, priceId });
+  }
+  return { product, paymentLinkId, priceId };
+}
+
+// The "your plan is active" email is for legacy (grandfathered) plans only. New Core clients hear from
+// us at go-live instead (the site-live email), so they don't get two welcomes.
+async function afterPlanActivated(account, result) {
+  const plan = PLANS[result.plan];
+  if (result.firstActivation && plan && plan.legacy) {
+    await sendEmail({ to: account.email, ...templates.welcomePaid(account.owner_first_name || 'there', plan.name) }).catch(() => {});
+  }
+}
+
+async function onCheckoutCompleted(s) {
+  if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') return;
+  let sub = null;
+  if (s.mode === 'subscription' && s.subscription) {
+    sub = await stripeRequest('GET', `subscriptions/${s.subscription}`, null, process.env.STRIPE_SECRET_KEY);
+  }
+  // The amount is recorded (it becomes the locked rate for a plan) but never used to identify anything.
+  const amount = subscriptionAmount(sub) ?? s.amount_subtotal ?? s.amount_total;
+  const { product, paymentLinkId, priceId } = await identifySession(s, sub);
+  const account = await findAccount(s);
+
+  if (!account || !product) {
+    const email = (s.customer_details && s.customer_details.email) || s.customer_email || null;
+    await sb.db('POST', 'unmatched_payments', {
+      body: {
+        stripe_session_id: s.id,
+        email,
+        mode: s.mode,
+        amount_cents: amount ?? 0,
+        payload: { customer: s.customer, subscription: s.subscription, product: product || null, payment_link: paymentLinkId, price_id: priceId },
+      },
+      prefer: 'resolution=ignore-duplicates,return=minimal',
+    });
+    await sendEmail({ to: OWNER, ...templates.ownerPaymentUnmatched(email, amount ?? 0, s.mode) }).catch(() => {});
+    return;
+  }
+
+  const result = await applyPaidCheckout({
+    accountId: account.id,
+    product,
+    amountCents: amount,
+    mode: s.mode,
+    customerId: s.customer,
+    subscriptionId: s.subscription,
+    nextBillingDate: product.kind === 'plan' && sub ? periodEnd(sub) : null,
+    trialEndsAt: product.kind === 'plan' && sub ? toIso(sub.trial_end) : undefined,
+  });
+
+  if (result.kind === 'plan') await afterPlanActivated(account, result);
+  if (result.kind === 'addon' && result.firstActivation) {
+    await sendEmail({ to: account.email, ...templates.addonActive(account.owner_first_name || 'there') }).catch(() => {});
+  }
+}
+
+// A plan subscription started outside a checkout (for example Core created by hand at go-live, with its
+// free month set to end 30 days later) is attached to the client through their Stripe customer, once.
+// Only for a client with no active plan, so this can never replace or cancel a running subscription.
+async function attachByCustomer(sub) {
+  if (!sub.customer) return;
+  const priceId = subscriptionPriceId(sub);
+  const product = priceId ? identify({ mode: 'subscription', priceId }) : null;
+  if (!product || product.kind !== 'plan') return;
+  const rows = await sb.db('GET', `profiles?select=*&stripe_customer_id=eq.${encodeURIComponent(sub.customer)}`);
+  const account = rows && rows.length === 1 ? rows[0] : null;
+  if (!account || account.plan_status === 'active') return;
+  const result = await applyPaidCheckout({
+    accountId: account.id,
+    product,
+    amountCents: subscriptionAmount(sub),
+    mode: 'subscription',
+    customerId: sub.customer,
+    subscriptionId: sub.id,
+    nextBillingDate: periodEnd(sub),
+    trialEndsAt: sub.status === 'trialing' ? toIso(sub.trial_end) : null,
+  });
+  await afterPlanActivated(account, result);
+}
+
+async function onSubscriptionChanged(sub, deleted) {
+  const ended = deleted || ['canceled', 'unpaid', 'incomplete_expired'].includes(sub.status);
+  const rows = await sb.db('GET', `profiles?select=*&stripe_subscription_id=eq.${encodeURIComponent(sub.id)}`);
+  const account = rows && rows[0];
+  if (!account) {
+    // Not a plan subscription we know: it may be the Portal add-on.
+    const addonRows = await sb.db('GET', `profiles?select=*&portal_addon_subscription_id=eq.${encodeURIComponent(sub.id)}`);
+    const owner = addonRows && addonRows[0];
+    if (owner) {
+      const patch = { portal_addon_status: ended ? 'inactive' : 'active' };
+      const amount = subscriptionAmount(sub);
+      if (!ended && amount) patch.portal_addon_rate_cents = amount;
+      await sb.updateProfile(owner.id, patch);
+      return;
+    }
+    // Or a new plan subscription started outside a checkout. Anything else (an old subscription we
+    // already replaced) needs nothing.
+    if (!ended && ['active', 'trialing'].includes(sub.status)) await attachByCustomer(sub);
+    return;
+  }
+  if (ended) {
+    await sb.updateProfile(account.id, { plan_status: 'inactive', next_billing_date: null });
+    return;
+  }
+  const patch = { plan_status: 'active', next_billing_date: periodEnd(sub), trial_ends_at: sub.status === 'trialing' ? toIso(sub.trial_end) : null };
+  // A plan switch inside the Stripe billing portal changes the price in place (no new checkout), so keep
+  // the profile's plan and locked rate in step with the subscription's Price. A Price we don't recognise
+  // (for example a grandfathered client's own price before its ID is filled in) leaves plan and locked
+  // rate exactly as they are.
+  const amount = subscriptionAmount(sub);
+  const priceId = subscriptionPriceId(sub);
+  const product = priceId ? identify({ mode: 'subscription', priceId }) : null;
+  if (amount && product && product.kind === 'plan' && (account.plan !== product.key || account.locked_rate_cents !== amount)) {
+    patch.plan = product.key;
+    patch.locked_rate_cents = amount;
+    patch.pending_plan = null;
+  }
+  await sb.updateProfile(account.id, patch);
+  // A subscription that (re)activates outside a checkout — renewal, trial converting, a plan
+  // switch in the billing portal — also gets analytics if it's somehow still missing. Never throws.
+  await ensureAnalyticsSite({ ...account, plan: patch.plan || account.plan, plan_status: 'active' });
+}
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+  const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '');
+  const header = event.headers['stripe-signature'] || event.headers['Stripe-Signature'];
+
+  let evt;
+  try {
+    evt = verifyStripeSignature(raw, header, process.env.STRIPE_WEBHOOK_SECRET);
+  } catch {
+    return json(400, { error: 'Invalid signature' });
+  }
+  if (!HANDLED.includes(evt.type)) return json(200, { received: true, ignored: evt.type });
+
+  // Idempotency: record the event first. A duplicate delivery is acknowledged and skipped.
+  try {
+    await sb.db('POST', 'stripe_events', { body: { id: evt.id, type: evt.type }, prefer: 'return=minimal' });
+  } catch (e) {
+    if (e.status === 409) return json(200, { received: true, duplicate: true });
+    throw e;
+  }
+
+  try {
+    if (evt.type === 'checkout.session.completed') await onCheckoutCompleted(evt.data.object);
+    if (evt.type === 'customer.subscription.created') await onSubscriptionChanged(evt.data.object, false);
+    if (evt.type === 'customer.subscription.updated') await onSubscriptionChanged(evt.data.object, false);
+    if (evt.type === 'customer.subscription.deleted') await onSubscriptionChanged(evt.data.object, true);
+  } catch (err) {
+    // Release the event so Stripe's retry can process it again.
+    await sb.db('DELETE', `stripe_events?id=eq.${encodeURIComponent(evt.id)}`, { prefer: 'return=minimal' }).catch(() => {});
+    console.error('stripe-webhook failed', evt.type, err.message);
+    return json(500, { error: 'Processing failed; Stripe will retry' });
+  }
+  return json(200, { received: true });
+};

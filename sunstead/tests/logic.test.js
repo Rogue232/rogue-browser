@@ -1,0 +1,159 @@
+// Unit tests for the pure server logic: signatures, product matching by Stripe ID, validation, status rules.
+// Run with: node --test tests/
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const path = require('node:path');
+const lib = (f) => require(path.join(__dirname, '..', 'netlify', 'lib', f));
+
+const { verifyStripeSignature } = lib('stripe.js');
+const { identify, checkoutUrl, upgradeTargets, PLANS, BUILDS, EXTRAS, OFFERED_PLANS, OFFERED_BUILDS } = lib('catalog.js');
+const { validateRequest, validateAttachments, canMoveStatus, canSubmit } = lib('validate.js');
+
+function sign(body, secret, t) {
+  const sig = crypto.createHmac('sha256', secret).update(`${t}.${body}`, 'utf8').digest('hex');
+  return `t=${t},v1=${sig}`;
+}
+
+test('accepts a correctly signed Stripe event', () => {
+  const body = JSON.stringify({ id: 'evt_1', type: 'checkout.session.completed' });
+  const now = 1_800_000_000;
+  const evt = verifyStripeSignature(body, sign(body, 'whsec_test', now), 'whsec_test', 300, now);
+  assert.equal(evt.id, 'evt_1');
+});
+
+test('rejects a wrong secret, a tampered body, and a stale timestamp', () => {
+  const body = JSON.stringify({ id: 'evt_2' });
+  const now = 1_800_000_000;
+  assert.throws(() => verifyStripeSignature(body, sign(body, 'other', now), 'whsec_test', 300, now), /signature mismatch/);
+  assert.throws(() => verifyStripeSignature(body + ' ', sign(body, 'whsec_test', now), 'whsec_test', 300, now), /signature mismatch/);
+  assert.throws(() => verifyStripeSignature(body, sign(body, 'whsec_test', now - 3600), 'whsec_test', 300, now), /tolerance/);
+  assert.throws(() => verifyStripeSignature(body, undefined, 'whsec_test', 300, now), /missing/);
+});
+
+// Test IDs stand in for the real ones Codsworth fills in after Stripe setup.
+const IDS = lib('stripe-ids.js');
+for (const k of Object.keys(IDS)) Object.assign(IDS[k], { linkId: 'plink_test_' + k, priceId: 'price_test_' + k, url: IDS[k].url || 'https://buy.stripe.com/test_' + k });
+
+test('recognises each product by its payment link or its price — never by the amount', () => {
+  assert.deepEqual(identify({ mode: 'subscription', paymentLinkId: 'plink_test_core' }), { kind: 'plan', key: 'core' });
+  assert.deepEqual(identify({ mode: 'subscription', priceId: 'price_test_core' }), { kind: 'plan', key: 'core' });
+  assert.deepEqual(identify({ mode: 'payment', paymentLinkId: 'plink_test_one_pager_launch' }), { kind: 'build', key: 'one_pager_launch' });
+  assert.deepEqual(identify({ mode: 'payment', paymentLinkId: 'plink_test_website_launch' }), { kind: 'build', key: 'website_launch' });
+  assert.deepEqual(identify({ mode: 'payment', priceId: 'price_test_extra_page' }), { kind: 'extra', key: 'extra_page' });
+  // Grandfathered products still match by their own IDs.
+  assert.deepEqual(identify({ mode: 'subscription', priceId: 'price_test_upkeep' }), { kind: 'plan', key: 'upkeep' });
+  assert.deepEqual(identify({ mode: 'subscription', priceId: 'price_test_managed' }), { kind: 'plan', key: 'managed' });
+  // $150 exists twice (Priority monthly, the Dec 1 launch fee one-time): different links, different prices.
+  assert.deepEqual(identify({ mode: 'subscription', priceId: 'price_test_upkeep_large' }), { kind: 'plan', key: 'upkeep_large' });
+  assert.deepEqual(identify({ mode: 'payment', paymentLinkId: 'plink_test_preview_build' }), { kind: 'build', key: 'preview_build' });
+  // The link wins over the price, and the product must fit the checkout mode.
+  assert.deepEqual(identify({ mode: 'subscription', paymentLinkId: 'plink_test_core', priceId: 'price_test_upkeep' }), { kind: 'plan', key: 'core' });
+  assert.equal(identify({ mode: 'payment', paymentLinkId: 'plink_test_core' }), null, 'a subscription link never activates a one-time build');
+  assert.equal(identify({ mode: 'subscription', priceId: 'price_test_website_launch' }), null);
+  // Unknown or missing IDs never match; an amount is not an input at all.
+  assert.equal(identify({ mode: 'subscription', priceId: 'price_someone_else' }), null);
+  assert.equal(identify({ mode: 'payment' }), null);
+  assert.equal(identify({ mode: 'subscription', amountCents: 13000 }), null);
+  assert.equal(identify(), null);
+  assert.equal(require(path.join(__dirname, '..', 'netlify', 'lib', 'catalog.js')).identifyCheckout, undefined, 'amount matching is gone');
+});
+
+test('a product whose IDs are blank is never matched', () => {
+  const saved = { ...IDS.core };
+  Object.assign(IDS.core, { linkId: '', priceId: '' });
+  assert.equal(identify({ mode: 'subscription', paymentLinkId: '' }), null);
+  assert.equal(identify({ mode: 'subscription', priceId: '' }), null);
+  assert.equal(identify({ mode: 'subscription', paymentLinkId: 'plink_test_core' }), null);
+  Object.assign(IDS.core, saved);
+  // A product can carry several prices (for example a yearly price later).
+  IDS.core.priceId = ['price_test_core', 'price_test_core_yearly'];
+  assert.deepEqual(identify({ mode: 'subscription', priceId: 'price_test_core_yearly' }), { kind: 'plan', key: 'core' });
+  IDS.core.priceId = 'price_test_core';
+});
+
+test('prices match the Dec 2 lineup; legacy prices are kept for grandfathered clients', () => {
+  assert.equal(PLANS.core.cents, 13000);
+  assert.equal(BUILDS.one_pager_launch.cents, 25000);
+  assert.equal(BUILDS.website_launch.cents, 50000);
+  assert.equal(EXTRAS.extra_page.cents, 10000);
+  assert.deepEqual(OFFERED_PLANS, ['core']);
+  assert.deepEqual(OFFERED_BUILDS, ['one_pager_launch', 'website_launch']);
+  assert.equal(PLANS.upkeep.cents, 7500); assert.equal(PLANS.upkeep.legacy, true);
+  assert.equal(PLANS.upkeep_large.cents, 15000);
+  assert.equal(PLANS.managed.cents, 39900);
+  assert.equal(BUILDS.preview_build.cents, 15000); assert.equal(BUILDS.preview_build.legacy, true);
+  assert.equal(BUILDS.founding_five, undefined);
+  assert.equal(PLANS.managed.link, 'https://buy.stripe.com/00w8wI0bF81Mdb592b9Zm09');
+  assert.equal(BUILDS.preview_build.link, 'https://buy.stripe.com/7sYaEQ2jN5TEgnh0vF9Zm03');
+});
+
+test('every Stripe ID is read from the one config file', () => {
+  IDS.website_launch.linkId = 'plink_changed';
+  assert.equal(BUILDS.website_launch.linkId, 'plink_changed');
+  assert.deepEqual(identify({ mode: 'payment', paymentLinkId: 'plink_changed' }), { kind: 'build', key: 'website_launch' });
+  IDS.website_launch.linkId = 'plink_test_website_launch';
+  const src = require('node:fs').readFileSync(path.join(__dirname, '..', 'netlify', 'lib', 'catalog.js'), 'utf8');
+  assert.equal(/buy\.stripe\.com|plink_[A-Za-z0-9]|price_[A-Za-z0-9]/.test(src), false, 'no Stripe IDs or links hardcoded in catalog.js');
+});
+
+test('payment links carry the account id and email', () => {
+  const u = new URL(checkoutUrl(PLANS.upkeep.link, { accountId: 'abc-123', email: 'pat@example.com' }));
+  assert.equal(u.searchParams.get('client_reference_id'), 'abc-123');
+  assert.equal(u.searchParams.get('prefilled_email'), 'pat@example.com');
+  assert.equal(u.origin + u.pathname, PLANS.upkeep.link);
+});
+
+test('upgrades only offer offered plans; grandfathered clients keep their plan', () => {
+  assert.deepEqual(upgradeTargets(null).map((p) => p.key), ['core']);
+  assert.deepEqual(upgradeTargets('upkeep'), []);
+  assert.deepEqual(upgradeTargets('upkeep_large'), []);
+  assert.deepEqual(upgradeTargets('managed'), []);
+  assert.deepEqual(upgradeTargets('core'), []);
+});
+
+test('request validation says what to fix', () => {
+  const bad = validateRequest('pricing_change', { item: '', new_price: '' });
+  assert.equal(bad.ok, false);
+  assert.match(bad.errors.item, /Please add/);
+  assert.match(bad.errors.new_price, /Please add/);
+  const good = validateRequest('pricing_change', { item: 'Lunch combo', old_price: '$12', new_price: '$13' });
+  assert.equal(good.ok, true);
+  assert.equal(good.title, 'Price change: Lunch combo');
+  assert.equal(validateRequest('nope', {}).ok, false);
+  assert.equal(validateRequest('product_change', { action: 'Destroy', product: 'x', details: 'y' }).ok, false);
+});
+
+test('attachments must be in the client\'s own folder', () => {
+  assert.equal(validateAttachments(['u1/file.jpg'], 'u1').ok, true);
+  assert.equal(validateAttachments(['u2/file.jpg'], 'u1').ok, false);
+  assert.equal(validateAttachments(['u1/../u2/file.jpg'], 'u1').ok, false);
+  assert.equal(validateAttachments(['u1/a', 'u1/b', 'u1/c', 'u1/d'], 'u1').ok, false);
+});
+
+test('status moves forward and back, never to the same status', () => {
+  assert.equal(canMoveStatus('submitted', 'in_progress'), true);
+  assert.equal(canMoveStatus('in_progress', 'done'), true);
+  assert.equal(canMoveStatus('done', 'in_progress'), true);
+  assert.equal(canMoveStatus('done', 'done'), false);
+  assert.equal(canMoveStatus('submitted', 'archived'), false);
+});
+
+test('only active plans can submit requests', () => {
+  assert.equal(canSubmit({ plan_status: 'none', plan: null }), false);
+  assert.equal(canSubmit({ plan_status: 'pending', plan: 'upkeep' }), false);
+  assert.equal(canSubmit({ plan_status: 'inactive', plan: 'upkeep' }), false);
+  assert.equal(canSubmit({ plan_status: 'active', plan: 'upkeep' }), true);
+  assert.equal(canSubmit(null), false);
+});
+
+test('analytics auto-provision: only an active plan with a domain and no existing site', () => {
+  const { shouldProvisionAnalytics } = lib('analytics.js');
+  const active = { plan: 'upkeep', plan_status: 'active' };
+  assert.equal(shouldProvisionAnalytics(active, null, 'example.com'), 'example.com');
+  assert.equal(shouldProvisionAnalytics(active, { id: 's1' }, 'example.com'), null, 'already on');
+  assert.equal(shouldProvisionAnalytics({ plan: 'upkeep', plan_status: 'inactive' }, null, 'example.com'), null);
+  assert.equal(shouldProvisionAnalytics({ plan: null, plan_status: 'active' }, null, 'example.com'), null);
+  assert.equal(shouldProvisionAnalytics(active, null, null), null, 'no domain on file yet');
+  assert.equal(shouldProvisionAnalytics(null, null, 'example.com'), null);
+});

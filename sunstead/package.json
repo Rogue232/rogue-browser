@@ -1,0 +1,12 @@
+{
+  "name": "sunstead-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sunstead Studio marketing site and client portal (Netlify + Supabase + Stripe).",
+  "scripts": {
+    "test": "node --test tests/logic.test.js tests/portal-v2.test.js tests/functions-v2.test.js tests/trial-fix.test.js tests/phase2.test.js tests/admin.test.js tests/plan-core.test.js tests/form-forward.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

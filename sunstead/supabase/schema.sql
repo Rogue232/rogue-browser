@@ -1,0 +1,789 @@
+-- Sunstead Studio client portal — database schema.
+-- Run once in Supabase: SQL Editor → New query → paste → Run.
+-- Safe to re-run: uses IF NOT EXISTS / OR REPLACE where possible.
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------
+-- profiles: one row per auth user, created automatically on sign-up
+-- ---------------------------------------------------------------
+create table if not exists public.profiles (
+  id                    uuid primary key references auth.users(id) on delete cascade,
+  email                 text not null,
+  business_name         text not null default '',
+  owner_first_name      text not null default '',
+  phone                 text,
+  domain                text,                       -- current website/domain, or 'none yet'
+  is_admin              boolean not null default false,
+  account_type          text not null default 'free'
+                          check (account_type in ('free','paid','comp')),
+  plan                  text check (plan in ('upkeep','core','upkeep_large','managed')),
+  plan_status           text not null default 'none'
+                          check (plan_status in ('none','pending','active','inactive')),
+  pending_plan          text check (pending_plan in ('upkeep','core','upkeep_large','managed')),
+  build                 text check (build in ('one_pager','standard','preview_build','founding_five','portal_build','one_pager_launch','website_launch')),
+  founding_five         boolean not null default false,
+  locked_rate_cents     integer,                    -- rate locked at sign-up/upgrade (grandfathering)
+  stripe_customer_id    text,
+  stripe_subscription_id text,
+  next_billing_date     date,
+  created_at            timestamptz not null default now(),
+  updated_at            timestamptz not null default now()
+);
+
+create index if not exists profiles_email_idx on public.profiles (lower(email));
+
+-- Admin check used by policies. Security definer so it can read profiles safely.
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select is_admin from public.profiles where id = auth.uid()), false);
+$$;
+
+-- Client-editable columns only. Everything else (plan, rate, billing, admin flags)
+-- can change only through the server functions, which use the service role.
+create or replace function public.guard_profile_update() returns trigger
+language plpgsql as $$
+begin
+  if auth.role() = 'service_role' or public.is_admin() then
+    return new;
+  end if;
+  if new.id <> old.id
+     or new.email <> old.email
+     or new.is_admin <> old.is_admin
+     or new.account_type <> old.account_type
+     or new.plan is distinct from old.plan
+     or new.plan_status <> old.plan_status
+     or new.pending_plan is distinct from old.pending_plan
+     or new.build is distinct from old.build
+     or new.founding_five <> old.founding_five
+     or new.locked_rate_cents is distinct from old.locked_rate_cents
+     or new.stripe_customer_id is distinct from old.stripe_customer_id
+     or new.stripe_subscription_id is distinct from old.stripe_subscription_id
+     or new.next_billing_date is distinct from old.next_billing_date then
+    raise exception 'That setting is managed by Sunstead — email hello@sunsteadstudio.com to change it.';
+  end if;
+  new.updated_at = now();
+  return new;
+end $$;
+
+drop trigger if exists profiles_guard on public.profiles;
+create trigger profiles_guard before update on public.profiles
+  for each row execute function public.guard_profile_update();
+
+-- Create the profile row from the sign-up form data.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email, business_name, owner_first_name, phone, domain, account_type)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'business_name', ''),
+    coalesce(new.raw_user_meta_data->>'owner_first_name', ''),
+    nullif(new.raw_user_meta_data->>'phone', ''),
+    nullif(new.raw_user_meta_data->>'domain', ''),
+    case when new.raw_user_meta_data->>'comp' = 'true' then 'comp' else 'free' end
+  )
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ---------------------------------------------------------------
+-- requests: change requests from clients
+-- ---------------------------------------------------------------
+create table if not exists public.requests (
+  id           uuid primary key default gen_random_uuid(),
+  account_id   uuid not null references public.profiles(id) on delete cascade,
+  type         text not null check (type in ('menu_update','pricing_change','product_change','fix_request','other')),
+  title        text not null,
+  details      jsonb not null default '{}'::jsonb,
+  attachments  text[] not null default '{}',
+  status       text not null default 'submitted' check (status in ('submitted','in_progress','done')),
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index if not exists requests_account_idx on public.requests (account_id, created_at desc);
+create index if not exists requests_status_idx on public.requests (status, created_at desc);
+
+alter table public.requests enable row level security;
+
+drop policy if exists "clients read own requests" on public.requests;
+create policy "clients read own requests" on public.requests
+  for select using (account_id = auth.uid() or public.is_admin());
+-- Inserts and status changes happen only through the server functions (service role).
+
+-- ---------------------------------------------------------------
+-- payments that could not be matched to an account (admin resolves them)
+-- ---------------------------------------------------------------
+create table if not exists public.unmatched_payments (
+  id                 uuid primary key default gen_random_uuid(),
+  stripe_session_id  text unique not null,
+  email              text,
+  mode               text not null,
+  amount_cents       integer not null,
+  payload            jsonb not null default '{}'::jsonb,   -- customer, subscription, product id needed to link later
+  resolved_account_id uuid references public.profiles(id) on delete set null,
+  created_at         timestamptz not null default now()
+);
+
+-- Webhook idempotency: each Stripe event is processed once.
+create table if not exists public.stripe_events (
+  id          text primary key,
+  type        text not null,
+  received_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------
+-- Row Level Security for profiles
+-- ---------------------------------------------------------------
+alter table public.profiles enable row level security;
+alter table public.unmatched_payments enable row level security;
+alter table public.stripe_events enable row level security;
+
+drop policy if exists "read own profile or admin" on public.profiles;
+create policy "read own profile or admin" on public.profiles
+  for select using (id = auth.uid() or public.is_admin());
+
+drop policy if exists "update own profile" on public.profiles;
+create policy "update own profile" on public.profiles
+  for update using (id = auth.uid()) with check (id = auth.uid());
+
+drop policy if exists "admin reads unmatched payments" on public.unmatched_payments;
+create policy "admin reads unmatched payments" on public.unmatched_payments
+  for select using (public.is_admin());
+-- stripe_events: no client policies at all (service role only).
+
+-- ---------------------------------------------------------------
+-- Founding Five counter (admin-only; the public site stays static text)
+-- ---------------------------------------------------------------
+create or replace function public.founding_five_claimed() returns integer
+language sql stable security definer set search_path = public as $$
+  select case when public.is_admin()
+    then (select count(*)::int from public.profiles where founding_five)
+    else 0 end;
+$$;
+
+-- ---------------------------------------------------------------
+-- Storage: request attachments, private bucket, one folder per user
+-- ---------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('request-files', 'request-files', false, 8388608)
+on conflict (id) do nothing;
+
+drop policy if exists "upload own request files with active plan" on storage.objects;
+create policy "upload own request files with active plan" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'request-files'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid()
+        and p.plan_status = 'active'
+    )
+  );
+
+drop policy if exists "read own request files or admin" on storage.objects;
+create policy "read own request files or admin" on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'request-files'
+    and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin())
+  );
+
+-- ===============================================================
+-- PORTAL v2 — identical to migration-portal-v2.sql (kept in sync).
+-- A fresh install runs everything in this file. An existing database
+-- only needs migration-portal-v2.sql.
+-- ===============================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------
+-- 0. Fixes to the existing schema
+-- ---------------------------------------------------------------
+
+-- netlify/lib/validate.js accepts blog_post and portal_service; the original check did not.
+-- Phase 2 adds the guided editors: special, hours_update, price_list, photo_drop.
+alter table public.requests drop constraint if exists requests_type_check;
+alter table public.requests add constraint requests_type_check
+  check (type in ('menu_update','pricing_change','product_change','fix_request','blog_post','portal_service','other',
+                  'special','hours_update','price_list','photo_drop'));
+
+-- Submitted → In progress → Preview ready → Approved → Done (the two preview steps are optional).
+alter table public.requests drop constraint if exists requests_status_check;
+alter table public.requests add constraint requests_status_check
+  check (status in ('submitted','in_progress','preview_ready','approved','done'));
+alter table public.requests add column if not exists preview_url text;
+alter table public.requests add column if not exists approved_at timestamptz;
+
+-- First-month-free trial end (filled by the Stripe webhook once the trial fix is applied).
+alter table public.profiles add column if not exists trial_ends_at timestamptz;
+
+-- Portal Management add-on ($199/mo), kept in sync by the Stripe webhook like the plan fields.
+alter table public.profiles add column if not exists portal_addon_status text not null default 'none';
+alter table public.profiles drop constraint if exists profiles_portal_addon_status_check;
+alter table public.profiles add constraint profiles_portal_addon_status_check
+  check (portal_addon_status in ('none','pending','active','inactive'));
+alter table public.profiles add column if not exists portal_addon_subscription_id text;
+alter table public.profiles add column if not exists portal_addon_rate_cents integer;
+alter table public.profiles add column if not exists portal_addon_since timestamptz;
+
+-- Same guard as before, plus trial_ends_at and the add-on fields (server-managed).
+create or replace function public.guard_profile_update() returns trigger
+language plpgsql as $$
+begin
+  if auth.role() = 'service_role' or public.is_admin() then
+    return new;
+  end if;
+  if new.id <> old.id
+     or new.email <> old.email
+     or new.is_admin <> old.is_admin
+     or new.account_type <> old.account_type
+     or new.plan is distinct from old.plan
+     or new.plan_status <> old.plan_status
+     or new.pending_plan is distinct from old.pending_plan
+     or new.build is distinct from old.build
+     or new.founding_five <> old.founding_five
+     or new.locked_rate_cents is distinct from old.locked_rate_cents
+     or new.stripe_customer_id is distinct from old.stripe_customer_id
+     or new.stripe_subscription_id is distinct from old.stripe_subscription_id
+     or new.next_billing_date is distinct from old.next_billing_date
+     or new.trial_ends_at is distinct from old.trial_ends_at
+     or new.portal_addon_status is distinct from old.portal_addon_status
+     or new.portal_addon_subscription_id is distinct from old.portal_addon_subscription_id
+     or new.portal_addon_rate_cents is distinct from old.portal_addon_rate_cents
+     or new.portal_addon_since is distinct from old.portal_addon_since then
+    raise exception 'That setting is managed by Sunstead — email hello@sunsteadstudio.com to change it.';
+  end if;
+  new.updated_at = now();
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------
+-- 1. Team access (owner OR staff of a business)
+-- A "business" is the owner's profile id. Staff are ordinary Supabase users
+-- linked here. Rows are written only by server functions (invites arrive in Phase 5).
+-- ---------------------------------------------------------------
+create table if not exists public.team_members (
+  id           uuid primary key default gen_random_uuid(),
+  business_id  uuid not null references public.profiles(id) on delete cascade,
+  user_id      uuid not null references auth.users(id) on delete cascade,
+  role         text not null default 'staff' check (role in ('owner','staff')),
+  created_at   timestamptz not null default now(),
+  unique (business_id, user_id)
+);
+create index if not exists team_members_user_idx on public.team_members (user_id);
+alter table public.team_members enable row level security;
+
+-- True for the business owner, a staff member of that business, or an admin.
+-- Security definer so policies can call it without exposing team_members.
+create or replace function public.can_access_business(b uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select b = auth.uid()
+      or public.is_admin()
+      or exists (select 1 from public.team_members t where t.business_id = b and t.user_id = auth.uid());
+$$;
+
+drop policy if exists "read own team" on public.team_members;
+create policy "read own team" on public.team_members
+  for select using (user_id = auth.uid() or business_id = auth.uid() or public.is_admin());
+
+-- ---------------------------------------------------------------
+-- 2. Activity timeline (written by server functions only)
+-- ---------------------------------------------------------------
+create table if not exists public.activity_log (
+  id           bigint generated by default as identity primary key,
+  business_id  uuid not null references public.profiles(id) on delete cascade,
+  kind         text not null,
+  title        text not null,
+  ref          text,
+  created_at   timestamptz not null default now()
+);
+create index if not exists activity_log_business_idx on public.activity_log (business_id, created_at desc);
+alter table public.activity_log enable row level security;
+drop policy if exists "read business activity" on public.activity_log;
+create policy "read business activity" on public.activity_log
+  for select using (public.can_access_business(business_id));
+
+-- ---------------------------------------------------------------
+-- 3. Analytics: sites, raw events, daily rollups
+-- Privacy: no cookies, no IP addresses stored. Each event carries a visitor id
+-- that is a hash of (daily random salt, site, IP, user agent). Salts are deleted
+-- after two days, so ids cannot be linked across days — by anyone.
+-- ---------------------------------------------------------------
+create table if not exists public.analytics_sites (
+  id               uuid primary key default gen_random_uuid(),
+  business_id      uuid not null unique references public.profiles(id) on delete cascade,
+  site_key         text not null unique,
+  domain           text,
+  allowed_origins  text[] not null default '{}',
+  timezone         text not null default 'America/New_York',
+  service_patterns text[] not null default '{/services,/service,/menu,/pricing,/prices,/book,/booking,/quote,/appointments}',
+  daily_cap        integer not null default 50000 check (daily_cap > 0),
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
+);
+alter table public.analytics_sites enable row level security;
+drop policy if exists "read business site" on public.analytics_sites;
+create policy "read business site" on public.analytics_sites
+  for select using (public.can_access_business(business_id));
+
+create table if not exists public.analytics_events (
+  id        bigint generated by default as identity primary key,
+  site_id   uuid not null references public.analytics_sites(id) on delete cascade,
+  ts        timestamptz not null default now(),
+  kind      text not null check (kind in ('pageview','event')),
+  path      text not null default '/',
+  ref_host  text,
+  device    text check (device in ('mobile','tablet','desktop')),
+  vp        text,
+  name      text,
+  visitor   text not null
+);
+create index if not exists analytics_events_site_ts_idx on public.analytics_events (site_id, ts);
+create index if not exists analytics_events_visitor_idx on public.analytics_events (site_id, visitor, ts);
+alter table public.analytics_events enable row level security;
+-- No policies: raw events are reachable only with the service role.
+
+create table if not exists public.analytics_salts (
+  day   date primary key,
+  salt  text not null
+);
+alter table public.analytics_salts enable row level security;
+
+create table if not exists public.analytics_counters (
+  site_id  uuid not null references public.analytics_sites(id) on delete cascade,
+  day      date not null,
+  n        integer not null default 0,
+  primary key (site_id, day)
+);
+alter table public.analytics_counters enable row level security;
+
+create table if not exists public.analytics_daily (
+  site_id           uuid not null references public.analytics_sites(id) on delete cascade,
+  day               date not null,
+  pageviews         integer not null default 0,
+  visitors          integer not null default 0,
+  sessions          integer not null default 0,
+  service_visitors  integer not null default 0,
+  cta_visitors      integer not null default 0,
+  cta_clicks        integer not null default 0,
+  paths             jsonb not null default '{}'::jsonb,
+  path_ctas         jsonb not null default '{}'::jsonb,
+  referrers         jsonb not null default '{}'::jsonb,
+  devices           jsonb not null default '{}'::jsonb,
+  events            jsonb not null default '{}'::jsonb,
+  hours             jsonb not null default '[]'::jsonb,
+  updated_at        timestamptz not null default now(),
+  primary key (site_id, day)
+);
+alter table public.analytics_daily enable row level security;
+drop policy if exists "read business analytics" on public.analytics_daily;
+create policy "read business analytics" on public.analytics_daily
+  for select using (exists (
+    select 1 from public.analytics_sites s
+    where s.id = analytics_daily.site_id and public.can_access_business(s.business_id)
+  ));
+
+-- Rate limits + insert in one round trip. Called by netlify/functions/collect with the service role.
+create or replace function public.analytics_ingest(
+  p_site uuid, p_cap integer, p_kind text, p_path text, p_ref text,
+  p_device text, p_vp text, p_name text, p_visitor text
+) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  recent integer;
+  total  integer;
+begin
+  select count(*) into recent from public.analytics_events
+   where site_id = p_site and visitor = p_visitor and ts > now() - interval '1 minute';
+  if recent >= 60 then
+    return 'rate_limited';
+  end if;
+  insert into public.analytics_counters (site_id, day, n) values (p_site, current_date, 1)
+    on conflict (site_id, day) do update set n = public.analytics_counters.n + 1
+    returning n into total;
+  if total > p_cap then
+    return 'capped';
+  end if;
+  insert into public.analytics_events (site_id, kind, path, ref_host, device, vp, name, visitor)
+  values (p_site, p_kind, p_path, p_ref, p_device, p_vp, p_name, p_visitor);
+  return 'ok';
+end $$;
+
+-- Today's salt for a calendar day; created on first use. Server only.
+create or replace function public.analytics_salt(p_day date) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  s text;
+begin
+  insert into public.analytics_salts (day, salt) values (p_day, encode(gen_random_bytes(32), 'hex'))
+    on conflict (day) do nothing;
+  select salt into s from public.analytics_salts where day = p_day;
+  return s;
+end $$;
+
+-- Rolls one site-local day of raw events into analytics_daily (idempotent upsert).
+create or replace function public.analytics_rollup_site_day(p_site uuid, p_day date) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  tz        text;
+  patterns  text[];
+  t_from    timestamptz;
+  t_to      timestamptz;
+begin
+  select timezone, service_patterns into tz, patterns from public.analytics_sites where id = p_site;
+  if tz is null then return; end if;
+  t_from := (p_day::timestamp) at time zone tz;
+  t_to   := ((p_day + 1)::timestamp) at time zone tz;
+
+  with ev as (
+    select e.*, (e.ts at time zone tz) as local_ts
+      from public.analytics_events e
+     where e.site_id = p_site and e.ts >= t_from and e.ts < t_to
+  ),
+  gaps as (
+    select visitor, ts, kind, ref_host, lag(ts) over (partition by visitor order by ts) as prev from ev
+  ),
+  -- A visit (session) starts at a visitor's first event of the day or after 30 quiet minutes.
+  visits as (
+    select *, sum(case when prev is null or ts - prev > interval '30 minutes' then 1 else 0 end)
+                over (partition by visitor order by ts) as visit_no
+      from gaps
+  ),
+  -- Each visit is credited to the referrer of its first page view, so moving between pages
+  -- of the same site never counts as a new "direct" visit.
+  visit_sources as (
+    select distinct on (visitor, visit_no) visitor, visit_no, ref_host
+      from visits where kind = 'pageview'
+     order by visitor, visit_no, ts
+  ),
+  svc as (
+    select distinct visitor from ev
+     where kind = 'pageview'
+       and exists (select 1 from unnest(patterns) p where ev.path = p or ev.path like p || '/%')
+  ),
+  paths as (
+    select coalesce(jsonb_object_agg(path, n), '{}'::jsonb) as j from (
+      select path, count(*) as n from ev where kind = 'pageview' group by path order by n desc, path limit 50
+    ) x
+  ),
+  path_ctas as (
+    select coalesce(jsonb_object_agg(path, n), '{}'::jsonb) as j from (
+      select path, count(*) as n from ev where kind = 'event' group by path order by n desc, path limit 50
+    ) x
+  ),
+  refs as (
+    select coalesce(jsonb_object_agg(h, n), '{}'::jsonb) as j from (
+      select coalesce(ref_host, '(direct)') as h, count(*) as n from visit_sources
+       group by 1 order by n desc, 1 limit 30
+    ) x
+  ),
+  devs as (
+    select coalesce(jsonb_object_agg(device, n), '{}'::jsonb) as j from (
+      select device, count(distinct visitor) as n from ev where device is not null group by device
+    ) x
+  ),
+  evs as (
+    select coalesce(jsonb_object_agg(name, n), '{}'::jsonb) as j from (
+      select coalesce(name, 'click') as name, count(*) as n from ev where kind = 'event' group by 1 order by n desc limit 30
+    ) x
+  ),
+  hrs as (
+    select jsonb_agg(coalesce(c.n, 0) order by g.h) as j
+      from generate_series(0, 23) as g(h)
+      left join (
+        select extract(hour from local_ts)::int as h, count(*) as n from ev where kind = 'pageview' group by 1
+      ) c on c.h = g.h
+  )
+  insert into public.analytics_daily as d
+    (site_id, day, pageviews, visitors, sessions, service_visitors, cta_visitors, cta_clicks,
+     paths, path_ctas, referrers, devices, events, hours, updated_at)
+  select p_site, p_day,
+         (select count(*) from ev where kind = 'pageview'),
+         (select count(distinct visitor) from ev),
+         (select count(*) from gaps where prev is null or ts - prev > interval '30 minutes'),
+         (select count(*) from svc),
+         (select count(distinct visitor) from ev where kind = 'event'),
+         (select count(*) from ev where kind = 'event'),
+         (select j from paths), (select j from path_ctas), (select j from refs),
+         (select j from devs), (select j from evs), (select j from hrs), now()
+  on conflict (site_id, day) do update set
+    pageviews = excluded.pageviews, visitors = excluded.visitors, sessions = excluded.sessions,
+    service_visitors = excluded.service_visitors, cta_visitors = excluded.cta_visitors,
+    cta_clicks = excluded.cta_clicks, paths = excluded.paths, path_ctas = excluded.path_ctas,
+    referrers = excluded.referrers, devices = excluded.devices, events = excluded.events,
+    hours = excluded.hours, updated_at = now();
+end $$;
+
+-- Hourly job: today and yesterday (site-local) for every site, then retention clean-up.
+-- One failing site never stops the others. Returns the number of site-days rolled up.
+create or replace function public.analytics_rollup() returns integer
+language plpgsql security definer set search_path = public as $$
+declare
+  s     record;
+  done  integer := 0;
+  today date;
+begin
+  for s in select id, timezone from public.analytics_sites loop
+    begin
+      today := (now() at time zone s.timezone)::date;
+      perform public.analytics_rollup_site_day(s.id, today);
+      perform public.analytics_rollup_site_day(s.id, today - 1);
+      done := done + 2;
+    exception when others then
+      raise warning 'analytics rollup skipped site %: %', s.id, sqlerrm;
+    end;
+  end loop;
+  delete from public.analytics_events where ts < now() - interval '90 days';
+  delete from public.analytics_salts where day < current_date - 2;
+  delete from public.analytics_counters where day < current_date - 7;
+  return done;
+end $$;
+
+-- These functions are for the server (service role) only — never callable from a browser.
+revoke all on function public.analytics_ingest(uuid, integer, text, text, text, text, text, text, text) from public, anon, authenticated;
+revoke all on function public.analytics_salt(date) from public, anon, authenticated;
+revoke all on function public.analytics_rollup_site_day(uuid, date) from public, anon, authenticated;
+revoke all on function public.analytics_rollup() from public, anon, authenticated;
+grant execute on function public.analytics_ingest(uuid, integer, text, text, text, text, text, text, text) to service_role;
+grant execute on function public.analytics_salt(date) to service_role;
+grant execute on function public.analytics_rollup_site_day(uuid, date) to service_role;
+grant execute on function public.analytics_rollup() to service_role;
+
+-- ---------------------------------------------------------------
+-- 4. Website health checks (written by server functions only)
+-- ---------------------------------------------------------------
+create table if not exists public.health_checks (
+  id                 bigint generated by default as identity primary key,
+  business_id        uuid not null references public.profiles(id) on delete cascade,
+  url                text not null,
+  checked_at         timestamptz not null default now(),
+  ok                 boolean not null,
+  status_code        integer,
+  response_ms        integer,
+  ssl_expires_at     timestamptz,
+  domain_expires_at  timestamptz,
+  error              text
+);
+create index if not exists health_checks_business_idx on public.health_checks (business_id, checked_at desc);
+alter table public.health_checks enable row level security;
+drop policy if exists "read business health" on public.health_checks;
+create policy "read business health" on public.health_checks
+  for select using (public.can_access_business(business_id));
+
+-- ===============================================================
+-- PHASE 2
+-- ===============================================================
+
+-- ---------------------------------------------------------------
+-- 5. Request threads: comments, status changes, approvals (server writes only)
+-- ---------------------------------------------------------------
+create table if not exists public.request_messages (
+  id             bigint generated by default as identity primary key,
+  request_id     uuid not null references public.requests(id) on delete cascade,
+  business_id    uuid not null references public.profiles(id) on delete cascade,
+  author_id      uuid references auth.users(id) on delete set null,
+  author_name    text not null default '' check (char_length(author_name) <= 80),
+  from_sunstead  boolean not null default false,
+  kind           text not null default 'comment' check (kind in ('comment','status','approve','tweaks')),
+  body           text not null default '' check (char_length(body) <= 4000),
+  meta           jsonb not null default '{}'::jsonb,
+  created_at     timestamptz not null default now()
+);
+create index if not exists request_messages_request_idx on public.request_messages (request_id, created_at);
+create index if not exists request_messages_business_idx on public.request_messages (business_id, created_at desc);
+alter table public.request_messages enable row level security;
+drop policy if exists "read business request messages" on public.request_messages;
+create policy "read business request messages" on public.request_messages
+  for select using (public.can_access_business(business_id));
+
+-- ---------------------------------------------------------------
+-- 6. Favourite requests (send again in one tap). Clients manage these directly.
+-- ---------------------------------------------------------------
+create table if not exists public.request_favorites (
+  business_id  uuid not null references public.profiles(id) on delete cascade,
+  request_id   uuid not null references public.requests(id) on delete cascade,
+  created_at   timestamptz not null default now(),
+  primary key (business_id, request_id)
+);
+alter table public.request_favorites enable row level security;
+drop policy if exists "read business favorites" on public.request_favorites;
+create policy "read business favorites" on public.request_favorites
+  for select using (public.can_access_business(business_id));
+drop policy if exists "add business favorites" on public.request_favorites;
+create policy "add business favorites" on public.request_favorites
+  for insert with check (
+    public.can_access_business(business_id)
+    and exists (select 1 from public.requests r where r.id = request_id and r.account_id = business_id)
+  );
+drop policy if exists "remove business favorites" on public.request_favorites;
+create policy "remove business favorites" on public.request_favorites
+  for delete using (public.can_access_business(business_id));
+
+-- ---------------------------------------------------------------
+-- 7. Messages: one general conversation per business (server writes only)
+-- ---------------------------------------------------------------
+create table if not exists public.conversations (
+  business_id       uuid primary key references public.profiles(id) on delete cascade,
+  last_message_at   timestamptz,
+  client_read_at    timestamptz,
+  sunstead_read_at  timestamptz,
+  created_at        timestamptz not null default now()
+);
+create table if not exists public.messages (
+  id             bigint generated by default as identity primary key,
+  business_id    uuid not null references public.conversations(business_id) on delete cascade,
+  author_id      uuid references auth.users(id) on delete set null,
+  author_name    text not null default '' check (char_length(author_name) <= 80),
+  from_sunstead  boolean not null default false,
+  body           text not null check (char_length(body) between 1 and 4000),
+  created_at     timestamptz not null default now()
+);
+create index if not exists messages_business_idx on public.messages (business_id, created_at desc);
+alter table public.conversations enable row level security;
+alter table public.messages enable row level security;
+drop policy if exists "read business conversation" on public.conversations;
+create policy "read business conversation" on public.conversations
+  for select using (public.can_access_business(business_id));
+drop policy if exists "read business messages" on public.messages;
+create policy "read business messages" on public.messages
+  for select using (public.can_access_business(business_id));
+
+-- ---------------------------------------------------------------
+-- 8. Files library: client uploads, request attachments and Sunstead deliverables.
+-- The files themselves stay in the private request-files bucket; this is the index.
+-- ---------------------------------------------------------------
+create table if not exists public.client_files (
+  id             uuid primary key default gen_random_uuid(),
+  business_id    uuid not null references public.profiles(id) on delete cascade,
+  path           text not null unique,
+  name           text not null check (char_length(name) between 1 and 200),
+  folder         text not null check (folder in ('photos','documents','deliverables')),
+  mime           text,
+  size_bytes     bigint,
+  request_id     uuid references public.requests(id) on delete set null,
+  uploaded_by    uuid references auth.users(id) on delete set null,
+  from_sunstead  boolean not null default false,
+  note           text check (note is null or char_length(note) <= 300),
+  created_at     timestamptz not null default now()
+);
+create index if not exists client_files_business_idx on public.client_files (business_id, created_at desc);
+alter table public.client_files enable row level security;
+drop policy if exists "read business files" on public.client_files;
+create policy "read business files" on public.client_files
+  for select using (public.can_access_business(business_id));
+
+-- Attachments sent before the library existed appear in it too (size and type unknown for those).
+insert into public.client_files (business_id, path, name, folder, request_id, created_at)
+select r.account_id, a.path,
+       left(coalesce(nullif(regexp_replace(regexp_replace(a.path, '^.*/', ''), '^[0-9]{10,}-[0-9]+-', ''), ''), 'file'), 200),
+       case when a.path ~* '[.](jpe?g|png|webp|gif|heic|heif)$' then 'photos' else 'documents' end,
+       r.id, r.created_at
+  from public.requests r, unnest(r.attachments) as a(path)
+ where a.path like r.account_id::text || '/%'
+on conflict (path) do nothing;
+
+-- The owner (admin) can put deliverables into a client's folder; clients already read their own folder.
+drop policy if exists "admin uploads files for clients" on storage.objects;
+create policy "admin uploads files for clients" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'request-files' and public.is_admin());
+
+-- ---------------------------------------------------------------
+-- 9. Business settings: the hours on file (saved when an hours update is marked Done).
+-- Later phases add review links and notification preferences here.
+-- ---------------------------------------------------------------
+create table if not exists public.business_settings (
+  business_id       uuid primary key references public.profiles(id) on delete cascade,
+  hours             jsonb,
+  hours_updated_at  timestamptz,
+  updated_at        timestamptz not null default now()
+);
+alter table public.business_settings enable row level security;
+drop policy if exists "read business settings" on public.business_settings;
+create policy "read business settings" on public.business_settings
+  for select using (public.can_access_business(business_id));
+
+
+-- ===============================================================
+-- OWNER VIEW (admin command center)
+-- Admin-only reads; every write goes through a server function that re-checks is_admin.
+-- ===============================================================
+
+-- ---------------------------------------------------------------
+-- 10. Daily snapshots: the history behind "MRR over time" (one row per day, written by the
+-- scheduled admin-snapshot-run function and by the owner view on its first visit of the day).
+-- ---------------------------------------------------------------
+create table if not exists public.admin_snapshots (
+  day            date primary key,
+  mrr_cents      integer not null default 0,
+  paying         integer not null default 0,
+  comp           integer not null default 0,
+  addons         integer not null default 0,
+  open_requests  integer not null default 0,
+  clients        integer not null default 0,
+  signups_7d     integer not null default 0,
+  created_at     timestamptz not null default now()
+);
+alter table public.admin_snapshots enable row level security;
+drop policy if exists "admin reads snapshots" on public.admin_snapshots;
+create policy "admin reads snapshots" on public.admin_snapshots for select using (public.is_admin());
+
+-- ---------------------------------------------------------------
+-- 11. Costs ledger (Costs & Margins). Optional client link for per-client margin.
+-- ---------------------------------------------------------------
+create table if not exists public.admin_costs (
+  id            uuid primary key default gen_random_uuid(),
+  name          text not null check (char_length(name) between 1 and 120),
+  category      text not null check (category in ('hosting','software','domain','contractor','advertising','fees','other')),
+  amount_cents  integer not null check (amount_cents > 0 and amount_cents <= 10000000),
+  cadence       text not null check (cadence in ('monthly','yearly','one_time')),
+  business_id   uuid references public.profiles(id) on delete set null,
+  starts_on     date not null,
+  ends_on       date check (ends_on is null or ends_on >= starts_on),
+  note          text check (note is null or char_length(note) <= 300),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+alter table public.admin_costs enable row level security;
+drop policy if exists "admin reads costs" on public.admin_costs;
+create policy "admin reads costs" on public.admin_costs for select using (public.is_admin());
+
+-- ---------------------------------------------------------------
+-- 12. Private notes about a client (never visible to the client).
+-- ---------------------------------------------------------------
+create table if not exists public.admin_notes (
+  id           bigint generated by default as identity primary key,
+  business_id  uuid not null references public.profiles(id) on delete cascade,
+  author_id    uuid references auth.users(id) on delete set null,
+  body         text not null check (char_length(body) between 1 and 4000),
+  created_at   timestamptz not null default now()
+);
+create index if not exists admin_notes_business_idx on public.admin_notes (business_id, created_at desc);
+alter table public.admin_notes enable row level security;
+drop policy if exists "admin reads notes" on public.admin_notes;
+create policy "admin reads notes" on public.admin_notes for select using (public.is_admin());
+
+-- ---------------------------------------------------------------
+-- Dec 2, 2026 lineup (same as supabase/migration-core-dec2.sql)
+-- ---------------------------------------------------------------
+alter table public.profiles drop constraint if exists profiles_plan_check;
+alter table public.profiles add constraint profiles_plan_check
+  check (plan in ('upkeep','core','upkeep_large','managed'));
+
+alter table public.profiles drop constraint if exists profiles_pending_plan_check;
+alter table public.profiles add constraint profiles_pending_plan_check
+  check (pending_plan in ('upkeep','core','upkeep_large','managed'));
+
+alter table public.profiles drop constraint if exists profiles_build_check;
+alter table public.profiles add constraint profiles_build_check
+  check (build in ('one_pager','standard','preview_build','founding_five','portal_build','one_pager_launch','website_launch'));
+
+-- Lets the webhook find a client by Stripe customer quickly (Core started by hand at go-live).
+create index if not exists profiles_stripe_customer_id_idx on public.profiles (stripe_customer_id);

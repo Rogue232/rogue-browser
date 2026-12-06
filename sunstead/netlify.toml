@@ -1,0 +1,52 @@
+# Sunstead Studio — one Netlify project: marketing site + client portal + server functions.
+[build]
+  publish = "."
+  command = "echo 'Static site, nothing to build'"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  directory = "netlify/functions"
+
+# Portal pages are for signed-in clients and the owner; keep them out of search results.
+[[headers]]
+  for = "/portal/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "no-cache"
+
+# Website analytics tracking snippet for client sites: <script async src="https://<portal>/ss.js" data-site="KEY"></script>
+[[redirects]]
+  from = "/ss.js"
+  to = "/portal/tracker.js"
+  status = 200
+
+[[headers]]
+  for = "/ss.js"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+    X-Robots-Tag = "noindex"
+
+# Scheduled functions (this codebase uses v1-style CommonJS handlers, so schedules live here).
+[functions."analytics-rollup"]
+  schedule = "7 * * * *"
+
+[functions."health-check-run"]
+  schedule = "23 */6 * * *"
+
+# Owner view: today's numbers (MRR history) once a day, 12:17 UTC.
+[functions."admin-snapshot-run"]
+  schedule = "17 12 * * *"
+
+# Baseline security headers for every page (audit S5, Nov 18 2026). CSP ships
+# Report-Only first: the pages rely on inline scripts/styles, so a strict
+# enforcing policy would break the site today. Promote after a clean period.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://rfflmxrkkmbzueohdnja.supabase.co wss://rfflmxrkkmbzueohdnja.supabase.co https://www.google-analytics.com https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"

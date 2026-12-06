@@ -1,0 +1,35 @@
+// THE ONE PLACE STRIPE IDS LIVE. Filled Dec 2, 2026 from the live Stripe dashboard session.
+//
+// For every product, three values:
+//   url     — the Payment Link's address (https://buy.stripe.com/...). Clients are sent here.
+//   linkId  — the Payment Link's ID (starts plink_). Stripe → Payment Links → open the link; the ID
+//             is in the page address and in the API object.
+//   priceId — the Price's ID (starts price_). Stripe → Product catalog → open the product → the price row.
+//             If one product has several prices (for example a yearly price later), use an array:
+//             priceId: ['price_monthly…', 'price_yearly…'].
+//
+// The Stripe webhook recognises a purchase ONLY by these IDs (the Payment Link used, then the Price),
+// never by the amount paid. A product whose IDs are blank is never matched: its payments land in
+// "Unmatched payments" in the admin view, and the owner gets an email.
+//
+// These are not secrets (no keys here). Secret keys stay in Netlify environment variables.
+module.exports = {
+  // ---- Offered now (public lineup, Dec 2 2026) ----
+  core:             { url: 'https://buy.stripe.com/28E9AM1fJgyi2wr1zJ9Zm0d', linkId: 'plink_1UiNdZ2OAFCAfHDMpL36bxQw', priceId: 'price_1UiNch2OAFCAfHDMY7bnvP0b' }, // Core plan, $130/mo subscription, tax included, NO trial on the link
+  one_pager_launch: { url: 'https://buy.stripe.com/aFa00c9Mf5TE1snfqz9Zm0e', linkId: 'plink_1UiNfS2OAFCAfHDMIXibTYvx', priceId: 'price_1UiNeS2OAFCAfHDMJ8UFkrX7' }, // One-pager launch fee, $250 one-time, tax on top
+  website_launch:   { url: 'https://buy.stripe.com/bJe9AM1fJ5TE0jguD9Zm0f', linkId: 'plink_1UiNhU2OAFCAfHDMOwaFGJOM', priceId: 'price_1UiNgv2OAFCAfHDMdRLSfS5P' }, // Website launch fee, $500 one-time, tax on top
+  extra_page:       { url: 'https://buy.stripe.com/3cI6oAgaD81Mfjd4LV9Zm0g', linkId: 'plink_1UiNil2OAFCAfHDMFMHH4ECO', priceId: 'price_1UiNi92OAFCAfHDMPWEY9bIJ' }, // Extra page beyond the six, $100 one-time each, adjustable quantity
+
+  // ---- Legacy: grandfathered clients only, never shown publicly ----
+  // The Dec 1 cohort pays $150 on preview_build + $75/mo on upkeep.
+  // upkeep / upkeep_large / managed each have TWO live links (Nov 15 no-trial + Nov 16 with 30-day
+  // trial) sharing ONE priceId — the priceId below matches payments from either link.
+  upkeep:            { url: 'https://buy.stripe.com/eVq4gs9Mfdm6b2X4LV9Zm07', linkId: 'plink_1UcZhr2OAFCAfHDMlTLvD8Kf', priceId: 'price_1Uc67C2OAFCAfHDM9t5I94Hk' }, // $75/mo (trial link; no-trial twin plink_1Uc67J2OAFCAfHDM5mvX05Ou, same price)
+  upkeep_large:      { url: 'https://buy.stripe.com/7sY14g3nRgyidb50vF9Zm08', linkId: 'plink_1UcZhx2OAFCAfHDMljSypVsg', priceId: 'price_1Uc67T2OAFCAfHDMN2ZUkeSs' }, // Priority $150/mo (trial link; no-trial twin plink_1Uc67Z2OAFCAfHDMPGv7FTjm, same price)
+  managed:           { url: 'https://buy.stripe.com/00w8wI0bF81Mdb592b9Zm09', linkId: 'plink_1UcZi12OAFCAfHDMgvgcHXjA', priceId: 'price_1Uc67l2OAFCAfHDMrydqVxDF' }, // $399/mo (trial link; no-trial twin plink_1Uc67q2OAFCAfHDMczAFI9Ah, same price)
+  preview_build:     { url: 'https://buy.stripe.com/7sYaEQ2jN5TEgnh0vF9Zm03', linkId: 'plink_1Uc6722OAFCAfHDMqadaGLjj', priceId: 'price_1Uc66w2OAFCAfHDMTIs8KUuy' }, // $150 one-time (Dec 1 cohort launch fee)
+  one_pager:         { url: 'https://buy.stripe.com/aFa5kwcYr0zk8UPfqz9Zm00', linkId: 'plink_1Uc65P2OAFCAfHDMYuuIJJfd', priceId: 'price_1Uc65D2OAFCAfHDMHRTj1r2T' }, // $199 one-time (retired — link DEACTIVATED Dec 2)
+  standard:          { url: 'https://buy.stripe.com/fZudR2bUn1Do0ojfqz9Zm01', linkId: 'plink_1Uc66R2OAFCAfHDMbfweluMK', priceId: 'price_1Uc66M2OAFCAfHDMcSQjVW9G' }, // $449 one-time (retired — link DEACTIVATED Dec 2)
+  portal_build:      { url: 'https://buy.stripe.com/3cIdR29Mfeqa4EzguD9Zm0c', linkId: 'plink_1UctLW2OAFCAfHDMoQJwQhRE', priceId: 'price_1UctL72OAFCAfHDMgBFp72PC' }, // $1,299 one-time (retired — link DEACTIVATED Dec 2)
+  portal_management: { url: 'https://buy.stripe.com/5kQfZa7E7bdY8UPa6f9Zm0b', linkId: 'plink_1Ucspj2OAFCAfHDMtnQ8K5Me', priceId: 'price_1Ucspj2OAFCAfHDMx21EsGP9' }, // $199/mo add-on (dormant)
+};
