@@ -68,7 +68,7 @@ ${c.sections.map((s, i) => html`
 
 <section class="section" aria-labelledby="faq-h">
   <div class="wrap faq-layout">
-    <h2 id="faq-h">Straight answers</h2>
+    <h2 id="faq-h">Questions before you start</h2>
     ${faqList(c.faq)}
   </div>
 </section>
@@ -108,7 +108,7 @@ export const barbershop = () => landing({
   list: [
     ['Services and prices, up front', 'cuts, beard work, designs and what each one costs, so nobody has to DM to find out'],
     ['Every barber with their own Book link', 'each chair’s button goes straight to that barber’s page in your booking app'],
-    ['Cut photos', 'your real work from Instagram, organized by the shop instead of buried in a feed'],
+    ['Cut photos', 'your work from Instagram, organized by the shop instead of buried in a feed'],
     ['Hours and walk-in policy', 'stated once, kept current, matching your Google profile'],
     ['Parking and how to find you', 'the garage, the street spots, the door that’s actually yours'],
     ['Tap-to-call', 'one thumb, from the search result to your phone ringing'],
@@ -120,11 +120,11 @@ export const barbershop = () => landing({
     ] },
     { title: 'What your free preview shows', paras: [
       'A preview is a concept of your shop’s site, built from your Instagram before you pay anything, and it’s labeled a concept until you say yes. The first screen is your shop: your name, your best cut photo, your prices one scroll down. Then your barbers, each with their photo and their own Book button. Then hours, walk-ins, parking and the map.',
-      'If a section doesn’t sound like your shop, it gets changed before launch. That’s the point of seeing it first.',
+      'If a section doesn’t sound like your shop, it gets changed before launch.',
     ] },
   ],
   faq: [
-    { q: 'Does it work with Booksy, Square or Vagaro?', a: ['Yes. Your site links straight to your booking page in whichever app you use, and each barber’s button can point at their own booking page. Your appointments, reminders and payments stay exactly where they are.'] },
+    { q: 'Does it work with Booksy, Square or Vagaro?', a: ['Yes. Your site links straight to your booking page in whichever app you use, and each barber’s button can point at their own booking page. Your appointments, reminders and payments stay where they are.'] },
     { q: 'I rent a booth. Can I have my own page?', a: ['Yes, two ways: your own page on the shop’s site, with your photos and your Book link, or your own site on your own domain, which stays yours if you ever move chairs.'] },
     OWN, CANCEL,
   ],
@@ -159,8 +159,8 @@ export const tattoo = () => landing({
   ],
   faq: [
     { q: 'Can each artist have their own booking?', a: ['Yes. Every artist gets their own page, and the booking form lets the client pick which artist they’re asking for, so a request lands with the placement, size and reference photo already attached.'] },
-    { q: 'Can I take deposits on the site?', a: ['Your deposit policy is written on the booking page in plain words, and the form can send clients to wherever you already take deposits: your Square, Venmo or shop payment link. The site makes sure the client has read the policy before money moves.'] },
-    { q: 'Do I have to give up Instagram or my booking app?', a: ['No. Your Instagram stays exactly as it is; the site is built from it and links back to it. If you book through an app, the site links straight to it.'] },
+    { q: 'Can I take deposits on the site?', a: ['Your deposit policy is written on the booking page in plain words, and the form can send clients to wherever you already take deposits: your Square, Venmo or shop payment link. The policy sits next to the form, so the client sees it before money moves.'] },
+    { q: 'Do I have to give up Instagram or my booking app?', a: ['No. Your Instagram stays as it is; the site is built from it and links back to it. If you book through an app, the site links straight to it.'] },
     OWN,
   ],
 });
@@ -181,16 +181,16 @@ export const pressureWashing = () => landing({
   list: [
     ['Before-and-after galleries', 'your best driveways, roofs and pool cages paired up so a customer can compare them in seconds'],
     ['Your services, listed plainly', 'driveways and sidewalks, soft-wash roofs, house wash, pavers, pool cages and lanais, fences, storefronts'],
-    ['The areas you actually work', 'named on the page, so a homeowner in Riverview knows you’ll come to Riverview'],
+    ['The areas you work', 'named on the page, so a homeowner in Riverview knows you’ll come to Riverview'],
     ['A quote form that takes photos', 'the customer sends the address and pictures of the job with the request'],
     ['Your insurance and licensing info', 'if you carry it, it’s on the page where a careful homeowner looks for it'],
     ['Tap-to-call', 'for the customers who still want to talk, one thumb from the search result'],
   ],
   sections: [
-    { title: 'A real one, live now', html: `<div class="shot" style="aspect-ratio:16/11">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page')}</div><p><strong>Carone Care Maintenance</strong> is a client site, not a concept: pressure washing and home services in Fort Myers. The site lists the services and takes quote requests through a form, so the first message from a customer already has the job details in it.</p><p><a class="text-link" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener">See the Carone Care site</a></p>` },
+    { title: 'A client site, live now', html: `<div class="shot" style="aspect-ratio:16/11">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page')}</div><p><strong>Carone Care Maintenance</strong> is a client site, not a concept: pressure washing and home services in Fort Myers. The site lists the services and takes quote requests through a form, so the first message from a customer already has the job details in it.</p><p><a class="text-link" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener">See the Carone Care site</a></p>` },
     { title: 'Service areas, done the way Google likes', paras: [
-      'Exterior cleaning is a service-area business: you go to the customer, so your Google Business Profile should be set up that way too, with your home address hidden and the cities you serve listed instead. For most Tampa Bay crews that’s one honest list: Tampa, Brandon, Riverview, Wesley Chapel, St. Petersburg, Clearwater, Largo and the neighborhoods in between.',
-      'One page that names your real service area beats a dozen thin pages with the city swapped out. Your site names the areas once, properly, and your profile matches it.',
+      'Exterior cleaning is a service-area business: you go to the customer, so your Google Business Profile should be set up that way too, with your home address hidden and the cities you serve listed instead. For most Tampa Bay crews that’s one list: Tampa, Brandon, Riverview, Wesley Chapel, St. Petersburg, Clearwater, Largo and the neighborhoods in between.',
+      'One page that names the towns you serve beats a dozen thin pages with the city swapped out. Your site names the areas once, properly, and your profile matches it.',
     ] },
   ],
   faq: [
@@ -207,7 +207,7 @@ export const stPete = () => landing({
   description: `Websites for St. Pete service businesses. See a free preview first, then ${P.onePager} one-time for a one-pager or ${P.website} for a website, then your plan.`,
   h1: 'Websites for St. Petersburg small businesses, preview first',
   intro: [
-    'Comparing web designers usually means comparing promises. This works the other way around: we build a free preview of your actual website first, with your photos, your services and your prices. If you like it, you choose a build and a plan. If you don’t, you’ve spent nothing.',
+    'We build a free preview of your website first, with your photos, your services and your prices. If you like it, you choose a build and a plan. If you don’t, you’ve spent nothing.',
     PRICE_LINE,
   ],
   form: { source: 'small-business-websites-st-petersburg', nameLabel: 'Business name', button: 'Get my free preview' },
@@ -217,10 +217,10 @@ export const stPete = () => landing({
     ['Service-area wording that matches how people search', 'St. Petersburg, Gulfport, Pinellas Park, Seminole and the neighborhoods you really work, named on the page'],
     ['Your Google Business Profile set up correctly', 'the site and the profile point at each other, with the same hours and phone number on both'],
     ['Built for phones', 'tap-to-call and your booking or quote button work with one thumb'],
-    ['Your real photos and prices', 'the work you’ve already posted, organized where a customer can find it at 11pm'],
+    ['Your photos and prices', 'the work you’ve already posted, organized where a customer can find it at 11pm'],
   ],
   sections: [
-    { title: 'Three steps, no sales call', html: `<ol class="steps"><li><div><h3>You send the form</h3><p>We work from your Instagram and your Google profile and build a preview of your site. It costs you nothing.</p></div></li><li><div><h3>You see your actual site</h3><p>Yours, not a template with somebody else’s business in it. Ask for changes until it sounds like you.</p></div></li><li><div><h3>You decide</h3><p>Want it live? Pay the build fee and it goes live on your own domain on your plan. Don’t want it? The preview goes away. Nothing is billed until you say yes.</p></div></li></ol>` },
+    { title: 'Three steps, no sales call', html: `<ol class="steps"><li><div><h3>You send the form</h3><p>We work from your Instagram and your Google profile and build a preview of your site. It costs you nothing.</p></div></li><li><div><h3>You see your site</h3><p>Yours, not a template with somebody else’s business in it. Ask for changes until it sounds like you.</p></div></li><li><div><h3>You decide</h3><p>Want it live? Pay the build fee and it goes live on your own domain on your plan. Don’t want it? The preview goes away. Nothing is billed until you say yes.</p></div></li></ol>` },
     { title: 'Who this fits in St. Pete', paras: [
       'St. Pete’s service economy runs on small, owner-run shops: salons and barbers along Central Avenue and in the Grand Central District, tattoo studios, mobile detailers crossing the bridges all day, and home-service crews, from pressure washing to lawn care to junk removal, working St. Pete, Gulfport, Pinellas Park and Seminole.',
       'It fits less well if you need an online store with hundreds of products or a custom booking system built from scratch. We’ll tell you that on the first exchange rather than sell you the wrong thing.',
@@ -256,7 +256,7 @@ export const management = () => landing({
   costIntro: 'Plans come with a Sunstead build. If your current site can be moved and kept up as it is, we’ll tell you; if it needs a rebuild, you see a free preview first.',
   sections: [
     { title: 'Taking over a site somebody else built', paras: [
-      'Most takeovers start with the same two things: your domain registrar login and your current hosting login. If a relative, a freelancer or another web company built the site, those logins are the keys. We’ll tell you exactly where to find them, and if they’re lost, how to get them back.',
+      'Most takeovers start with the same two things: your domain registrar login and your current hosting login. If a relative, a freelancer or another web company built the site, those logins are the keys. We’ll tell you where to find them, and if they’re lost, how to get them back.',
       'With access, we check the site first: what’s broken, what’s out of date, what’s worth keeping. If it can be moved and maintained as it is, that’s what happens. If it’s built on something that can’t be moved or safely kept up, you see a free preview of a rebuilt version first, and you only pay the build fee if you approve it. Either way, your domain stays registered in your name.',
     ] },
     { title: 'Local, and on your clock', paras: [
@@ -265,7 +265,7 @@ export const management = () => landing({
   ],
   faq: [
     OWN, CANCEL,
-    { q: 'Can you manage my Wix or Squarespace site?', a: [`Not inside their builders: those platforms don’t let an outside person maintain the site properly. The honest route is a rebuild. You see a free preview of your site as a Sunstead site, and if you approve it, the build fee (${P.onePager} or ${P.website} one-time) moves you over and your plan starts from there. Your domain comes with you.`] },
+    { q: 'Can you manage my Wix or Squarespace site?', a: [`Not inside their builders: those platforms don’t let an outside person maintain the site properly. The way over is a rebuild. You see a free preview of your site as a Sunstead site, and if you approve it, the build fee (${P.onePager} or ${P.website} one-time) moves you over and your plan starts from there. Your domain comes with you.`] },
   ],
 });
 
@@ -279,8 +279,8 @@ export function ig() {
 <section class="page-hero" aria-labelledby="h1">
   <div class="wrap page-hero__grid page-hero__grid--media" style="align-items:start">
     <div class="page-hero__text stack-5">
-      <h1 id="h1">Your shop, with a real website</h1>
-      <div class="prose lead"><p>We’ll build you a free preview from your Instagram. Like it? ${PRICE_LINE} Don’t like it? No charge.</p></div>
+      <h1 id="h1">Your shop’s website, built from your Instagram</h1>
+      <div class="prose lead"><p>We’ll build you a free preview first, from the photos and details you’ve already posted. Like it? ${PRICE_LINE} Don’t like it? No charge.</p></div>
       ${compactForm({ source: 'ig', nameLabel: 'Instagram handle or business name', button: 'Get my free preview' })}
     </div>
     <div class="photo photo--tall">${img('tampa-bay-sunset-illustration', 'The Sunstead sunset over striped hills', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
@@ -306,7 +306,7 @@ export function ig() {
     <div class="head"><h2 id="how-h">Three steps, no sales call</h2></div>
     <ol class="steps steps--row">
       <li><div><h3>You send the form</h3><p>We look at your Instagram and your Google profile and build a preview of your site. It costs you nothing.</p></div></li>
-      <li><div><h3>You see your actual site</h3><p>Yours, with your photos, services and prices. Ask for changes until it sounds like you.</p></div></li>
+      <li><div><h3>You see your site</h3><p>Yours, with your photos, services and prices. Ask for changes until it sounds like you.</p></div></li>
       <li><div><h3>You decide</h3><p>Want it live? Pay the build fee and choose your plan. Don’t want it? The preview goes away.</p></div></li>
     </ol>
   </div>
@@ -321,7 +321,7 @@ export function ig() {
 
 <section class="section" aria-labelledby="faq-h">
   <div class="wrap faq-layout">
-    <h2 id="faq-h">Straight answers</h2>
+    <h2 id="faq-h">Questions before you start</h2>
     ${faqList(faq)}
   </div>
 </section>`;

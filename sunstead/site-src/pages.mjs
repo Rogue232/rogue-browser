@@ -61,7 +61,7 @@ export function home() {
   <div class="wrap">
     <div class="head">
       <h2 id="trades-h">Built for the trades and shops of Tampa Bay</h2>
-      <p>People find a local trade by searching for a service and a town, then calling or sending a request. The sites are built for exactly that.</p>
+      <p>People find a local trade by searching for a service and a town, then calling or sending a request. Each site puts your services and towns in writing and a call or quote request one tap away.</p>
     </div>
     <ul class="trades">${trades.map((t) => t.href
       ? `<li><a class="trade" href="${t.href}"><div class="photo">${img(t.photo, t.alt, { sizes: '(min-width: 900px) 25vw, 50vw' })}</div><h3>${t.name}</h3></a></li>`
@@ -337,7 +337,7 @@ export function how() {
     <div class="stack-4">
       <h2 id="leads-h">How your leads are counted</h2>
       <p class="lead">${LEADS_RULE}</p>
-      <p>We report what came in. We don’t promise a number of leads, because nobody honestly can.</p>
+      <p>We report what came in. We don’t promise a number of leads.</p>
     </div>
     <div class="photo photo--43">${img('phone-in-hand-missed-call-answering', 'Hands holding a phone next to a coffee cup')}</div>
   </div>
@@ -393,7 +393,7 @@ export const FAQ_GROUPS = [
       { q: 'Does any plan send text messages?', a: ['No. Alerts, replies, follow-ups and review requests all go out by email. Front Desk answers phone calls and emails you a summary of each one.'] },
       { q: 'How does the AI phone line work?', a: ['You keep your number. When you don’t pick up, after hours, when you’re busy or when nobody answers, the call forwards to your Front Desk line and the phone agent answers it using your business details. After each call you get an email summary.'] },
       { q: 'How are leads counted?', a: [LEADS_RULE] },
-      { q: 'Can you promise me more leads?', a: ['No, and nobody can honestly promise a number. What we can tell you is what each plan does: Core keeps your site working and set up to be found, Autopilot answers and follows up every request, and Front Desk answers the calls you miss. Your monthly report shows what came in.'] },
+      { q: 'Can you promise me more leads?', a: ['No. What we can tell you is what each plan does: Core keeps your site working and set up to be found, Autopilot answers and follows up every request, and Front Desk answers the calls you miss. Your monthly report shows what came in.'] },
     ],
   },
   {
@@ -434,7 +434,7 @@ ${closeBand()}`;
   return page({
     path: '/faq/',
     title: 'Questions about Sunstead websites and plans | Sunstead Studio',
-    description: `Straight answers on prices, billing, builds, the Front Desk phone line, how leads are counted and what you own. Builds from ${P.onePager} one-time.`,
+    description: `Answers on prices, billing, builds, the Front Desk phone line, how leads are counted and what you own. Builds from ${P.onePager} one-time.`,
     body,
     schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq/' }]), faqSchema(all)],
   });
