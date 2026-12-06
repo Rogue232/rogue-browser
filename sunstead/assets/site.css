@@ -251,12 +251,6 @@ a.card { color: inherit; text-decoration: none; transition: transform 200ms var(
 a.card:active { transform: scale(.985); }
 
 /* a stripe colour on a card's top edge, one per item in a set */
-.tone { position: relative; overflow: hidden; }
-.tone::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--tone, var(--stripe-teal)); }
-.tone--sky { --tone: var(--stripe-sky); }
-.tone--teal { --tone: var(--stripe-teal); }
-.tone--sun { --tone: var(--stripe-sun); }
-.tone--orange { --tone: var(--stripe-orange); }
 
 /* ------------------------------------------------------------------ price */
 .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
@@ -464,7 +458,8 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .site-foot { background: var(--ink); color: var(--bg); padding-block: var(--s-8) var(--s-6); position: relative; }
 .site-foot::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--stripes); }
 .site-foot a { color: var(--bg); text-decoration: none; }
-.site-foot a:hover { text-decoration: underline; }
+.site-foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site-foot :focus-visible, .section--ink :focus-visible { outline-color: var(--bg); }
 .foot-grid { display: grid; gap: var(--s-7); }
 @media (min-width: 720px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }

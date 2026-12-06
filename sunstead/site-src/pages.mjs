@@ -478,9 +478,9 @@ export function about() {
   <div class="wrap">
     <div class="head"><h2 id="promise-h">What you can count on</h2></div>
     <div class="grid grid--3">
-      <article class="card tone tone--sky"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. The price on the page is the price.</p></article>
-      <article class="card tone tone--sun"><h3>Your domain stays yours</h3><p>Always. Your site files are yours once your first monthly payment has gone through.</p></article>
-      <article class="card tone tone--orange"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
+      <article class="card"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. The price on the page is the price.</p></article>
+      <article class="card"><h3>Your domain stays yours</h3><p>Always. Your site files are yours once your first monthly payment has gone through.</p></article>
+      <article class="card"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
     </div>
   </div>
 </section>

@@ -296,7 +296,7 @@ export const BUILD_CARDS = [
 export function buildCards({ headingLevel = 3 } = {}) {
   const h = `h${headingLevel}`;
   return `<div class="grid grid--2">${BUILD_CARDS.map((b, i) => html`
-  <article class="card tone ${i ? 'tone--orange' : 'tone--sky'}" aria-labelledby="build-${b.need}">
+  <article class="card" aria-labelledby="build-${b.need}">
     <${h} id="build-${b.need}">${b.name}</${h}>
     <p class="price"><span class="price__n">${b.price}</span><span class="price__unit">one-time, then your plan</span></p>
     <p>${b.what}</p>
