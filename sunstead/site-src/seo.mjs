@@ -14,7 +14,7 @@ function compactForm({ source, nameLabel, button, website = false }) {
       <p class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <div class="field"><label for="f-business">${nameLabel}</label><input id="f-business" name="business" type="text" autocomplete="organization" required></div>
       <div class="field"><label for="f-city">City</label><input id="f-city" name="city" type="text" autocomplete="address-level2" required></div>
-      ${website ? '<div class="field"><label for="f-website">Your current website</label><input id="f-website" name="website" type="url" inputmode="url" spellcheck="false" placeholder="https://yourbusiness.com" required></div>' : ''}
+      ${website ? '<div class="field"><label for="f-website">Your current website</label><input id="f-website" name="website" type="text" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="url" placeholder="yourbusiness.com" pattern="[ ]*(https?://)?[^ .]+[.][^ ]{2,}[ ]*" required></div>' : ''}
       <div class="field"><label for="f-contact">Phone or email</label><input id="f-contact" name="contact" type="text" autocomplete="email" required></div>
       <div class="form__foot">
         <button class="btn btn--primary btn--full" type="submit">${button}${CHEVRON}</button>
@@ -33,7 +33,7 @@ function landing(c) {
       <div class="prose lead">${c.intro.map((p) => `<p>${p}</p>`)}</div>
       ${compactForm(c.form)}
     </div>
-    <div class="photo photo--tall">${img(c.photo, c.photoAlt, { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
+    <div class="photo photo--tall">${img(c.photo, c.photoAlt, { eager: true, sizes: '(min-width: 960px) 45vw, 100vw', cls: c.photoPos || '' })}</div>
   </div>
 </section>
 
@@ -102,7 +102,7 @@ export const barbershop = () => landing({
     `See a free preview of yours first. ${PRICE_LINE}`,
   ],
   form: { source: 'barbershop-websites-tampa', nameLabel: 'Shop or barber name', button: 'Get my free preview' },
-  photo: 'barber-scissors-barbershop-website', photoAlt: 'Barber scissors and combs hanging at a barbershop station',
+  photo: 'barber-scissors-barbershop-website', photoAlt: 'Barber scissors hanging at a barbershop station', photoPos: 'focus-right',
   listTitle: 'What’s on it', listIntro: 'The things a new client checks before they ever sit in the chair.',
   photo2: 'barbershop-chair-barber-website', photo2Alt: 'A barber chair and clippers at a barbershop station',
   list: [
@@ -239,7 +239,7 @@ export const management = () => landing({
   description: `Website management for Tampa Bay small businesses: a daily site check, an email alert for every quote request and hosting, from ${P.core} a month.`,
   h1: 'Website management for Tampa small businesses',
   intro: [
-    'Your site is live, but nobody’s watching it. The security certificate lapses and Google shows a warning. The booking link goes to a page that no longer exists. The phone number on your contact page is the one you changed two years ago. Every Sunstead plan checks your site every day, so problems like these get caught and fixed.',
+    'A website keeps changing after it goes live. Security certificates expire, booking links move, a phone number changes. Every Sunstead plan checks your site every day, so changes like these get caught and fixed, and your updates are made from one dashboard.',
     'Already have a site? Start with a free site check: Nick looks at what’s broken, what’s stale and what it would take to hand the whole thing over.',
   ],
   form: { source: 'website-management-tampa', nameLabel: 'Business name', button: 'Get my free site check', website: true },

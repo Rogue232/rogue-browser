@@ -66,7 +66,7 @@
     towns: 'Add the towns you serve.',
     domain: 'Choose yes or no.',
     gbp: 'Choose yes or no.',
-    link: 'Add the full address, like https://yourbusiness.com, or leave it empty.',
+    link: 'Add your web address, like yourbusiness.com, or leave it empty.',
     phone: 'Add a phone number with its area code, or leave it empty.'
   };
 

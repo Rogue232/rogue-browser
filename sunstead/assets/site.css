@@ -223,6 +223,9 @@ a .photo > img, a.photo > img, a .shot > img { transition: transform 400ms var(-
 .facts dt { font-size: var(--t-small); color: var(--muted); }
 .facts dd { font-size: 18px; font-weight: 500; }
 @media (min-width: 480px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.facts--links dt a { display: inline-block; padding-block: 3px; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .facts--links dt a:hover { text-decoration-color: currentColor; } }
+.small-link { margin-top: var(--s-2); }
 
 /* ------------------------------------------------------------- page hero */
 .page-hero { padding-block: var(--s-8) var(--section); }
@@ -305,6 +308,7 @@ a.card:active { transform: scale(.985); }
 .box { padding: var(--s-6); border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .box > h3 { font-size: 20px; margin-bottom: var(--s-4); }
 .box + .box { margin-top: var(--s-5); }
+.box p + p { margin-top: var(--s-3); }
 .section--alt .box { background: var(--card); }
 dl.terms { display: grid; gap: var(--s-4); }
 dl.terms > div { display: grid; gap: 2px; padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
@@ -321,12 +325,11 @@ dl.terms dd { color: var(--muted); }
 .compare { width: 100%; border-collapse: collapse; font-size: 16px; }
 .compare th, .compare td { padding: var(--s-4) var(--s-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .compare thead th { font-weight: 500; font-size: 18px; vertical-align: bottom; }
+.compare thead th + th { text-align: center; }
 .compare thead th span { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
 .compare tbody th { font-weight: 400; color: var(--ink); width: 46%; }
 .compare td { text-align: center; width: 18%; }
-.compare .yes { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: var(--action); vertical-align: middle;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10'/%3E%3C/svg%3E"); }
-.compare .yes { background: none; position: relative; }
+.compare .yes { display: inline-block; position: relative; width: 20px; height: 20px; vertical-align: middle; }
 .compare .yes::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in oklab, var(--action) 14%, transparent); }
 .compare .yes::after { content: ""; position: absolute; inset: 5px; background: var(--action);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 5.2 3.8 8 9 2' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -338,6 +341,10 @@ dl.terms dd { color: var(--muted); }
   .compare th, .compare td { padding: var(--s-3) var(--s-2); font-size: 15px; }
   .compare thead th { font-size: 15px; }
   .compare thead th span { font-size: 13px; }
+  .compare thead th, .compare td { padding-inline: 4px; }
+  .compare thead th { font-size: 14px; }
+  .compare tbody th { width: auto; padding-left: 0; }
+  .compare td { width: 66px; }
 }
 
 /* ------------------------------------------------------------------ steps */
@@ -352,6 +359,8 @@ dl.terms dd { color: var(--muted); }
 @media (min-width: 960px) { .steps--row { grid-template-columns: repeat(4, minmax(0, 1fr)); } .steps--row > li { grid-template-columns: 1fr; } }
 .steps--big > li { padding-bottom: var(--s-6); border-bottom: 1px solid var(--line); }
 .steps--big > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.steps--big .step__side { grid-column: 2; }
+@media (min-width: 960px) { .steps--big .step__side { grid-column: auto; } }
 @media (min-width: 960px) { .steps--big > li { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); } .steps--big .step__side { padding-top: 6px; } }
 .steps--big h3 { font-size: var(--t-h3); }
 
@@ -491,3 +500,4 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .legal li + li { margin-top: var(--s-3); }
 .legal .intro { font-size: var(--t-lead); line-height: 1.55; }
 .legal .closing { margin-top: var(--s-7); }
+.photo img.focus-right { object-position: 78% 50%; }

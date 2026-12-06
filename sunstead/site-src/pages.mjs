@@ -61,7 +61,7 @@ export function home() {
   <div class="wrap">
     <div class="head">
       <h2 id="trades-h">Built for the trades and shops of Tampa Bay</h2>
-      <p>Most of our clients get their work from people searching Google for a service and a town, then calling or sending a request. The sites are built for exactly that.</p>
+      <p>People find a local trade by searching for a service and a town, then calling or sending a request. The sites are built for exactly that.</p>
     </div>
     <ul class="trades">${trades.map((t) => t.href
       ? `<li><a class="trade" href="${t.href}"><div class="photo">${img(t.photo, t.alt, { sizes: '(min-width: 900px) 25vw, 50vw' })}</div><h3>${t.name}</h3></a></li>`
@@ -199,21 +199,15 @@ export function plans() {
     <div class="page-hero__text">
       <h1 id="h1" class="h1--long">Three plans. Each one includes everything in the plan before it.</h1>
       <p class="lead">Every Sunstead build goes live on a plan. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans come with a build and aren’t sold on their own.</p>
-      <dl class="facts">
-        <div><dt>Core</dt><dd>${P.core}/mo</dd></div>
-        <div><dt>Autopilot</dt><dd>${P.autopilot}/mo</dd></div>
-        <div><dt>Front Desk</dt><dd>${P.frontDesk}/mo</dd></div>
+      <dl class="facts facts--links">
+        <div><dt><a href="#core">Core</a></dt><dd>${P.core}/mo</dd></div>
+        <div><dt><a href="#autopilot">Autopilot</a></dt><dd>${P.autopilot}/mo</dd></div>
+        <div><dt><a href="#front-desk">Front Desk</a></dt><dd>${P.frontDesk}/mo</dd></div>
       </dl>
+      <p class="small-link"><a class="text-link" href="#compare">Compare the three plans side by side</a></p>
       <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
     </div>
     <div class="photo photo--54">${img('striped-lawn-lawn-care-website', 'A freshly mowed striped lawn in front of a home', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
-  </div>
-</section>
-
-<section class="section section--alt" aria-labelledby="overview-h">
-  <div class="wrap">
-    <div class="head"><h2 id="overview-h">The three plans side by side</h2><p>Plans are software we set up once for your business. After that the checks, alerts, replies and phone answering run on their own; Nick handles your updates.</p></div>
-    ${planCards()}
   </div>
 </section>
 
@@ -221,28 +215,28 @@ ${section(core, {
     who: 'Owners who want a site that works every day, shows up when people search for their service and town, and sends every quote request straight to their inbox.',
     setup: '<p>We set it up while we build your site: the daily check, the titles and descriptions for each service and town, the LocalBusiness schema, your sitemap and your Google Business Profile. The email alerts go to the address you choose. There is nothing for you to install.</p>',
     billing: FREE_MONTH,
-  })}
+  }, true)}
 ${section(auto, {
     who: 'Owners who are often on a job when requests come in, and want every lead answered and followed up without doing it by hand.',
     setup: '<p>We write the reply and the two follow-ups with you, in your words and signed with your name, and connect the review request to your Google review link. We set up the chat assistant on your site with your services, towns and hours.</p><p>When you mark a job won or lost, its follow-ups stop. When you mark a job done, the review request goes out. Every message is an email: Autopilot never sends texts.</p>',
     billing: FREE_MONTH,
-  }, true)}
+  })}
 ${section(fd, {
     who: 'Owners who miss calls while they’re working, after hours or on another line, and want every one of those calls answered.',
     setup: html`<p>The ${P.phoneSetup} phone setup is charged once, at signup, together with your build fee. It covers:</p>
         <ul class="checks" style="margin-top:12px"><li>A phone number for your Front Desk line</li><li>The phone agent, built on your business details: services, towns, hours and how you want calls handled</li><li>Call forwarding set up with your carrier, so calls you don’t answer go to the line</li><li>Live test calls before it answers any real calls</li></ul>`,
     billing: `Plus ${P.phoneSetup} one-time phone setup. ${FD_BILLING}`,
     extra: tryIt,
-  })}
+  }, true)}
 
-<section class="section section--alt" id="builds" aria-labelledby="builds-h">
+<section class="section" id="builds" aria-labelledby="builds-h">
   <div class="wrap">
     <div class="head"><h2 id="builds-h">The builds</h2><p>Your site is built once and then runs on your plan. You approve a preview before it goes live.</p></div>
     ${buildCards()}
   </div>
 </section>
 
-<section class="section" id="compare" aria-labelledby="compare-h">
+<section class="section section--alt" id="compare" aria-labelledby="compare-h">
   <div class="wrap">
     <div class="head"><h2 id="compare-h">Compare what each plan does</h2></div>
     <div class="compare-wrap">
@@ -257,7 +251,7 @@ ${section(fd, {
   </div>
 </section>
 
-<section class="section section--alt" id="the-fine-print" aria-labelledby="terms-h">
+<section class="section" id="the-fine-print" aria-labelledby="terms-h">
   <div class="wrap split split--top">
     <div class="stack-4">
       <h2 id="terms-h">Billing, changes and ownership</h2>
@@ -604,7 +598,7 @@ export function contact() {
       ${yesNo('domain', 'Do you own a domain?', 'A web address like yourbusiness.com.')}
       <div class="field reveal" data-reveal="domain" hidden>
         <label for="link">Your website address <span class="opt">(optional)</span></label>
-        <input id="link" name="link" type="url" inputmode="url" spellcheck="false" autocomplete="url" placeholder="https://yourbusiness.com" aria-describedby="link-error">
+        <input id="link" name="link" type="text" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="url" placeholder="yourbusiness.com" pattern="[ ]*(https?://)?[^ .]+[.][^ ]{2,}[ ]*" aria-describedby="link-error">
         ${errorSlot('link')}
       </div>
       ${yesNo('gbp', 'Do you have a Google Business Profile?', 'The listing that shows your business on Google Maps.')}
