@@ -89,7 +89,7 @@ function header(current) {
   return html`<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"${current === '/' ? ' aria-current="page"' : ''}>${LOGO}<span>Sunstead Studio</span></a>
+    <a class="brand" href="/"${current === '/' ? ' aria-current="page"' : ''}>${LOGO}<span translate="no">Sunstead Studio</span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">${ICON_MENU}${ICON_CLOSE}<span class="menu-btn__label">Menu</span></button>
     <nav class="site-nav" id="site-menu" aria-label="Main">
       <div class="wrap">
@@ -114,7 +114,7 @@ function footer() {
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
-        <a class="brand" href="/">${LOGO}<span>Sunstead Studio</span></a>
+        <a class="brand" href="/">${LOGO}<span translate="no">Sunstead Studio</span></a>
         <p>Websites for Tampa Bay service businesses, built once and kept working.</p>
         <ul class="small" style="margin-top:16px">
           <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>

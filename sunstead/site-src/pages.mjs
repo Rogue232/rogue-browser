@@ -535,7 +535,7 @@ export function contact() {
 
       <div class="field">
         <label for="need">What would you like?</label>
-        <select id="need" name="need" required aria-describedby="need-error">
+        <select id="need" name="need" autocomplete="off" required aria-describedby="need-error">
           <option value="check" selected>A free site check (I have a website)</option>
           <option value="preview">A free preview (no website yet)</option>
           <option value="build-onepager">A one-pager build, ${P.onePager} one-time</option>
@@ -574,7 +574,7 @@ export function contact() {
 
       <div class="field">
         <label for="services">Services you offer</label>
-        <textarea id="services" name="services" rows="3" required aria-describedby="services-hint services-error" placeholder="Driveway cleaning, roof soft wash, house wash"></textarea>
+        <textarea id="services" name="services" rows="3" autocomplete="off" required aria-describedby="services-hint services-error" placeholder="Driveway cleaning, roof soft wash, house wash…"></textarea>
         <p class="hint" id="services-hint">A short list is enough.</p>
         ${errorSlot('services')}
       </div>
@@ -582,7 +582,7 @@ export function contact() {
       <div class="form-row form-row--2">
         <div class="field">
           <label for="industry">Your trade</label>
-          <select id="industry" name="industry" required aria-describedby="industry-error">
+          <select id="industry" name="industry" autocomplete="off" required aria-describedby="industry-error">
             <option value="" selected disabled>Choose one</option>
             ${INDUSTRIES.map((i) => `<option>${i}</option>`)}
           </select>
@@ -605,7 +605,7 @@ export function contact() {
 
       <div class="field">
         <label for="details">Anything else? <span class="opt">(optional)</span></label>
-        <textarea id="details" name="details" rows="3"></textarea>
+        <textarea id="details" name="details" rows="3" autocomplete="off"></textarea>
       </div>
 
       <div class="form__foot">
@@ -632,6 +632,7 @@ export function thanks() {
       <h1 id="h1">Thanks, your request is in</h1>
       <p class="lead">Nick replies within one business day at the email you gave. If it’s not in your inbox by then, check spam for a message from ${EMAIL}.</p>
     </div>
+    <h2 class="visually-hidden">What happens next</h2>
     <ol class="steps" style="margin-top:48px;max-width:760px">
       <li><div><h3>Nick reads your request</h3><p>A site check comes back with what’s working and what needs fixing. A preview or a build request comes back with what we’d build and what we need from you.</p></div></li>
       <li><div><h3>You decide</h3><p>Nothing is billed until you choose a build. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan.</p></div></li>

@@ -342,6 +342,7 @@ export function igThanks() {
       <h1 id="h1">Got it, your request is in</h1>
       <p class="lead">Thanks for sending that over. Nick replies within one business day at the phone or email you gave.</p>
     </div>
+    <h2 class="visually-hidden">What happens next</h2>
     <ol class="steps" style="margin-top:48px;max-width:760px">
       <li><div><h3>Nick looks at what you sent</h3><p>Your Instagram, your Google profile or your current site.</p></div></li>
       <li><div><h3>You get your preview or your findings</h3><p>A link to see your site on your phone, or what’s working and what needs fixing on the one you have.</p></div></li>
