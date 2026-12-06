@@ -33,6 +33,41 @@
     window.matchMedia('(min-width: 1024px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   }
 
+  // ---- sending any quote form
+  // A plain POST here gets Netlify's generic "Thank you!" page, so the script sends the form the way
+  // Netlify documents for scripts (a POST to "/") and then opens the form's own thanks page (its
+  // action). Without the script the form still posts normally and Netlify's page confirms it.
+  var send = function (f) {
+    var submit = f.querySelector('button[type="submit"]');
+    var label = submit && submit.querySelector('.btn__label');
+    var err = f.querySelector('[data-send-error]');
+    if (submit) { submit.disabled = true; if (label) label.textContent = 'Sending…'; }
+    if (err) { err.hidden = true; err.textContent = ''; }
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(f)).toString()
+    }).then(function (r) {
+      if (!r.ok) throw new Error('status ' + r.status);
+      location.assign(f.getAttribute('action') || '/contact/thanks/');
+    }).catch(function () {
+      if (submit) { submit.disabled = false; if (label) label.textContent = submit.getAttribute('data-label'); }
+      if (err) { err.textContent = 'Not sent: the connection dropped. Your answers are still here, so try again or email hello@sunsteadstudio.com.'; err.hidden = false; }
+    });
+  };
+  // The short forms (Instagram and trade pages) rely on the browser's own checks: submit only fires once they pass.
+  Array.prototype.forEach.call(document.querySelectorAll('form[name="sunstead-inquiry"]:not([hidden]):not([data-quote])'), function (f) {
+    f.addEventListener('submit', function (e) { e.preventDefault(); send(f); });
+  });
+
+  // Back from the thanks page with the button still disabled: enable it again.
+  window.addEventListener('pageshow', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('form[name="sunstead-inquiry"]:not([hidden]) button[type="submit"]'), function (b) {
+      var l = b.querySelector('.btn__label');
+      b.disabled = false; if (l) l.textContent = b.getAttribute('data-label');
+    });
+  });
+
   // ---- quote form
   var form = document.querySelector('form[data-quote]');
   if (!form) return;
@@ -105,8 +140,8 @@
       if (box) box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
-    var submit = form.querySelector('button[type="submit"]');
-    if (submit) { submit.disabled = true; submit.querySelector('.btn__label').textContent = 'Sending…'; }
+    e.preventDefault();
+    send(form);
   });
   // Once a field has been flagged, clear the flag as soon as it is fixed.
   form.addEventListener('input', function (e) {
@@ -118,9 +153,5 @@
     var g = n && groupFor(n);
     if ((g && g.getAttribute('aria-invalid') === 'true') || (e.target.getAttribute && e.target.getAttribute('aria-invalid') === 'true')) check(n);
   });
-  // Back from the thanks page with the button still disabled: enable it again.
-  window.addEventListener('pageshow', function () {
-    var submit = form.querySelector('button[type="submit"]');
-    if (submit) { submit.disabled = false; submit.querySelector('.btn__label').textContent = submit.getAttribute('data-label'); }
-  });
+
 })();

@@ -610,6 +610,7 @@ export function contact() {
 
       <div class="form__foot">
         <button class="btn btn--primary btn--full" type="submit" data-label="Send my request"><span class="btn__label">Send my request</span>${CHEVRON}</button>
+        <p class="field__error" data-send-error role="alert" hidden></p>
         <p class="small">Nick replies within one business day at the email you give. We use your details only to reply; see our <a href="/privacy.html">privacy policy</a>.</p>
       </div>
     </form>

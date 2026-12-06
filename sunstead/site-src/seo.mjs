@@ -17,7 +17,8 @@ function compactForm({ source, nameLabel, button, website = false }) {
       ${website ? '<div class="field"><label for="f-website">Your current website</label><input id="f-website" name="website" type="text" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="url" placeholder="yourbusiness.com" pattern="[ ]*(https?://)?[^ .]+[.][^ ]{2,}[ ]*" required></div>' : ''}
       <div class="field"><label for="f-contact">Phone or email</label><input id="f-contact" name="contact" type="text" autocomplete="email" required></div>
       <div class="form__foot">
-        <button class="btn btn--primary btn--full" type="submit">${button}${CHEVRON}</button>
+        <button class="btn btn--primary btn--full" type="submit" data-label="${button}"><span class="btn__label">${button}</span>${CHEVRON}</button>
+        <p class="field__error" data-send-error role="alert" hidden></p>
         <p class="small">Nick replies within one business day. ${website ? 'You get the findings either way, with no obligation to switch.' : 'The preview costs nothing, and there’s no obligation to launch it.'}</p>
       </div>
     </form>`;
