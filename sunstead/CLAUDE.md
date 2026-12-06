@@ -87,6 +87,9 @@ exactly as they do today. Lead alerts send from the alerts address and are never
   applies the few agreed edits. Don't rewrite them.
 - **Quote form:** Netlify Forms, form name `sunstead-inquiry`. Keep the form name and every field name.
   A hidden copy of the form with every field is on each page so Netlify keeps all fields.
+  `assets/site.js` sends each visible form with a POST to `/` and then opens the form's own `action`
+  page (`/contact/thanks/` or `/ig/thanks/`): a plain POST on this site shows Netlify's generic
+  "Thank you!" page instead.
 - **Fleet:** HQ pushes to `/.netlify/functions/fleet-sync` (signed with `FLEET_SYNC_SECRET`; contract in
   `scripts/hq-sync.mjs`). The admin Fleet view reads it. Fleet Pause: any admin pauses, only the owner
   (`FLEET_OWNER_EMAIL`, default hello@) resumes; outbound email is held in `outbox` while paused.
@@ -113,6 +116,11 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   `assets/`, `img/`, `portal/`, favicons, `og-image.png`, `robots.txt`, `sitemap.xml`, `_redirects`,
   `netlify.toml`, `package.json` and the `netlify/` folder. Never upload `index.html` alone.
 - Run `npm run build` and `npm test` before zipping.
+- The site uses Netlify Drop's build mode ("Build from drop deployment"): Netlify builds the zip, which
+  is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
+  page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
+  the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
+  the deploy lists every function (23 as of Dec 6, 2026), including `form-forward`.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,
   `PROFILE_WEBHOOK_SECRET`, `FORM_FORWARD_SECRET`, `SITE_URL`, `FLEET_SYNC_SECRET`, `FLEET_OWNER_EMAIL` (optional).
