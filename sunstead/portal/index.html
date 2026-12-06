@@ -741,6 +741,20 @@ a{text-underline-offset:.22em;text-decoration-thickness:1px}
 .feats .lk{color:var(--ink-3)}
 .star-btn svg{vertical-align:-3px}
 
+/* Owner view: Fleet (Dec 6, 2026) */
+.btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn-danger:hover{background:#8f3f16;border-color:#8f3f16;color:#fff}
+.fleet-controls.is-paused{border-color:rgba(180,80,28,.45);background:#FFF6EF}
+.fleet-line{font-size:1.05rem;color:var(--ink);margin:0 0 8px;max-width:62ch}
+.fleet-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0 0 18px}
+@media (min-width:820px){.fleet-dl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fleet-dl div{display:grid;gap:4px;min-width:0}
+.fleet-dl dt{font-size:.86rem;color:var(--ink-3)}
+.fleet-dl dd{margin:0;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.fleet-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+.fleet-table th,.fleet-table td{text-align:right;padding:10px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.fleet-table th:first-child{text-align:left;font-weight:500}
+.fleet-table thead th{border-top:0;color:var(--ink-3);font-weight:500;font-size:.86rem}
 </style>
 <style>
   .auth .card{position:relative;overflow:hidden;border-radius:var(--r);border-color:var(--line);

@@ -39,6 +39,10 @@
 [functions."admin-snapshot-run"]
   schedule = "17 12 * * *"
 
+# Fleet: emails held during a Fleet Pause go out once the owner resumes (this catches any the resume call didn't finish).
+[functions."fleet-outbox-run"]
+  schedule = "*/10 * * * *"
+
 # Baseline security headers for every page (audit S5, Nov 18 2026). CSP ships
 # Report-Only first: the pages rely on inline scripts/styles, so a strict
 # enforcing policy would break the site today. Promote after a clean period.
@@ -49,4 +53,4 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
     X-Frame-Options = "DENY"
-    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://rfflmxrkkmbzueohdnja.supabase.co wss://rfflmxrkkmbzueohdnja.supabase.co https://www.google-analytics.com https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://rfflmxrkkmbzueohdnja.supabase.co wss://rfflmxrkkmbzueohdnja.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"

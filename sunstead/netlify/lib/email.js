@@ -7,7 +7,23 @@ const FROM = 'Sunstead Studio <hello@sunsteadstudio.com>';
 const ALERT_FROM = 'Sunstead Studio <notifications@sunsteadstudio.com>';
 const OWNER = 'hello@sunsteadstudio.com';
 
-async function sendEmail({ to, subject, text, replyTo, from }) {
+// Fleet Pause (Dec 6, 2026): while the owner has paused the fleet, outbound emails are held in the
+// outbox and sent in order on resume. Alerts to the owner and form-lead alerts (sent from the
+// alerts address) are never held. If the pause state can't be read, the email sends as before.
+async function sendEmail(msg) {
+  const fleet = require('./fleet');
+  if (!fleet.isExempt(msg, { owner: OWNER, alertFrom: ALERT_FROM })) {
+    let state = null;
+    try { state = await fleet.pauseState(); } catch (e) { state = null; }
+    if (state && state.paused) {
+      const row = await fleet.hold(msg);
+      return { held: true, id: row && row.id };
+    }
+  }
+  return deliver(msg);
+}
+
+async function deliver({ to, subject, text, replyTo, from }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error('RESEND_API_KEY is not set');
   const res = await fetch('https://api.resend.com/emails', {
@@ -282,4 +298,4 @@ Link it in the admin view: ${siteUrl()}/portal/admin.html`,
   },
 };
 
-module.exports = { sendEmail, templates, OWNER, ALERT_FROM, siteUrl };
+module.exports = { sendEmail, deliver, templates, OWNER, ALERT_FROM, siteUrl };

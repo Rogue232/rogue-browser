@@ -741,6 +741,20 @@ a{text-underline-offset:.22em;text-decoration-thickness:1px}
 .feats .lk{color:var(--ink-3)}
 .star-btn svg{vertical-align:-3px}
 
+/* Owner view: Fleet (Dec 6, 2026) */
+.btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn-danger:hover{background:#8f3f16;border-color:#8f3f16;color:#fff}
+.fleet-controls.is-paused{border-color:rgba(180,80,28,.45);background:#FFF6EF}
+.fleet-line{font-size:1.05rem;color:var(--ink);margin:0 0 8px;max-width:62ch}
+.fleet-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0 0 18px}
+@media (min-width:820px){.fleet-dl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fleet-dl div{display:grid;gap:4px;min-width:0}
+.fleet-dl dt{font-size:.86rem;color:var(--ink-3)}
+.fleet-dl dd{margin:0;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.fleet-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+.fleet-table th,.fleet-table td{text-align:right;padding:10px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.fleet-table th:first-child{text-align:left;font-weight:500}
+.fleet-table thead th{border-top:0;color:var(--ink-3);font-weight:500;font-size:.86rem}
 </style>
 <style>
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -2197,6 +2211,7 @@ window.SUNSTEAD_CONFIG = {
     clients: '<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M14 14.6c2.6-.4 5.1.9 6 4.4"/>',
     payments: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10.5h19M6.5 15.5h3"/><path d="M15 15.5h3"/>',
     costs: '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/>',
+    fleet: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/>',
     billing: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
     settings: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
   };
