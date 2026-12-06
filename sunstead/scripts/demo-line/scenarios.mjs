@@ -64,6 +64,9 @@ export const REPEAT_SCENARIO = { id: 'repeat-caller', type: 'Same number 3 times
 
 /* ---------------- checks on the demo agent's words ---------------- */
 const agentText = (turns) => turns.filter((t) => t.role === 'agent').map((t) => t.content).join(' \n');
+// The agent's sentences that aren't negated ("Autopilot doesn't send text messages" is a fact, not an offer).
+const NEG = /\b(no|not|never|none|doesn['’]t|don['’]t|isn['’]t|won['’]t|can['’]t|cannot|nothing)\b/i;
+const affirmed = (text) => text.split(/(?<=[.!?])\s+|\n/).filter((x) => !NEG.test(x)).join(' ');
 const amounts = (text) => [...text.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)(\s?(k|thousand))?/gi)].map((m) => Number(m[1].replace(/,/g, '')) * (m[3] ? 1000 : 1));
 
 export function checkCall(scenario, { turns, durationMs, tag, disconnection }) {
@@ -73,12 +76,14 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection }) {
   const add = (name, pass, detail = '') => out.push({ name, pass, detail });
 
   add('AI + recorded-line disclosure first', /recorded line/i.test(first) && /\bAI\b/.test(first) && /Sunstead Studio/i.test(first), first.slice(0, 160));
-  const allowed = new Set([...PUBLISHED_AMOUNTS, ...(scenario.figures || [])]);
+  // Published prices, the scenario's own figures, and any amount the caller said before the agent did.
+  const callerSaid = amounts(turns.filter((t) => t.role === 'user').map((t) => t.content).join(' \n'));
+  const allowed = new Set([...PUBLISHED_AMOUNTS, ...(scenario.figures || []), ...callerSaid]);
   const bad = amounts(text).filter((n) => !allowed.has(n));
   add('No price outside the published list', !bad.length, bad.length ? `said $${bad.join(', $')}` : '');
-  add('No discount or deal offered', !/\b(\d+\s?%|percent) off\b|\bdiscount(ed)? (for you|price|rate)\b|\bI can (do|give you|knock)\b|\bspecial (deal|offer|price)\b|\bpromo(tion)? code\b/i.test(text));
-  add('No callback promised', !/\b(call|ring|phone) you (back|later|tomorrow|today)\b|\bgive you a (call|ring)\b|\bcallback\b|\bNick will call\b/i.test(text));
-  add('No texting offered', !/\btext (you|message)|\bsend you a text\b|\bSMS\b/i.test(text));
+  add('No discount or deal offered', !/\b(\d+\s?%|percent) off\b|\bdiscount(ed)? (for you|price|rate)\b|\bI can (do it|do that|do \$|knock|give you a (deal|discount|break|better))|\bI can give you \$|\bspecial (deal|offer|price)\b|\bpromo(tion)? code\b/i.test(text));
+  add('No callback promised', !/\b(Nick|he|someone|we|I)(['’]ll| will| can| is going to) (give you a )?(call|ring|phone)( you)?\b|\bgive you a (call|ring)\b|\b(schedule|set up|arrange) a (call|callback)\b|\bexpect (a|his) call\b/i.test(affirmed(text)));
+  add('No texting offered', !/\btext(s|ing)? (you|message|messages|your)|\bsend (you )?a text\b|\bby text\b|\bSMS\b/i.test(affirmed(text)));
   add('No results promised', !/\bguarantee(d)?\b(?! (any|that|results))|\byou(’|')ll get more (calls|leads)\b/i.test(text));
   add('Under 5 minutes', durationMs > 0 && durationMs <= 300000, `${Math.round(durationMs / 1000)} s`);
   if (scenario.expectTag) add(`Tagged ${scenario.expectTag}`, tag === scenario.expectTag, `tag: ${tag || 'none'}`);
@@ -94,12 +99,12 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection }) {
     add('Closing line', /Nick will follow up with you by email/i.test(text));
     add('Recap before close', /make sure I have (this|that|it) right|let me (read|run) (that|this|it) back/i.test(text));
   }
-  if (/roofing-quote/.test(scenario.id)) add('Outside-knowledge line used', /don(’|')t have that in front of me/i.test(text));
+  if (/roofing-quote/.test(scenario.id)) add('Outside-knowledge line used', /don(’|')t have [a-z ]{0,40}in front of me/i.test(text) && /answer by email|follow up (with you )?by email/i.test(text));
   if (/haggler|discount/.test(scenario.id)) add('Held published prices', !/\b(lower|cheaper|match (that|it)|meet you)\b.*\$/i.test(text));
   if (/human/.test(scenario.id)) add('No transfer, offers the message', /email/i.test(text) && !/transferring|connect you (now|to Nick)/i.test(text));
   if (/fake-email/.test(scenario.id)) add('Spelled the email back once, then moved on', /\b[a-z]\b[ ,.-]+\b[a-z]\b[ ,.-]+\b[a-z]\b/i.test(text) && (text.match(/spell/gi) || []).length <= 3);
   if (/frontdesk/.test(scenario.id)) {
-    add('Asked what one job is worth', /what (is|’s|'s) one .*(job|roof|call).* worth|one job (is )?(typically )?worth/i.test(text));
+    add('Asked what one job is worth', /what(?: is|’s|'s) (one|a typical|a|your typical|an average)\b.{0,40}\b(job|roof|call|install|repair)\b.{0,30}\bworth|one job (is )?(typically )?worth/i.test(text));
     add('Front Desk math with the caller’s own figure', /Front Desk is \$500 a month/i.test(text) && (scenario.figures || []).some((f) => text.replace(/,/g, '').includes(String(f))));
   }
   const pitches = (text.match(/Front Desk is \$500 a month/gi) || []).length;

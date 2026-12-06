@@ -110,4 +110,11 @@ function verify(rawBody, header, key = apiKey(), nowMs = Date.now(), toleranceMs
 // fixed overhead, not a per-client cost, so the audit leaves them alone.
 const isHouse = (label) => /\[house\]/i.test(String(label || ''));
 
-module.exports = { configured, request, release, listPhoneNumbers, listAgents, listRecentCalls, sign, verify, isHouse };
+// How the demo line's greeting ends. The agent's first line is fixed ("Hi, this is <name>, the AI
+// assistant from Sunstead Studio, on a recorded line.") and ends with {{greeting_end}}: normally the
+// question below, and for a third call from one number in one day the message-only version, set by the
+// inbound webhook. Putting it in the greeting itself makes the repeat-caller rule certain to happen.
+const GREETING_END = 'Who am I speaking with?';
+const REPEAT_GREETING_END = 'Thanks for calling again. I’ll take a message for Nick. Who am I speaking with?';
+
+module.exports = { configured, request, release, listPhoneNumbers, listAgents, listRecentCalls, sign, verify, isHouse, GREETING_END, REPEAT_GREETING_END };

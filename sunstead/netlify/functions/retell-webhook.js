@@ -40,7 +40,7 @@ function callsToday(calls, { from, to, callId, now = Date.now() }) {
 
 async function onInbound(ci, now = Date.now()) {
   const from = ci.from_number || '';
-  const vars = { calls_today: '0', repeat_caller: 'no', known_customer: '' };
+  const vars = { calls_today: '0', repeat_caller: 'no', known_customer: '', greeting_end: retell.GREETING_END };
   const testers = new Set(String(process.env.DEMO_LINE_TEST_CALLERS || '').split(',').map((s) => s.trim()).filter(Boolean));
   const [recent, profiles] = await Promise.all([
     testers.has(from) ? Promise.resolve([]) : withTimeout(retell.listRecentCalls(100, { timeoutMs: 2500 }), 3000, []),
@@ -49,6 +49,7 @@ async function onInbound(ci, now = Date.now()) {
   const earlier = callsToday(recent, { from, to: ci.to_number, callId: ci.call_id, now });
   vars.calls_today = String(earlier + 1);
   vars.repeat_caller = earlier + 1 >= REPEAT_AT ? 'yes' : 'no';
+  if (vars.repeat_caller === 'yes') vars.greeting_end = retell.REPEAT_GREETING_END;
   const match = digits10(from).length === 10 && (profiles || []).find((p) => !p.is_admin && digits10(p.phone) === digits10(from));
   if (match) vars.known_customer = String(match.business_name || 'an existing client').slice(0, 80);
   return { call_inbound: { dynamic_variables: vars } };

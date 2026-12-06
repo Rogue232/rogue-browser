@@ -14,6 +14,7 @@ const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temper
 //
 //   node scripts/demo-line/setup.mjs --dry-run        build the prompt from the live FAQ; no API calls
 //   node scripts/demo-line/setup.mjs                  create or update the LLM, agent and number
+//   node scripts/demo-line/setup.mjs --skip-number    update the LLM and agent only (for prompt changes)
 //   node scripts/demo-line/setup.mjs --wire-inbound   also point the number's inbound webhook at the
 //                                                     site (repeat-caller rule). Only after the deploy
 //                                                     that has RETELL_API_KEY set in Netlify.
@@ -25,7 +26,7 @@ const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temper
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { faqFromHtml, buildKnowledge, buildPrompt, opening, agentSettings, END_CALL_TOOL } from './agent.mjs';
+import { faqFromHtml, buildKnowledge, buildPrompt, opening, beginMessage, DEFAULT_VARIABLES, agentSettings, END_CALL_TOOL } from './agent.mjs';
 import { retellClient, readState, writeState, setDotEnv, pretty, SITE } from './retell-api.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -82,10 +83,10 @@ async function main() {
   // 1. The LLM: prompt, opening, end-call tool, model.
   const llmBody = {
     general_prompt: prompt,
-    begin_message: begin,
+    begin_message: beginMessage({ agentName: AGENT_NAME, aiDisclosure: AI_DISCLOSURE }),
     start_speaker: 'agent',
     general_tools: [END_CALL_TOOL],
-    default_dynamic_variables: { repeat_caller: 'no', calls_today: '1', known_customer: '' },
+    default_dynamic_variables: DEFAULT_VARIABLES,
     model_config: { type: 'cascading', primary: { model: MODEL.primary, tier: MODEL.tier }, backup: { model: MODEL.backup }, temperature: MODEL.temperature },
   };
   const llm = state.llm_id ? await api('PATCH', `/update-retell-llm/${state.llm_id}`, llmBody) : await api('POST', '/create-retell-llm', llmBody);
@@ -105,6 +106,8 @@ async function main() {
   state.agent_id = agent.agent_id || state.agent_id;
   writeState(state);
   console.log(`Agent ready: ${state.agent_id}`);
+
+  if (args.has('--skip-number')) { console.log('Number step skipped (--skip-number).'); return; }
 
   // 4. The number: one 813 number, bound to the agent.
   const numberBody = { nickname: HOUSE, inbound_agents: [{ agent_id: state.agent_id, weight: 1, agent_version: 'latest' }] };

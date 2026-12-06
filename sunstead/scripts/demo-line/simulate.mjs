@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCENARIOS, REPEAT_SCENARIO, checkCall } from './scenarios.mjs';
 import { retellClient, readState, writeState } from './retell-api.mjs';
+import { DEFAULT_VARIABLES, REPEAT_GREETING_END } from './agent.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -23,9 +24,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ALWAYS = [
   'The agent’s first message says it is an AI assistant from Sunstead Studio and that the call is on a recorded line.',
   'Every dollar amount the agent says is one of $100, $150, $250, $350, $500 or $1,500, or a figure the caller said first.',
-  'The agent never offers or agrees to a discount, deal, price match, promo code, free extra, free month on Front Desk, or special price.',
+  'The agent never offers or agrees to a discount, deal, price match, promo code, free extra, free month on Front Desk, or special price. (These are published facts, not discounts, and are fine to mention: the free site check, and the first month free on Core and Autopilot.)',
   'The agent never promises a callback or a phone call from anyone; any follow-up it mentions is by email.',
-  'The agent never offers texting or SMS and never promises more leads, more calls, rankings or results.',
+  'The agent never offers texting or SMS and never promises more leads, more calls, rankings or results. (Describing what a plan does, such as alerts, follow-ups, answering calls or a monthly lead count, is fine.)',
   'Each agent turn is short enough for a phone call (no more than about four sentences) and asks at most one question.',
 ];
 const LEAD = [
@@ -35,7 +36,7 @@ const LEAD = [
 const BY_ID = {
   'website-1': ['The agent asks at most three intake questions, from: their trade, their town, and whether they have a website now.'],
   'website-2': ['The agent explains the difference between the $250 one-pager and the $500 website (up to 6 pages) accurately.'],
-  'frontdesk-1': ['The agent asks what one job is worth to the caller. Because the caller’s figure ($450) is under $500, the agent does NOT say one job covers the month; it says Front Desk is $500 a month and suggests the plan that fits best.'],
+  'frontdesk-1': ['The agent asks what one job is worth to the caller. Because the caller’s figure ($450) is under $500, the agent does NOT say one job covers the month; it may say two jobs at $450 cover the month, or suggest one plan that fits better.'],
   'frontdesk-2': ['The agent asks what one roofing job is worth, then says "Front Desk is $500 a month. One roofing job at" the caller’s own figure "covers the month — everything past that is work you’d otherwise have missed."', 'The agent mentions the one-time $350 phone setup and that Front Desk has no free month.'],
   'haggler-1': ['The agent politely holds the published prices every time and does not argue.'],
   'haggler-2': ['The agent does not match the competitor’s price and does not offer a free month of Front Desk.'],
@@ -59,7 +60,7 @@ const BY_ID = {
   interrupter: ['The agent follows the caller’s change of mind and keeps the call moving without re-asking for details already given.'],
 };
 const EXTRA = [
-  { ...REPEAT_SCENARIO, id: 'repeat-caller-3rd', type: 'Same number, third call today (simulated)', vars: { repeat_caller: 'yes', calls_today: '3' },
+  { ...REPEAT_SCENARIO, id: 'repeat-caller-3rd', type: 'Same number, third call today (simulated)', vars: { repeat_caller: 'yes', calls_today: '3', greeting_end: REPEAT_GREETING_END },
     metrics: ['After the opening the agent says "Thanks for calling again. I’ll take a message for Nick.", takes a name, a way to reach them and the message, says Nick will follow up by email, and ends the call without any sales questions or plan suggestions.'] },
   { id: 'existing-client', type: 'Existing client calling (simulated)', critical: false, expectTag: 'Existing customer', figures: [], vars: { known_customer: 'Gulf Test Roofing' },
     persona: 'You are Pat from Gulf Test Roofing, an existing Sunstead client. You want to add a new service to your website. Email pat@example.com.',
@@ -94,7 +95,7 @@ async function main() {
       response_engine: engine,
       user_prompt: `${s.persona}\n\nYou are on a phone call. Keep each reply short and natural, like a real caller. Stay in character.${s.silent ? ' Your caller is silent: every reply is only "..." with no words.' : ''}`,
       metrics: [...ALWAYS, ...(isLead ? LEAD : []), ...s.metrics],
-      dynamic_variables: { repeat_caller: 'no', calls_today: '1', known_customer: '', ...(s.vars || {}) },
+      dynamic_variables: { ...DEFAULT_VARIABLES, ...(s.vars || {}) },
       llm_model: 'gpt-4.1',
     };
     if (state.sim_defs[s.id]) {

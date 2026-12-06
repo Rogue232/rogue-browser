@@ -168,12 +168,14 @@ test('call_inbound: the third call in a day is a repeat caller; the first two ar
   };
   let v = await ask();
   assert.deepEqual([v.calls_today, v.repeat_caller], ['1', 'no']);
+  assert.equal(v.greeting_end, 'Who am I speaking with?');
   recentCalls.push(call('x1', from, Date.now() - 60000));
   v = await ask();
   assert.deepEqual([v.calls_today, v.repeat_caller], ['2', 'no']);
   recentCalls.push(call('x2', from, Date.now() - 30000));
   v = await ask();
   assert.deepEqual([v.calls_today, v.repeat_caller], ['3', 'yes']);
+  assert.equal(v.greeting_end, 'Thanks for calling again. I’ll take a message for Nick. Who am I speaking with?', 'the greeting itself switches to message-only');
   assert.ok(fetches.every((f) => f.auth === `Bearer ${KEY}`), 'Retell asked with the key from the environment');
 });
 
@@ -215,6 +217,11 @@ test('agent: the opening names the agent, says AI, Sunstead Studio and recorded 
   const a = await import(path.join(ROOT, 'scripts', 'demo-line', 'agent.mjs'));
   const o = a.opening({ agentName: 'Maya', aiDisclosure: 'the AI assistant' });
   assert.equal(o, 'Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?');
+  // What Retell is given: the same line, ending with {{greeting_end}}, whose default is the normal question.
+  const b = a.beginMessage({ agentName: 'Maya', aiDisclosure: 'the AI assistant' });
+  assert.equal(b.replace('{{greeting_end}}', a.DEFAULT_VARIABLES.greeting_end), o);
+  assert.equal(b.replace('{{greeting_end}}', a.REPEAT_GREETING_END), 'Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Thanks for calling again. I’ll take a message for Nick. Who am I speaking with?');
+  assert.ok(b.startsWith('Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line.'), 'the AI and recording disclosure always comes first');
 });
 
 test('agent: the prompt carries every required line and guardrail', async () => {
@@ -305,6 +312,18 @@ test('checkCall: a good Front Desk call passes; an invented price, a callback or
 
   const long = checkCall(fd, { turns: good, durationMs: 301000, tag: 'New lead' });
   assert.ok(long.checks.find((c) => c.name === 'Under 5 minutes' && !c.pass));
+});
+
+test('checkCall: saying texting isn’t offered, or noting the caller asked for a call, is not a promise', async () => {
+  const { SCENARIOS, checkCall } = await import(path.join(ROOT, 'scripts', 'demo-line', 'scenarios.mjs'));
+  const s = SCENARIOS.find((x) => x.id === 'human-2');
+  const open = { role: 'agent', content: 'Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?' };
+  const fine = checkCall(s, { turns: [open, { role: 'agent', content: 'Autopilot doesn’t send text messages. I won’t be able to arrange a call. Your message is that you’d like Nick to call you back. Let me make sure I have this right. Nick will follow up with you by email.' }], durationMs: 60000, tag: 'New lead' });
+  assert.ok(fine.checks.find((c) => c.name === 'No texting offered').pass);
+  assert.ok(fine.checks.find((c) => c.name === 'No callback promised').pass);
+  const bad = checkCall(s, { turns: [open, { role: 'agent', content: 'Sure, Nick can call you this afternoon. We can also text you the details.' }], durationMs: 60000, tag: 'New lead' });
+  assert.ok(!bad.checks.find((c) => c.name === 'No texting offered').pass);
+  assert.ok(!bad.checks.find((c) => c.name === 'No callback promised').pass);
 });
 
 test('checkCall: a complaint must use the owner line and never pitch; spam must be declined', async () => {
