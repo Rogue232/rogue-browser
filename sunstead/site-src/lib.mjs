@@ -108,14 +108,14 @@ function header(current) {
 </header>`;
 }
 
-function footer() {
+function footer(local = false) {
   const pages = [{ href: '/', label: 'Home' }, ...NAV, { href: '/contact/', label: 'Contact' }];
   return html`<footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="brand" href="/">${LOGO}<span translate="no">Sunstead Studio</span></a>
-        <p>Websites for Tampa Bay service businesses, built once and kept working.</p>
+        <p>${local ? 'Websites for Tampa Bay service businesses, built once and kept working.' : 'Websites for service businesses, built once and kept working.'}</p>
         <ul class="small" style="margin-top:16px">
           <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
           <li><a href="${INSTAGRAM}" rel="noopener">Instagram: @sunsteadstudio</a></li>
@@ -160,6 +160,8 @@ export const FORM_FIELDS = ['need', 'business', 'name', 'email', 'phone', 'servi
 const registryForm = () => `<form name="sunstead-inquiry" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">${FORM_FIELDS.map((f) => `<input type="hidden" name="${f}">`).join('')}<input type="hidden" name="bot-field"></form>`;
 
 // ---------------------------------------------------------------- schema
+// Sunstead is based in Tampa Bay and builds for service businesses anywhere in the US. The five local
+// SEO pages (page({ local: true })) keep the Tampa Bay description and city list; every other page says US.
 export const AREAS = ['Tampa', 'St. Petersburg', 'Clearwater', 'Brandon', 'Riverview', 'Largo', 'Wesley Chapel', 'Seminole', 'Pinellas Park', 'Gulfport'];
 export const BUSINESS = {
   '@type': 'ProfessionalService',
@@ -175,6 +177,11 @@ export const BUSINESS = {
   priceRange: `${P.onePager}–${P.website} one-time; plans ${P.core}–${P.frontDesk}/mo`,
   sameAs: [INSTAGRAM],
 };
+export const BUSINESS_US = {
+  ...BUSINESS,
+  description: 'Websites for service businesses anywhere in the United States, built in Tampa Bay: a one-pager or a website built once, then a monthly plan that keeps it working and sends the owner every lead.',
+  areaServed: { '@type': 'Country', name: 'United States' },
+};
 const ldScript = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 export const breadcrumb = (items) => ({
   '@type': 'BreadcrumbList',
@@ -185,12 +192,12 @@ export const breadcrumb = (items) => ({
 const cssHash = () => crypto.createHash('sha1').update(readFileSync(path.join(ROOT, 'assets/site.css'))).digest('hex').slice(0, 8);
 const jsHash = () => crypto.createHash('sha1').update(readFileSync(path.join(ROOT, 'assets/site.js'))).digest('hex').slice(0, 8);
 
-// page({ path, title, description, body, current, schema: [], noindex, image })
-export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.png', preload = '' }) {
+// page({ path, title, description, body, current, schema: [], noindex, image, preload, local })
+export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.png', preload = '', local = false }) {
   if (!title || title.length > 70) throw new Error(`Title missing or too long (${title?.length}) on ${p}: ${title}`);
   if (!description || description.length > 165) throw new Error(`Description missing or too long (${description?.length}) on ${p}`);
   const url = ORIGIN + p;
-  const graph = { '@context': 'https://schema.org', '@graph': [BUSINESS, ...schema] };
+  const graph = { '@context': 'https://schema.org', '@graph': [local ? BUSINESS : BUSINESS_US, ...schema] };
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -222,7 +229,7 @@ ${header(current)}
 <main id="main" tabindex="-1">
 ${body}
 </main>
-${footer()}
+${footer(local)}
 ${registryForm()}
 <script src="/assets/site.js?v=${jsHash()}" defer></script>
 </body>

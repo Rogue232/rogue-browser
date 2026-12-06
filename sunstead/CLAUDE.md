@@ -1,6 +1,7 @@
 # Sunstead Studio: rules for anyone (person or AI) working in this codebase
 
-Sunstead Studio builds and runs websites for Tampa Bay small businesses. This folder is one Netlify
+Sunstead Studio builds and runs websites for service businesses anywhere in the United States, from a
+home base in Tampa Bay. This folder is one Netlify
 site: the public pages, the client portal (`portal/`), and server functions (`netlify/functions/`),
 with Supabase for accounts and data, Stripe for payments, and Resend for email.
 
@@ -11,6 +12,19 @@ Read this before changing copy, prices, plans, emails or the deploy.
 Everything Sunstead sells is software, set up once and then left to run. Never add a feature, plan
 line or promise that needs someone to do hand work every month (writing posts, running ads, making
 calls, editing photos on a schedule). If it can't be built once and run by itself, it doesn't go in.
+
+## Framing: nationwide, Tampa Bay is home base
+
+- Sunstead builds for service businesses **anywhere in the United States**. No main page (Home, Plans,
+  How it works, FAQ, About, Contact) reads as Tampa-only, in its headline, title, meta description or copy.
+- Named trades are **examples, never the limit**. The real qualifier is a business that runs on calls and
+  quote requests. Pattern: "HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service
+  business that runs on quote requests."
+- Tampa Bay appears as **home base** ("I run Sunstead Studio from Tampa Bay", the footer's "Tampa Bay,
+  Florida") and in the **five local SEO pages** (Tampa barbershop, Tampa tattoo, Tampa Bay pressure washing,
+  St. Petersburg small business, Tampa website management). Those five are search assets: leave them as they are.
+- In `site-src/lib.mjs`, `page({ local: true })` (used only by those five) keeps their Tampa Bay footer line
+  and LocalBusiness city list; every other page gets the nationwide footer line and `areaServed: United States`.
 
 ## Locked facts (change only when the owner says so)
 

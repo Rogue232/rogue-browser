@@ -28,7 +28,7 @@ export function home() {
   <div class="hero__art">${img('tampa-bay-sunset-illustration', '', { eager: true, sizes: '100vw' })}</div>
   <div class="wrap hero__row">
     <div class="hero__card">
-      <h1 id="hero-h">Websites for Tampa Bay businesses, kept working</h1>
+      <h1 id="hero-h">Websites for service businesses, kept working</h1>
       <p class="lead">A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.core} a month and keep your site checked, set up to be found on Google, and sending you every quote request.</p>
       <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
       <p class="small muted" style="margin-top:16px">Nick replies within one business day.</p>
@@ -60,8 +60,8 @@ export function home() {
 <section class="section" aria-labelledby="trades-h">
   <div class="wrap">
     <div class="head">
-      <h2 id="trades-h">Built for the trades and shops of Tampa Bay</h2>
-      <p>People find a local trade by searching for a service and a town, then calling or sending a request. Each site puts your services and towns in writing and a call or quote request one tap away.</p>
+      <h2 id="trades-h">Built for businesses that run on calls and quote requests</h2>
+      <p>HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service business that runs on quote requests, anywhere in the United States. People find you by searching for a service and a town, so each site puts your services and towns in writing and a call or quote request one tap away.</p>
     </div>
     <ul class="trades">${trades.map((t) => t.href
       ? `<li><a class="trade" href="${t.href}"><div class="photo">${img(t.photo, t.alt, { sizes: '(min-width: 900px) 25vw, 50vw' })}</div><h3>${t.name}</h3></a></li>`
@@ -109,8 +109,8 @@ export function home() {
 ${closeBand()}`;
   return page({
     path: '/',
-    title: 'Websites for Tampa Bay service businesses | Sunstead Studio',
-    description: `Websites for Tampa Bay trades and shops: a one-pager for ${P.onePager} or a website for ${P.website} one-time, then a plan from ${P.core} a month that keeps it working.`,
+    title: 'Websites for service businesses | Sunstead Studio',
+    description: `Websites for service businesses that run on calls and quote requests: a one-pager for ${P.onePager} or a website for ${P.website} one-time, then a plan from ${P.core} a month.`,
     body,
     preload: '<link rel="preload" as="image" href="/img/tampa-bay-sunset-illustration.webp" imagesrcset="/img/tampa-bay-sunset-illustration-640.webp 640w, /img/tampa-bay-sunset-illustration.webp 1600w" imagesizes="100vw" fetchpriority="high">\n',
   });
@@ -130,7 +130,7 @@ function workItems() {
   <article class="work-item work-item--flip" aria-labelledby="w-carone">
     <div class="stack-4">
       <h3 id="w-carone">Carone Care Maintenance</h3>
-      <p>One maintenance company in Fort Myers for pressure washing, painting, concrete, drywall, handyman work and junk removal, with a before-and-after gallery and a form that takes quote requests.</p>
+      <p>One maintenance company in Fort Myers for pressure washing, painting, concrete, drywall, plumbing, handyman work and junk removal, with a before-and-after gallery and a form that takes quote requests.</p>
       <ul class="tags"><li>Five services</li><li>Results gallery</li><li>Quote form</li></ul>
       <p><a class="text-link" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener">See the Carone Care site</a></p>
     </div>
@@ -381,6 +381,7 @@ export const FAQ_GROUPS = [
   },
   {
     title: 'Builds', items: [
+      { q: 'Do you build for businesses outside Tampa Bay?', a: ['Yes. Sunstead is based in Tampa Bay and builds for service businesses anywhere in the United States. The site check, your preview, your updates and Nick’s replies all happen by email and through your dashboard, so it works the same wherever you are.'] },
       { q: 'What’s the difference between a one-pager and a website?', a: ['A one-pager is a single page: what you do, where you work, how to reach you and a quote form. A website has up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.'] },
       { q: 'What if I need more than 6 pages?', a: [`Extra pages are ${P.extraPage} each.`] },
       { q: 'How long does a build take?', a: ['Your preview is ready within 5 business days for a one-pager or 10 for a website, counted from when we have your business details, services, towns, hours and domain. Two revision rounds are included.'] },
@@ -446,8 +447,8 @@ export function about() {
 <section class="page-hero" aria-labelledby="h1">
   <div class="wrap page-hero__grid page-hero__grid--media">
     <div class="page-hero__text">
-      <h1 id="h1" class="h1--long">Sunstead Studio builds and runs websites for Tampa Bay businesses</h1>
-      <p class="lead">One person builds every site: Nick. Sunstead is based in Tampa Bay and works with owners who get their work from people searching Google, then calling or sending a request.</p>
+      <h1 id="h1" class="h1--long">Sunstead Studio builds and runs websites for service businesses</h1>
+      <p class="lead">One person builds every site: Nick. Sunstead is based in Tampa Bay and works with owners anywhere in the United States who get their work from people searching Google, then calling or sending a request.</p>
       <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
     </div>
     <div class="photo photo--54">${img('tampa-skyline-small-business-websites', 'Downtown Tampa towers above palm trees and a park', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
@@ -488,8 +489,8 @@ export function about() {
 ${closeBand()}`;
   return page({
     path: '/about/',
-    title: 'About Sunstead Studio, websites for Tampa Bay businesses',
-    description: 'Sunstead Studio is one person, Nick, building and running websites for Tampa Bay service businesses. Who builds your site, how plans work and the sites we built.',
+    title: 'About Sunstead Studio, websites for service businesses',
+    description: 'Sunstead Studio is one person, Nick, in Tampa Bay, building and running websites for service businesses across the US. How plans work and the sites we built.',
     body,
     schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }]), { '@type': 'AboutPage', name: 'About Sunstead Studio', about: { '@id': 'https://sunsteadstudio.com/#business' } }],
   });

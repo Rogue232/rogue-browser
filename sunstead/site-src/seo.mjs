@@ -82,7 +82,7 @@ ${c.sections.map((s, i) => html`
   </div>
 </section>`;
   return page({
-    path: c.path, current: '', title: c.title, description: c.description, body,
+    path: c.path, current: '', title: c.title, description: c.description, body, local: true,
     schema: [
       breadcrumb([{ name: 'Home', path: '/' }, { name: c.crumb, path: c.path }]),
       { '@type': 'Service', name: c.crumb, serviceType: c.serviceType, provider: { '@id': ORIGIN + '/#business' }, areaServed: c.areas.map((name) => ({ '@type': 'City', name })), url: ORIGIN + c.path },
