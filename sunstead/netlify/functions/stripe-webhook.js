@@ -1,7 +1,8 @@
 // Stripe webhook: activates accounts when a payment completes and keeps plan status in sync.
 // Configure in Stripe: Developers → Webhooks → endpoint https://<your-site>/.netlify/functions/stripe-webhook
 // Events: checkout.session.completed, customer.subscription.created, customer.subscription.updated,
-//         customer.subscription.deleted
+//         customer.subscription.deleted, and (Dec 7, 2026, billing history + the admin exception queue)
+//         invoice.paid, invoice.payment_failed, charge.refunded, charge.dispute.created
 // Products are recognised by the Payment Link used or the Price bought (IDs in netlify/lib/stripe-ids.js),
 // never by the amount.
 const { verifyStripeSignature, stripeRequest } = require('../lib/stripe');
@@ -12,8 +13,9 @@ const { ensureAnalyticsSite } = require('../lib/analytics-provision');
 const { sendEmail, templates, OWNER } = require('../lib/email');
 const { json } = require('../lib/http');
 const { teardownFrontDesk } = require('../lib/vendors');
+const billingEvents = require('../lib/stations/billing/billing-events');
 
-const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'];
+const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', ...billingEvents.TYPES];
 
 function toDate(unixSeconds) {
   return unixSeconds ? new Date(unixSeconds * 1000).toISOString().slice(0, 10) : null;
@@ -231,6 +233,7 @@ exports.handler = async (event) => {
     if (evt.type === 'customer.subscription.created') await onSubscriptionChanged(evt.data.object, false);
     if (evt.type === 'customer.subscription.updated') await onSubscriptionChanged(evt.data.object, false);
     if (evt.type === 'customer.subscription.deleted') await onSubscriptionChanged(evt.data.object, true);
+    if (billingEvents.TYPES.includes(evt.type)) await billingEvents.handle(evt);
   } catch (err) {
     // Release the event so Stripe's retry can process it again.
     await sb.db('DELETE', `stripe_events?id=eq.${encodeURIComponent(evt.id)}`, { prefer: 'return=minimal' }).catch(() => {});

@@ -37,7 +37,11 @@ function makeFakeDb({ unique = {}, defaults = {} } = {}) {
     if (op === 'gt') return v != null && cmp(v, arg) > 0;
     if (op === 'gte') return v != null && cmp(v, arg) >= 0;
     if (op === 'in') return arg.replace(/^\(|\)$/g, '').split(',').includes(String(v));
-    if (op === 'ilike') return String(v || '').toLowerCase() === arg.toLowerCase();
+    if (op === 'ilike') {
+      if (!arg.includes('*')) return String(v || '').toLowerCase() === arg.toLowerCase();
+      const re = new RegExp('^' + arg.split('*').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 'i');
+      return re.test(String(v || ''));
+    }
     throw new Error(`fake-db: unsupported filter ${key}=${val}`);
   }
   function select(table, filters) { return rows(table).filter((r) => filters.every((f) => test(r, f))); }

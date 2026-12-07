@@ -37,7 +37,9 @@ test('statuses are the same list on the server, in the shared core and in the da
   assert.deepEqual(V.STATUSES, ['submitted', 'in_progress', 'preview_ready', 'approved', 'done']);
   const sql = require('node:fs').readFileSync(path.join(__dirname, '..', 'supabase', 'migration-portal-v2.sql'), 'utf8');
   for (const s of V.STATUSES) assert.match(sql, new RegExp(`'${s}'`));
-  for (const t of Object.keys(V.TYPES).concat(Object.keys(V.EDITORS))) assert.match(sql.match(/requests_type_check[\s\S]*?\)\);/)[0], new RegExp(`'${t}'`), t);
+  // The newest migration carries the type check the database enforces today (Dec 7: text_edit, bigger_change).
+  const latest = require('node:fs').readFileSync(path.join(__dirname, '..', 'supabase', 'migration-orchestra-portal-dec7.sql'), 'utf8');
+  for (const t of Object.keys(V.TYPES).concat(Object.keys(V.EDITORS))) assert.match(latest.match(/requests_type_check[\s\S]*?\)\);/)[0], new RegExp(`'${t}'`), t);
   assert.equal(V.canMoveStatus('in_progress', 'preview_ready'), true);
   assert.equal(V.canMoveStatus('approved', 'approved'), false);
 });
@@ -284,8 +286,8 @@ test('admin status: preview needs a link, every move is recorded on the thread, 
   assert.equal(tables.requests[0].preview_url, 'https://deploy-preview-12--cafe.netlify.app/menu');
   assert.notEqual(tables.requests[0].updated_at, undefined);
   assert.deepEqual(tables.request_messages[0].meta, { from: 'in_progress', to: 'preview_ready' });
-  assert.match(sent[0].subject, /Preview ready/); assert.match(sent[0].text, /approve it or ask for tweaks/);
-  assert.match(sent[0].text, new RegExp(`dashboard\\.html#/requests/${REQ}`), 'the email opens that request');
+  assert.match(sent[0].subject, /Preview ready/); assert.match(sent[0].text, /approve it or ask for changes/);
+  assert.match(sent[0].text, new RegExp(`dashboard\\.html#/changes/${REQ}`), 'the email opens that request');
   r = await upd.handler(post('tok_admin', { id: REQ, preview_url: 'https://deploy-preview-13--cafe.netlify.app/menu' }));
   assert.equal(out(r).preview_url, 'https://deploy-preview-13--cafe.netlify.app/menu');
   assert.equal(sent.length, 1, 'changing only the link sends no email');

@@ -11,12 +11,19 @@
 //
 // Routing: netlify/lib/form-owners.js maps form name (or site domain) -> owner.
 //   - Known form   -> owner email + a copy to hello@.
+//   - A form not in form-owners.js but routed in the admin view (form_routes, with an alert address)
+//                     -> that address + a copy to hello@, the same two emails as a known form.
 //   - Unknown form -> hello@ only, flagged unconfigured. Never dropped silently.
 //   - TEST-SWEEP   -> submissions whose field values contain the tag TEST-SWEEP
 //                     are the scheduled form-health probes. They go to hello@
 //                     ONLY (never the owner) and are logged distinctly, so the
 //                     Sweep can verify the whole form path works without
 //                     spamming the client. See ops/form-forward-design.md.
+//
+// Lead storage (D11.2, Dec 7, 2026): after the alerts have gone, every submission is stored once on
+// the client's record and classified (real / test / spam / duplicate) by
+// netlify/lib/stations/product/lead-record.js. It runs with a time limit, never throws, and never
+// changes the alerts or this function's response.
 //
 // Shared secret: if FORM_FORWARD_SECRET is set in the Netlify env, the caller
 // must present it as the `x-forward-secret` header or the `?key=` query param.
@@ -29,6 +36,7 @@ const { sendEmail, templates, OWNER } = require('../lib/email');
 const { json, parseBody } = require('../lib/http');
 const { findOwner } = require('../lib/form-owners');
 const autopilot = require('../lib/autopilot');
+const leadRecord = require('../lib/stations/product/lead-record');
 
 const TEST_TAG = 'TEST-SWEEP';
 
@@ -91,7 +99,17 @@ exports.handler = async (event) => {
   }
 
   const formName = payload.form_name || payload.data['form-name'] || null;
-  const owner = findOwner(formName, payload.site_url);
+  let owner = findOwner(formName, payload.site_url);
+  // Not in the code map: a route added in the admin view can name the alert address. Looked up with a
+  // short time limit; any problem leaves the form unrouted, exactly as before (hello@ only).
+  let route;
+  if (!owner) {
+    route = await Promise.race([
+      leadRecord.findRoute(formName, payload.site_url).catch(() => null),
+      new Promise((resolve) => setTimeout(() => resolve(null), 2000)),
+    ]);
+    if (route && route.alert_email) owner = { formName: route.form_name, business: route.business_name || route.form_name, ownerEmail: route.alert_email, test: !!route.is_test };
+  }
   const pairs = fieldPairs(payload);
   const fieldLines = renderFields(pairs) || '(no fields submitted)';
   const isTest = hasTestTag(payload, pairs);
@@ -123,6 +141,9 @@ exports.handler = async (event) => {
   // The lead's instant reply goes out after the alerts. Its result never changes this response: the
   // alert is what form-forward answers for, and the scheduled run retries a reply that didn't go.
   if (lead) await autopilot.sendInstant(lead, owner);
+  // D11.2: store and classify the submission on the client's record. After the alerts, time-limited,
+  // never throws, never changes the response.
+  await leadRecord.record({ payload, formName, owner, isTestTag: isTest, autopilotLeadId: lead ? lead.id : null, route });
   const failed = results.filter((r) => r.status === 'rejected');
   if (failed.length) {
     console.error(`[form-forward] ${failed.length} send(s) failed for form "${formName}":`, failed.map((f) => String(f.reason)));

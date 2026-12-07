@@ -6,10 +6,11 @@ const sb = require('../lib/supabase');
 const { canMoveStatus, STATUSES, validatePreviewUrl } = require('../lib/validate');
 const { sendEmail, templates } = require('../lib/email');
 const { logActivity } = require('../lib/activity');
-const planCore = require('../../portal/lib/plan-core.js');
+const { audit } = require('../lib/audit');
 const { json, bearer, parseBody } = require('../lib/http');
 
-const WORDS = { submitted: 'Submitted', in_progress: 'In progress', preview_ready: 'Preview ready', approved: 'Approved', done: 'Done' };
+// The words the client sees (portal/lib/plan-core.js STATUS_WORDS).
+const WORDS = { submitted: 'Received', in_progress: 'In progress', preview_ready: 'Preview ready', approved: 'Approved', done: 'Live' };
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -63,12 +64,6 @@ exports.handler = async (event) => {
         body: { business_id: req.account_id, hours: { regular: req.details.regular, holidays: req.details.holidays || [] }, hours_updated_at: now, updated_at: now },
         prefer: 'resolution=merge-duplicates,return=minimal',
       });
-      // Managed includes Google Business Profile sync: an hours change going live puts a
-      // sync reminder on the client's activity feed (admin sees it in the client timeline).
-      const owner = await sb.getProfile(req.account_id).catch(() => null);
-      if (owner && planCore.hasFeature(owner, 'gbp_sync')) {
-        await logActivity(req.account_id, 'gbp_sync_due', 'Google Business Profile sync due — opening hours changed', req.id).catch(() => {});
-      }
     }
 
     const client = await sb.getProfile(req.account_id);
@@ -77,5 +72,7 @@ exports.handler = async (event) => {
         .catch((e) => console.error('status email', e.message));
     }
   }
+  await audit({ station: 'admin', kind: moving ? 'request.status' : 'request.preview_link', item: req.id, businessId: req.account_id, actor: admin.email, outcome: 'done',
+    payload: patch, detail: moving ? `${WORDS[from] || from} -> ${WORDS[body.status] || body.status}` : 'preview link set' });
   return json(200, { id: updated.id, status: updated.status, preview_url: updated.preview_url });
 };

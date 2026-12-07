@@ -40,7 +40,7 @@ const PLANS = {
   autopilot: withStripe({
     key: 'autopilot', kind: 'plan', mode: 'subscription', name: 'Autopilot', cents: 25000, offered: true, freeMonth: true,
     tagline: 'Follow-up that runs itself.',
-    perks: ['Everything in Core', 'An instant reply email to every new lead, in your name, within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'],
+    perks: ['Everything in Core', 'An instant reply email to every new lead, in your name, within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report'],
   }),
   front_desk: withStripe({
     key: 'front_desk', kind: 'plan', mode: 'subscription', name: 'Front Desk', cents: 55000, offered: true, freeMonth: false,
@@ -48,19 +48,12 @@ const PLANS = {
     tagline: 'Never miss a lead.',
     perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'],
   }),
-  // Legacy (grandfathered only).
-  upkeep: withStripe({
-    key: 'upkeep', kind: 'plan', mode: 'subscription', name: 'Upkeep', cents: 7500, legacy: true,
-    perks: ['Unlimited changes — one request at a time', 'Live in about 5 business days', 'Monthly site report', 'Housekeeping included', 'Hosting included', 'Your own dashboard for requests'],
-  }),
-  upkeep_large: withStripe({
-    key: 'upkeep_large', kind: 'plan', mode: 'subscription', name: 'Priority', cents: 15000, legacy: true,
-    perks: ['Unlimited changes — one request at a time', 'Live in 2–3 business days', 'Same-day urgent fixes', 'Monthly site report', 'Housekeeping included', 'Hosting included'],
-  }),
-  managed: withStripe({
-    key: 'managed', kind: 'plan', mode: 'subscription', name: 'Managed', cents: 39900, legacy: true,
-    perks: ['Unlimited changes — one request at a time', 'About 48-hour turnaround', 'Quarterly section refresh — planned by us', 'Monthly report: visits, submissions & fixes', 'Google Business Profile kept in sync', 'Housekeeping included', 'Hosting included'],
-  }),
+  // Legacy keys (Dec 7, 2026): kept ONLY so Stripe payments on their retired links and prices are still
+  // recognised. Nothing from these older plans is promised anywhere: the portal gives an account on one
+  // of these keys Core's rules (portal/lib/plan-core.js LEGACY_TO) at its own locked rate.
+  upkeep: withStripe({ key: 'upkeep', kind: 'plan', mode: 'subscription', name: 'Core', cents: 7500, legacy: true, perks: [] }),
+  upkeep_large: withStripe({ key: 'upkeep_large', kind: 'plan', mode: 'subscription', name: 'Core', cents: 15000, legacy: true, perks: [] }),
+  managed: withStripe({ key: 'managed', kind: 'plan', mode: 'subscription', name: 'Core', cents: 39900, legacy: true, perks: [] }),
 };
 
 // The price ladder (Dec 7, 2026). It ends in 50 on purpose, and the website is the one-pager plus five

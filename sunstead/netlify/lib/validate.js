@@ -3,41 +3,36 @@
 // the same file the browser uses, so both sides always apply identical rules.
 const core = require('../../portal/lib/request-core.js');
 
+// The request types offered today, from the published small-update rule (FAQ "What counts as a small
+// update?"): hours, a price, a photo, a service added to a list, a seasonal special, words on a page. The
+// guided editors in portal/lib/request-core.js cover hours, prices and services, photos and specials.
+// Fixes never count toward the 2 a month; bigger work (extra pages, redesigns, new features) is quoted
+// before any work starts and never counts either. Older types (menu, product, blog post, portal help)
+// are no longer offered: their rows keep their history, but new requests of those types are refused.
 const TYPES = {
-  menu_update: { label: 'Menu update', fields: [
-    { k: 'what', label: 'Which items or section change?', req: true, max: 200 },
-    { k: 'change', label: 'What should change?', req: true, max: 2000, area: true },
-    { k: 'new_text', label: 'New wording or price (if any)', req: false, max: 500 },
-  ], title: (d) => `Menu update: ${d.what}` },
-  pricing_change: { label: 'Pricing change', fields: [
+  text_edit: { label: 'Change words on a page', fields: [
+    { k: 'page', label: 'Which page or section?', req: true, max: 200 },
+    { k: 'change', label: 'What should it say?', req: true, max: 3000, area: true },
+  ], title: (d) => `Words: ${d.page}` },
+  pricing_change: { label: 'Change a price', fields: [
     { k: 'item', label: 'Which item or service?', req: true, max: 200 },
     { k: 'old_price', label: 'What the price is now', req: false, max: 60 },
     { k: 'new_price', label: 'What it should be', req: true, max: 60 },
   ], title: (d) => `Price change: ${d.item}` },
-  product_change: { label: 'Product change', fields: [
-    { k: 'action', label: 'Add, remove, or edit?', req: true, options: ['Add', 'Remove', 'Edit'] },
-    { k: 'product', label: 'Product name', req: true, max: 200 },
-    { k: 'details', label: 'Details (price, description, where it goes)', req: true, max: 2000, area: true },
-  ], title: (d) => `${d.action} product: ${d.product}` },
-  fix_request: { label: 'Fix request', fields: [
+  fix_request: { label: 'Fix something broken', fields: [
     { k: 'page', label: 'Which page or part of the site?', req: true, max: 200 },
     { k: 'broken', label: "What's broken?", req: true, max: 2000, area: true },
-    { k: 'expected', label: 'What should happen instead?', req: true, max: 1000, area: true },
+    { k: 'expected', label: 'What should happen instead?', req: false, max: 1000, area: true },
   ], title: (d) => `Fix: ${d.page}` },
-  blog_post: { label: 'New blog post', fields: [
-    { k: 'post_title', label: 'Post title', req: true, max: 200 },
-    { k: 'body', label: 'Your post', req: true, max: 20000 },
-    { k: 'category', label: 'Category or tags', req: false, max: 200 },
-    { k: 'notes', label: 'Anything else', req: false, max: 1000 },
-  ], title: (d) => `New blog post: ${d.post_title}` },
-  portal_service: { label: 'Portal help', fields: [
-    { k: 'area', label: 'Which part of your portal', req: true, max: 200 },
-    { k: 'need', label: 'What you need', req: true, max: 2000, area: true },
-  ], title: (d) => `Portal: ${d.area}` },
+  bigger_change: { label: 'Something bigger', fields: [
+    { k: 'what', label: 'What would you like? A new page, a redesign or a new feature', req: true, max: 3000, area: true },
+  ], title: (d) => `Quote: ${String(d.what).slice(0, 60)}` },
   other: { label: 'Something else', fields: [
     { k: 'description', label: 'Describe what you need', req: true, max: 3000, area: true },
   ], title: (d) => `Request: ${String(d.description).slice(0, 60)}` },
 };
+// Labels for older request types, so their history still reads well.
+const LEGACY_LABELS = { menu_update: 'Menu update', product_change: 'Product change', blog_post: 'Blog post', portal_service: 'Portal help' };
 
 // ctx: { today: 'YYYY-MM-DD', attachments: [paths] } — used by the guided editors.
 function validateRequest(type, input, ctx) {
@@ -109,4 +104,4 @@ function validatePreviewUrl(url) {
   }
 }
 
-module.exports = { TYPES, EDITORS: core.EDITORS, validateRequest, validateAttachments, maxFilesFor, canMoveStatus, canSubmit, validateMessage, validatePreviewUrl, STATUSES };
+module.exports = { LEGACY_LABELS, TYPES, EDITORS: core.EDITORS, validateRequest, validateAttachments, maxFilesFor, canMoveStatus, canSubmit, validateMessage, validatePreviewUrl, STATUSES };

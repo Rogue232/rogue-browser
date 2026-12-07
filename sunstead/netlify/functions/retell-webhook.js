@@ -7,7 +7,10 @@
 //                     variables: a third call in one day gets "take a message and end" (after the
 //                     opening, which is the same on every call).
 //   call_analyzed  (the agent's webhook, after the call and Retell's post-call analysis)
-//                  -> an email to hello@ for every completed call: caller name, phone, email, what they
+//                  -> a CLIENT's Front Desk agent (D6.3, Dec 7, 2026): the call is stored on the client's
+//                     record (portal Calls view, monthly report) and the client is emailed the summary
+//                     (netlify/lib/stations/frontdesk/call-record.js). Spam calls are stored, not emailed.
+//                  -> any other agent (Sunstead's demo line): an email to hello@ for every completed call: caller name, phone, email, what they
 //                     wanted, the tag (New lead / Existing customer / Complaint / Spam), duration, Retell's
 //                     summary and the full transcript (fetched from Retell if the webhook lacks it).
 //
@@ -17,6 +20,7 @@ const retell = require('../lib/retell');
 const sb = require('../lib/supabase');
 const { sendEmail, templates, OWNER } = require('../lib/email');
 const { json } = require('../lib/http');
+const callRecord = require('../lib/stations/frontdesk/call-record');
 
 const TZ = 'America/New_York';
 const REPEAT_AT = 3; // the third call from one number in one day
@@ -117,7 +121,19 @@ exports.handler = async (event) => {
     return json(200, await onInbound(body.call_inbound));
   }
   if (body.event === 'call_analyzed' && body.call) {
-    const info = summaryFrom(await withTranscript(body.call));
+    const full = await withTranscript(body.call);
+    const info = summaryFrom(full);
+    const client = await callRecord.clientForAgent(body.call.agent_id);
+    if (client) {
+      try {
+        const r = await callRecord.record({ info, call: full, client, deps: { sendEmail, templates } });
+        console.log(`[retell-webhook] client call ${info.callId} stored (${info.tag})${r.emailed ? ', client emailed' : ''}`);
+        return json(200, { received: true, stored: true, emailed: !!r.emailed, tag: info.tag });
+      } catch (e) {
+        console.error('[retell-webhook] client call not stored', info.callId, e.message);
+        return json(500, { error: 'Store failed' }); // Retell retries
+      }
+    }
     try {
       await sendEmail({ to: OWNER, ...templates.demoCallSummary(info) });
     } catch (e) {

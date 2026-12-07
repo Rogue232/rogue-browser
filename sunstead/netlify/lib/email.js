@@ -50,16 +50,16 @@ const siteUrl = () => (process.env.SITE_URL || 'https://sunsteadstudio.com').rep
 const templates = {
   welcomeFree(first, business) {
     return {
-      subject: 'Welcome to Sunstead — you can look around',
+      subject: 'Welcome to Sunstead: your dashboard is ready',
       text: `Hi ${first},
 
 Thanks for signing up${business ? ` for ${business}` : ''}. Your account is ready.
 
-Right now you're in preview mode. You can look around your dashboard, edit your business details, and see exactly what each plan includes. Sending change requests unlocks once you pick a plan.
+You can sign in now to see your dashboard and what each plan includes. Your leads, reports and change requests start once your plan is active.
 
 Open your dashboard: ${siteUrl()}/portal/dashboard.html
 
-Plans are month-to-month and you can cancel anytime. Your domain and your content always stay yours.
+Plans are month to month and you can cancel anytime. Your domain is always yours.
 
 Questions? Reply to this email or write to ${OWNER}.
 
@@ -68,45 +68,46 @@ Questions? Reply to this email or write to ${OWNER}.
   },
   welcomePaid(first, plan) {
     return {
-      subject: `You're live — welcome to ${plan}`,
+      subject: `You're on ${plan}: welcome to Sunstead`,
       text: `Hi ${first},
 
 Your ${plan} plan is active. Thanks for trusting us with your website.
 
-Your first request takes about a minute:
-1. Sign in at ${siteUrl()}/portal/
-2. Pick a request type (menu update, pricing change, product change, fix, or other)
-3. Fill in the short form, attach a photo if it helps, and send it
+Your dashboard shows your leads, your monthly report and your setup, all in one place:
+${siteUrl()}/portal/dashboard.html
 
-You'll get an email when we start on it and again when it's done.
+To ask for a change, open Changes, pick what you need (hours, prices or services, photos, a seasonal special, words on a page, or a fix), and send it. Your plan includes up to 2 small updates a month. Fixes such as a broken link or a typo never count.
+
+You'll get an email when we start on it and again when it's live.
 
 Questions? Reply to this email or write to ${OWNER}.
 
 — Sunstead Studio`,
     };
   },
-  requestConfirmation(first, title, id) {
+  requestConfirmation(first, title, id, queuedFor) {
     return {
       subject: `Got it: ${title}`,
       text: `Hi ${first},
 
-We received your request and it's in your queue as Submitted.
+We received your request.
 
 Request: ${title}
 Reference: ${id.slice(0, 8)}
-
-You can follow it in your dashboard: ${siteUrl()}/portal/dashboard.html
-We'll email you when it moves to In progress and when it's Done.
+${queuedFor ? `\nThis month's 2 small updates are already used, so this one is queued for ${queuedFor}. It starts then and uses one of that month's updates.\n` : ''}
+You can follow it in your dashboard: ${siteUrl()}/portal/dashboard.html#/changes/${id}
+We'll email you each time it moves: In progress, Preview ready, and Live.
 
 — Sunstead Studio`,
     };
   },
   statusChange(first, title, status, id) {
-    const words = { in_progress: 'In progress', done: 'Done', submitted: 'Submitted', preview_ready: 'Preview ready', approved: 'Approved' };
+    // The same words the client sees in the portal (portal/lib/plan-core.js STATUS_WORDS).
+    const words = { submitted: 'Received', in_progress: 'In progress', preview_ready: 'Preview ready', approved: 'Approved', done: 'Live' };
     const lines = {
-      done: 'It\'s done and live on your site.',
+      done: 'It\'s live on your site.',
       in_progress: 'We\'ve started working on it.',
-      preview_ready: 'Your preview is ready. Open your dashboard to look it over, then approve it or ask for tweaks.',
+      preview_ready: 'Your preview is ready. Open it in your dashboard to look it over, then approve it or ask for changes.',
       approved: 'It\'s approved, and we\'re putting it live.',
       submitted: 'It\'s back in the queue.',
     };
@@ -118,7 +119,7 @@ We'll email you when it moves to In progress and when it's Done.
 Your request "${title}" is now ${words[status] || status}.
 ${line}
 
-${id ? `Open the request: ${siteUrl()}/portal/dashboard.html#/requests/${id}` : `See your dashboard: ${siteUrl()}/portal/dashboard.html`}
+${id ? `Open the request: ${siteUrl()}/portal/dashboard.html#/changes/${id}` : `See your dashboard: ${siteUrl()}/portal/dashboard.html`}
 
 — Sunstead Studio`,
     };
@@ -163,7 +164,7 @@ We left a note on your request "${title}":
 
 ${quote(body)}
 
-Reply from your dashboard: ${siteUrl()}/portal/dashboard.html#/requests${id ? `/${id}` : ''}
+Reply from your dashboard: ${siteUrl()}/portal/dashboard.html#/changes${id ? `/${id}` : ''}
 
 — Sunstead Studio`,
     };
@@ -321,6 +322,45 @@ Transcript: ${c.transcriptUrl || 'not available'}
 
 ${line('Interested in', c.interest)}${line('Trade', c.trade)}${line('Town', c.town)}${line('Has a website now', c.hasWebsite)}${line('Missed calls or quote requests a week', c.missedPerWeek)}${line('One job is worth', c.jobValue)}${line('Plan talked about', c.planDiscussed)}${c.summary ? `\nSummary: ${c.summary}\n` : ''}${cut ? `\nTranscript:\n${cut}\n` : ''}
 Reply to the caller by email. The agent told them Nick follows up by email; it never promises a callback.`,
+    };
+  },
+  // ---- Front Desk (D6.3): one summary per call the client's line answers ----
+  clientCallSummary(c) {
+    const mins = Math.floor((c.durationMs || 0) / 60000), secs = Math.round(((c.durationMs || 0) % 60000) / 1000);
+    const pretty = (p) => { const d = String(p || '').replace(/\D/g, ''); const n = d.length === 11 && d[0] === '1' ? d.slice(1) : d; return n.length === 10 ? `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}` : (p || ''); };
+    const gave = c.phone && String(c.phone).replace(/\D/g, '').slice(-10) !== String(c.callerId || '').replace(/\D/g, '').slice(-10);
+    return {
+      subject: `${c.tag === 'New lead' ? 'New lead by phone' : 'Call answered'}: ${c.name || (c.callerId ? pretty(c.callerId) : 'caller')}`,
+      text: `Hi ${c.first || 'there'},
+
+Your Front Desk line just answered a call for ${c.business || 'your business'}.
+
+Caller: ${c.name || 'didn\'t give a name'}
+Caller ID: ${c.callerId ? pretty(c.callerId) : 'not shown'}${gave ? `\nCall back on: ${pretty(c.phone)}` : ''}${c.email ? `\nEmail: ${c.email}` : ''}
+Tagged: ${c.tag}
+Length: ${mins}m ${secs}s
+
+${c.summary ? `Summary: ${c.summary}\n` : ''}${c.wanted && c.wanted !== c.summary ? `What they wanted: ${c.wanted}\n` : ''}
+The full transcript is in your dashboard under Calls: ${siteUrl()}/portal/dashboard.html#/calls
+
+— Sunstead Studio`,
+    };
+  },
+  // ---- Monthly report (D8.1) ----
+  monthlyReport(first, business, monthLabel, lines, reportId) {
+    return {
+      subject: `Your ${monthLabel} report${business ? ` for ${business}` : ''}`,
+      text: `Hi ${first || 'there'},
+
+Your ${monthLabel} report is ready.
+
+${lines.join('\n')}
+
+See the full report or download it as a PDF: ${siteUrl()}/portal/dashboard.html#/reports${reportId ? `/${reportId}` : ''}
+
+Questions about any number? Reply to this email.
+
+— Sunstead Studio`,
     };
   },
   ownerPaymentUnmatched(email, amount, mode) {

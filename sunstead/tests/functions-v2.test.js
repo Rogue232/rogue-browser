@@ -155,7 +155,7 @@ test('analytics-rollup and health-check-run never fail the schedule', async () =
 });
 
 /* ---------------- activity log on existing functions ---------------- */
-test('submit-request and admin-update-request add a timeline entry without changing their responses', async () => {
+test('submit-request and admin-update-request add a timeline entry; submit also says which month the request counts toward', async () => {
   const email = require(path.join(__dirname, '..', 'netlify', 'lib', 'email.js'));
   const realSend = email.sendEmail;
   email.sendEmail = async () => ({});
@@ -163,7 +163,9 @@ test('submit-request and admin-update-request add a timeline entry without chang
     const submit = require(fn('submit-request.js'));
     const r = await submit.handler(post('tok_owner', { type: 'other', details: { description: 'Please add our new hours' } }));
     assert.equal(r.statusCode, 200);
-    assert.deepEqual(Object.keys(out(r)).sort(), ['id', 'status', 'title']);
+    assert.deepEqual(Object.keys(out(r)).sort(), ['allowance_month', 'counts', 'id', 'queued', 'queued_for', 'status', 'title']);
+    assert.equal(out(r).counts, true, '"Something else" is a small update and counts toward the 2 a month');
+    assert.equal(out(r).queued, false);
     assert.equal(tables.activity_log[0].kind, 'request_submitted');
     tables.requests[0].status = 'submitted';
     const move = require(fn('admin-update-request.js'));

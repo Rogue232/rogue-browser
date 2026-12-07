@@ -47,6 +47,20 @@
 [functions."fleet-outbox-run"]
   schedule = "*/10 * * * *"
 
+# Google numbers per client (GA4 + Business Profile), daily 07:41 UTC. Calls nothing until the Google
+# credentials are set in Netlify.
+[functions."google-pull-run"]
+  schedule = "41 7 * * *"
+
+# Monthly reports (D8.1): the 1st of the month, 10:13 UTC (after the Google pull). Reports are stored for
+# the portal; the report emails go out only when REPORTS_EMAIL=on is set in Netlify.
+[functions."report-run"]
+  schedule = "13 10 1 * *"
+
+# Site down (D11.4): opens one incident per outage after two failed checks in a row, closes it on recovery.
+[functions."incident-run"]
+  schedule = "53 */6 * * *"
+
 # Baseline security headers for every page (audit S5, Nov 18 2026). CSP ships
 # Report-Only first: the pages rely on inline scripts/styles, so a strict
 # enforcing policy would break the site today. Promote after a clean period.

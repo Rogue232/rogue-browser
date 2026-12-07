@@ -8,6 +8,7 @@ const { validateMessage } = require('../lib/validate');
 const { resolveBusiness } = require('../lib/access');
 const { logActivity } = require('../lib/activity');
 const { sendEmail, templates, OWNER } = require('../lib/email');
+const { audit } = require('../lib/audit');
 const { json, bearer, parseBody } = require('../lib/http');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -102,9 +103,19 @@ exports.handler = async (event) => {
       await logActivity(req.account_id, 'request_approved', `You approved: ${req.title}`, req.id);
       await sendEmail({ to: OWNER, ...templates.ownerPreviewApproved(bizName, access.profile.email, req.title, note, req.id) }).catch((e) => console.error('approve email', e.message));
     } else {
-      await logActivity(req.account_id, 'request_status', `${req.title} — tweaks requested`, req.id);
+      await logActivity(req.account_id, 'request_status', `${req.title} — changes requested`, req.id);
       await sendEmail({ to: OWNER, ...templates.ownerPreviewTweaks(bizName, access.profile.email, req.title, note, req.id) }).catch((e) => console.error('tweaks email', e.message));
+      // D5.8: a request that needed changes after two previews has failed two rounds. Nick decides the
+      // next step (ORCHESTRA X7): it opens in the admin exception queue, once per request.
+      const rounds = await sb.db('GET', `request_messages?select=id&request_id=eq.${encodeURIComponent(req.id)}&kind=eq.tweaks&limit=20`).catch(() => []);
+      if (rounds && rounds.length >= 2) {
+        await sb.db('POST', 'risk_flags?on_conflict=kind,source_id', {
+          body: { kind: 'request_two_rounds', source_id: req.id, business_id: req.account_id, title: `${bizName}: "${req.title}" needed changes after ${rounds.length} previews`, detail: note.slice(0, 500) },
+          prefer: 'resolution=ignore-duplicates,return=minimal',
+        }).catch(() => {});
+      }
     }
+    await audit({ station: 'D5.8', kind: `request.${body.action}`, item: req.id, businessId: req.account_id, actor: access.profile.email, outcome: 'done', detail: to === 'approved' ? 'client approved the preview' : 'client asked for changes' });
     return json(200, { id: req.id, status: to });
   } catch (e) {
     console.error('request-thread', e.message);

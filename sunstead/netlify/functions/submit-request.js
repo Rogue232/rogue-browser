@@ -1,12 +1,19 @@
 // Submits a change request. Server-side check: the account must have an active plan.
 // The guided editors (hours, price list, special, photo drop) produce the same request record;
 // an hours update also stores the hours on file at the time, so the before → after stays readable.
+//
+// The plan rule, as published: up to 2 small updates a month on every plan. Fixes never count, and
+// bigger work is quoted before any work starts (never counts). A request past this month's 2 is still
+// accepted, and queued for the first month with room: the client is told that in plain words, and it
+// starts then. An admin can grant an extra update for a month (plan_overrides), which the same rule
+// reads. portal/lib/plan-core.js holds the rule for both sides.
 const sb = require('../lib/supabase');
 const { validateRequest, validateAttachments, maxFilesFor, canSubmit } = require('../lib/validate');
 const { hoursDiff, folderFor, fileName } = require('../../portal/lib/request-core.js');
 const planCore = require('../../portal/lib/plan-core.js');
 const { sendEmail, templates, OWNER } = require('../lib/email');
 const { logActivity } = require('../lib/activity');
+const { audit } = require('../lib/audit');
 const { json, bearer, parseBody } = require('../lib/http');
 
 exports.handler = async (event) => {
@@ -37,21 +44,25 @@ exports.handler = async (event) => {
     check.clean.changes = hoursDiff(before, check.clean);
   }
 
-  // Urgent (same-day) is a Priority/Managed unlock. The plan on the profile — written only
-  // by the Stripe webhook — decides; anything the browser sends beyond that is ignored.
-  check.clean.urgent = !!((body.details || {}).urgent && planCore.hasFeature(profile, 'urgent_fixes'));
+  // Which month's 2 small updates this request counts toward (a fix or a quote counts toward none).
+  const [mine, overrides] = await Promise.all([
+    sb.db('GET', `requests?select=id,type,status,created_at,allowance_month,counts_toward_allowance&account_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc&limit=500`).catch(() => []),
+    sb.db('GET', `plan_overrides?select=month,kind,amount,revoked_at&business_id=eq.${encodeURIComponent(user.id)}&limit=500`).catch(() => []),
+  ]);
+  const place = planCore.placeRequest({ type: body.type, requests: mine || [], overrides: overrides || [], now: new Date() });
 
-  const [row] = await sb.db('POST', 'requests', {
-    body: {
-      account_id: user.id,
-      type: body.type,
-      title: check.title,
-      details: check.clean,
-      attachments: files.clean,
-      status: 'submitted',
-    },
-    prefer: 'return=representation',
-  });
+  const base = { account_id: user.id, type: body.type, title: check.title, details: check.clean, attachments: files.clean, status: 'submitted' };
+  let row;
+  try {
+    [row] = await sb.db('POST', 'requests', { body: { ...base, allowance_month: place.month, counts_toward_allowance: place.counts }, prefer: 'return=representation' });
+  } catch (e) {
+    // Before the Dec 7 migration runs, the two allowance columns don't exist yet: store the request as before.
+    if (!/allowance/.test(e.message || '')) throw e;
+    [row] = await sb.db('POST', 'requests', { body: base, prefer: 'return=representation' });
+  }
+  const queuedFor = place.queued ? planCore.monthName(place.month) : null;
+  await audit({ station: 'portal', kind: 'request.submitted', item: row.id, businessId: user.id, actor: user.id, outcome: 'done', payload: { type: body.type, month: place.month },
+    detail: `${check.label}${place.counts ? (place.queued ? `, queued for ${queuedFor}` : `, counts toward ${planCore.monthName(place.month)}`) : ', does not count toward the 2 a month'}` });
 
   await logActivity(user.id, 'request_submitted', check.title, row.id);
 
@@ -66,8 +77,8 @@ exports.handler = async (event) => {
   }
 
   const first = profile.owner_first_name || 'there';
-  await sendEmail({ to: profile.email, ...templates.requestConfirmation(first, check.title, row.id) }).catch((e) => console.error('confirm email', e.message));
-  await sendEmail({ to: OWNER, ...templates.ownerNewRequest(profile.business_name || 'A client', (check.clean.urgent ? 'URGENT (same-day): ' : '') + check.title, check.label, profile.email, row.id) }).catch((e) => console.error('owner email', e.message));
+  await sendEmail({ to: profile.email, ...templates.requestConfirmation(first, check.title, row.id, queuedFor) }).catch((e) => console.error('confirm email', e.message));
+  await sendEmail({ to: OWNER, ...templates.ownerNewRequest(profile.business_name || 'A client', (queuedFor ? `QUEUED for ${queuedFor}: ` : '') + check.title, check.label, profile.email, row.id) }).catch((e) => console.error('owner email', e.message));
 
-  return json(200, { id: row.id, title: row.title, status: row.status });
+  return json(200, { id: row.id, title: row.title, status: row.status, counts: place.counts, queued: place.queued, allowance_month: place.month, queued_for: queuedFor });
 };

@@ -76,7 +76,7 @@ test('free first month: $0 checkout activates Upkeep at $75 and records when the
   assert.equal(p.next_billing_date, '2026-12-17');
   assert.equal(p.stripe_subscription_id, 'sub_trial');
   assert.equal(tables.unmatched_payments.length, 0, 'not filed as an unmatched payment');
-  assert.equal(sent.length, 1); assert.match(sent[0].subject + sent[0].text, /Upkeep/);
+  assert.equal(sent.length, 1); assert.match(sent[0].subject + sent[0].text, /Core/, 'a grandfathered key is shown as Core (Dec 7: no stale plan names)');
 });
 
 test('each plan is recognised from its subscription price during a trial', async () => {
