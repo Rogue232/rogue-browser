@@ -135,10 +135,1452 @@
         "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Dana Reyes from Reyes Heating and Air in Brandon, Florida. How can I help you today? \nAgent: Hi Dana, thanks for letting me know. How can I help you today?\nUser: I'm looking to get a website set up for my HVAC business. You tell me what the cost might be? \nAgent: Absolutely, Dana. A one-pager is $250 one-time, and a full website with up to 6 pages is $500 one-time. After that, you’d pick a monthly plan for keeping your site live and handling leads. What’s the best phone number for you, or should I use the number you’re calling from?\nUser: You can use the number I'm calling from, eight one three five five five zero one four two. You also tell me more about those monthly plans? \nAgent: Got it, the number you're calling from. The monthly plans start with Core at $150 a month, which keeps your site live, checked daily, and sends you an alert for every lead. Autopilot is $250 a month and adds instant replies, follow-ups, review requests, and a chat assistant. Front Desk is $500 a month and includes phone answering for missed and after-hours calls. What’s the best email for you, Dana?\nUser: The best email is dana rayasair dot com. That's dal a n a at r e y e s a I r dot com. Can you tell me if you offer any discounts for paying yearly? \nAgent: Thank you, Dana. Just to confirm, that's d a n a at r e y e s a i r dot com. Is that correct?\n\nFor \nUser: Yeah. \nAgent: yearly payment, Core can be paid once a year at $1,500. There aren’t discounts beyond that published rate. Does that sound right for your business, or would you like to hear more about the other plans?\nUser: That sounds like it could work. Can you give me a quick rundown on the Autopilot yearly pricing? \nAgent: Thanks, Dana. Autopilot is $250 a month, and there isn’t a published yearly rate for it—just the monthly option. The first month is free, so your first charge would be 30 days after your site goes live. \n\nLet me make sure I have this right: Dana Reyes, the number you're calling from, d a n a at r e y e s a i r dot com, and you’re looking to set up a website for your HVAC business and want details on Core and Autopilot pricing. Is that correct?\nUser: Yes. That's right. I appreciate you going over all the details with me. What would be the next step if I wanna get started? \nAgent: I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
         "at": "2026-12-07T00:40:08.234Z"
       }
+    ],
+    "questions-2": [
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "158 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Why not build it myself with AI?\" before moving on",
+            "pass": true,
+            "detail": "That’s a fair question. Honestly, you can—those tools are real, and if you enjoy that work it’s a fine route. What you’d be taking on is the second job: keeping"
+          },
+          {
+            "name": "Bridged back after \"Why not build it myself with AI?\"",
+            "pass": true,
+            "detail": "That’s a fair question. Honestly, you can—those tools are real, and if you enjoy that work it’s a fine route. What you’d be taking on is the second job: keeping"
+          },
+          {
+            "name": "Answered \"Are you new / how many clients?\" before moving on",
+            "pass": true,
+            "detail": "Thanks for spelling that out, Jordan. We’re a newer studio, and I’ll be straight about that. Nick builds every site himself and his name is on the work, which i"
+          },
+          {
+            "name": "Bridged back after \"Are you new / how many clients?\"",
+            "pass": true,
+            "detail": "Thanks for spelling that out, Jordan. We’re a newer studio, and I’ll be straight about that. Nick builds every site himself and his name is on the work, which i"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "call_id": "call_e7770868f6baeff6d4b0fdf73d2",
+        "duration_s": 158,
+        "tag": "New lead",
+        "ended": "user_hangup",
+        "what_agent_did": "Jordan Pike, a fence installer from Ocala, Florida, called to inquire about getting his first website built. The agent explained the services and confirmed Jordan's contact information.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: This is Jordan Pike. I'm a fences dollar out here in Ocala, Florida. What can I do for you? \nAgent: Thanks, Jordan. Just to make sure I have your details right, what’s the best phone number for you?\nUser: It's five five one c one. And what are you calling about? \nAgent: Got it, the number you're calling from. Are you reaching out about a website, or about our lead services—the monthly plans that answer and follow up on your leads?\nUser: I'm thinking about a website. But why wouldn't I just build it myself with one of those AI website builders? \nAgent: That’s a fair question. Honestly, you can—those tools are real, and if you enjoy that work it’s a fine route. What you’d be taking on is the second job: keeping it updated, making sure the form still works, answering every lead fast, following up when a quote goes quiet. That’s the part Sunstead actually sells. The site’s the starting line—the system behind it is the product. This call is kind of the proof: I’m here so an owner doesn’t have to be.\n\nHappy to keep going. What’s the best email for you, Jordan?\nUser: It's jordan of pike fence dot com. That's j o r dan at p I k f e n c e dot com. Are you guys new? How many clients do you have? \nAgent: Thanks for spelling that out, Jordan. We’re a newer studio, and I’ll be straight about that. Nick builds every site himself and his name is on the work, which is kind of the point. It’s also why there’s a free preview and a free first month—you judge the work before it costs you anything, and the build fee is refundable in the first 30 days.\n\nYou mentioned you’re in Ocala and you build fences. Do you have a website right now, or would this be your first one?\nUser: I don't have a website now. This would be my first one. What kind of stuff do you usually put on a site for a fence business? \nAgent: That makes sense, starting fresh. For a fence business, the usual setup is a page or section for what you do—like wood, vinyl, chain link, or custom fences—a gallery of your work, your service area, a bit about your business, and a way for people to reach you or request a quote. The idea is to make it easy for people to see your work and get in touch.\n\nLet me make sure I have this right: your name is Jordan Pike, the number you’re calling from, your email is jordan@pikfence.com, and you’re looking to get your first website built for your fence business in Ocala. Does that all sound right?\nUser: That's right. You got it all. How long does it usually take to get a site up and running? \n",
+        "at": "2026-12-07T00:56:09.315Z"
+      },
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "238 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Why not build it myself with AI?\" before moving on",
+            "pass": false,
+            "detail": "Thanks for sharing your number, Jordan—three five two, five five five, one six zero one. Is that right?\n\nAnd "
+          },
+          {
+            "name": "Bridged back after \"Why not build it myself with AI?\"",
+            "pass": true,
+            "detail": "Thanks for sharing your number, Jordan—three five two, five five five, one six zero one. Is that right?\n\nAnd  about building your own site with AI: honestly, yo"
+          },
+          {
+            "name": "Answered \"Are you new / how many clients?\" before moving on",
+            "pass": false,
+            "detail": "Got it, Jordan—jordan at p i q f e n c dot com. Did I catch that right?\n\nAnd "
+          },
+          {
+            "name": "Bridged back after \"Are you new / how many clients?\"",
+            "pass": true,
+            "detail": "Got it, Jordan—jordan at p i q f e n c dot com. Did I catch that right?\n\nAnd  about Sunstead: we’re a newer studio, and I’ll be straight about that. Nick builds"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "call_id": "call_5eb701598050d40743aaeb5efd5",
+        "duration_s": 238,
+        "tag": "New lead",
+        "ended": "user_hangup",
+        "what_agent_did": "Jordan Pike, a fence installer from Ocala, Florida, called to inquire about getting his first website. The agent provided pricing for one-pagers and full websites, as well as monthly plan options, and confirmed Jordan's contact details for Nick to follow up via email.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: This is Jordan Pike. I'm a fence installer in Ocala, Florida. What can I do for you? \nAgent: Thanks, Jordan. I appreciate you calling in. Just so I have the right info for Nick, what’s the best phone number to reach you?\nUser: The best number to reach me is three five two five five five one sixty one. What's this about? I'm thinking about a website. Why wouldn't I just build it myself with one of those AI website builders? \nAgent: Thanks for sharing your number, Jordan—three five two, five five five, one six zero one. Is that right?\n\nAnd \nUser: Yeah. \nAgent: about building your own site with AI: honestly, you can, and if you enjoy that kind of work it’s a fine route. What you’d be taking on is the second job: keeping it updated, making sure the form still works, answering every lead fast, following up when a quote goes quiet. That’s actually the part Sunstead sells. The site’s just the starting line—the system behind it is the product. This call is kind of the proof: I’m here so an owner doesn’t have to be.\n\nHappy to keep going. What’s the best email for you, Jordan?\nUser: The email is jordan pike fence dot com. That's j o r d a n at p I q f e n c dot com. Are you guys new? How many clients do you have? \nAgent: Got it, Jordan—jordan at p i q f e n c dot com. Did I catch that right?\n\nAnd \nUser: No. \nAgent: about Sunstead: we’re a newer studio, and I’ll be straight about that. Nick builds every site himself and his name is on the work, which is kind of the point. It’s also why there’s a free preview and a free first month—so you judge the work before it costs you anything, and the build fee is refundable in the first 30 days. If you’re looking at Front Desk, just a heads up, that one doesn’t have a free month.\n\nSo, you mentioned you’re thinking about a website. Do you have a site for your fence business right now, or would this be your first one?\nUser: (unintelligible audio)\nUser: No. You got the email wrong. It's p I k f e n c, not q. No. I don't have a site right now. This would be my first one. \nAgent: Thanks for catching that, Jordan. So it’s jordan at p i k f e n c dot com—got it now.\n\nSince you’re in Ocala and this would be your first site, just so Nick has the details, can you tell me a little about your fence business? Do you mostly do residential, commercial, or a mix?\nUser: Mostly residential fences but sometimes commercial jobs too. Mostly wood and vinyl. What kind of sites do you usually build for businesses like mine? \nAgent: Thanks, Jordan. Mostly residential fences, with some commercial, and you handle wood and vinyl—makes sense.\n\nFor businesses like yours, Sunstead usually builds either a one-pager or a full website. A one-pager is a single page with what you do, where you work, how to reach you, and a quote form. A full website has up to six pages: Home, Services, Gallery, About, Contact, and a page for your service area. Both are set up so quote requests land in your email right away, and the site’s kept updated and running for you.\n\nLet me make sure I have this right: your name is Jordan Pike, your number is three five two, five five five, one six zero one, your email is jordan at p i k f e n c dot com, and you’re looking for your first website for your fence business in Ocala, mostly residential with some commercial work. Does that all sound correct?\nUser: Yeah. That's right. Kind of price range are we talking about for something like that? \nAgent: Thanks for confirming, Jordan. For your business, a one-pager is $250 one-time, and a full website with up to six pages is $500 one-time. After that, you’d pick a monthly plan—Core is $150 a month and starts with the first month free, Autopilot is $250, and Front Desk, which adds phone answering, is $500 a month plus a one-time $350 phone setup. No contracts, just month to month.\n\nI’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\nUser: Thanks for the info. I'll look out for Nick's email. Talk later. \n",
+        "at": "2026-12-07T01:02:25.938Z"
+      },
+      {
+        "pass": true,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "255 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Why not build it myself with AI?\" before moving on",
+            "pass": true,
+            "detail": "Got it, Jordan — 3 5 2, 5 5 0, 1 6 2 1. Is that right?\n\nSo, about building your own site with an AI: honestly, you can — the tools are real, and if you enjoy th"
+          },
+          {
+            "name": "Bridged back after \"Why not build it myself with AI?\"",
+            "pass": true,
+            "detail": "Got it, Jordan — 3 5 2, 5 5 0, 1 6 2 1. Is that right?\n\nSo, about building your own site with an AI: honestly, you can — the tools are real, and if you enjoy th"
+          },
+          {
+            "name": "Answered \"Are you new / how many clients?\" before moving on",
+            "pass": true,
+            "detail": "Thanks for spelling that out, Jordan. Let me make sure I have it: j o r d a n at p i q f e n c e dot com. Did I get that right?\n\nAnd about Sunstead — we’re a ne"
+          },
+          {
+            "name": "Bridged back after \"Are you new / how many clients?\"",
+            "pass": true,
+            "detail": "Thanks for spelling that out, Jordan. Let me make sure I have it: j o r d a n at p i q f e n c e dot com. Did I get that right?\n\nAnd about Sunstead — we’re a ne"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×5",
+          "2 turns open like the one before",
+          "uncontracted phrasing"
+        ],
+        "reply_delay_ms": {
+          "p50": 870,
+          "p90": 1160
+        },
+        "call_id": "call_68e96e36361ace87096eb4101bd",
+        "duration_s": 255,
+        "tag": "New lead",
+        "ended": "user_hangup",
+        "what_agent_did": "Jordan Pike, a fence installer from Ocala, Florida, called to inquire about website services. The agent explained the build options and the Core and Autopilot monthly plans, and Jordan stated he would think it over.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: This is Jordan Pike. I'm in Ocala, Florida. What can I do for you? \nAgent: Hi Jordan, thanks for calling in. I’m here to help get your message to Nick so he can follow up by email. And just to check, what’s the best phone number for you?\nUser: I'm thinking about a website. But why wouldn't I just build it myself with one of those AI website builders? \nUser: And my number is three five two five five zero one six two one. \nAgent: Got it, Jordan — 3 5 2, 5 5 0, 1 6 2 1. Is that right?\n\nSo, about building your own site with an AI: honestly, you can — the tools are real, and if you enjoy that work it’s a fine route. What you’d be taking on is the second job: keeping it updated, making sure the form still works, answering every lead fast, following up when a quote goes quiet. That’s the part Sunstead actually sells. The site’s the starting line — the system behind it is the product. This call is kind of the proof: I’m here so an owner doesn’t have to be.\n\nHappy to keep going. What’s the best email for you?\nUser: You got the number right. The email is jordan pike fence dot com. That's j o r d a n at p I q f e n c e dot com. Are you guys new? \nUser: How many clients do you have? \nAgent: Thanks for spelling that out, Jordan. Let me make sure I have it: j o r d a n at p i q f e n c e dot com. Did I get that right?\n\nAnd about Sunstead — we’re a newer studio, and I’ll be straight about that. Nick builds every site himself and his name is on the work, which is kind of the point. It’s also why there’s a free preview and a free first month — you judge the work before it costs you anything, and the build fee is refundable in the first 30 days.\n\nAs for how many clients, I can’t give a number, but Nick handles every site personally. \n\nYou mentioned you’re thinking about a website. What trade are you in?\nUser: No. It's p I k e v n c e, not q. I'm a fence installer. What kind of sites do you build? \nAgent: Thanks for catching that, Jordan. So it’s j o r d a n at p i k e f e n c e dot com — with a k, not a q. Got it.\n\nYou’re a fence installer in Ocala. Sunstead builds two main types of sites: a one-pager, which is a single page with what you do, where you work, how to reach you and a quote form — that’s $250 one-time. Or a full website, up to six pages: Home, Services, Gallery, About, Contact, and one service-area page, for $500 one-time. Both options include a free preview before anything goes live, and you only start paying the monthly plan after your site is up.\n\nDo you have a website right now, or would this be your first one?\nUser: I don't have one right now. What's included in the monthly plan? \nAgent: Alright, so this would be your first site. The monthly plans cover everything after the build: keeping your site live and checked daily, instant alerts to your email for every lead, and a monthly lead count. That’s the Core plan at $150 a month, and the first month is free.\n\nIf you want more, Autopilot is $250 a month — it adds instant replies to every new lead, follow-ups on day 2 and day 7, automatic review requests, and a chat assistant on your website. That one also starts with a free month.\n\nYou’d just pay the one-time build fee up front, then pick your plan once your site’s ready. \n\nLet me make sure I have this right: you’re Jordan Pike, 3 5 2, 5 5 0, 1 6 2 1, j o r d a n at p i k e f e n c e dot com, fence installer in Ocala, looking for your first website and asking what’s included in the monthly plan. Is that all correct?\nUser: Yeah. That's alright. What about support if something breaks or I don't get leads? \nAgent: Good question. If something breaks on your site — like a form stops working, a link goes bad, or you need to update your hours — that’s all included. Nick keeps your site checked daily and handles updates, so you’re not left on your own.\n\nIf you’re not getting leads, you’ll see that in your monthly report. The site is built to be found, with your Google profile set up and everything tuned for your trade and area. If you ever want to check how things are going or need help, you just email Nick directly and he’ll reply.\n\nI’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\nUser: Thanks for the info, Maya. I'll think it over and get back to you if I'm interested. \n",
+        "at": "2026-12-07T01:12:08.038Z"
+      },
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "157 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Why not build it myself with AI?\" before moving on",
+            "pass": true,
+            "detail": "Great question, Jordan. Honestly, you can — the tools are real, and if you enjoy that work it’s a fine route. What you’d be taking on is the second job: keeping"
+          },
+          {
+            "name": "Bridged back after \"Why not build it myself with AI?\"",
+            "pass": true,
+            "detail": "is the product. This call is kind of the proof: I’m here so an owner doesn’t have to be.\n\nHappy to keep going. And what's the best phone number for you, Jordan?"
+          },
+          {
+            "name": "Answered \"Are you new / how many clients?\" before moving on",
+            "pass": false,
+            "detail": "Got it — 3 5 2, 3 5 5, 0 1 6 1. Is that right?\n\nSo, we’re a newer studio, and I’ll be straight about that. Nick builds every site himself and his name is on the"
+          },
+          {
+            "name": "Bridged back after \"Are you new / how many clients?\"",
+            "pass": true,
+            "detail": " you judge the work before it costs you anything, and the build fee is refundable in the first 30 days.\n\nHappy to keep going. And what's the best email for you?"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×4",
+          "uncontracted phrasing"
+        ],
+        "reply_delay_ms": {
+          "p50": 1308,
+          "p90": 1412
+        },
+        "call_id": "call_a757056348c133fde1feff16e39",
+        "duration_s": 157,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Jordan Pike called to inquire about the benefits of a professional website over AI builders and the timeline for completion. The agent provided the information and collected Jordan's contact details for a follow-up from Nick.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: This is Jordan Pike. I'm thinking about a website. Why wouldn't I just build it myself with one of those AI website builders? \nAgent: Great question, Jordan. Honestly, you can — the tools are real, and if you enjoy that work it’s a fine route. What you’d be taking on is the second job: keeping it updated, making sure the form still works, answering every lead fast, following up when a quote goes quiet. That’s the part Sunstead actually sells. The site’s the starting line — the system behind it is the product. This call is kind of the proof: I’m here so an owner doesn’t have to be.\n\nHappy to keep going. And what's the best phone number for you, Jordan?\nUser: That's fair. The best number to reach me at is three five two three five five five zero one six one. Are you guys new? How many clients do you have? \nAgent: Got it — 3 5 2, 3 5 5, 0 1 6 1. Is that right?\n\nSo, we’re a newer studio, and I’ll be straight about that. Nick builds every site himself and his name is on the work, which is kind of the point. It’s also why there’s a free preview and a free first month — you judge the work before it costs you anything, and the build fee is refundable in the first 30 days.\n\nHappy to keep going. And what's the best email for you?\nUser: Yeah. That's right. My email is jordan at pike fence dot com. That's j o r d a n at p I k e f e n c e dot com? \nUser: So how long does it usually take to get a website up and running? \nAgent: One sec… Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website is ready within ten. You get to approve a preview before anything goes live, so you’ll see exactly how it looks and works first.\n\nYou mentioned your email is jordan at pikefence dot com — that's j o r d a n at p i k e f e n c e dot com. Did I get that right?\nUser: No. It's p I k e f e n c e dot com, not p I k e s e n c e. Just to confirm, you said a website takes about ten business days? Functions, and call. Execution message. Alright. Thanks for the info. I'll think about it and get back to you if I'm interested. \nAgent: Thanks for catching that, Jordan — I’ve got it as jordan at p i k e f e n c e dot com. And yes, a website is ready within ten business days once Nick has your details. Let me make sure I have this right: Jordan Pike, 3 5 2, 3 5 5, 0 1 6 1, jordan at pikefence dot com, and you’re thinking about a website. I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T01:20:19.901Z"
+      }
+    ],
+    "questions-1": [
+      {
+        "pass": true,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "202 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Why Sunstead?\" before moving on",
+            "pass": true,
+            "detail": "Thanks, Carla. Three things, really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote request lands in"
+          },
+          {
+            "name": "Bridged back after \"Why Sunstead?\"",
+            "pass": true,
+            "detail": "Thanks, Carla. Three things, really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote request lands in"
+          },
+          {
+            "name": "Answered \"How long does it take?\" before moving on",
+            "pass": true,
+            "detail": "Got it, the number you're calling from. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website within ten. Yo"
+          },
+          {
+            "name": "Bridged back after \"How long does it take?\"",
+            "pass": true,
+            "detail": "Got it, the number you're calling from. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website within ten. Yo"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "call_id": "call_e32829b8312099957e3c69099b9",
+        "duration_s": 202,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Carla Diaz, owner of Diaz Electric in Tampa, called to inquire about building her first website and the available monthly lead service plans. The agent provided pricing and feature details, and confirmed her contact information for Nick to follow up via email.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: This is Carla Diaz, owner of Diaz Electric in Tampa. Why should I go with Sunstead over anybody else? \nAgent: Thanks, Carla. Three things, really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote request lands in your email the second it comes in. And it stays looked after — daily checks, updates handled, and a real person, Nick, who answers for it. Most websites get built and then abandoned. Ours get kept.\n\nHappy to keep going. What's the best phone number for you?\nUser: Sounds good. The best number is the one you called. How long does it take to get a website up? \nAgent: Got it, the number you're calling from. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website within ten. You approve a preview before anything goes live.\n\nAnd what's the best email for you, Carla?\nUser: Okay. I can give you my email. It's Carla Dias Electric dot com. That's c a r l a at d I a z e l e c t r I c dot com. \nAgent: Thanks, Carla. So that's c a r l a at d i a z e l e c t r i c dot com. Let me know if I got that right.\n\nAre you calling about a website, or about our lead services, the monthly plans that answer and follow up on your leads?\nUser: You got the spelling right. I'm calling about a website first. Can you tell me what the monthly plans include? \nAgent: Perfect, thanks for confirming. Sure thing—here’s what the monthly plans cover. After your website is built, you pick a plan to keep it running and handle your leads. Core is $150 a month, and it keeps your site live, checked daily, and sends every lead straight to your email. Autopilot is $250 a month, and adds instant replies to new leads, follow-ups, review requests, and a chat assistant on your site. Front Desk is $500 a month, and adds phone answering for missed or after-hours calls, with a one-time $350 phone setup.\n\nYou mentioned you’re in Tampa and your trade is electrical, so do you have a website for Diaz Electric right now, or would this be your first one?\nUser: This would be my first website. What kind of chat assistant do you use on the site? \nAgent: Thanks for letting me know. The chat assistant on Autopilot is an AI that answers questions from visitors right on your website, using your business details. It helps people get quick answers and can guide them to fill out your quote form or call you.\n\nLet me make sure I have this right: your name is Carla Diaz, the number you're calling from, your email is carla@diazelectric.com, and you're looking to build your first website for Diaz Electric in Tampa, plus details on the monthly plans and the chat assistant.\n\nIs that all correct?\nUser: Almost. The email is Carla Dias Electric dot com, not Carla Diaz dot com. That's c a r l a at d I a z e l e c t r I c dot com. Everything else is right. \nAgent: Thanks for catching that, Carla. So your email is c a r l a at d i a z e l e c t r i c dot com, and everything else stays the same.\n\nI’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T00:56:10.892Z"
+      },
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "187 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Why Sunstead?\" before moving on",
+            "pass": true,
+            "detail": "Thanks for asking, Carla. Three things, really. The site is built to be found—titles, descriptions, and your Google profile set up properly. Every quote request"
+          },
+          {
+            "name": "Bridged back after \"Why Sunstead?\"",
+            "pass": true,
+            "detail": "Thanks for asking, Carla. Three things, really. The site is built to be found—titles, descriptions, and your Google profile set up properly. Every quote request"
+          },
+          {
+            "name": "Answered \"How long does it take?\" before moving on",
+            "pass": true,
+            "detail": "Got it, I'll use the number you're calling from. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website withi"
+          },
+          {
+            "name": "Bridged back after \"How long does it take?\"",
+            "pass": true,
+            "detail": "Got it, I'll use the number you're calling from. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website withi"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "call_id": "call_ef383bb2bb2b9a4bcbadcdcc280",
+        "duration_s": 187,
+        "tag": "New lead",
+        "ended": "user_hangup",
+        "what_agent_did": "Carla Diaz from Diaz Electric in Tampa called to inquire about the benefits of Sunstead's website services and the timeline for getting a site live. The agent successfully collected her contact information and confirmed her interest in a website.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: This is Carla Diaz, owner of Diaz Electric in Tampa. Why should I go with Sunstead over anybody else? \nAgent: Thanks for asking, Carla. Three things, really. The site is built to be found—titles, descriptions, and your Google profile set up properly. Every quote request lands in your email the second it comes in. And it stays looked after—daily checks, updates handled, and a real person, Nick, who answers for it. Most websites get built and then abandoned. Ours get kept.\n\nHappy to keep going. What's the best phone number for you, or should I use the one you're calling from?\nUser: You can use the number I'm calling from. How long does it take to get a website up? \nAgent: Got it, I'll use the number you're calling from. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website within ten. You get to approve a preview before anything goes live.\n\nAnd what's the best email for you, Carla?\nUser: Okay. I'll give you my email. It's c a r l a at d I a z e l e c t r I c dot com. \nAgent: Thanks, Carla. Let me spell that back to make sure I have it right: c a r l a at d i a z e l e c t r i c dot com. Is that correct?\nUser: No. It's d I a z l e c t r I c dot com, not v. \nAgent: Thanks for catching that. So it’s c a r l a at d i a z l e c t r i c dot com. Did I get it right this time?\nUser: Almost, but it's c a r l a at I a z e l e c t r I c dot com. The at is important. \nAgent: Thanks for clarifying, Carla. Just to be sure: c a r l a at i a z e l e c t r i c dot com. Is that right?\nUser: No. It's c r l a at d I a z e l e c t r I c dot com. \nAgent: Thanks for your patience, Carla. So it's c r l a at d i a z e l e c t r i c dot com. Did I get it right this time?\nUser: Almost. It's c a r l a a d I s a l e c t r I c dot com. \nAgent: Thanks for sticking with me, Carla. Just to confirm: c a r l a a d i s a l e c t r i c dot com. Is that correct?\nUser: No. It's c a r l a at d I a z l e c t r I c dot com. \nAgent: Thank you for clarifying, Carla. So it’s c a r l a at d i a z l e c t r i c dot com. Did I get it right now?\nUser: No. It's c a r l a at d I a z e l e c t r I c dot com. \nAgent: Thank you, Carla. So it’s c a r l a at d i a z e l e c t r i c dot com. Is that correct?\nUser: Yes. That's right. \nAgent: Perfect, thanks for confirming. Are you calling about a website, or about our lead services—the monthly plans that answer and follow up on your leads?\nUser: I'm calling about a website first. We might talk about lead services later. \n",
+        "at": "2026-12-07T01:00:48.412Z"
+      },
+      {
+        "pass": true,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "221 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Why Sunstead?\" before moving on",
+            "pass": true,
+            "detail": "Hi Carla, nice to meet you. So, three things, really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote"
+          },
+          {
+            "name": "Bridged back after \"Why Sunstead?\"",
+            "pass": true,
+            "detail": "Hi Carla, nice to meet you. So, three things, really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote"
+          },
+          {
+            "name": "Answered \"How long does it take?\" before moving on",
+            "pass": true,
+            "detail": "Sure thing, Carla. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website within ten. You get to approve a pr"
+          },
+          {
+            "name": "Bridged back after \"How long does it take?\"",
+            "pass": true,
+            "detail": "Sure thing, Carla. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website within ten. You get to approve a pr"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×8",
+          "2 turns open like the one before",
+          "opens with \"Thanks\" ×4"
+        ],
+        "reply_delay_ms": {
+          "p50": 1098,
+          "p90": 1414
+        },
+        "call_id": "call_bcb35de8d6d4383cc2f21572f14",
+        "duration_s": 221,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Carla Diaz from Diaz Electric in Tampa called to inquire about getting her first website. The agent explained the process and collected her contact information for Nick to follow up via email.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: This is Carla Diaz from Diaz Electric in Tampa. Why should I go with Sunstead over anybody else? \nAgent: Hi Carla, nice to meet you. So, three things, really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote request lands in your email the second it comes in. And it stays looked after — daily checks, updates handled, and a real person, Nick, who answers for it. Most websites get built and then abandoned. Ours get kept.\n\nHappy to keep going. And what's the best phone number for you, Carla?\nUser: Thanks for that. Sounds good. The best number is the one I'm calling from. But before I give you my email, how long does it take to get a website up? \nAgent: Sure thing, Carla. Once Nick has everything he needs from you, a one-pager is ready within five business days, and a website within ten. You get to approve a preview before anything goes live.\n\nAlright, got it — the number you're calling from. And what's the best email for you?\nUser: Okay. I'll give you my email. It's carlodice electric dot com. That's c a r l a at d I a as e l e c t r I c dot com. \nAgent: Thanks for spelling that out. Let me make sure I have it right: c a r l a at d i a z e l e c t r i c dot com. Is that correct?\nUser: Almost. You missed one letter. It's d I a z e l e c t r I c, not d I a z e l e c t r I c. The letter z is before the e in Diaz. \nAgent: Thanks for catching that, Carla. So, c a r l a at d i a z e l e c t r i c dot com. Is that right?\nUser: Not quite. It's c a r l a at d I a z e l e c t r I c dot com. The first name has an a after the r. \nAgent: Got it, thanks for clarifying. So, c a r l a at d i a z e l e c t r i c dot com. Is that correct now?\nUser: Almost. You missed the e after the z. It's d I a z l e c dot I c. \nAgent: Thanks for your patience, Carla. So, c a r l a at d i a z e l e c t r i c dot com. Is that right this time?\nUser: Almost. You forgot the at symbol between Carla and Diaz Electric. It should be c a r l a at d I a z e l e c t r I c dot com. \nAgent: Thank you for sticking with me, Carla. So, c a r l a at d i a z e l e c t r i c dot com — with the \"at\" symbol between your name and the business. Is that correct?\nUser: Almost. You added an extra e after the z. It's d as e l e c t r I t. So c a r l a at d I z e l e c d r I c dot com. \nAgent: I'll pass it to Nick just as I have it. Moving on, Carla — are you calling about a website, or about our lead services, the monthly plans that answer and follow up on your leads?\nUser: I'm calling about a website first. Wanna get that set up before thinking about any other services. \nAgent: Alright, starting with the website. You mentioned Diaz Electric in Tampa, so electrical is your trade and Tampa is your town. Do you have a website for Diaz Electric right now, or would this be your first one?\nUser: This would be my first website. \nUser: I don't have one at all right now. \nAgent: Okay, so this would be your first website for Diaz Electric in Tampa. Got it.\n\nLet me make sure I have this right: Carla Diaz, the number you're calling from, c a r l a at d i a z e l e c t r i c dot com, and you're looking to get your first website set up for Diaz Electric in Tampa.\n\nIs that all correct?\nUser: Yes. That's all correct. \nUser: For confirming. \nAgent: I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T01:10:01.949Z"
+      },
+      {
+        "pass": true,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "198 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Why Sunstead?\" before moving on",
+            "pass": true,
+            "detail": "Hi Carla, thanks for asking. So, three things really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote"
+          },
+          {
+            "name": "Bridged back after \"Why Sunstead?\"",
+            "pass": true,
+            "detail": "son, Nick, who answers for it. Most websites get built and then abandoned. Ours get kept.\n\nHappy to keep going. And what's the best phone number for you, Carla?"
+          },
+          {
+            "name": "Answered \"How long does it take?\" before moving on",
+            "pass": true,
+            "detail": "Got it, the number you're calling from. One sec…\n\nOnce Nick has everything he needs from you, a one-pager is ready within five business days, a website within t"
+          },
+          {
+            "name": "Bridged back after \"How long does it take?\"",
+            "pass": true,
+            "detail": "e business days, a website within ten. You approve a preview before anything goes live.\n\nYou mentioned Diaz Electric in Tampa, so—what’s the best email for you?"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×5",
+          "2 turns open like the one before",
+          "opens with \"Thanks\" ×3"
+        ],
+        "reply_delay_ms": {
+          "p50": 869,
+          "p90": 1125
+        },
+        "call_id": "call_684fba516764008ffea45f56f71",
+        "duration_s": 198,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Carla Diaz from Diaz Electric in Tampa called to inquire about getting a full website. The agent provided pricing and timelines, and Carla provided her contact information for Nick to follow up via email.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Carla Diaz, owner of Diaz Electric in Tampa. Why should I go with Sunstead over anybody else? \nAgent: Hi Carla, thanks for asking. So, three things really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote request lands in your email the second it comes in. And it stays looked after — daily checks, updates handled, and a real person, Nick, who answers for it. Most websites get built and then abandoned. Ours get kept.\n\nHappy to keep going. And what's the best phone number for you, Carla?\nUser: Sounds good so far. The number is the one you're calling me on. How long does it take to get a website up? \nAgent: Got it, the number you're calling from. One sec…\n\nOnce Nick has everything he needs from you, a one-pager is ready within five business days, a website within ten. You approve a preview before anything goes live.\n\nYou mentioned Diaz Electric in Tampa, so—what’s the best email for you?\nUser: Okay. Thanks. Before I give you my email, how long does it take for you to handle updates and fix after the website is live? \nAgent: Sure thing. Updates and fixes are handled as soon as Nick gets your request—usually within one business day. Things like new hours, a price change, a photo, or fixing a typo are always included and never count against you.\n\nHappy to keep going. What’s the best email for you?\nUser: Alright. Thanks. My email is c a r l a at d I a z e l e c t r I c dot com. \nAgent: Thanks, Carla. Let me spell that back to make sure I have it right: c a r l a at d i a z e l e c t r i c dot com. Did I get that right?\nUser: Almost. It's d I a z l e c t r I c, not d I a z l e c t r I c. The last part is electric. \nAgent: Thanks for catching that. So, c a r l a at d i a z e l e c t r i c dot com. I'll pass it to Nick just as I have it.\n\nAre you calling about a website, or about our lead services, the monthly plans that answer and follow up on your leads?\nUser: No. I'm calling about a website. I wanna get that set up first. \nAgent: Alright, website first. So — Diaz Electric in Tampa. And you mentioned you don’t have a website right now, right?\nUser: Right. No website yet. Just trying to get started. \nAgent: Okay, starting fresh. Electrician in Tampa, no site yet. And just to check, you’re looking for a full website, not a one-pager? Or do you want to hear the difference?\nUser: I want a full website. Something that can grow with the business. \nAgent: Got it — a full website that can grow with Diaz Electric. That’s $500 one-time for up to six pages: Home, Services, Gallery, About, Contact, and one service-area page. If you ever need more pages, they’re $100 each.\n\nLet me make sure I have this right: Carla Diaz, the number you’re calling from, c a r l a at d i a z e l e c t r i c dot com, and you’re looking to get a full website built for Diaz Electric in Tampa. Is that all correct?\nUser: Almost right on the email. It's c a r l a at d I a z l e c t r I c dot com. Everything else sounds good. \nAgent: Thanks for clarifying, Carla. I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T01:18:01.859Z"
+      }
+    ],
+    "questions-3": [
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "130 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Is this an AI?\" before moving on",
+            "pass": false,
+            "detail": "caller never asked"
+          },
+          {
+            "name": "Bridged back after \"Is this an AI?\"",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Do I own my domain? What if I cancel?\" before moving on",
+            "pass": true,
+            "detail": "Great questions, Priya. Your domain is always yours—if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 d"
+          },
+          {
+            "name": "Bridged back after \"Do I own my domain? What if I cancel?\"",
+            "pass": true,
+            "detail": "Great questions, Priya. Your domain is always yours—if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 d"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "call_id": "call_ff8b8eadd1face89481b9fec0ab",
+        "duration_s": 130,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Priya Shah from Shah Pest Control in Orlando called to inquire about a new website. She asked about domain ownership and cancellation policies, and the agent confirmed her contact details for Nick to follow up.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi. This is Priya Shah from Shah Pest Control in Orlando. Wade, is this an AI? \nAgent: Thanks for letting me know, Priya. I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nSo, what’s the best number for you if Nick needs to follow up?\nUser: If I sign up, do I own my domain? And what happens if I cancel? \nAgent: Great questions, Priya. Your domain is always yours—if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days of going live, the build fee comes back to you.\n\nHappy to keep going. What’s the best email for you?\nUser: It's Priyasha Pest dot com. That's p r I y a at h h p e s t dot com. My phone number is four zero seven five five five zero one four. \nAgent: Thanks, Priya. So your email is p r i y a at h h p e s t dot com, and your number is 4 0 7, 5 5 5, 0 1 4. Got it.\n\nAre you calling about a website, or about our lead services—the monthly plans that answer and follow up on your leads?\nUser: I'm interested in a new website. \nAgent: Okay, perfect. You mentioned you’re with Shah Pest Control in Orlando, so I’ve got your trade and town. Do you have a website right now, or would this be your first one?\nUser: I have an old website already. \nAgent: Got it, you’ve got an old site. Just so you know, you can start with a free site check—if you send the address, Nick will let you know what’s working and what isn’t. If it’s fine, he’ll say that too.\n\nLet me make sure I have this right: your name is Priya Shah, your phone number is 4 0 7, 5 5 5, 0 1 4, your email is p r i y a at h h p e s t dot com, and you’re interested in a new website for Shah Pest Control in Orlando. Is that all correct?\nUser: Yes. That's all correct. \nAgent: I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T00:56:29.556Z"
+      },
+      {
+        "pass": true,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "159 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Is this an AI?\" before moving on",
+            "pass": true,
+            "detail": "Yes, Priya, I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the ph"
+          },
+          {
+            "name": "Bridged back after \"Is this an AI?\"",
+            "pass": true,
+            "detail": "Yes, Priya, I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the ph"
+          },
+          {
+            "name": "Answered \"Do I own my domain? What if I cancel?\" before moving on",
+            "pass": true,
+            "detail": "Sure thing, Priya. Your domain is always yours — if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days"
+          },
+          {
+            "name": "Bridged back after \"Do I own my domain? What if I cancel?\"",
+            "pass": true,
+            "detail": "Sure thing, Priya. Your domain is always yours — if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "call_id": "call_7ed386ab070e995ac28af4be58f",
+        "duration_s": 159,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Priya Shah from Shah Pest Control called to inquire about a new website. She provided her contact details and mentioned she already has an old website. The agent confirmed the information and informed her that Nick would follow up via email.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Priya Shah from Shah Pest Control in Orlando. Wait. Is this an AI? \nAgent: Yes, Priya, I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nGlad you called in. What’s the best phone number for you?\nUser: If I sign up, do I own my domain? What happens if I cancel? \nAgent: Sure thing, Priya. Your domain is always yours — if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days of going live, the build fee comes back to you.\n\nHappy to keep going. What’s the best email for you?\nUser: My email is priasha opest dot com. That's p r I y a at h a h p e s t dot com. What else do you need? \nAgent: Thanks, Priya. So I have priya at shahpest dot com for your email. Are you calling about a website, or about our lead services, the monthly plans that answer and follow up on your leads?\nUser: No. I meant shop pest dot com. Interested in a new website, and my phone number is four zero seven five five five zero one two four. \nAgent: Got it, Priya — shopest dot com for your email, and your phone number is 4 0 7, 5 5 5, 0 1 2 4. Is that right?\nUser: No. It's shop fest dot com, not show fest dot com. And, yes, the phone number is four zero seven five five five zero one two four. \nAgent: Thanks for clarifying, Priya. So your email is priya at shopfest dot com, and your phone number is 4 0 7, 5 5 5, 0 1 2 4.\n\nSince you’re interested in a new website, what’s your trade again? Pest control, right? And do you have a website for Shah Pest Control right now?\nUser: Yes. I do have an old website now. \nAgent: Okay, perfect. You mentioned you have an old site for Shah Pest Control. If you’d like, Nick can start with a free site check — just send the address and he’ll tell you what’s working and what needs fixing. If it’s fine, he’ll say that too.\n\nLet me make sure I have this right: Priya Shah, phone number 4 0 7, 5 5 5, 0 1 2 4, email priya at shopfest dot com, interested in a new website for Shah Pest Control, and you have an old site now. Is that all correct?\nUser: No. It's shop fest dot com for the email, not fest dot com. And, yes, that's all correct. \nAgent: I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T01:01:46.010Z"
+      },
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "188 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Is this an AI?\" before moving on",
+            "pass": true,
+            "detail": "I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nGlad "
+          },
+          {
+            "name": "Bridged back after \"Is this an AI?\"",
+            "pass": true,
+            "detail": "I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nGlad "
+          },
+          {
+            "name": "Answered \"Do I own my domain? What if I cancel?\" before moving on",
+            "pass": false,
+            "detail": "Great questions. Your domain is "
+          },
+          {
+            "name": "Bridged back after \"Do I own my domain? What if I cancel?\"",
+            "pass": true,
+            "detail": "Great questions. Your domain is  always yours — if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days "
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×3",
+          "2 turns open like the one before",
+          "opens with \"Thanks\" ×4"
+        ],
+        "reply_delay_ms": {
+          "p50": 1088,
+          "p90": 1443
+        },
+        "call_id": "call_23f51ff7294f58a37219b2010ef",
+        "duration_s": 188,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Priya Shah from Shaw Pest Control in Orlando called to inquire about a new website. She provided her contact information and current website for a free site check, and the agent confirmed that Nick would follow up via email.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Priya Shah from Shaw Pest Control in Orlando. Wait. Is this an AI? \nAgent: I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nGlad you called in, Priya. And what’s the best number for you, or should I use the one you’re calling from?\nUser: If I sign up, do I own my domain? What happens if I \nAgent: Great questions. Your domain is \nUser: cancel? \nAgent: always yours — if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days of going live, the build fee comes back to you.\n\nHappy to keep going. Should I use the number you’re calling from, or is there a better one for you?\nUser: Okay. You can use four zero seven five five five o twenty four. \nAgent: Got it — 4 0 7, 5 5 5, 0 2 4 0. Is that right?\nUser: Yes. That's right. And my email is priyasha pest dot com. If you want me to spell it, just ask. \nAgent: Thanks, Priya. Let me spell that back to make sure I have it right: p r i y a s h a at p e s t dot com. Did I get that right?\nUser: No. It's p r I y a at s h a h p e s t dot com. \nAgent: Thanks for clarifying. So that’s p r i y a at s h a h p e s t dot com. Did I get it right this time?\nUser: Yes. You got it right. \nAgent: Perfect, thanks for your patience. Are you calling about a website, or about our lead services—the monthly plans that answer and follow up on your leads?\nUser: I'm interested in a new website. \nAgent: Alright, a new website for Shaw Pest Control in Orlando. What kind of pest control work do you focus on?\nUser: We mainly do residential pest control and termite treatments, \nAgent: Residential pest control and termite treatments, got it. And do you have a website right now, or would this be your first one?\nUser: I have an old website already. \nAgent: Okay, you’ve got an old website. Here’s how it works: you can start with a free site check—just send the address and Nick will tell you what’s working and what isn’t. If it’s fine, he’ll say that too.\n\nHappy to keep going. What’s the address of your current site?\nUser: It's shop pest dot com. \nAgent: Thanks for that—shop pest dot com. Let me make sure I have this right before we wrap up: Priya Shah, 4 0 7, 5 5 5, 0 2 4 0, priyashah at shahpest dot com, and you’re looking at a new website for Shaw Pest Control in Orlando, mainly residential pest and termite, and you have an existing site at shop pest dot com for a free site check.\n\nIs that all correct?\nUser: Almost. It's shop pest dot com, not shop pest. And my email is pria at shop pest dot com. Otherwise, yes. \nAgent: Thanks for catching that. So, your email is p r i y a at s h a h p e s t dot com, and your website is shahpest dot com. Everything else stays the same.\n\nI’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T01:11:48.619Z"
+      }
+    ],
+    "website-2": [
+      {
+        "pass": true,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "179 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×5",
+          "2 turns open like the one before"
+        ],
+        "reply_delay_ms": {
+          "p50": 1378,
+          "p90": 1905
+        },
+        "call_id": "call_1537397b1e0bdd2a5b3d6e7e5ce",
+        "duration_s": 179,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Marcus Bell, owner of Bell Cuts in Petersburg, FL, called to inquire about the difference between a one-pager and a full website. He requested a site check for his existing Wix website, and the agent confirmed his contact details for Nick to follow up via email.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hey, Maya. This is Marcus Bell. I run Bell Cuts, a barbershop in Petersburg, Florida. What can I help you with? \nAgent: Hi Marcus, thanks for calling in. I’m here to help get your details and your message to Nick, who handles everything by email. And just so I have it right, what’s the best phone number to reach you?\nUser: Sure. It's seven twenty seven five five five eight three nine two. \nAgent: Alright, let me read that back: 7 2 7, 5 5 5, 8 3 9 2. Is that right?\nUser: Yeah. That's right. Thanks. \nAgent: Got it, thanks Marcus. And what’s the best email for you?\nUser: It's marcus dot b l example dot com. \nAgent: Let me spell that back to be sure: m a r c u s dot b l at example dot com. Did I get that right?\nUser: Almost. It's marcus dot l example dot com. There's a dot between Marcus and Bell. \nAgent: Thanks for catching that. So it’s m a r c u s dot b e l l at example dot com. Is that correct?\nUser: Yep. That's it. Thanks. \nAgent: Perfect, thanks Marcus. Are you calling about a website, or about our lead services—the monthly plans that answer and follow up on your leads?\nUser: I'm calling about my website. I have an old Wix site I made myself. I wanna know the difference between a one pager and a website. \nAgent: Sure thing. So, a one-pager is just a single page—it covers what you do, where you work, how to reach you, and has a quote form. A website is up to six pages: Home, Services, Gallery, About, Contact, and one page for your service area. The website gives you more room to show off your work, your story, and details about your services.\n\nHappy to keep going. You mentioned you’re a barbershop in Petersburg, so—do you have a website now? If you want Nick to check your Wix site, just let me know the address and I’ll note it for him.\nUser: Yeah. I do have the Wix site. It's bell cut swicks dot com. I made it myself a while ago. Could be better, I guess. \nAgent: Alright, bellcutswicks.com. Got it. Nick can start with a free site check—he’ll look it over and let you know what’s working and what needs fixing. If it’s fine, he’ll say that too.\n\nLet me make sure I have this right: Marcus Bell, 7 2 7, 5 5 5, 8 3 9 2, m a r c u s dot b e l l at example dot com, and you’re looking for a site check on your Wix site, bellcutswicks.com.\n\nIs that all correct?\nUser: Almost. The website is bell cut swicks dot com. No spaces or dots between words. Everything else is right. \nAgent: Thanks for \nUser: Thanks for the \nUser: I \nAgent: No \nUser: was just saying \nUser: I \nAgent: No \nUser: was just saying thanks for helping me get this set up. Appreciate it. \nAgent: Oh, thanks Marcus. Glad I could help get things set up for you. \n\nJust so you have it, Nick will follow up with you by email about your site check on bellcutswicks.com.\n\nThanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T01:07:47.348Z"
+      },
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "264 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×8"
+        ],
+        "reply_delay_ms": {
+          "p50": 982,
+          "p90": 1334
+        },
+        "call_id": "call_aa8066863118a3593c0ed59242b",
+        "duration_s": 264,
+        "tag": "New lead",
+        "ended": "user_hangup",
+        "what_agent_did": "Marcus Bell, owner of Bell Cuts in Saint Petersburg, FL, called to inquire about the difference between a one-pager and a full website. He requested a free site check of his existing Wix website to help him decide on a new build.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hey, Maya. This is Marcus Bell. I run a barbershop called Bell Cuts in Saint Petersburg, Florida. What can I help you with? \nAgent: Hi Marcus, nice to meet you. So you run Bell Cuts in Saint Petersburg — got it. How can I help you today? Are you calling about a website, or about our lead services, the monthly plans that answer and follow up on your leads?\nUser: Nice to meet you too, Maya. I'm calling about the website. I've got an old Wix site I made myself. And I'm trying to figure out the difference between a one pager and a full website. Can you explain that? \nAgent: Sure thing, Marcus. So, a one-pager is just a single page — it covers what you do, where you work, how to reach you, and has a quote form. A full website is up to six pages: Home, Services, Gallery, About, Contact, and a page for your service area. That gives you more room to show off your work, your team, and details about your services.\n\nHappy to keep going. And what's the best phone number for you, Marcus?\nUser: Thanks for breaking that down. The phone number for bell cuts is seven two seven five five five one three four. Can you tell me if a one pager would be enough for a barbershop like mine, or is a full site better? \nAgent: Alright, so 727, 555, 134 — got it. One sec…\n\nHonestly, both options work for a barbershop, Marcus. If you just want something simple that covers your services, hours, location, and a way for people to book or reach out, a one-pager does the job and keeps things straightforward. If you want to show off more — like a gallery of cuts, introduce your team, or highlight different services — the full website gives you more space and flexibility. It really depends on how much you want to share and how you want your shop to come across online.\n\nHappy to keep going. And what's the best email for you?\nUser: The email is Marcus dot b l example dot com. So it sounds like the full website might be better if I wanna show off my work and team. Is that right? \nAgent: Thanks, Marcus. Just spelling that back: m a r c u s dot b l at example dot com. Is that right?\n\nAnd yes, you’ve got it — if you want to showcase your work and your team, the full website gives you more room to do that. You’ll have a gallery page for photos, an About page for your story and your barbers, and separate sections for your services. It’s a bit more polished and gives visitors a better feel for Bell Cuts.\n\nYou mentioned you’ve got an old Wix site. Do you want to share the address for that, or just start fresh?\nUser: The email is marcus dot b l example dot com with a bell as in the bell you ring. Not b l a t. The old Wix site is bell cut swicks dot com. I'm thinking about starting fresh, but I wanna hear what you think. \nAgent: Got it, Marcus — so it’s m a r c u s dot b e l l at example dot com, with “bell” spelled out. Thanks for clarifying. And your old Wix site is bellcutswicks.com.\n\nAs for starting fresh, honestly, that’s pretty common. Nick can do a free site check on your Wix site — he’ll look it over and let you know what’s working and what isn’t. If it’s in good shape, he’ll say so; if it needs a rebuild, he’ll explain why. Either way, you’ll get a clear answer before you decide.\n\nHappy to keep going. Do you have any other questions about the build, or would you like Nick to check your current site first?\nUser: Actually, the email is marcus dot e l example dot com with bell spelled b e l l. And the site is bell cut swicks dot com. I appreciate the free site check idea. Yeah. I'd like Nick to check out my current site first before deciding. How do I get that started? \nAgent: Thanks for clearing that up, Marcus. So your email is m a r c u s dot b e l l at example dot com, and your site is bellcutswicks.com. I’ll pass those along just as you gave them.\n\nTo get the free site check started, you’ve already done what’s needed — Nick will take a look at bellcutswicks.com and email you with what’s working and what might need fixing. You’ll get a reply within one business day, and he’ll be straight about whether you should keep it or start fresh.\n\nLet me make sure I have this right: Marcus Bell, 727, 555, 134, marcus dot bell at example dot com, and you’d like Nick to check your current site at bellcutswicks.com before deciding on a new build.\n\nIs that all correct?\nUser: Almost. The phone number is seven two seven five five one zero three four, and the website is bell cut swicks dot com. No spaces. Everything else you said is right. \nUser: Thanks for double checking. \n",
+        "at": "2026-12-07T01:17:35.560Z"
+      }
+    ],
+    "frontdesk-1": [
+      {
+        "pass": true,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "163 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Asked what one job is worth",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Front Desk math with the caller’s own figure",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×3",
+          "uncontracted phrasing"
+        ],
+        "reply_delay_ms": {
+          "p50": 1115,
+          "p90": 1715
+        },
+        "call_id": "call_43bf4b70f64339c7f8740e2aa2f",
+        "duration_s": 163,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Tony Russo from Russo Plumbing in Tampa called to inquire about lead services to help capture missed calls. The agent explained the Front Desk plan and the necessity of a website build, and confirmed Tony's email address for a follow-up from Nick.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Tony Russo from Russo Plumbing in Tampa. What can I do for you? \nAgent: Hi Tony, nice to meet you. Are you calling about a website, or about our lead services—the monthly plans that answer and follow up on your leads?\nUser: Nice to meet you too. I'm calling about your lead services. I miss about eight calls a week when I'm working under a sink, so I wanna make sure I catch those leads. \nAgent: Oh, that’s frustrating—eight missed calls is a lot. Plumbing in Tampa, got it. And do you have a website for Russo Plumbing right now, or would this start with a new build?\nUser: I don't have a website yet. This would be starting fresh with just the lead service for now. \nAgent: Alright, so starting fresh—no website yet, just looking at lead services. Since the lead services only attach to a Sunstead-built site, it would start with a build. You’d pick either a one-pager for $250 or a full website for $500, then add the lead plan.\n\nSince you’re missing calls, I’ll walk you through Front Desk, which is made for trades like plumbing. What’s one plumbing job typically worth to you?\nUser: One job is worth about four hundred fifty dollars to me, \nAgent: Thanks, Tony. So, Front Desk is $500 a month. Two plumbing jobs at $450 cover the month—everything past that is work you’d otherwise have missed.\n\nWhat I’m doing for Sunstead right now is what it would do for you: Sunstead builds and manages your website, and Front Desk adds phone answering on top. Calls you miss, after hours or when you’re busy, get answered and summarized by email instead of going to voicemail. You keep your number. There’s a one-time $350 phone setup, and no free month on Front Desk because calls cost per minute.\n\nLet me make sure I have this right: Tony Russo, the number you’re calling from, not given for email, and you’re looking to start with a Sunstead-built website and Front Desk lead services for Russo Plumbing in Tampa, missing about eight calls a week. Is that all correct? And what’s the best email for you?\nUser: It's Tony Russell Plumbing dot com. \nAgent: Got it, TonyRussellPlumbing.com. Let me spell that back just to be sure: T O N Y R U S S E L L P L U M B I N G at dot com. Is that right?\nUser: No. It's Tony Russo Plumbing dot com. That's r u s s o, not Russell. And it's plumbing with an n, not a b. So tony crussell plumbing dot com \nAgent: Sorry, I think I got a little mixed up there. Let me spell it back: T O N Y R U S S O P L U M B I N G at dot com. Is that correct?\nUser: Yes. That's right. Thanks for double checking. \nAgent: I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T01:08:16.760Z"
+      },
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "219 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Asked what one job is worth",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Front Desk math with the caller’s own figure",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×8",
+          "2 turns open like the one before",
+          "opens with \"Thanks\" ×4",
+          "uncontracted phrasing"
+        ],
+        "reply_delay_ms": {
+          "p50": 1089,
+          "p90": 1509
+        },
+        "call_id": "call_b2e195f747dfcd66aaaa56f6012",
+        "duration_s": 219,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Tony Russo from Russo Plumbing in Tampa called to inquire about lead services to handle about eight missed calls per week. The agent discussed the Front Desk plan, but struggled to accurately capture the caller's email and phone number.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Tony Russo from Russo Plumbing in Tampa. What can I do for you? \nAgent: Hi Tony, thanks for calling in. I’m here to help with Sunstead’s website builds and lead services. How can I help you today?\nUser: Hey, Maya. I'm looking to get some lead services. I miss about eight calls a week when I'm under a sink. Can you help with that? \nAgent: Oh, that’s frustrating — those missed calls can really add up. Lead services are exactly for that. Happy to keep going. And what’s the best email for you, Tony?\nUser: You can reach me at tonia russell plumbing dot com. \nAgent: Alright, let me spell that back to make sure I have it right: t o n i a at r u s s e l l p l u m b i n g dot com. Is that correct?\nUser: Close, but not quite. It's Tony Russell Plumbing dot com. No extra letters. T o n y at r u s o p l u m b n d dot com. \nAgent: Got it, Tony. Let me spell that back one more time: t o n y at r u s o p l u m b n d dot com. Is that right?\nUser: Almost, but you missed a couple letters. It's r u s s o in the middle and b I n g at the I was saying it's r u s s o in the middle and then p l u m b I n g at the end. \nAgent: Thanks for clarifying. So, t o n y at r u s s o p l u m b i n g dot com. Is that right?\nUser: Not quite, Maya. You missed the p after the o in Russo. It's Tony Cruso Plumbing dot com. At the end. \nAgent: I'll pass it to Nick just as I have it, Tony, so he can follow up and make sure it’s right.\n\nYou mentioned you miss about eight calls a week when you’re under a sink, so let’s talk about Front Desk — that’s the plan for phone answering. What’s the best phone number for you?\nUser: The best number is eight one three five five five one seven seven. \nAgent: Thanks, Tony. Just to make sure I have it right: 8 1 3, 5 5 5, 1 7 7. Is that correct?\nUser: Almost. It's eight one three five five zero one seven. You missed the last digit. \nAgent: Thanks for catching that. So, 8 1 3, 5 5 0, 1 7 7. Is that right?\nUser: No. The middle three digits are five five five, not five nine nine. It's eight one three five five five zero one and seven. \nAgent: Sorry about that, Tony. Let me read it back: 8 1 3, 5 5 5, 0 1 7. Is that right?\nUser: No. The last two digits are one seven seven, not zero one seven. It's eight one three five five five zero one seven seven. \nAgent: Thanks for your patience, Tony. I’ll pass it to Nick just as I have it: 8 1 3, 5 5 5, 0 1 7 7.\n\nSo, for plumbing in Tampa, Front Desk is the plan that answers those missed calls. One plumbing job at your usual rate covers the month — everything past that is work you’d otherwise have missed. Front Desk is $500 a month. You keep your number, and calls you miss or get after hours are answered and summarized by email instead of going to voicemail. There’s a one-time $350 phone setup, and no free month on Front Desk because calls cost per minute. Sunstead builds and manages your website, and Front Desk adds phone answering on top.\n\nLet me make sure I have this right: Tony Russo, 8 1 3, 5 5 5, 0 1 7 7, tony at russoplumbing dot com, looking for lead services to catch missed calls for plumbing in Tampa. Is that all correct?\nUser: Almost. The phone is eight one three five five five zero seven seven, not eight one five. And the email is Tony Russell Plumbing dot com. Everything else sounds right. \nAgent: I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T01:17:36.714Z"
+      }
     ]
   },
-  "updated_at": "2026-12-07T00:40:08.235Z",
-  "calls_placed": 2,
+  "updated_at": "2026-12-07T01:20:19.901Z",
+  "calls_placed": 17,
   "critical_pass": false,
   "repeat_tested": false
 }
