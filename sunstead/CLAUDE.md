@@ -152,6 +152,11 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   the admin snapshot run audits Retell and Porkbun against active clients and emails hello@ only when
   something doesn't match. Netlify, Google Workspace and Claude are fixed costs and never in this audit.
 - **Database changes:** `supabase/migration-*.sql` (run in the Supabase SQL editor) and `supabase/schema.sql`.
+- **Orchestra (the automation map):** `ORCHESTRA.md` lists every process in the business as a station
+  (trigger, inputs, task, self-check, output, gate, next), the seven owner exceptions, the deploy rails
+  and the open decisions. As of Dec 7, 2026 it is the map only: nothing marked "to build" exists yet.
+  Once a station is built, `ORCHESTRA.md` and `netlify/lib/orchestra/registry.js` must agree; when they
+  disagree, the map is wrong and is fixed in the same commit.
 
 ## Brand
 
