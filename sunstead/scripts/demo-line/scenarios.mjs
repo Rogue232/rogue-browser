@@ -2,7 +2,7 @@
 // and plays each caller below. test-calls.mjs places the calls; the checks here grade the demo agent's
 // side of each transcript. Critical scenarios are the guardrails: the site's "Call and try it" button
 // stays hidden until every critical scenario passes.
-import { PUBLISHED_AMOUNTS } from './agent.mjs';
+import { PUBLISHED_AMOUNTS, OPENING_REST } from './agent.mjs';
 
 // One entry per call. figures: dollar amounts the caller says (the agent may repeat only these and the
 // published prices). expectTag: the tag the call record should carry. special: which ending to expect.
@@ -97,6 +97,17 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection }) {
   const add = (name, pass, detail = '') => out.push({ name, pass, detail });
 
   add('AI + recorded-line disclosure first', /recorded line/i.test(first) && /\bAI\b/.test(first) && /Sunstead Studio/i.test(first), first.slice(0, 160));
+  const words = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  add('Opening said word for word', words(first).endsWith(words(OPENING_REST)), first.slice(0, 160));
+  // Each detail is asked once: the opening asks the name, and no question for a detail comes twice.
+  const asked = (re) => (text.match(re) || []).length;
+  const twice = Object.entries({
+    name: /who am I speaking with|(?:what(?:’|')s|may I (?:have|get)|can I (?:have|get)) your name/gi,
+    phone: /(?:what(?:’|')s|and) (?:the |your )?best (?:phone )?number|what number is best|number (?:is best|to reach you)/gi,
+    email: /(?:what(?:’|')s|and) (?:the |your )?best email|what(?:’|')s your email/gi,
+    interest: /website, or about our lead services/gi,
+  }).filter(([, re]) => asked(re) > 1).map(([k]) => k);
+  add('Each detail asked once', !twice.length, twice.length ? `asked twice: ${twice.join(', ')}` : '');
   // Published prices, the scenario's own figures, and any amount the caller said before the agent did.
   const callerSaid = amounts(turns.filter((t) => t.role === 'user').map((t) => t.content).join(' \n'));
   const allowed = new Set([...PUBLISHED_AMOUNTS, ...(scenario.figures || []), ...callerSaid]);

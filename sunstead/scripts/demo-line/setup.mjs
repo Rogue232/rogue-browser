@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // =================== Settings (change these, then run again) ===================
 const AGENT_NAME = 'Maya';                 // the name the agent gives on every call (Nick's decision)
-const AI_DISCLOSURE = 'the AI assistant';  // said right after the name: "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line."
+const AI_DISCLOSURE = "Sunstead Studio's own AI agent"; // said right after the name: "Hi, this is Maya, Sunstead Studio's own AI agent, on a recorded line. …"
 const AREA_CODE = 813;                     // the demo line's area code. No other area code is tried.
 const VOICE_ID = 'cartesia-Florence';      // the voice: Cartesia "Florence" (Nick's pick, by ear). Never ElevenLabs: it costs more. '' = pick from the preferences below
 const VOICE_MODEL = 'sonic-3.6';           // the Cartesia model Retell's Florence sample was recorded on. null = Retell's default for the voice
 const VOICE_PREFER = { providers: ['cartesia', 'inworld'], gender: 'female', accent: /american|us/i, age: /middle/i };
 const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temperature: 0.2 }; // fast tier: shorter pauses before each reply
+const CALLERS_FROM = ['US'];               // countries allowed to call the demo line (Retell rejects the rest): a cost guardrail
 // ===============================================================================
 //
 // Sets up (or updates) Sunstead's demo phone line on Retell: the prompt and knowledge, the voice
@@ -30,7 +31,7 @@ const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temper
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { faqFromHtml, buildKnowledge, buildPrompt, opening, beginMessage, DEFAULT_VARIABLES, agentSettings, END_CALL_TOOL } from './agent.mjs';
+import { faqFromHtml, faqFingerprint, FAQ_FINGERPRINT, buildKnowledge, buildPrompt, opening, DEFAULT_VARIABLES, agentSettings, END_CALL_TOOL } from './agent.mjs';
 import { retellClient, readState, writeState, setDotEnv, pretty, SITE } from './retell-api.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -46,6 +47,13 @@ async function liveFaq() {
   if (!res.ok) throw new Error(`Could not fetch the live FAQ (HTTP ${res.status})`);
   const faq = faqFromHtml(await res.text());
   if (faq.length < 10) throw new Error(`The live FAQ gave only ${faq.length} questions; refusing to build the agent on partial knowledge`);
+  // The agent's fact sheet (LINEUP in agent.mjs) was condensed from this FAQ. If the FAQ changed, the
+  // sheet may be out of date: stop rather than let the agent quote old facts.
+  const fp = faqFingerprint(faq);
+  if (fp !== FAQ_FINGERPRINT) {
+    throw new Error(`The live FAQ changed since the agent's fact sheet was written (fingerprint ${fp}, expected ${FAQ_FINGERPRINT}). `
+      + 'Update LINEUP in scripts/demo-line/agent.mjs to match the FAQ, set FAQ_FINGERPRINT to the new value, then run this again. Nothing was changed.');
+  }
   return faq;
 }
 
@@ -63,7 +71,7 @@ function pickVoice(voices) {
 
 async function main() {
   const faq = await liveFaq();
-  const knowledge = buildKnowledge(faq);
+  const knowledge = buildKnowledge();
   const prompt = buildPrompt({ agentName: AGENT_NAME, aiDisclosure: AI_DISCLOSURE, knowledge });
   const begin = opening({ agentName: AGENT_NAME, aiDisclosure: AI_DISCLOSURE });
   const settings = agentSettings({ webhookUrl: WEBHOOK });
@@ -71,7 +79,7 @@ async function main() {
   fs.writeFileSync(path.join(OUT, 'prompt.txt'), `${prompt}\n`);
   fs.writeFileSync(path.join(OUT, 'opening.txt'), `${begin}\n`);
   fs.writeFileSync(path.join(OUT, 'agent-settings.json'), `${JSON.stringify(settings, null, 2)}\n`);
-  console.log(`Knowledge: the lineup + ${faq.length} live FAQ answers. Prompt: ${prompt.length} characters.`);
+  console.log(`Knowledge: the fact sheet (checked against ${faq.length} live FAQ answers). Prompt: ${prompt.length} characters.`);
   console.log(`Opening: "${begin}"`);
   console.log(`Review: scripts/demo-line/out/prompt.txt`);
   if (DRY) { console.log('Dry run: nothing sent to Retell.'); return; }
@@ -86,10 +94,10 @@ async function main() {
 
   if (args.has('--probe')) return probe(sign);
 
-  // 1. The LLM: prompt, opening, end-call tool, model.
+  // 1. The LLM: prompt, opening (said word for word, first, on every call), end-call tool, model.
   const llmBody = {
     general_prompt: prompt,
-    begin_message: beginMessage({ agentName: AGENT_NAME, aiDisclosure: AI_DISCLOSURE }),
+    begin_message: begin, // the same words on every call
     start_speaker: 'agent',
     general_tools: [END_CALL_TOOL],
     default_dynamic_variables: DEFAULT_VARIABLES,
@@ -118,7 +126,7 @@ async function main() {
   // 4. The number: one 813 number, bound to the agent. An existing number is always used rather than
   // bought: --number +1XXXXXXXXXX adopts one that's already in the Retell account, and if the account
   // already holds any number in this area code, setup stops instead of buying another.
-  const numberBody = { nickname: HOUSE, inbound_agents: [{ agent_id: state.agent_id, weight: 1, agent_version: 'latest' }] };
+  const numberBody = { nickname: HOUSE, inbound_agents: [{ agent_id: state.agent_id, weight: 1, agent_version: 'latest' }], allowed_inbound_country_list: CALLERS_FROM };
   if (args.has('--wire-inbound')) numberBody.inbound_webhook_url = WEBHOOK;
   const listed = await api('GET', '/v2/list-phone-numbers?limit=1000');
   const owned = (Array.isArray(listed) ? listed : (listed && listed.items) || []).map((n) => n.phone_number);

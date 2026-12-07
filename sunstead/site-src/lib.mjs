@@ -60,13 +60,13 @@ export const LOGO = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><ci
 export const CHEVRON = '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_MENU = '<svg class="i-open" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const ICON_PHONE = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.6 2.9 4.4 3.3c-.8.2-1.3.9-1.2 1.7.6 6 5.8 11.2 11.8 11.8.8.1 1.5-.4 1.7-1.2l.4-2.2c.1-.6-.2-1.2-.8-1.4l-2.4-1c-.5-.2-1.1-.1-1.5.3l-.8.9c-1.9-.9-3.4-2.4-4.3-4.3l.9-.8c.4-.4.5-1 .3-1.5l-1-2.4c-.2-.6-.8-.9-1.4-.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-// The demo line's call link: only when netlify/lib/site-config.js has a number (set, and every critical
-// test call passed). Without it nothing is printed: no icon, no placeholder.
+// The demo line's "Call the demo line" button: only when netlify/lib/site-config.js has a number (set,
+// and cleared to go public). Without it nothing is printed: no icon, no placeholder.
 function callLink(cls) {
   const shown = String(siteConfig.SALES_PHONE || '').trim();
   const tel = shown.replace(/\D/g, '');
   if (tel.length !== 10) return '';
-  return `<a class="${cls}" href="tel:+1${tel}" aria-label="Call ${shown}, Sunstead Studio’s phone line">${ICON_PHONE}<span class="head-call__n">${shown}</span></a>`;
+  return `<a class="${cls}" href="tel:+1${tel}" aria-label="Call the demo line, ${shown}">${ICON_PHONE}<span class="head-call__t"><span>Call the</span> <span>demo line</span></span></a>`;
 }
 const ICON_CLOSE = '<svg class="i-close" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 export const glyph = (n) => `<span class="glyph" data-n="${n}" aria-hidden="true"><i></i><i></i><i></i></span>`;

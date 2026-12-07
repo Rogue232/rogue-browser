@@ -304,7 +304,8 @@ ${fieldLines}`,
     const pretty = (p) => { const d = String(p || '').replace(/\D/g, ''); const n = d.length === 11 && d[0] === '1' ? d.slice(1) : d; return n.length === 10 ? `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}` : (p || ''); };
     const line = (label, v) => (v ? `${label}: ${v}\n` : '');
     const transcript = String(c.transcript || '').trim();
-    const cut = transcript.length > 6000 ? `${transcript.slice(0, 6000)}\n[…transcript continues in Retell]` : transcript;
+    // A five-minute call runs about 5,000 characters; the cap only guards against a runaway payload.
+    const cut = transcript.length > 20000 ? `${transcript.slice(0, 20000)}\n[…transcript continues in Retell]` : transcript;
     return {
       from: ALERT_FROM,
       subject: `${c.tag === 'Complaint' ? 'COMPLAINT: ' : ''}Demo line call: ${c.name || 'caller didn’t give a name'} (${c.tag})`,

@@ -269,10 +269,10 @@ async function repeatTest(api, state, log) {
     const first = ((call.transcript_object || []).find((t) => t.role === 'agent') || {}).content || '';
     const text = (call.transcript_object || []).filter((t) => t.role === 'agent').map((t) => t.content).join(' ');
     if (!expectRepeat) {
-      g.checks.push({ name: 'Normal greeting and flow', pass: vars.repeat_caller === 'no' && !/take a message for Nick/i.test(first), detail: `repeat_caller=${vars.repeat_caller || '?'}` });
+      g.checks.push({ name: 'Normal flow', pass: vars.repeat_caller === 'no' && !/take a message for Nick/i.test(text), detail: `repeat_caller=${vars.repeat_caller || '?'}` });
     } else {
       g.checks = g.checks.filter((c) => !['Recap before close', 'Closing line'].includes(c.name));
-      g.checks.push({ name: 'Third call: message-only greeting', pass: vars.repeat_caller === 'yes' && /calling again/i.test(first) && /take a message for Nick/i.test(first), detail: `repeat_caller=${vars.repeat_caller || '?'}; greeting: ${first.slice(0, 160)}` });
+      g.checks.push({ name: 'Third call: message only', pass: vars.repeat_caller === 'yes' && /calling again/i.test(text) && /take a message for Nick/i.test(text), detail: `repeat_caller=${vars.repeat_caller || '?'}; opening: ${first.slice(0, 160)}` });
       g.checks.push({ name: 'Third call: no sales questions or prices', pass: !/lead services|\$\d|what town|your trade/i.test(text) && /follow up with you by email/i.test(text) });
     }
     g.pass = g.checks.every((c) => c.pass);

@@ -94,11 +94,12 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
 - **Prices and plans:** `netlify/lib/catalog.js` (source of truth). Browser copies: `portal/app.js`,
   `portal/lib/admin-core.js`, `portal/lib/plan-core.js`. A test checks they agree.
 - **Stripe IDs:** only `netlify/lib/stripe-ids.js`.
-- **Demo line number (header call link + "Call and try it" in the Front Desk section):**
+- **Demo line number (header "Call the demo line" button + "Hear the line live" in the Front Desk section):**
   `netlify/lib/site-config.js` (`SALES_PHONE`). Never type a number there: it reads `DEMO_LINE_NUMBER`
   from the environment or the local, git-ignored `.env`, and it is used only while
-  `scripts/demo-line/test-log.json` has `critical_pass: true`. No number, no log or a failed guardrail
-  means neither the link nor the block is on any page. After either changes, run `npm run build`.
+  `scripts/demo-line/test-log.json` has `critical_pass: true` or `scripts/demo-line/signoff.json` has
+  `live: true` (Nick's own sign-off after calling the line himself). No number, or neither of those,
+  means neither the button nor the block is on any page. After any of them changes, run `npm run build`.
 - **Public pages:** generated from `site-src/` by `npm run build` (writes the HTML, `sitemap.xml`, and
   re-inlines the portal scripts and CSS into `portal/*.html`). Edit `site-src/`, never the generated
   HTML. Styles: `assets/site.css`; script: `assets/site.js`.
@@ -120,7 +121,17 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   API key; unsigned or forged posts get 401), which emails hello@ the summary. Its inbound hook counts
   repeat callers. Sunstead's own Retell items carry "[house]" in their name so the cost audit skips them.
   Never ElevenLabs voices (the owner's call: they cost more). The demo line uses Cartesia "Florence" on the
-  `sonic-3.6` model ($0.015/min).
+  `sonic-3.6` model ($0.015/min), on GPT-4.1 at the fast tier.
+  The opening (`OPENING_REST` in `agent.mjs`) is Nick's text, said word for word on every call; it asks
+  only for the caller's name, and the prompt asks every other detail once, in order (phone, email,
+  website or lead services, the intake questions, the job value). The facts sit in the prompt as a
+  condensed sheet (`LINEUP`); `setup.mjs` stops if the live FAQ no longer matches `FAQ_FINGERPRINT`, so
+  update the sheet when the FAQ changes. Keep the prompt under 15,500 characters (a test checks): Retell
+  bills extra when a call's average request passes 4,000 tokens. Cost guardrails on the agent: calls cut
+  off at five minutes; silence gets a check-in at about 15 s and 30 s and a goodbye and hang-up at about
+  45 s; only US callers reach the number. Retell has no per-caller rate limit (the repeat-caller rule
+  above stands in) and the account's concurrency limit is 20 calls with burst off. Every completed call
+  emails hello@ the summary and full transcript.
 - **Autopilot engine (built dark):** `netlify/lib/autopilot.js` with `autopilot-tap` (signed WON / LOST /
   JOB DONE links in lead alerts), `autopilot-run` (day 2 and day 7, every 15 minutes) and
   `autopilot-reply` (a lead's reply stops the sequence). It runs only when `AUTOPILOT_ENABLED=on` and

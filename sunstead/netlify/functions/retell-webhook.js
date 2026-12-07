@@ -4,10 +4,12 @@
 //   call_inbound   (the number's inbound webhook, before the agent answers)
 //                  -> how many times this caller has rung the line today (America/New_York), and
 //                     whether they're an existing Sunstead client. The agent reads these as dynamic
-//                     variables: a third call in one day gets "take a message and end".
+//                     variables: a third call in one day gets "take a message and end" (after the
+//                     opening, which is the same on every call).
 //   call_analyzed  (the agent's webhook, after the call and Retell's post-call analysis)
-//                  -> an email summary to hello@: caller name, phone, email, what they wanted, the tag
-//                     (New lead / Existing customer / Complaint / Spam), duration and a transcript link.
+//                  -> an email to hello@ for every completed call: caller name, phone, email, what they
+//                     wanted, the tag (New lead / Existing customer / Complaint / Spam), duration, Retell's
+//                     summary and the full transcript (fetched from Retell if the webhook lacks it).
 //
 // The key is RETELL_API_KEY in Netlify (never in code). DEMO_LINE_TEST_CALLERS (optional, numbers
 // separated by commas) are Sunstead's own test numbers: the repeat-caller rule doesn't count them.
@@ -42,7 +44,7 @@ function callsToday(calls, { from, to, callId, now = Date.now() }) {
 
 async function onInbound(ci, now = Date.now()) {
   const from = ci.from_number || '';
-  const vars = { calls_today: '0', repeat_caller: 'no', known_customer: '', greeting_end: retell.GREETING_END };
+  const vars = { calls_today: '0', repeat_caller: 'no', known_customer: '' };
   const testers = new Set(String(process.env.DEMO_LINE_TEST_CALLERS || '').split(',').map((s) => s.trim()).filter(Boolean));
   const [recent, profiles] = await Promise.all([
     testers.has(from) ? Promise.resolve([]) : withTimeout(retell.listRecentCalls(100, { timeoutMs: 2500 }), 3000, []),
@@ -51,7 +53,6 @@ async function onInbound(ci, now = Date.now()) {
   const earlier = callsToday(recent, { from, to: ci.to_number, callId: ci.call_id, now });
   vars.calls_today = String(earlier + 1);
   vars.repeat_caller = earlier + 1 >= REPEAT_AT ? 'yes' : 'no';
-  if (vars.repeat_caller === 'yes') vars.greeting_end = retell.REPEAT_GREETING_END;
   const match = digits10(from).length === 10 && (profiles || []).find((p) => !p.is_admin && digits10(p.phone) === digits10(from));
   if (match) vars.known_customer = String(match.business_name || 'an existing client').slice(0, 80);
   return { call_inbound: { dynamic_variables: vars } };
@@ -88,6 +89,21 @@ function summaryFrom(call) {
   };
 }
 
+// The webhook normally carries the transcript; if it doesn't, ask Retell for the call once (a few
+// seconds at most) so the email still has it. Any failure: send what we have.
+async function withTranscript(call) {
+  if (call.transcript || !call.call_id || !retell.configured()) return call;
+  try {
+    const full = await retell.getCall(call.call_id, { timeoutMs: 4000 });
+    if (!full || typeof full !== 'object') return call;
+    return { ...call, transcript: full.transcript || '', call_analysis: call.call_analysis || full.call_analysis,
+      duration_ms: call.duration_ms || full.duration_ms, disconnection_reason: call.disconnection_reason || full.disconnection_reason };
+  } catch (e) {
+    console.error('[retell-webhook] transcript fetch failed for', call.call_id, e.message);
+    return call;
+  }
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '');
@@ -101,7 +117,7 @@ exports.handler = async (event) => {
     return json(200, await onInbound(body.call_inbound));
   }
   if (body.event === 'call_analyzed' && body.call) {
-    const info = summaryFrom(body.call);
+    const info = summaryFrom(await withTranscript(body.call));
     try {
       await sendEmail({ to: OWNER, ...templates.demoCallSummary(info) });
     } catch (e) {
@@ -114,4 +130,4 @@ exports.handler = async (event) => {
   return json(200, { received: true, ignored: body.event || null });
 };
 
-exports._internals = { callsToday, summaryFrom, onInbound, dayIn };
+exports._internals = { callsToday, summaryFrom, onInbound, dayIn, withTranscript };

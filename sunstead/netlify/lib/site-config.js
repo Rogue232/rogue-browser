@@ -1,14 +1,15 @@
 // Public site settings, next to the Stripe IDs (./stripe-ids.js). Not secrets: keys stay in Netlify env.
 //
 // SALES_PHONE: Sunstead's demo phone line, answered by the AI agent set up by scripts/demo-line/setup.mjs.
-// When it is set, the site shows a call link in the header and a "Call and try it" block in the Front
-// Desk section of the Plans page. When it is '' neither is built at all: no button, no placeholder.
+// When it is set, the site shows a "Call the demo line" button in the header and a "Hear the line live"
+// block in the Front Desk section of the Plans page. When it is '' neither is built: no button, no placeholder.
 //
 // The number is never typed into code. It comes from DEMO_LINE_NUMBER, read from the environment or the
 // local, git-ignored sunstead/.env (setup.mjs writes it there when it provisions the line). And it is
-// used only while scripts/demo-line/test-log.json says every critical test call passed
-// (critical_pass: true). Anything else (no number, no log, a failed guardrail) leaves it ''.
-// After the number or the log changes, run `npm run build` so the pages are written again, then deploy.
+// used only once the line is cleared to go public: either scripts/demo-line/test-log.json says every
+// critical test call passed (critical_pass: true), or the owner signed it off in
+// scripts/demo-line/signoff.json ("live": true). Anything else leaves it ''.
+// After the number, the log or the sign-off changes, run `npm run build` so the pages are written again.
 const fs = require('fs');
 const path = require('path');
 
@@ -24,9 +25,11 @@ function dotEnvValue(name, file = path.join(ROOT, '.env')) {
   return '';
 }
 
-function readTestLog(file = path.join(ROOT, 'scripts', 'demo-line', 'test-log.json')) {
+function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
+const readTestLog = (file = path.join(ROOT, 'scripts', 'demo-line', 'test-log.json')) => readJson(file);
+const readSignoff = (file = path.join(ROOT, 'scripts', 'demo-line', 'signoff.json')) => readJson(file);
 
 // '(xxx) xxx-xxxx' from any US form of the number, or '' when it isn't a 10-digit US number.
 function formatUs(raw) {
@@ -35,17 +38,19 @@ function formatUs(raw) {
   return n.length === 10 ? `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}` : '';
 }
 
-function salesPhone({ number, log } = {}) {
+function salesPhone({ number, log, signoff } = {}) {
   const shown = formatUs(number);
   if (!shown) return '';
-  if (!log || log.critical_pass !== true) return '';
-  return shown;
+  const passed = !!log && log.critical_pass === true;
+  const signedOff = !!signoff && signoff.live === true;
+  return passed || signedOff ? shown : '';
 }
 
 module.exports = {
   SALES_PHONE: salesPhone({
     number: process.env.DEMO_LINE_NUMBER || dotEnvValue('DEMO_LINE_NUMBER'),
     log: readTestLog(),
+    signoff: readSignoff(),
   }),
-  _internals: { salesPhone, formatUs, dotEnvValue, readTestLog },
+  _internals: { salesPhone, formatUs, dotEnvValue, readTestLog, readSignoff },
 };

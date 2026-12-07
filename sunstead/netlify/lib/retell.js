@@ -88,6 +88,12 @@ async function listRecentCalls(limit = 100, opts) {
   return Array.isArray(data) ? data : (data && data.items) || [];
 }
 
+// One call, with its transcript and post-call analysis (the summary email's fallback when a webhook
+// arrives without the transcript).
+async function getCall(callId, opts) {
+  return request('GET', `/v2/get-call/${encodeURIComponent(callId)}`, null, opts);
+}
+
 /* ---------------- webhook signatures ---------------- */
 // Retell signs every webhook with the API key: header x-retell-signature = "v=<ms>,d=<hex>", where
 // d = HMAC-SHA256(key, rawBody + ms). Five minutes of clock tolerance, like Retell's own SDK.
@@ -110,11 +116,4 @@ function verify(rawBody, header, key = apiKey(), nowMs = Date.now(), toleranceMs
 // fixed overhead, not a per-client cost, so the audit leaves them alone.
 const isHouse = (label) => /\[house\]/i.test(String(label || ''));
 
-// How the demo line's greeting ends. The agent's first line is fixed ("Hi, this is <name>, the AI
-// assistant from Sunstead Studio, on a recorded line.") and ends with {{greeting_end}}: normally the
-// question below, and for a third call from one number in one day the message-only version, set by the
-// inbound webhook. Putting it in the greeting itself makes the repeat-caller rule certain to happen.
-const GREETING_END = 'Who am I speaking with?';
-const REPEAT_GREETING_END = 'Thanks for calling again. I’ll take a message for Nick. Who am I speaking with?';
-
-module.exports = { configured, request, release, listPhoneNumbers, listAgents, listRecentCalls, sign, verify, isHouse, GREETING_END, REPEAT_GREETING_END };
+module.exports = { configured, request, release, listPhoneNumbers, listAgents, listRecentCalls, getCall, sign, verify, isHouse };

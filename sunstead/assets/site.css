@@ -106,9 +106,11 @@ a, button, select, summary, label, input[type="radio"] { touch-action: manipulat
 .head-actions { display: flex; align-items: center; gap: var(--s-2); }
 .head-actions .signin { color: var(--ink); text-decoration: none; padding: 0 var(--s-3); min-height: 44px; display: inline-flex; align-items: center; font-size: 16px; }
 .nav-extra { display: none; }
-/* the demo line's call link: built only when the line is live and passed its test calls */
-.head-call { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-3); border-radius: var(--r-sm);
-  color: var(--ink); text-decoration: none; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* the demo line's "Call the demo line" button: built only when the line is live and cleared to go public */
+.head-call { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm); color: var(--ink); text-decoration: none; font: 500 15px/1.2 var(--font); white-space: nowrap;
+  transition: transform 160ms var(--ease-out), background-color 180ms ease; }
+.head-call:active { transform: scale(.97); }
 .head-call svg { width: 18px; height: 18px; flex: none; color: var(--link); }
 .head-call:hover { text-decoration: none; }
 .head-call--m { display: none; }
@@ -132,16 +134,28 @@ a, button, select, summary, label, input[type="radio"] { touch-action: manipulat
   .head-row:has(.head-call--m) { grid-template-columns: 1fr auto auto; gap: 0; }
   .head-call--m { display: inline-flex; min-width: 44px; justify-content: center; }
 }
-/* narrow phones: the icon alone, the number stays in its accessible name */
+/* phones: the call button's label on two lines ("Call the / demo line") so it fits beside the logo */
 @media (max-width: 599px) {
-  .head-call--m { padding: 0; }
-  .head-call--m .head-call__n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .head-call--m { padding: 0 10px; gap: 6px; font-size: 13px; line-height: 1.15; }
+  .head-call--m svg { width: 16px; height: 16px; }
+  .head-call--m .head-call__t > span { display: block; }
+  .head-row:has(.head-call--m) { gap: var(--s-2); }
+  .head-row:has(.head-call--m) .menu-btn { padding: 0 var(--s-3); }
+  .head-row:has(.head-call--m) .menu-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-/* small desktops (up to 1359px): the icon alone and a shorter button label, so the header row never wraps */
+/* the narrowest phones (under 360px): the phone icon alone, its label kept as the accessible name */
+@media (max-width: 359px) {
+  .head-call--m { width: 44px; padding: 0; justify-content: center; }
+  .head-call--m .head-call__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* small desktops (up to 1359px): a shorter label on the site-check button, so the header row never wraps;
+   up to 1279px the call button is the phone icon alone, its label kept as the accessible name */
 @media (min-width: 1024px) and (max-width: 1359px) {
-  .head-actions .head-call { width: 44px; flex: none; padding: 0; justify-content: center; }
-  .head-actions .head-call__n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .head-actions .cta-long { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .head-actions .head-call { width: 44px; padding: 0; justify-content: center; }
+  .head-actions .head-call__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .cta-short { display: none; }
 @media (min-width: 1024px) and (max-width: 1359px) { .head-actions .cta-short { display: inline; } }
@@ -334,6 +348,7 @@ dl.terms dd { color: var(--muted); }
 /* the "call us and try it" block (only built when the sales phone is set) */
 .tryit { display: grid; gap: var(--s-4); padding: var(--s-6); border-radius: var(--r-lg); background: var(--ink); color: var(--bg); }
 .tryit p { color: #d9d1c4; }
+.tryit .tryit__n { color: var(--bg); font-size: clamp(28px, 4vw, 36px); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tryit .btn--primary { justify-self: start; }
 
 /* plan comparison table */

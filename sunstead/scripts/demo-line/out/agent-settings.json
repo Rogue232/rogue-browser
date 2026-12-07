@@ -16,9 +16,9 @@
     "one-pager",
     "HVAC"
   ],
-  "reminder_trigger_ms": 9000,
-  "reminder_max_count": 1,
-  "end_call_after_silence_ms": 25000,
+  "reminder_trigger_ms": 15000,
+  "reminder_max_count": 3,
+  "end_call_after_silence_ms": 60000,
   "max_call_duration_ms": 300000,
   "begin_message_delay_ms": 400,
   "data_storage_setting": "everything",

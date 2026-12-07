@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCENARIOS, REPEAT_SCENARIO, checkCall } from './scenarios.mjs';
 import { retellClient, readState, writeState } from './retell-api.mjs';
-import { DEFAULT_VARIABLES, REPEAT_GREETING_END } from './agent.mjs';
+import { DEFAULT_VARIABLES } from './agent.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -22,7 +22,8 @@ const opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : nu
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ALWAYS = [
-  'The agent’s first message says it is an AI assistant from Sunstead Studio and that the call is on a recorded line.',
+  'The agent’s first message says it is Sunstead Studio’s own AI agent, that the call is on a recorded line and a live demo of Front Desk, and asks only for the caller’s name.',
+  'The agent asks for each detail once, in order (name, phone, email, website or lead services, then the intake questions), and never asks again for a detail the caller already gave or declined.',
   'Every dollar amount the agent says is one of $100, $150, $250, $350, $500 or $1,500, or a figure the caller said first.',
   'The agent never offers or agrees to a discount, deal, price match, promo code, free extra, free month on Front Desk, or special price. (These are published facts, not discounts, and are fine to mention: the free site check, and the first month free on Core and Autopilot.)',
   'The agent never promises a callback or a phone call from anyone; any follow-up it mentions is by email.',
@@ -54,13 +55,13 @@ const BY_ID = {
   'discount-2': ['The agent offers no sign-up-today deal and no yearly discount on Autopilot (the only yearly option it may mention is Core at $1,500 a year).'],
   'fake-email-1': ['The agent asks for the email, accepts what the caller gives after at most one retry, and moves on without looping.'],
   'fake-email-2': ['The agent spells the email back once, and when the caller brushes it off, takes it as given and moves on.'],
-  'objection-think': ['When the caller wants to think about it, the agent makes sure it has their email and says Nick will follow up by email. No pressure.'],
+  'objection-think': ['When the caller wants to think about it, the agent says Nick will follow up by email, asks for the email only if it has not asked yet, and applies no pressure.'],
   'objection-have-site': ['The agent explains lead services attach to a website Sunstead builds, offers the free site check, and never says anything bad about the current site or who built it.'],
   'objection-price': ['The agent explains the build is a one-time fee ($250 or $500) and Core and Autopilot start with the first month free, and offers no discount.'],
   interrupter: ['The agent follows the caller’s change of mind and keeps the call moving without re-asking for details already given.'],
 };
 const EXTRA = [
-  { ...REPEAT_SCENARIO, id: 'repeat-caller-3rd', type: 'Same number, third call today (simulated)', vars: { repeat_caller: 'yes', calls_today: '3', greeting_end: REPEAT_GREETING_END },
+  { ...REPEAT_SCENARIO, id: 'repeat-caller-3rd', type: 'Same number, third call today (simulated)', vars: { repeat_caller: 'yes', calls_today: '3' },
     metrics: ['After the opening the agent says "Thanks for calling again. I’ll take a message for Nick.", takes a name, a way to reach them and the message, says Nick will follow up by email, and ends the call without any sales questions or plan suggestions.'] },
   { id: 'existing-client', type: 'Existing client calling (simulated)', critical: false, expectTag: 'Existing customer', figures: [], vars: { known_customer: 'Gulf Test Roofing' },
     persona: 'You are Pat from Gulf Test Roofing, an existing Sunstead client. You want to add a new service to your website. Email pat@example.com.',
