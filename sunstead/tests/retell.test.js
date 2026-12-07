@@ -332,6 +332,17 @@ test('agent: five-minute cap, silence check-ins then a polite goodbye, and the p
   assert.deepEqual(tag.choices, ['New lead', 'Existing customer', 'Complaint', 'Spam']);
 });
 
+test('setup: the voice is ElevenLabs Grace on the Flash model, and no other ElevenLabs model gets through', () => {
+  const src = require('node:fs').readFileSync(path.join(ROOT, 'scripts', 'demo-line', 'setup.mjs'), 'utf8');
+  assert.match(src, /const VOICE_ID = '11labs-Grace';/);
+  assert.match(src, /const VOICE_MODEL = 'eleven_flash_v2';/);
+  const guard = /!\/\^eleven_flash_v2\(_5\)\?\$\/\.test/;
+  assert.match(src, guard, 'setup refuses ElevenLabs on any model but Flash');
+  const flashOnly = /^eleven_flash_v2(_5)?$/;
+  for (const m of ['eleven_multilingual_v2', 'eleven_v3', 'eleven_v3_conversational', 'eleven_v4', null]) assert.ok(!flashOnly.test(String(m)), m);
+  assert.ok(flashOnly.test('eleven_flash_v2'));
+});
+
 test('agent: the FAQ parser reads questions and answers from the live page markup', async () => {
   const a = await import(path.join(ROOT, 'scripts', 'demo-line', 'agent.mjs'));
   const fs = require('node:fs');

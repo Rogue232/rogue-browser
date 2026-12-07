@@ -3,8 +3,8 @@
 const AGENT_NAME = 'Maya';                 // the name the agent gives on every call (Nick's decision)
 const AI_DISCLOSURE = "Sunstead Studio's own AI agent"; // said right after the name: "Hi, this is Maya, Sunstead Studio's own AI agent, on a recorded line. …"
 const AREA_CODE = 813;                     // the demo line's area code. No other area code is tried.
-const VOICE_ID = 'cartesia-Florence';      // the voice: Cartesia "Florence" (Nick's pick, by ear). Never ElevenLabs: it costs more. '' = pick from the preferences below
-const VOICE_MODEL = 'sonic-3.6';           // the Cartesia model Retell's Florence sample was recorded on. null = Retell's default for the voice
+const VOICE_ID = '11labs-Grace';           // the voice: ElevenLabs "Grace" (Nick's pick, Dec 7). '' = pick from the preferences below
+const VOICE_MODEL = 'eleven_flash_v2';     // ElevenLabs Flash (English), the model the earlier Grace calls ran on. Never Multilingual v2 or v3
 const VOICE_PREFER = { providers: ['cartesia', 'inworld'], gender: 'female', accent: /american|us/i, age: /middle/i };
 const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temperature: 0.2 }; // fast tier: shorter pauses before each reply
 const CALLERS_FROM = ['US'];               // countries allowed to call the demo line (Retell rejects the rest): a cost guardrail
@@ -58,7 +58,8 @@ async function liveFaq() {
 }
 
 function pickVoice(voices) {
-  if (/^11labs-/i.test(VOICE_ID)) throw new Error('ElevenLabs voices are off the table (they cost more); pick another VOICE_ID');
+  // ElevenLabs only on a Flash model (Nick's call): Multilingual v2 and the v3 models are slower and not what he chose.
+  if (/^11labs-/i.test(VOICE_ID) && !/^eleven_flash_v2(_5)?$/.test(String(VOICE_MODEL))) throw new Error(`ElevenLabs voices run on a Flash model only, not ${VOICE_MODEL}; set VOICE_MODEL to eleven_flash_v2`);
   if (VOICE_ID) return voices.find((v) => v.voice_id === VOICE_ID) || { voice_id: VOICE_ID, voice_name: VOICE_ID, provider: '?' };
   const fits = voices.filter((v) => VOICE_PREFER.providers.includes(v.provider) && (!VOICE_PREFER.gender || v.gender === VOICE_PREFER.gender));
   const american = fits.filter((v) => VOICE_PREFER.accent.test(String(v.accent || '')));

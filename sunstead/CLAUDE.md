@@ -120,8 +120,9 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   (git-ignored). After each call Retell posts to `netlify/functions/retell-webhook.js` (signed with the
   API key; unsigned or forged posts get 401), which emails hello@ the summary. Its inbound hook counts
   repeat callers. Sunstead's own Retell items carry "[house]" in their name so the cost audit skips them.
-  Never ElevenLabs voices (the owner's call: they cost more). The demo line uses Cartesia "Florence" on the
-  `sonic-3.6` model ($0.015/min), on GPT-4.1 at the fast tier.
+  The demo line uses ElevenLabs "Grace" on the Flash model `eleven_flash_v2` (the owner's pick, Dec 7;
+  about $0.04/min of voice, against $0.015 for Cartesia), on GPT-4.1 at the fast tier. ElevenLabs runs on
+  a Flash model only, never Multilingual v2 or v3: `setup.mjs` refuses any other ElevenLabs model.
   The opening (`OPENING_REST` in `agent.mjs`) is Nick's text, said word for word on every call; it asks
   only for the caller's name, and the prompt asks every other detail once, in order (phone, email,
   website or lead services, the intake questions, the job value). The facts sit in the prompt as a
