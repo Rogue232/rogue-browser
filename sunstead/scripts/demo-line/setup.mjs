@@ -3,9 +3,9 @@
 const AGENT_NAME = 'Maya';                 // the name the agent gives on every call (Nick's decision)
 const AI_DISCLOSURE = 'the AI assistant';  // said right after the name: "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line."
 const AREA_CODE = 813;                     // the demo line's area code. No other area code is tried.
-const VOICE_ID = 'inworld-Jessica';        // the voice: Inworld "Jessica" (Nick's pick). Never ElevenLabs: it costs more. '' = pick from the preferences below
-const VOICE_MODEL = 'inworld-tts-2';       // Inworld's full model (more natural than its "flash"). null = Retell's default for the voice
-const VOICE_PREFER = { providers: ['inworld', 'cartesia'], gender: 'female', accent: /american|us/i, age: /middle/i };
+const VOICE_ID = 'cartesia-Florence';      // the voice: Cartesia "Florence" (Nick's pick, by ear). Never ElevenLabs: it costs more. '' = pick from the preferences below
+const VOICE_MODEL = 'sonic-3.6';           // the Cartesia model Retell's Florence sample was recorded on. null = Retell's default for the voice
+const VOICE_PREFER = { providers: ['cartesia', 'inworld'], gender: 'female', accent: /american|us/i, age: /middle/i };
 const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temperature: 0.2 }; // fast tier: shorter pauses before each reply
 // ===============================================================================
 //

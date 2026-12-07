@@ -262,8 +262,8 @@ test('agent: five-minute cap, a dead line ends itself, and the post-call email w
   assert.equal(s.max_call_duration_ms, 300000);
   assert.ok(s.end_call_after_silence_ms > 0 && s.end_call_after_silence_ms <= 30000);
   assert.equal(s.enable_backchannel, true);
-  assert.ok(s.voice_speed <= 0.92, 'unhurried voice');
-  assert.ok(s.voice_temperature > 1 && s.voice_temperature <= 1.5, 'a little livelier than default');
+  assert.equal(s.voice_speed, 1, 'the voice at its own pace');
+  assert.equal(s.voice_temperature, 1, 'normal expressiveness: higher sounds erratic on non-ElevenLabs voices');
   assert.ok(s.responsiveness >= 0.85 && s.enable_dynamic_responsiveness === true, 'about a second to reply, longer for a caller mid-thought');
   const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: '' });
   for (const rule of ['Contractions, always', 'Mirror their words', 'Their name twice in the whole call, no more', 'As an AI', 'I apologize for the inconvenience',
