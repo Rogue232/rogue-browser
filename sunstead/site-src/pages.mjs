@@ -3,7 +3,7 @@
 // stated plainly and come from the catalog. No texting, no promised lead numbers, no invented results.
 import {
   P, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
-  CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON,
+  CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton,
 } from './lib.mjs';
 
 // ------------------------------------------------------------------- facts used more than once
@@ -28,10 +28,10 @@ export function home() {
   <div class="hero__art">${img('tampa-bay-sunset-illustration', '', { eager: true, sizes: '100vw' })}</div>
   <div class="wrap hero__row">
     <div class="hero__card">
-      <h1 id="hero-h">Websites for service businesses, kept working</h1>
-      <p class="lead">A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.core} a month and keep your site checked, set up to be found on Google, and sending you every quote request.</p>
-      <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
-      <p class="small muted" style="margin-top:16px">Nick replies within one business day.</p>
+      <h1 id="hero-h"><span>Customers are searching for you right now.</span> <span>Can they find you?</span></h1>
+      <p class="lead">We build your business website, keep it working, and send every quote request straight to you. From ${P.onePager}, then ${P.core} a month. First month free.</p>
+      <div class="btn-row">${btn('/contact/?need=preview', 'See what yours could look like')}${callButton()}</div>
+      <p class="small muted hero__note">No contract. Your domain is yours. Nick replies within one business day.</p>
     </div>
   </div>
 </section>

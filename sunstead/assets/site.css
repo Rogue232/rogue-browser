@@ -176,6 +176,8 @@ a, button, select, summary, label, input[type="radio"] { touch-action: manipulat
 .btn--primary { background: var(--action); color: #fff; }
 .btn--primary svg { width: 14px; height: 14px; flex: none; transition: transform 200ms var(--ease-out); }
 .btn--secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.btn--call { gap: var(--s-2); }
+.btn--call svg { width: 18px; height: 18px; flex: none; color: var(--link); }
 .btn--sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
 .btn--full { width: 100%; }
 .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); margin-top: var(--s-6); }
@@ -244,6 +246,8 @@ a .photo > img, a.photo > img, a .shot > img { transition: transform 400ms var(-
   animation: rise 700ms var(--ease-out) both; }
 .hero__card h1 { max-width: 15ch; }
 .hero__card .lead { margin-top: var(--s-5); }
+.hero__card h1 > span { display: block; }
+.hero__note { margin-top: var(--s-4); }
 @media (max-width: 767px) {
   .hero__art { position: relative; inset: auto; height: 58vw; min-height: 220px; z-index: 0; }
   .hero__art img { object-position: 60% 35%; }
