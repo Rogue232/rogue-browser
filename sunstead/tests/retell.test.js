@@ -262,6 +262,11 @@ test('agent: five-minute cap, a dead line ends itself, and the post-call email w
   assert.equal(s.max_call_duration_ms, 300000);
   assert.ok(s.end_call_after_silence_ms > 0 && s.end_call_after_silence_ms <= 30000);
   assert.equal(s.enable_backchannel, true);
+  assert.ok(s.voice_speed <= 0.92, 'unhurried voice');
+  assert.ok(s.responsiveness <= 0.7 && s.enable_dynamic_responsiveness === false, 'a steady beat before each reply');
+  const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: '' });
+  assert.match(p, /Acknowledge first/);
+  assert.match(p, /Never put two questions back to back/);
   assert.deepEqual(s.webhook_events, ['call_analyzed']);
   assert.equal(s.webhook_url, 'https://sunsteadstudio.com/.netlify/functions/retell-webhook');
   const tag = s.post_call_analysis_data.find((f) => f.name === 'tag');
