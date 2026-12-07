@@ -21,14 +21,14 @@ export function home() {
     { photo: 'tattoo-artist-tattoo-shop-website', alt: 'A tattoo artist in blue gloves working on an arm', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/' },
     { photo: 'pressure-washing-house-siding-website', alt: 'A worker in a yellow raincoat pressure washing the siding of a house', name: 'Pressure washing and home services', href: '/pressure-washing-websites-tampa/' },
     { photo: 'hvac-technician-condenser-website', alt: 'An HVAC technician checking an outdoor air conditioning condenser with a flashlight', name: 'HVAC' },
-    { photo: 'striped-lawn-lawn-care-website', alt: 'A freshly mowed lawn with stripes in front of a house', name: 'Lawn care' },
+    { photo: 'lawn-mowing-lawn-care-website', alt: 'A person in work boots pushing a mower across a sunlit lawn', name: 'Lawn care' },
     { photo: 'welder-sparks-fabrication-website', alt: 'A welder in a helmet working with sparks', name: 'Welding and fabrication' },
-    { photo: 'plumber-pipe-wrenches-plumbing-website', alt: 'Pipe wrenches and plumbing fittings on a tiled floor', name: 'Plumbing' },
+    { photo: 'plumber-fitting-pipe-plumbing-website', alt: 'A plumber’s hands tightening a pipe fitting under a sink', name: 'Plumbing' },
     { photo: 'auto-detailing-machine-polish-website', alt: 'A detailer machine-polishing the door of a red sports car', name: 'Auto detailing' },
   ];
   const body = html`
 <section class="hero" aria-labelledby="hero-h">
-  <div class="hero__art">${img('tampa-bay-sunset-illustration', '', { eager: true, sizes: '100vw' })}</div>
+  <div class="hero__art">${img('tampa-bay-sunset-illustration', '', { eager: true, sizes: '(min-width: 1440px) 100vw, (min-width: 1200px) 1440px, 100vw' })}</div>
   <div class="wrap hero__row">
     <div class="hero__card">
       <h1 id="hero-h"><span>Customers are searching for you right now.</span> <span>Can they find you?</span></h1>
@@ -100,9 +100,9 @@ export function home() {
 <section class="section section--alt" aria-labelledby="nick-h">
   <div class="wrap split">
     <div class="stack-4">
-      <h2 id="nick-h">One person builds and runs every site</h2>
-      <p class="lead">Hi, I’m Nick. I run Sunstead Studio from Tampa Bay. I build every site myself, and when you send a change from your dashboard, I make it myself.</p>
-      <p>No call center and no account manager: you email <a href="mailto:${EMAIL}">${EMAIL}</a> and I answer.</p>
+      <h2 id="nick-h">A founder-led studio</h2>
+      <p class="lead">Nick builds your site and looks after it personally — no account managers, no call center, no hand-offs.</p>
+      <p>Hi, I’m Nick. I run Sunstead Studio from Tampa Bay. I build every site myself, and when you send a change from your dashboard, I make it myself. You email <a href="mailto:${EMAIL}">${EMAIL}</a> and I answer.</p>
       <div class="btn-row">${btn('/about/', 'Read about Sunstead', 'secondary')}</div>
     </div>
     <div class="photo photo--43">${img('florida-canal-sunset-tampa-bay', 'Sunset over a canal and waterfront homes in Tampa Bay')}</div>
@@ -115,7 +115,7 @@ ${closeBand()}`;
     title: 'Websites for service businesses | Sunstead Studio',
     description: `Websites for service businesses that run on calls and quote requests: a one-pager for ${P.onePager} or a website for ${P.website} one-time, then a plan from ${P.core} a month.`,
     body,
-    preload: '<link rel="preload" as="image" href="/img/tampa-bay-sunset-illustration.webp" imagesrcset="/img/tampa-bay-sunset-illustration-640.webp 640w, /img/tampa-bay-sunset-illustration.webp 1600w" imagesizes="100vw" fetchpriority="high">\n',
+    preload: '<link rel="preload" as="image" href="/img/tampa-bay-sunset-illustration.webp" imagesrcset="/img/tampa-bay-sunset-illustration-640.webp 640w, /img/tampa-bay-sunset-illustration.webp 1600w" imagesizes="(min-width: 1440px) 100vw, (min-width: 1200px) 1440px, 100vw" fetchpriority="high">\n',
   });
 }
 
@@ -148,38 +148,40 @@ export function plans() {
   const phone = String(siteConfig.SALES_PHONE || '').trim();
   const tel = phone.replace(/\D/g, '');
   const tryIt = tel.length === 10 ? html`
-        <div class="tryit">
+        <div class="tryit plan-block__try">
           <h3>Hear the line live</h3>
           <p class="tryit__n">${esc(phone)}</p>
           <p>That’s Sunstead’s own line, answered by an AI agent: the same kind Front Desk sets up for you. Call it and ask what your customers would ask. Nick gets the summary by email, just as you would.</p>
           <a class="btn btn--primary" href="tel:+1${esc(tel)}">Call the demo line${CHEVRON}</a>
         </div>` : '';
 
-  const section = (p, { who, setup, billing, extra = '' }, alt) => html`
+  // One plan = one composed block. Desktop: two equal columns and two rows of equal height. Row 1 is the
+  // plan's head (name, price, who it's for, pinned to the foot of the column) beside a card; row 2 is
+  // either one full-width card whose body lines up with the card above (Core, Autopilot) or two cards
+  // side by side (Front Desk: what's included beside the live line). The source order never changes.
+  const section = (p, { who, setup, billing, extra = '', layout = 'wide' }, alt) => html`
 <section class="section${alt ? ' section--alt' : ''}" id="${p.id}" aria-labelledby="${p.id}-h">
-  <div class="wrap plan-block">
+  <div class="wrap plan-block plan-block--${layout}">
     <div class="plan-block__head">
       ${glyph(p.n)}
       <h2 id="${p.id}-h">${p.name}</h2>
       <p class="plan-block__tag">${p.tag}</p>
       <p class="price"><span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
       <p class="price-note">${billing}</p>
-      <div class="box" style="margin-top:16px">
+      <div class="plan-block__who">
         <h3>Who it’s for</h3>
         <p>${who}</p>
       </div>
     </div>
-    <div>
-      <div class="box">
-        <h3>What’s included</h3>
-        <ul class="checks">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.full.map((i) => `<li>${i}</li>`)}</ul>
-      </div>
-      <div class="box">
-        <h3>How setup works</h3>
-        ${setup}
-      </div>
-      ${extra}
+    <div class="box plan-block__inc">
+      <h3>What’s included</h3>
+      <ul class="checks">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.full.map((i) => `<li>${i}</li>`)}</ul>
     </div>
+    <div class="box plan-block__setup">
+      <h3>How setup works</h3>
+      <div class="box__body">${setup}</div>
+    </div>
+    ${extra}
   </div>
 </section>`;
 
@@ -212,13 +214,16 @@ export function plans() {
       <p class="small-link"><a class="text-link" href="#compare">Compare the three plans side by side</a></p>
       <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
     </div>
-    <div class="photo photo--54">${img('striped-lawn-lawn-care-website', 'A freshly mowed striped lawn in front of a home', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
+    <figure class="browser">
+      <div class="browser__bar" aria-hidden="true"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">lincolnfabfl.com</span></div>
+      ${img('lincoln-welding-live-website', 'The live Lincoln Welding & Fabrication website at lincolnfabfl.com, built and run by Sunstead', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}
+    </figure>
   </div>
 </section>
 
 ${section(core, {
     who: 'Owners who want a site that works every day, shows up when people search for their service and town, and sends every quote request straight to their inbox.',
-    setup: '<p>We set it up while we build your site: the daily check, the titles and descriptions for each service and town, the LocalBusiness schema, your sitemap and your Google Business Profile. The email alerts go to the address you choose. There is nothing for you to install.</p>',
+    setup: '<p>We set it up while we build your site: the daily check, the titles and descriptions for each service and town, the LocalBusiness schema, your sitemap and your Google Business Profile.</p><p>The email alerts go to the address you choose. There is nothing for you to install.</p>',
     billing: FREE_MONTH,
   }, true)}
 ${section(auto, {
@@ -229,9 +234,10 @@ ${section(auto, {
 ${section(fd, {
     who: 'Owners who miss calls while they’re working, after hours or on another line, and want every one of those calls answered.',
     setup: html`<p>The ${P.phoneSetup} phone setup is charged once, at signup, together with your build fee. It covers:</p>
-        <ul class="checks" style="margin-top:12px"><li>A phone number for your Front Desk line</li><li>The phone agent, built on your business details: services, towns, hours and how you want calls handled</li><li>Call forwarding set up with your carrier, so calls you don’t answer go to the line</li><li>Live test calls before it answers any real calls</li></ul>`,
+        <ul class="checks"><li>A phone number for your Front Desk line</li><li>The phone agent, built on your business details: services, towns, hours and how you want calls handled</li><li>Call forwarding set up with your carrier, so calls you don’t answer go to the line</li><li>Live test calls before it answers any real calls</li></ul>`,
     billing: `Plus ${P.phoneSetup} one-time phone setup. ${FD_BILLING}`,
     extra: tryIt,
+    layout: tryIt ? 'pair' : 'wide',
   }, true)}
 
 <section class="section" id="builds" aria-labelledby="builds-h">
@@ -257,12 +263,9 @@ ${section(fd, {
 </section>
 
 <section class="section" id="the-fine-print" aria-labelledby="terms-h">
-  <div class="wrap split split--top">
-    <div class="stack-4">
-      <h2 id="terms-h">Billing, changes and ownership</h2>
-      <p class="lead muted">The short version of our <a href="/terms.html">terms</a>.</p>
-    </div>
-    <dl class="terms box">
+  <div class="wrap">
+    <div class="head"><h2 id="terms-h">Billing, changes and ownership</h2><p>The short version of our <a href="/terms.html">terms</a>.</p></div>
+    <dl class="terms terms--grid box">
       <div><dt>Free month</dt><dd>On Core and Autopilot, your first charge is 30 days after your site goes live. ${FD_BILLING}</dd></div>
       <div><dt>Changing plans</dt><dd>The new rate starts on your next billing cycle. If you move off Front Desk, phone answering ends at the end of the period you’ve paid for.</dd></div>
       <div><dt>Refund</dt><dd>Cancel within 30 days of your site going live and your build fee is refunded.</dd></div>
@@ -348,7 +351,7 @@ export function how() {
       <p class="lead">${LEADS_RULE}</p>
       <p>We report what came in. We don’t promise a number of leads.</p>
     </div>
-    <div class="photo photo--43">${img('phone-in-hand-missed-call-answering', 'Hands holding a phone next to a coffee cup')}</div>
+    <div class="photo photo--43">${img('site-worker-phone-call-website', 'A worker in a safety vest taking a call on site, a hard hat under her arm')}</div>
   </div>
 </section>
 
@@ -359,7 +362,7 @@ export function how() {
       <p class="lead">Every client gets a sign-in at sunsteadstudio.com/portal. Send a change, see where it stands, upload photos and message Nick, all in one place.</p>
       <div class="btn-row">${btn('/portal/', 'Sign in to your dashboard', 'secondary')}</div>
     </div>
-    <div class="photo photo--43">${img('plumber-pipe-wrenches-plumbing-website', 'Pipe wrenches and plumbing fittings on a tiled floor')}</div>
+    <div class="photo photo--43">${img('plumber-fitting-pipe-plumbing-website', 'A plumber’s hands tightening a pipe fitting under a sink')}</div>
   </div>
 </section>
 
@@ -457,7 +460,7 @@ export function about() {
   <div class="wrap page-hero__grid page-hero__grid--media">
     <div class="page-hero__text">
       <h1 id="h1" class="h1--long">Sunstead Studio builds and runs websites for service businesses</h1>
-      <p class="lead">One person builds every site: Nick. Sunstead is based in Tampa Bay and works with owners anywhere in the United States who get their work from people searching Google, then calling or sending a request.</p>
+      <p class="lead">A founder-led studio. Nick builds your site and looks after it personally — no account managers, no call center, no hand-offs. Sunstead is based in Tampa Bay and works with owners anywhere in the United States who get their work from people searching Google, then calling or sending a request.</p>
       <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
     </div>
     <div class="photo photo--54">${img('tampa-skyline-small-business-websites', 'Downtown Tampa towers above palm trees and a park', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
@@ -470,7 +473,7 @@ export function about() {
       <h2 id="nick-h">Hi, I’m Nick</h2>
     </div>
     <div class="prose lead">
-      <p>I run Sunstead Studio from Tampa Bay. I build every site myself, and when you send a change from your dashboard, I make it myself. No call center, no account manager.</p>
+      <p>I run Sunstead Studio from Tampa Bay. I build every site myself, and when you send a change from your dashboard, I make it myself.</p>
       <p>Everything on a Sunstead plan is software I set up once for your business: the daily check, the alerts, the replies and follow-ups, the phone line. After that it runs on its own, and my time goes to your updates and to anything that needs fixing.</p>
       <p>You can reach me at <a href="mailto:${EMAIL}">${EMAIL}</a> or on <a href="${INSTAGRAM}" rel="noopener">Instagram</a>. I reply within one business day.</p>
     </div>
@@ -499,7 +502,7 @@ ${closeBand()}`;
   return page({
     path: '/about/',
     title: 'About Sunstead Studio, websites for service businesses',
-    description: 'Sunstead Studio is one person, Nick, in Tampa Bay, building and running websites for service businesses across the US. How plans work and the sites we built.',
+    description: 'Sunstead Studio is founder-led: Nick builds and runs websites for service businesses across the US from Tampa Bay. How plans work and the sites we built.',
     body,
     schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }]), { '@type': 'AboutPage', name: 'About Sunstead Studio', about: { '@id': 'https://sunsteadstudio.com/#business' } }],
   });

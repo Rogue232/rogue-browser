@@ -51,8 +51,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
-@media (min-width: 640px) { :root { --gut: 40px; --section: 88px; } }
-@media (min-width: 1024px) { :root { --gut: 64px; --head: 76px; --section: 112px; --t-lead: 20px; --t-h3: 24px; } }
+@media (min-width: 640px) { :root { --gut: 40px; --section: 80px; } }
+@media (min-width: 1024px) { :root { --gut: 64px; --head: 76px; --section: 96px; --t-lead: 20px; --t-h3: 24px; } }
 
 /* ------------------------------------------------------------------- base */
 *, *::before, *::after { box-sizing: border-box; }
@@ -75,97 +75,114 @@ a:hover { text-decoration-thickness: 2px; }
 a, button, select, summary, label, input[type="radio"] { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--action); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: color-mix(in oklab, var(--stripe-sun) 55%, var(--bg)); color: var(--ink); }
-[id] { scroll-margin-top: calc(var(--head) + 24px); }
+/* the sticky header never covers what is scrolled to: anchor jumps and keyboard focus both stop below it */
+html { scroll-padding-top: calc(var(--head) + 24px); }
 .price, .tabular, .facts dd, .foot-prices span { font-variant-numeric: tabular-nums; }
 
 .wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
+/* a phone on its side: the page sits clear of the notch and the rounded corners (viewport-fit=cover is on) */
+@supports (padding: max(0px)) {
+  .wrap { padding-inline: max(var(--gut), env(safe-area-inset-left)) max(var(--gut), env(safe-area-inset-right)); }
+}
 .muted { color: var(--muted); }
 .lead { font-size: var(--t-lead); line-height: 1.55; }
 .small { font-size: var(--t-small); line-height: 1.5; }
 .measure { max-width: 62ch; }
+.nowrap { white-space: nowrap; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: var(--s-4); top: -100px; z-index: 100; padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); background: var(--ink); color: var(--bg); font-weight: 500; text-decoration: none; }
 .skip:focus { top: var(--s-3); }
 
-/* ----------------------------------------------------------------- header */
+/* ----------------------------------------------------------------- header
+   One row, one height. Every control in it is 44px tall and the bar keeps the same space above and below.
+   Desktop (1200px and up): the logo and the four links on the left; on the right exactly three things,
+   the demo line (a quiet pill), Client sign-in (a text link) and the one teal button. Text in the row is
+   15px, so the labels share a baseline; the wordmark is lifted onto it (see .brand span). Gaps follow
+   one rhythm: 24px between labels, 48px from the logo to the links.
+   Narrower: the logo, the teal button and the menu button; links, demo line and sign-in are in the menu. */
 .site-head { position: sticky; top: 0; z-index: 50; background: var(--bg); }
 .site-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: var(--stripes); pointer-events: none; }
-.head-row { height: var(--head); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s-4); }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 21px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; min-height: 44px; }
+.head-row { height: var(--head); display: flex; align-items: center; gap: var(--s-3); }
+.brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); text-decoration: none;
+  font-size: 21px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; min-height: 44px; }
 .brand svg { width: 30px; height: 30px; flex: none; }
+/* The 21px wordmark sits 3px lower than the 15px labels when both are centred in 44px; lifting it puts
+   every word in the row on one baseline (1px for the 18px phone wordmark). */
+.brand span { position: relative; top: -3px; }
 .brand:hover { text-decoration: none; }
-.menu-btn { display: inline-flex; align-items: center; gap: var(--s-2); height: 44px; padding: 0 var(--s-4); margin-right: calc(-1 * var(--s-3));
-  border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 500 16px/1 var(--font); cursor: pointer; }
-.menu-btn svg { width: 20px; height: 20px; }
+.menu-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); height: 44px; min-width: 44px; padding: 0 var(--s-3);
+  margin-right: calc(-1 * var(--s-3)); border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 500 15px/1 var(--font); cursor: pointer; }
+.menu-btn svg { width: 20px; height: 20px; flex: none; }
 .menu-btn .i-close { display: none; }
 .menu-btn[aria-expanded="true"] .i-open { display: none; }
 .menu-btn[aria-expanded="true"] .i-close { display: block; }
-.site-nav ul { display: flex; gap: var(--s-1); }
-.site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3); border-radius: var(--r-sm); color: var(--ink); text-decoration: none; font-size: 16px; }
-.site-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; text-decoration-color: var(--stripe-orange); }
-.head-actions { display: flex; align-items: center; gap: var(--s-2); }
-.head-actions .signin { color: var(--ink); text-decoration: none; padding: 0 var(--s-3); min-height: 44px; display: inline-flex; align-items: center; font-size: 16px; }
-.nav-extra { display: none; }
-/* the demo line's "Call the demo line" button: built only when the line is live and cleared to go public */
-.head-call { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm); color: var(--ink); text-decoration: none; font: 500 15px/1.2 var(--font); white-space: nowrap;
-  transition: transform 160ms var(--ease-out), background-color 180ms ease; }
+.site-nav ul { display: flex; }
+.site-nav ul a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 15px; line-height: 1;
+  text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 8px;
+  transition: text-decoration-color 180ms ease; }
+.site-nav ul a[aria-current="page"] { text-decoration-color: var(--stripe-orange); }
+.head-actions { display: none; align-items: center; gap: var(--s-3); }
+.head-actions .signin { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3); color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1;
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 8px; transition: text-decoration-color 180ms ease; }
+.head-row :is(.head-cta, .head-cta--m) { font-size: 15px; line-height: 1; white-space: nowrap; }
+/* the demo line: built only when the line is live and cleared to go public */
+.head-call { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 18px 0 14px; border: 1px solid var(--line-strong);
+  border-radius: 999px; color: var(--ink); text-decoration: none; font: 500 15px/1 var(--font); white-space: nowrap;
+  transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease; }
 .head-call:active { transform: scale(.97); }
 .head-call svg { width: 18px; height: 18px; flex: none; color: var(--link); }
 .head-call:hover { text-decoration: none; }
-.head-call--m { display: none; }
+.cta-short { display: none; }
+.nav-extra { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .site-nav ul a:hover, .head-actions .signin:hover { text-decoration-color: var(--line-strong); }
+  .site-nav ul a[aria-current="page"]:hover { text-decoration-color: var(--stripe-orange); }
+  .head-call:hover { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 4%, transparent); }
+}
 
-/* phone and tablet: the logo and a Menu button; the menu drops down under the header */
-@media (max-width: 1023px) {
-  .head-actions { display: none; }
+/* phone, tablet and small laptop: the logo, the teal button and the menu; the menu drops down under the header */
+@media (max-width: 1199px) {
   .js .site-nav { display: none; }
   .js .site-nav.is-open { display: block; position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--bg);
     border-bottom: 1px solid var(--line); box-shadow: 0 24px 48px -24px rgb(41 36 32 / .28); max-height: calc(100svh - var(--head) - 4px); overflow-y: auto; overscroll-behavior: contain; }
   .site-nav .wrap { padding-block: var(--s-3) var(--s-6); }
-  .site-nav ul { flex-direction: column; gap: 0; }
+  .site-nav ul { flex-direction: column; }
   .site-nav li + li { border-top: 1px solid var(--line); }
-  .site-nav ul a { width: 100%; min-height: 56px; padding: 0; font-size: 20px; letter-spacing: -0.01em; }
-  .site-nav a[aria-current="page"] { text-underline-offset: 6px; }
+  .site-nav ul a { width: 100%; min-height: 56px; font-size: 20px; letter-spacing: -0.01em; text-underline-offset: 6px; }
   .nav-extra { display: grid; gap: var(--s-3); margin-top: var(--s-5); }
   .nav-extra .btn { width: 100%; }
-  html:not(.js) .site-nav { grid-column: 1 / -1; }
   html:not(.js) .head-row { height: auto; min-height: var(--head); flex-wrap: wrap; }
-  html:not(.js) .menu-btn { display: none; }
-  .head-row:has(.head-call--m) { grid-template-columns: 1fr auto auto; gap: 0; }
-  .head-call--m { display: inline-flex; min-width: 44px; justify-content: center; }
+  html:not(.js) .site-nav { flex-basis: 100%; }
+  html:not(.js) .head-row :is(.menu-btn, .head-cta--m) { display: none; }
 }
-/* phones: the call button's label on two lines ("Call the / demo line") so it fits beside the logo */
+/* phones: a smaller wordmark, the short label on the teal button and the menu icon alone (its word kept as
+   the accessible name). The row's gap drops to 4px, so with the icon's own 12px of padding the button and
+   the icon sit 16px apart. Under 370px the teal button moves into the menu, where it is the first button. */
 @media (max-width: 599px) {
-  .head-call--m { padding: 0 10px; gap: 6px; font-size: 13px; line-height: 1.15; }
-  .head-call--m svg { width: 16px; height: 16px; }
-  .head-call--m .head-call__t > span { display: block; }
-  .head-row:has(.head-call--m) { gap: var(--s-2); }
-  .head-row:has(.head-call--m) .menu-btn { padding: 0 var(--s-3); }
-  .head-row:has(.head-call--m) .menu-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .head-row { gap: var(--s-1); }
+  .brand { gap: var(--s-2); font-size: 18px; }
+  .brand svg { width: 26px; height: 26px; }
+  .brand span { top: -1px; }
+  .head-row .head-cta--m { padding: 0 14px; font-size: 14px; }
+  .head-cta--m .cta-long { display: none; }
+  .head-cta--m .cta-short { display: inline; }
+  .menu-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .menu-btn { padding: 0; width: 44px; }
 }
-/* the narrowest phones (under 360px): the phone icon alone, its label kept as the accessible name */
-@media (max-width: 359px) {
-  .head-call--m { width: 44px; padding: 0; justify-content: center; }
-  .head-call--m .head-call__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
-/* small desktops (up to 1359px): a shorter label on the site-check button, so the header row never wraps;
-   up to 1279px the call button is the phone icon alone, its label kept as the accessible name */
-@media (min-width: 1024px) and (max-width: 1359px) {
-  .head-actions .cta-long { display: none; }
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .head-actions .head-call { width: 44px; padding: 0; justify-content: center; }
-  .head-actions .head-call__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
-.cta-short { display: none; }
-@media (min-width: 1024px) and (max-width: 1359px) { .head-actions .cta-short { display: inline; } }
-@media (min-width: 1024px) {
-  .head-row { grid-template-columns: 1fr auto 1fr; }
-  .site-nav { grid-column: 1; grid-row: 1; margin-left: calc(-1 * var(--s-3)); }
+@media (max-width: 369px) { .head-row .head-cta--m { display: none; } }
+
+@media (min-width: 1200px) {
+  .site-nav { margin-left: calc(var(--s-7) - var(--s-3) - var(--s-3)); margin-right: auto; }
+  .brand { margin-right: 0; }
   .site-nav .wrap { padding: 0; max-width: none; }
-  .brand { grid-column: 2; grid-row: 1; }
-  .head-actions { grid-column: 3; justify-self: end; }
-  .menu-btn { display: none; }
+  .site-nav ul a { padding: 0 var(--s-3); }
+  .head-actions { display: flex; }
+  .head-row :is(.menu-btn, .head-cta--m) { display: none; }
+}
+/* 1200 to 1279px: the teal button's shorter label, so the row keeps at least 48px of air in the middle */
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .head-cta .cta-long { display: none; }
+  .head-cta .cta-short { display: inline; }
 }
 
 /* ---------------------------------------------------------------- buttons */
@@ -187,7 +204,6 @@ a, button, select, summary, label, input[type="radio"] { touch-action: manipulat
   .btn--primary:hover svg { transform: translateX(3px); }
   .btn--secondary:hover { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 4%, transparent); }
   .text-link:hover { text-decoration-color: currentColor; }
-  .site-nav a:hover, .head-actions .signin:hover, .head-call:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
 }
 
 /* --------------------------------------------------------------- sections */
@@ -230,6 +246,14 @@ a, button, select, summary, label, input[type="radio"] { touch-action: manipulat
 .photo--32 { aspect-ratio: 3 / 2; }
 .photo--54 { aspect-ratio: 5 / 4; }
 .photo--tall { aspect-ratio: 4 / 5; }
+/* a live client site shown in a plain browser window: the address bar names the real domain */
+.browser { margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -40px rgb(41 36 32 / .45); }
+.browser__bar { display: flex; align-items: center; gap: var(--s-4); height: 40px; padding: 0 var(--s-4); border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.browser__dots { display: flex; gap: 6px; width: 42px; }
+.browser__bar::after { content: ""; width: 42px; }
+.browser__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
+.browser__url { flex: 1; max-width: 280px; margin-inline: auto; padding: 4px var(--s-3); border-radius: 999px; background: var(--card); color: var(--muted); font-size: 13px; line-height: 1.2; text-align: center; }
+.browser > img { width: 100%; height: auto; }
 .shot { overflow: hidden; border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -40px rgb(41 36 32 / .45); background: #fff; }
 .shot > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 a .photo > img, a.photo > img, a .shot > img { transition: transform 400ms var(--ease-out); }
@@ -237,28 +261,35 @@ a .photo > img, a.photo > img, a .shot > img { transition: transform 400ms var(-
   a:hover .photo > img, a.photo:hover > img, a:hover .shot > img { transform: scale(1.025); }
 }
 
-/* -------------------------------------------------------------- home hero */
+/* -------------------------------------------------------------- home hero
+   Desktop (1200px and up): the illustration fills the band and the words sit on a paper card whose text
+   lines up with the column below (the card's padding hangs into the gutter). The picture is pinned to its
+   top edge, so the whole sun shows under the header, and never drawn narrower than 1440px, so the sun
+   stays mostly clear of the card; the band is just tall enough for the card, with a strip of the hills
+   along its foot. Under 1200px: the picture as its own band (the sun whole, a strip of hills), then the
+   words on the page, with no card and no overlap. */
 .hero { position: relative; isolation: isolate; }
-.hero__art { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #f4dfb5; }
-.hero__art img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; transform: scaleX(-1); }
-.hero__row { min-height: min(calc(100svh - var(--head) - 4px), 820px); display: flex; align-items: center; padding-block: var(--s-8); }
-.hero__card { width: min(100%, 660px); padding: var(--s-7); border-radius: var(--r-lg); background: var(--bg); box-shadow: 0 30px 80px -40px rgb(41 36 32 / .5);
-  animation: rise 700ms var(--ease-out) both; }
+.hero__art { overflow: hidden; background: #f4dfb5; aspect-ratio: 16 / 9; max-height: 55svh; }
+.hero__art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scaleX(-1); }
+.hero__row { padding-top: var(--s-6); }
+.hero__card { max-width: 604px; animation: rise 700ms var(--ease-out) both; }
 .hero__card h1 { max-width: 15ch; }
 .hero__card .lead { margin-top: var(--s-5); }
 .hero__card h1 > span { display: block; }
 .hero__note { margin-top: var(--s-4); }
-@media (max-width: 767px) {
-  .hero__art { position: relative; inset: auto; height: 58vw; min-height: 220px; z-index: 0; }
-  .hero__art img { object-position: 60% 35%; }
-  .hero__row { min-height: 0; padding-block: 0 var(--s-7); margin-top: -48px; position: relative; z-index: 1; }
-  .hero__card { padding: var(--s-6) var(--s-5); }
+@media (max-width: 479px) { .hero .btn-row .btn { width: 100%; } }
+@media (min-width: 640px) { .hero__row { padding-top: var(--s-7); } }
+@media (min-width: 1200px) {
+  .hero__art { position: absolute; inset: 0; z-index: -1; aspect-ratio: auto; max-height: none; }
+  .hero__art img { position: absolute; top: 0; left: 0; width: max(100%, 1440px); max-width: none; height: auto; }
+  .hero__row { display: flex; align-items: center; min-height: 44vw; padding-block: var(--s-7); }
+  .hero__card { width: 604px; margin-left: -40px; padding: 40px; border-radius: var(--r-lg); background: var(--bg); box-shadow: 0 30px 80px -40px rgb(41 36 32 / .5); }
 }
 @keyframes rise { from { transform: translateY(14px); } to { transform: none; } }
 
 /* a fact strip under a hero */
 .facts { display: grid; gap: var(--s-4); margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--line); }
-.facts div { display: grid; gap: 2px; }
+.facts div { display: grid; gap: 2px; align-content: start; }
 .facts dt { font-size: var(--t-small); color: var(--muted); }
 .facts dd { font-size: 18px; font-weight: 500; }
 @media (min-width: 480px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -288,8 +319,6 @@ a .photo > img, a.photo > img, a .shot > img { transition: transform 400ms var(-
 a.card { color: inherit; text-decoration: none; transition: transform 200ms var(--ease-out), box-shadow 200ms ease; }
 @media (hover: hover) and (pointer: fine) { a.card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line-strong), 0 18px 40px -28px rgb(41 36 32 / .5); } }
 a.card:active { transform: scale(.985); }
-
-/* a stripe colour on a card's top edge, one per item in a set */
 
 /* ------------------------------------------------------------------ price */
 .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
@@ -350,30 +379,59 @@ a.card:active { transform: scale(.985); }
 .plan .checks { font-size: 16px; }
 .plan__foot { margin-top: auto; padding-top: var(--s-3); }
 
-/* the full plan sections on /plans/ */
-.plan-block { display: grid; gap: var(--s-7); }
-@media (min-width: 960px) { .plan-block { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); align-items: start; } }
-.plan-block__head { display: grid; gap: var(--s-4); }
+/* the full plan sections on /plans/
+   One card system on the page: every card has 32px of padding, the 20px radius and a 24px gap to the next.
+   Desktop: two equal columns, two rows of equal height, so neither column ends early. Row 1: the plan's
+   head, with "Who it's for" pinned to the foot of the column, beside a card. Row 2: one full-width card
+   whose text runs in two columns starting on the same lines as the text above (its column gap is the 24px
+   grid gap plus both cards' padding), or, for Front Desk with the live line, two cards side by side. */
+.plan-block { display: grid; gap: var(--s-5); }
+.plan-block__head { display: flex; flex-direction: column; gap: var(--s-4); padding-bottom: var(--s-3); }
 .plan-block__head .glyph { width: 44px; }
 .plan-block__head .glyph i { height: 8px; border-radius: 4px; }
 .plan-block__tag { font-size: var(--t-lead); color: var(--muted); }
 .plan-block .price { margin-top: var(--s-2); }
+.plan-block__who { margin-top: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--line-strong); }
+.plan-block__who h3 { font-size: 20px; margin-bottom: var(--s-4); }
 .box { padding: var(--s-6); border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .box > h3 { font-size: 20px; margin-bottom: var(--s-4); }
 .box + .box { margin-top: var(--s-5); }
-.box p + p { margin-top: var(--s-3); }
+/* .box in front keeps this above the list reset (ul[class] { margin: 0 }), so a list after a paragraph gets its 12px too */
+.box p + p, .box .box__body > * + * { margin-top: var(--s-3); }
 .section--alt .box { background: var(--card); }
+.plan-block .box + .box { margin-top: 0; }
+@media (min-width: 960px) {
+  .plan-block { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .plan-block__head { padding-bottom: 0; }
+  .plan-block__who { margin-top: auto; }
+  .plan-block--wide { grid-template-areas: "head inc" "setup setup"; }
+  .plan-block--pair { grid-template-areas: "head setup" "inc try"; }
+  .plan-block__head { grid-area: head; }
+  .plan-block__inc { grid-area: inc; }
+  .plan-block__setup { grid-area: setup; }
+  .plan-block__try { grid-area: try; }
+  /* the full-width setup card: its title on top, its text in two columns on the same lines as the cards above */
+  .plan-block--wide .plan-block__setup .box__body { columns: 2; column-gap: calc(var(--s-5) + 2 * var(--s-6)); }
+  .plan-block--wide .plan-block__setup .box__body > * { break-inside: avoid; }
+  .plan-block--wide .plan-block__setup .box__body > :only-child { break-inside: auto; }
+}
 dl.terms { display: grid; gap: var(--s-4); }
-dl.terms > div { display: grid; gap: 2px; padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
+dl.terms > div { display: grid; gap: 2px; align-content: start; padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
 dl.terms > div:last-child { padding-bottom: 0; border-bottom: 0; }
 dl.terms dt { font-weight: 500; }
 dl.terms dd { color: var(--muted); }
+/* the fine print on /plans/: two columns of terms in one card, rows level so the rules line up */
+@media (min-width: 760px) {
+  dl.terms--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--s-5) + 2 * var(--s-6)); row-gap: var(--s-4); }
+  dl.terms--grid > div:nth-last-child(-n + 2) { padding-bottom: 0; border-bottom: 0; }
+}
 
 /* the "call us and try it" block (only built when the sales phone is set) */
-.tryit { display: grid; gap: var(--s-4); padding: var(--s-6); border-radius: var(--r-lg); background: var(--ink); color: var(--bg); }
+.tryit { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); padding: var(--s-6); border-radius: var(--r-lg); background: var(--ink); color: var(--bg); }
+.tryit h3 { font-size: 20px; }
 .tryit p { color: #d9d1c4; }
+.tryit .btn { margin-top: auto; }
 .tryit .tryit__n { color: var(--bg); font-size: clamp(28px, 4vw, 36px); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tryit .btn--primary { justify-self: start; }
 
 /* plan comparison table */
 .compare { width: 100%; border-collapse: collapse; font-size: 16px; }
@@ -393,17 +451,16 @@ dl.terms dd { color: var(--muted); }
 @media (max-width: 639px) {
   .compare-wrap { padding: var(--s-2) var(--s-3) var(--s-3); }
   .compare th, .compare td { padding: var(--s-3) var(--s-2); font-size: 15px; }
-  .compare thead th { font-size: 15px; }
-  .compare thead th span { font-size: 13px; }
   .compare thead th, .compare td { padding-inline: 4px; }
   .compare thead th { font-size: 14px; }
+  .compare thead th span { font-size: 13px; }
   .compare tbody th { width: auto; padding-left: 0; }
   .compare td { width: 66px; }
 }
 
 /* ------------------------------------------------------------------ steps */
 .steps { display: grid; gap: var(--s-5); counter-reset: step; }
-.steps > li { counter-increment: step; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s-4); align-items: start; align-content: start; }
 .steps > li::before { content: counter(step); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   background: var(--card); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 500; font-variant-numeric: tabular-nums; }
 .steps h3 { font-size: 20px; margin-bottom: var(--s-2); padding-top: 6px; }
@@ -433,7 +490,14 @@ dl.terms dd { color: var(--muted); }
 .faq .answer { padding: 0 0 var(--s-5); max-width: 68ch; }
 .faq .answer > * + * { margin-top: var(--s-3); }
 @media (hover: hover) and (pointer: fine) { .faq summary:hover { color: var(--link); } }
-@media (min-width: 960px) { .faq-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-8); } }
+@media (min-width: 960px) { .faq-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-8); align-items: start; } }
+/* Label columns travel with their content: a section's heading beside a longer body (a split with its
+   heading on the left, an FAQ group, the contact notes beside the form) stays in view while the body
+   scrolls, instead of ending early above an empty column. */
+@media (min-width: 960px) {
+  .split--top > :first-child, .faq-layout > :first-child { position: sticky; top: calc(var(--head) + var(--s-6)); }
+}
+@media (min-width: 1024px) { .form-notes { position: sticky; top: calc(var(--head) + var(--s-6)); } }
 
 /* ------------------------------------------------------------------- work */
 .work { display: grid; gap: var(--s-8); }
@@ -446,7 +510,7 @@ dl.terms dd { color: var(--muted); }
 /* trade tiles: a photograph with the trade's name under it, linking where a page exists */
 .trades { display: grid; gap: var(--s-5) var(--s-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 900px) { .trades { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); } }
-.trade { display: grid; gap: var(--s-3); color: inherit; text-decoration: none; }
+.trade { display: grid; gap: var(--s-3); align-content: start; color: inherit; text-decoration: none; }
 .trade .photo { aspect-ratio: 4 / 5; }
 .trade h3 { font-size: 18px; }
 a.trade h3 { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; text-decoration-thickness: 1px; }

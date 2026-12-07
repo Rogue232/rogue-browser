@@ -74,10 +74,10 @@ export function demoLine() {
   const tel = shown.replace(/\D/g, '');
   return tel.length === 10 ? { href: `tel:+1${tel}`, shown } : null;
 }
-function callLink(cls) {
+function callLink(cls, label) {
   const line = demoLine();
   if (!line) return '';
-  return `<a class="${cls}" href="${line.href}" aria-label="Call the demo line, ${line.shown}">${ICON_PHONE}<span class="head-call__t"><span>Call the</span> <span>demo line</span></span></a>`;
+  return `<a class="${cls}" href="${line.href}" aria-label="Call the demo line, ${line.shown}">${ICON_PHONE}${label || 'Call the demo line'}</a>`;
 }
 // The same call as a secondary button (home hero). The label keeps the visible words first, so a voice
 // command of "Call the demo line" still finds it.
@@ -113,23 +113,30 @@ export const SEO_PAGES = [
 
 function header(current) {
   const links = NAV.map((n) => `<li><a href="${n.href}"${n.href === current ? ' aria-current="page"' : ''}>${n.label}</a></li>`).join('');
+  // One row. Desktop: the logo and the links on the left; on the right exactly three things, the demo line
+  // (a quiet pill, only while the line is live), Client sign-in (a text link) and the one teal button.
+  // Narrower: the logo, the teal button and the menu button; everything else lives in the menu.
+  // The phone button sits before the menu button in the source, so the tab order follows the row.
   return html`<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="/"${current === '/' ? ' aria-current="page"' : ''}>${LOGO}<span translate="no">Sunstead Studio</span></a>
-    ${callLink('head-call head-call--m')}<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">${ICON_MENU}${ICON_CLOSE}<span class="menu-btn__label">Menu</span></button>
+    <a class="btn btn--primary btn--sm head-cta--m" href="/contact/?need=check"><span class="cta-long">Get your free site check</span><span class="cta-short">Free site check</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">${ICON_MENU}${ICON_CLOSE}<span class="menu-btn__label">Menu</span></button>
     <nav class="site-nav" id="site-menu" aria-label="Main">
       <div class="wrap">
         <ul>${links}</ul>
         <div class="nav-extra">
           ${btn('/contact/?need=check', 'Get your free site check')}
+          ${callLink('btn btn--secondary btn--call', 'Call the demo line')}
           <a class="btn btn--secondary" href="/portal/">Client sign-in</a>
         </div>
       </div>
     </nav>
     <div class="head-actions">
-      ${callLink('head-call')}<a class="signin" href="/portal/">Client sign-in</a>
-      <a class="btn btn--primary btn--sm" href="/contact/?need=check">${siteConfig.SALES_PHONE ? '<span class="cta-long">Get your free site check</span><span class="cta-short">Free site check</span>' : 'Get your free site check'}</a>
+      ${callLink('head-call')}
+      <a class="signin" href="/portal/">Client sign-in</a>
+      <a class="btn btn--primary btn--sm head-cta" href="/contact/?need=check"><span class="cta-long">Get your free site check</span><span class="cta-short">Free site check</span></a>
     </div>
   </div>
 </header>`;
@@ -220,8 +227,23 @@ export const breadcrumb = (items) => ({
 const cssHash = () => crypto.createHash('sha1').update(readFileSync(path.join(ROOT, 'assets/site.css'))).digest('hex').slice(0, 8);
 const jsHash = () => crypto.createHash('sha1').update(readFileSync(path.join(ROOT, 'assets/site.js'))).digest('hex').slice(0, 8);
 
+// "one-time" never breaks at its hyphen at the end of a line ("$950 one-" / "time"): in visible text it is
+// wrapped in a no-wrap span. Tags, attributes and the text of script, style, option and textarea are left alone.
+function keepTogether(markup) {
+  let skip = null;
+  return markup.split(/(<[^>]+>)/).map((part) => {
+    if (part.startsWith('<')) {
+      const m = part.match(/^<(\/?)(script|style|option|textarea|title)\b/i);
+      if (m) skip = m[1] ? null : m[2].toLowerCase();
+      return part;
+    }
+    return skip ? part : part.replace(/\bone-time\b/g, '<span class="nowrap">one-time</span>');
+  }).join('');
+}
+
 // page({ path, title, description, body, current, schema: [], noindex, image, preload, local })
 export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.png', preload = '', local = false }) {
+  body = keepTogether(body);
   if (!title || title.length > 70) throw new Error(`Title missing or too long (${title?.length}) on ${p}: ${title}`);
   if (!description || description.length > 165) throw new Error(`Description missing or too long (${description?.length}) on ${p}`);
   const url = ORIGIN + p;

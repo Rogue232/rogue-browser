@@ -484,7 +484,7 @@ test('site gate: no number written anywhere in site-config, and with it unset no
     assert.match(on, /<h3>Hear the line live<\/h3>/);
     assert.match(on, /<p class="tryit__n">\(813\) 555-0100<\/p>/);
     assert.match(on, /aria-label="Call the demo line, \(813\) 555-0100"/);
-    assert.match(on, /<span>Call the<\/span> <span>demo line<\/span>/, 'the header button says Call the demo line');
+    assert.match(on, /<a class="head-call" href="tel:\+18135550100"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Call the demo line<\/a>/, 'the header button says Call the demo line');
     assert.match(on, /href="tel:\+18135550100">Call the demo line/, 'the Front Desk block has its own call button');
     const fdAt = on.indexOf(' id="front-desk"');
     const tryAt = on.indexOf('Hear the line live');
