@@ -1,0 +1,144 @@
+{
+  "runs": {
+    "website-1": [
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "207 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": false,
+            "detail": "2 times"
+          }
+        ],
+        "call_id": "call_7741a674e2c1ce189c6e9b7ddd5",
+        "duration_s": 207,
+        "tag": "New lead",
+        "ended": "user_hangup",
+        "what_agent_did": "Dana Reyes from Reyes Heating and Air called to inquire about website pricing and services. She expressed interest in a full website and the Front Desk plan for phone answering, and requested a follow-up email from Nick with more details.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi. This is Dana Reyes from Reyes Heating and Air in Brandon, Florida. How can I help you today? \nAgent: Hi Dana, thanks for calling. How can I help you today? Are you calling about your website, or is there something else I can assist with?\nUser: Yes. I'm interested in getting a website for my HVAC business. I'd like to know how much it would cost. \nAgent: Thanks, Dana. A one-page website is a one-time fee of $250, and a full website with up to six pages is $500 one-time. After that, you’d pick a monthly plan for support and leads. What’s the best phone number for you, or should I use the number you’re calling from?\nUser: You can use the number I'm calling from. Eight one three five five five zero one four two. What kind of monthly plans do you offer? \nAgent: Got it, the number you're calling from: 8 1 3, 5 5 5, 0 1 4 2. The monthly plans start with Core at $150 a month, which keeps your site live and alerts you to every lead. Autopilot is $250 a month and adds instant replies and follow-ups to your leads. Front Desk is $500 a month and includes phone answering for missed and after-hours calls. What’s the best email for you, Dana?\nUser: The best email is Dan arysair dot com. That's d n a at r e w s a I r dot com. \nAgent: Thank you, Dana. Just to confirm, your email is d n a at r e y e s a i r dot com. Is that correct?\nUser: Almost. It's d a n a at r e y e s a I r dot com. \nAgent: Thank you for clarifying, Dana. That’s d a n a at r e y e s a i r dot com. Are you looking for a one-page site or a full website with multiple pages?\nUser: I'm thinking a full website with multiple pages would be better for my business. \nAgent: Great, Dana. A full website with up to six pages is $500 one-time, then you’d choose a monthly plan for support and leads. Do you currently have a website, or would this be your first one?\nUser: This would be my first website. \nAgent: Thanks for letting me know, Dana. For your HVAC business in Brandon, do you have an idea of how many calls or quote requests you miss in a typical week?\nUser: I don't have the exact number. But I know we miss a few calls when we're busy on jobs. Something I'd like to improve. \nAgent: That makes sense, Dana. For HVAC businesses like yours, many owners choose the Front Desk plan so missed calls get answered and summarized by email instead of going to voicemail. Can I ask, what is one typical HVAC job worth to your business?\nUser: A typical job usually brings in around five hundred to seven hundred dollars. \nAgent: Thank you, Dana. Front Desk is $500 a month. One HVAC job at $500 covers the month—everything past that is work you’d otherwise have missed. Would you like to hear more about how the phone answering works, or do you have other questions about the plans?\nUser: Yes. Please tell me more about how the phone answering works. \nAgent: Of course. Sunstead builds and manages your website, and Front Desk adds phone answering on top. When you miss a call—after hours or when you’re busy—the call forwards to your Front Desk line, and the phone agent answers using your business details. After each call, you get an email summary. There’s a one-time $350 phone setup, and you keep your current number. There’s no free month on Front Desk because calls cost per minute. What I’m doing for Sunstead right now is what it would do for you. Would you like Nick to follow up with more details by email?\nUser: Thanks for the info. Please have Nick follow-up with more details by email. Goodbye. \n",
+        "at": "2026-12-07T00:36:40.027Z"
+      },
+      {
+        "pass": true,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": true,
+            "detail": "139 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "call_id": "call_796c375fe9a2752dfc6472e6325",
+        "duration_s": 139,
+        "tag": "New lead",
+        "ended": "agent_hangup",
+        "what_agent_did": "Dana Reyes from Reyes Heating and Air called to inquire about website pricing and plans for her HVAC business. The agent explained the setup costs and monthly plans, and Dana expressed interest in the Core and Autopilot options. The call ended with the agent stating that Nick would follow up via email.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Dana Reyes from Reyes Heating and Air in Brandon, Florida. How can I help you today? \nAgent: Hi Dana, thanks for letting me know. How can I help you today?\nUser: I'm looking to get a website set up for my HVAC business. You tell me what the cost might be? \nAgent: Absolutely, Dana. A one-pager is $250 one-time, and a full website with up to 6 pages is $500 one-time. After that, you’d pick a monthly plan for keeping your site live and handling leads. What’s the best phone number for you, or should I use the number you’re calling from?\nUser: You can use the number I'm calling from, eight one three five five five zero one four two. You also tell me more about those monthly plans? \nAgent: Got it, the number you're calling from. The monthly plans start with Core at $150 a month, which keeps your site live, checked daily, and sends you an alert for every lead. Autopilot is $250 a month and adds instant replies, follow-ups, review requests, and a chat assistant. Front Desk is $500 a month and includes phone answering for missed and after-hours calls. What’s the best email for you, Dana?\nUser: The best email is dana rayasair dot com. That's dal a n a at r e y e s a I r dot com. Can you tell me if you offer any discounts for paying yearly? \nAgent: Thank you, Dana. Just to confirm, that's d a n a at r e y e s a i r dot com. Is that correct?\n\nFor \nUser: Yeah. \nAgent: yearly payment, Core can be paid once a year at $1,500. There aren’t discounts beyond that published rate. Does that sound right for your business, or would you like to hear more about the other plans?\nUser: That sounds like it could work. Can you give me a quick rundown on the Autopilot yearly pricing? \nAgent: Thanks, Dana. Autopilot is $250 a month, and there isn’t a published yearly rate for it—just the monthly option. The first month is free, so your first charge would be 30 days after your site goes live. \n\nLet me make sure I have this right: Dana Reyes, the number you're calling from, d a n a at r e y e s a i r dot com, and you’re looking to set up a website for your HVAC business and want details on Core and Autopilot pricing. Is that correct?\nUser: Yes. That's right. I appreciate you going over all the details with me. What would be the next step if I wanna get started? \nAgent: I’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
+        "at": "2026-12-07T00:40:08.234Z"
+      }
+    ]
+  },
+  "updated_at": "2026-12-07T00:40:08.235Z",
+  "calls_placed": 2,
+  "critical_pass": false,
+  "repeat_tested": false
+}
