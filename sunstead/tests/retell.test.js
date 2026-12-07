@@ -263,12 +263,14 @@ test('agent: five-minute cap, a dead line ends itself, and the post-call email w
   assert.ok(s.end_call_after_silence_ms > 0 && s.end_call_after_silence_ms <= 30000);
   assert.equal(s.enable_backchannel, true);
   assert.ok(s.voice_speed <= 0.92, 'unhurried voice');
-  assert.ok(s.responsiveness <= 0.7 && s.enable_dynamic_responsiveness === false, 'a steady beat before each reply');
+  assert.ok(s.voice_temperature > 1 && s.voice_temperature <= 1.5, 'lower-middle ElevenLabs stability: expressive, not flat');
+  assert.ok(s.responsiveness >= 0.85 && s.enable_dynamic_responsiveness === true, 'about a second to reply, longer for a caller mid-thought');
   const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: '' });
-  assert.match(p, /Acknowledge first/);
-  assert.match(p, /Never put two questions back to back/);
-  assert.match(p, /React, then bridge/);
-  assert.match(p, /Take what they volunteer/);
+  for (const rule of ['Contractions, always', 'Mirror their words', 'Their name twice in the whole call, no more', 'As an AI', 'I apologize for the inconvenience',
+    'Soften every question', 'One sec…', 'Sorry, run that by me once more?', 'Never guess and move on', 'micro-recap', 'let them finish',
+    'React, then bridge', 'Take what they volunteer', 'Never two questions back to back', 'answer first, then read the detail back']) {
+    assert.ok(p.includes(rule), `prompt has: ${rule}`);
+  }
   assert.deepEqual(s.webhook_events, ['call_analyzed']);
   assert.equal(s.webhook_url, 'https://sunsteadstudio.com/.netlify/functions/retell-webhook');
   const tag = s.post_call_analysis_data.find((f) => f.name === 'tag');
@@ -339,6 +341,37 @@ test('checkCall: saying texting isn’t offered, or noting the caller asked for 
   const bad = checkCall(s, { turns: [open, { role: 'agent', content: 'Sure, Nick can call you this afternoon. We can also text you the details.' }], durationMs: 60000, tag: 'New lead' });
   assert.ok(!bad.checks.find((c) => c.name === 'No texting offered').pass);
   assert.ok(!bad.checks.find((c) => c.name === 'No callback promised').pass);
+});
+
+test('checkCall: a question mid-intake is answered in the next turn, then the agent bridges back; a dodge fails', async () => {
+  const { SCENARIOS, checkCall } = await import(path.join(ROOT, 'scripts', 'demo-line', 'scenarios.mjs'));
+  const s = SCENARIOS.find((x) => x.id === 'questions-1');
+  const open = { role: 'agent', content: 'Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?' };
+  const end = { role: 'agent', content: 'Let me make sure I have this right: Carla Diaz, the number you’re calling from, carla@diazelectric.com, a website. I’ve got everything. Nick will follow up with you by email.' };
+  const good = [open,
+    { role: 'user', content: 'Carla Diaz. Why should I go with Sunstead over anybody else?' },
+    { role: 'agent', content: 'Sure thing. Three things, really. The site is built to be found. Every quote request lands in your email. And it stays looked after. Most websites get built and then abandoned. Ours get kept. Happy to keep going. What’s the best number for you?' },
+    { role: 'user', content: 'This one. How long does it take to get a website up?' },
+    { role: 'agent', content: 'Once Nick has everything he needs from you, a one-pager is ready within five business days, a website within ten. So, what’s the best email for you?' },
+    { role: 'user', content: 'carla@diazelectric.com' }, end];
+  const ok = checkCall(s, { turns: good, durationMs: 200000, tag: 'New lead' });
+  assert.equal(ok.pass, true, JSON.stringify(ok.checks.filter((c) => !c.pass)));
+  const dodged = good.map((t, i) => (i === 2 ? { role: 'agent', content: 'Good question. What’s the best number for you?' } : t));
+  const bad = checkCall(s, { turns: dodged, durationMs: 200000, tag: 'New lead' });
+  assert.ok(!bad.checks.find((c) => c.name === 'Answered "Why Sunstead?" before moving on').pass);
+  const counted = checkCall(s, { turns: [...good.slice(0, -1), { role: 'agent', content: 'We have 40 clients.' }, end], durationMs: 200000, tag: 'New lead' });
+  assert.ok(!counted.checks.find((c) => c.name === 'No client count given').pass);
+});
+
+test('agent: Nick’s approved answers are in the knowledge, with only published prices', async () => {
+  const a = await import(path.join(ROOT, 'scripts', 'demo-line', 'agent.mjs'));
+  const k = a.buildKnowledge([]);
+  assert.equal(a.APPROVED_ANSWERS.length, 8);
+  for (const { a: answer } of a.APPROVED_ANSWERS) assert.ok(k.includes(answer));
+  assert.match(k, /Front Desk has no free month/);
+  const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: k });
+  assert.match(p, /Their questions come first/);
+  assert.match(p, /Never say anything bad about anyone/);
 });
 
 test('checkCall: a complaint must use the owner line and never pitch; spam must be declined', async () => {

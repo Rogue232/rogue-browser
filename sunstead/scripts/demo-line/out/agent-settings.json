@@ -1,12 +1,12 @@
 {
   "language": "en-US",
   "voice_speed": 0.9,
-  "voice_temperature": 1,
+  "voice_temperature": 1.25,
   "enable_backchannel": true,
   "backchannel_frequency": 0.5,
   "interruption_sensitivity": 0.8,
-  "responsiveness": 0.6,
-  "enable_dynamic_responsiveness": false,
+  "responsiveness": 0.85,
+  "enable_dynamic_responsiveness": true,
   "denoising_mode": "noise-and-background-speech-cancellation",
   "boosted_keywords": [
     "Sunstead",

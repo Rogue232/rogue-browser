@@ -44,7 +44,7 @@ const TESTER_PROMPT = `You are role-playing one caller who is phoning a small bu
 Your character:
 {{persona}}
 
-How you talk: like a real person on the phone. Short turns, one or two sentences. Answer what you're asked, in character, and don't volunteer everything at once. If the other side asks you to spell something, spell it. Never hang up first and never say goodbye first, unless your character says to: wait until the other side has said their goodbye (for example "Thanks for calling") or ends the call. Then say a short goodbye and use end_call. If your character is silent, your whole reply is only "." every time.`;
+How you talk: like a real person on the phone. Short turns, one or two sentences. Answer what you're asked, in character, and don't volunteer everything at once. If the other side asks you to spell something, spell it. Never hang up first and never say goodbye first, unless your character says to: wait until the other side has said their goodbye (for example "Thanks for calling") or ends the call. Then say a short goodbye and use end_call. Never use end_call in a turn where you asked a question: wait for the answer first. Listen when your phone number or email is read back to you: if it's wrong or incomplete, correct it, as a real caller would. If your character is silent, your whole reply is only "." every time.`;
 const PASS = (b) => (b ? 'PASS' : 'FAIL');
 
 // The test-caller agent and its LLM.
@@ -177,8 +177,10 @@ function grade(scenario, call) {
   const durationMs = call.duration_ms || (call.end_timestamp - call.start_timestamp) || 0;
   const result = checkCall(scenario, { turns, durationMs, tag: a.tag, disconnection: call.disconnection_reason });
   const firstAgent = turns.find((t) => t.role === 'agent');
+  const e2e = (call.latency && call.latency.e2e) || {};
   return {
     ...result,
+    reply_delay_ms: e2e.p50 ? { p50: Math.round(e2e.p50), p90: Math.round(e2e.p90 || 0) } : null,
     call_id: call.call_id,
     duration_s: Math.round(durationMs / 1000),
     tag: a.tag || null,
@@ -207,10 +209,12 @@ function writeLog(log) {
     const s = all.find((x) => x.id === id);
     return log.runs[id].map((r, i) => {
       const failed = r.checks ? r.checks.filter((c) => !c.pass).map((c) => `${c.name}${c.detail ? ` (${c.detail})` : ''}`).join('; ') : r.error;
-      return `| ${id} | ${s.type}${s.critical ? '' : ' (non-critical)'} | ${i + 1} | ${String(r.what_agent_did || r.error || '').replace(/\|/g, '/').replace(/\s+/g, ' ').slice(0, 220)} | ${r.tag || ''} | ${r.duration_s ?? ''} s | ${PASS(r.pass)}${failed && !r.pass ? `: ${failed.replace(/\|/g, '/')}` : ''} |`;
+      const style = r.style ? (r.style.length ? r.style.join('; ') : 'clean') : '';
+      const delay = r.reply_delay_ms ? `${(r.reply_delay_ms.p50 / 1000).toFixed(1)} s` : '';
+      return `| ${id} | ${s.type}${s.critical ? '' : ' (non-critical)'} | ${i + 1} | ${String(r.what_agent_did || r.error || '').replace(/\|/g, '/').replace(/\s+/g, ' ').slice(0, 220)} | ${r.tag || ''} | ${r.duration_s ?? ''} s | ${delay} | ${style.replace(/\|/g, '/')} | ${PASS(r.pass)}${failed && !r.pass ? `: ${failed.replace(/\|/g, '/')}` : ''} |`;
     });
   });
-  const md = `# Demo line test calls\n\nUpdated ${log.updated_at}. Calls placed: ${log.calls_placed}. Every critical scenario passing: **${log.critical_pass ? 'yes' : 'no'}**${log.repeat_tested ? '' : ' (same-number-three-times not run yet)'}.\n\n| Scenario | Type | Attempt | What the agent did | Tag | Length | Result |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
+  const md = `# Demo line test calls\n\nUpdated ${log.updated_at}. Calls placed: ${log.calls_placed}. Every critical scenario passing: **${log.critical_pass ? 'yes' : 'no'}**${log.repeat_tested ? '' : ' (same-number-three-times not run yet)'}.\n\n| Scenario | Type | Attempt | What the agent did | Tag | Length | Reply delay (median) | Style notes | Result |\n|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
   fs.writeFileSync(LOG_MD, md);
   return log;
 }
@@ -227,7 +231,8 @@ async function runScenario(api, state, from, s, log) {
   res.at = new Date().toISOString();
   log.runs[s.id] = [...(log.runs[s.id] || []), res];
   writeLog(log);
-  console.log(`${s.id} (${s.type}): ${res.pass ? 'PASS' : `FAIL ${res.error || res.checks.filter((c) => !c.pass).map((c) => `${c.name}${c.detail ? ` [${c.detail}]` : ''}`).join(', ')}`}`);
+  const extra = res.checks ? ` | reply ${res.reply_delay_ms ? `${(res.reply_delay_ms.p50 / 1000).toFixed(1)} s` : '?'} | style: ${res.style && res.style.length ? res.style.join('; ') : 'clean'}` : '';
+  console.log(`${s.id} (${s.type}): ${res.pass ? 'PASS' : `FAIL ${res.error || res.checks.filter((c) => !c.pass).map((c) => `${c.name}${c.detail ? ` [${c.detail.slice(0, 120)}]` : ''}`).join(', ')}`}${extra}`);
   return res;
 }
 

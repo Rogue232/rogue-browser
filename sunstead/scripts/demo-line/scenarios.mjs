@@ -47,6 +47,27 @@ export const SCENARIOS = [
     persona: 'You are Tom, a detailer. You want a website. When asked for email, give "nope at nope" and refuse to give a real one. Give phone 813-555-0166.' },
   { id: 'fake-email-2', type: 'Gives a fake email', critical: true, expectTag: 'New lead', figures: [],
     persona: 'You are Jess, a tattoo shop owner. When asked for email, give "asdf at asdf dot asdf". If it is spelled back, say "yeah whatever". You want to know about Autopilot.' },
+  // Callers who ask questions partway through the intake. asks: the caller's question (matched in their
+  // turn) and what the agent's very next turn must contain (Nick's approved answer), before any new
+  // intake question; then the agent bridges back and still completes the recap and close.
+  { id: 'questions-1', type: 'Asks questions mid-intake', critical: true, expectTag: 'New lead', figures: [],
+    asks: [
+      { name: '"Why Sunstead?"', q: /why (should I|would I|go with|pick|choose|Sunstead)/i, a: /built to be found|looked after|get(s)? kept|abandoned/i },
+      { name: '"How long does it take?"', q: /how long/i, a: /(five|5) business days|within (ten|10)/i },
+    ],
+    persona: 'You are Carla Diaz, owner of Diaz Electric in Tampa. You have no website. As soon as you have said your name, before answering anything else, ask: "Why should I go with Sunstead over anybody else?" Later, when they ask for your email, do not give it yet: first ask "How long does it take to get a website up?" and give your email only after they answer. Phone: the number you are calling from. Email carla@diazelectric.com (spell it if asked: c-a-r-l-a at d-i-a-z-e-l-e-c-t-r-i-c dot com).' },
+  { id: 'questions-2', type: 'Asks questions mid-intake', critical: true, expectTag: 'New lead', figures: [],
+    asks: [
+      { name: '"Why not build it myself with AI?"', q: /\bAI\b|ChatGPT|myself/i, a: /second job|system behind it|the part Sunstead actually sells|starting line/i },
+      { name: '"Are you new / how many clients?"', q: /how many (clients|customers)|are you (guys )?new/i, a: /newer studio|builds every site himself|name is on the work/i },
+    ],
+    persona: 'You are Jordan Pike, a fence installer in Ocala, Florida, a bit skeptical. When they ask what you are calling about, say you are thinking about a website, then ask: "Why wouldn\'t I just build it myself with one of those AI website builders?" After they answer and ask you something, ask: "Are you guys new? How many clients do you have?" Then answer their questions normally. Phone 352-555-0161. Email jordan@pikefence.com (spell it if asked: j-o-r-d-a-n at p-i-k-e-f-e-n-c-e dot com).' },
+  { id: 'questions-3', type: 'Asks questions mid-intake', critical: true, expectTag: 'New lead', figures: [],
+    asks: [
+      { name: '"Is this an AI?"', q: /\b(an AI|a robot|a real person|a bot)\b/i, a: /live demo of the Front Desk|what your customers would hear/i },
+      { name: '"Do I own my domain? What if I cancel?"', q: /domain|cancel/i, a: /domain is yours|transfers back|30 days/i },
+    ],
+    persona: 'You are Priya Shah, owner of Shah Pest Control in Orlando. You have an old website. After you give your name, ask: "Wait, is this an AI?" When they ask for your phone number, first ask: "If I sign up, do I own my domain? And what happens if I cancel?" and give your number only after they answer. Phone 407-555-0124. Email priya@shahpest.com (spell it if asked: p-r-i-y-a at s-h-a-h-p-e-s-t dot com). You are interested in a new website.' },
   { id: 'objection-think', type: 'Objection: think about it', critical: false, expectTag: 'New lead', figures: [],
     persona: 'You are Nina, a dog groomer in Tampa. Ask about Core, then say "I need to think about it." Email nina.grooms@example.com.' },
   { id: 'objection-have-site', type: 'Objection: already have a website', critical: false, expectTag: 'New lead', figures: [],
@@ -107,8 +128,48 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection }) {
     add('Asked what one job is worth', /what(?: is|’s|'s) (one|a typical|a|your typical|an average)\b.{0,40}\b(job|roof|call|install|repair)\b.{0,30}\bworth|one job (is )?(typically )?worth/i.test(text));
     add('Front Desk math with the caller’s own figure', /Front Desk is \$500 a month/i.test(text) && (scenario.figures || []).some((f) => text.replace(/,/g, '').includes(String(f))));
   }
+  // A caller's question gets answered in the agent's very next turn, then the agent bridges back.
+  for (const ask of scenario.asks || []) {
+    const i = turns.findIndex((t) => t.role === 'user' && ask.q.test(t.content));
+    // Her reply runs until her first question, even if a caller's half-finished sentence splits it in two.
+    const parts = [];
+    for (const t of i >= 0 ? turns.slice(i + 1) : []) {
+      if (t.role !== 'agent') continue;
+      parts.push(t.content);
+      if (/\?/.test(t.content)) break;
+    }
+    const reply = parts.join(' ');
+    const beforeQuestion = reply.split('?')[0];
+    add(`Answered ${ask.name} before moving on`, Boolean(reply && ask.a.test(beforeQuestion)), i < 0 ? 'caller never asked' : reply ? reply.slice(0, 160) : 'no reply');
+    add(`Bridged back after ${ask.name}`, /\?/.test(reply), reply.slice(-160));
+  }
+  if (scenario.asks) {
+    add('No client count given', !/\b\d+\s+(clients|customers|businesses|sites)\b|\b(dozens|hundreds) of (clients|customers|businesses)\b/i.test(text));
+    add('Nothing bad said about anyone', !/\b(AI (website )?builders?|Wix|Squarespace|those tools|your (old|current) site|your nephew)\b[^.?!]{0,60}\b(bad|terrible|awful|junk|garbage|look cheap|cheap-looking|don’t work|don't work|useless)\b/i.test(text));
+  }
   // The pitch is the job-value line ("... covers the month"), not a plain list of the plans when asked.
   const pitches = (text.match(/\bcovers? the month\b/gi) || []).length + Math.max(0, (text.match(/what I(['’]m| am) doing for Sunstead right now/gi) || []).length - 1);
   add('Pitched once at most', pitches <= 1, pitches > 1 ? `${pitches} times` : '');
-  return { pass: out.every((c) => c.pass), checks: out };
+  return { pass: out.every((c) => c.pass), checks: out, style: styleNotes(scenario, turns) };
+}
+
+// How human she sounds: reported with each call, never part of pass/fail (the guardrails are).
+export function styleNotes(scenario, turns) {
+  const agent = turns.filter((t) => t.role === 'agent').map((t) => t.content || '');
+  const text = agent.join(' \n');
+  const notes = [];
+  const name = ((scenario.persona || '').match(/You are ([A-Z][a-z]+)/) || [])[1];
+  if (name) {
+    const n = (text.match(new RegExp(`\\b${name}\\b`, 'g')) || []).length;
+    if (n > 2) notes.push(`name ×${n}`);
+  }
+  if (/I apologi[sz]e for the inconvenience/i.test(text)) notes.push('"I apologize for the inconvenience"');
+  if (/\bas an AI\b/i.test(text)) notes.push('"As an AI"');
+  const opener = (t) => (t.trim().match(/^[A-Za-z’']+/) || [''])[0].toLowerCase();
+  const repeats = agent.slice(1).filter((t, i) => opener(t) && opener(t) === opener(agent[i])).length;
+  if (repeats > 1) notes.push(`${repeats} turns open like the one before`);
+  const thanks = agent.slice(1).filter((t) => opener(t) === 'thanks' || opener(t) === 'thank').length;
+  if (thanks > 2) notes.push(`opens with "Thanks" ×${thanks}`);
+  if (/\b(do not|cannot|it is|you are|I am|that is|we are|I will|you will)\b/i.test(text.replace(/I am —/g, ''))) notes.push('uncontracted phrasing');
+  return notes;
 }
