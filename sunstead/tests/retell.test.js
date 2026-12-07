@@ -267,6 +267,8 @@ test('agent: five-minute cap, a dead line ends itself, and the post-call email w
   const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: '' });
   assert.match(p, /Acknowledge first/);
   assert.match(p, /Never put two questions back to back/);
+  assert.match(p, /React, then bridge/);
+  assert.match(p, /Take what they volunteer/);
   assert.deepEqual(s.webhook_events, ['call_analyzed']);
   assert.equal(s.webhook_url, 'https://sunsteadstudio.com/.netlify/functions/retell-webhook');
   const tag = s.post_call_analysis_data.find((f) => f.name === 'tag');
