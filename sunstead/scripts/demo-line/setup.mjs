@@ -3,8 +3,8 @@
 const AGENT_NAME = 'Maya';                 // the name the agent gives on every call (Nick's decision)
 const AI_DISCLOSURE = 'the AI assistant';  // said right after the name: "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line."
 const AREA_CODE = 813;                     // the demo line's area code. No other area code is tried.
-const VOICE_ID = '11labs-Grace';           // the voice (ElevenLabs "Grace", Nick's pick; Tamsin and Kathrine sounded monotone). '' = pick from the preferences below
-const VOICE_PREFER = { providers: ['elevenlabs', 'cartesia'], gender: 'female', accent: /american|us/i, age: /middle/i };
+const VOICE_ID = 'cartesia-Grace';         // the voice: Cartesia "Grace" (Nick's pick; Cartesia only: ElevenLabs costs more). '' = pick from the preferences below
+const VOICE_PREFER = { providers: ['cartesia'], gender: 'female', accent: /american|us/i, age: /middle/i };
 const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temperature: 0.2 }; // fast tier: shorter pauses before each reply
 // ===============================================================================
 //
@@ -101,7 +101,7 @@ async function main() {
   // 2. The voice.
   const voices = await api('GET', '/list-voices');
   const voice = pickVoice(Array.isArray(voices) ? voices : []);
-  if (!voice) throw new Error('No ElevenLabs or Cartesia voice matched the preferences; set VOICE_ID at the top of this file');
+  if (!voice) throw new Error('No Cartesia voice matched the preferences; set VOICE_ID at the top of this file');
   console.log(`Voice: ${voice.voice_name} (${voice.provider}, ${voice.voice_id})${voice.preview_audio_url ? ` preview: ${voice.preview_audio_url}` : ''}`);
 
   // 3. The agent.

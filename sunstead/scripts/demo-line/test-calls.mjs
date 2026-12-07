@@ -63,7 +63,7 @@ async function ensureTester(api, state) {
   }
   if (!state.tester_agent_id) {
     const voices = await api('GET', '/list-voices');
-    const v = (voices || []).find((x) => x.provider === 'elevenlabs' && x.gender === 'male' && /american/i.test(x.accent || '')) || (voices || [])[0];
+    const v = (voices || []).find((x) => x.provider === 'cartesia' && /^male$/i.test(x.gender || '') && /american/i.test(x.accent || '')) || (voices || [])[0];
     const agent = await api('POST', '/create-agent', {
       agent_name: TESTER,
       voice_id: v.voice_id,

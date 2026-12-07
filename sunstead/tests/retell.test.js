@@ -263,7 +263,7 @@ test('agent: five-minute cap, a dead line ends itself, and the post-call email w
   assert.ok(s.end_call_after_silence_ms > 0 && s.end_call_after_silence_ms <= 30000);
   assert.equal(s.enable_backchannel, true);
   assert.ok(s.voice_speed <= 0.92, 'unhurried voice');
-  assert.ok(s.voice_temperature > 1 && s.voice_temperature <= 1.5, 'lower-middle ElevenLabs stability: expressive, not flat');
+  assert.ok(s.voice_temperature > 1 && s.voice_temperature <= 1.5, 'expressive if an ElevenLabs voice is ever used (Cartesia ignores it)');
   assert.ok(s.responsiveness >= 0.85 && s.enable_dynamic_responsiveness === true, 'about a second to reply, longer for a caller mid-thought');
   const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: '' });
   for (const rule of ['Contractions, always', 'Mirror their words', 'Their name twice in the whole call, no more', 'As an AI', 'I apologize for the inconvenience',
