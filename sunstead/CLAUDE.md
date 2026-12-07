@@ -29,11 +29,16 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 ## Locked facts (change only when the owner says so)
 
 **Builds (one-time):**
-- One-pager: **$250 one-time, then your plan.**
-- Website: **$500 one-time, then your plan.** Up to 6 pages: Home, Services, Gallery, About, Contact, and one service-area page.
-- Extra pages: **$100 each.**
+- One-pager: **$950 one-time, then your plan.**
+- Website: **$1,950 one-time, then your plan.** Up to 6 pages: Home, Services, Gallery, About, Contact, and one service-area page.
+- Extra pages: **$200 each.**
+- **Ambitious Build:** custom scope (10 or more pages, custom animation, more than one location,
+  integrations). No fixed price and no Stripe product: Nick quotes it free from the form
+  (`need=build-ambitious`), then invoices it. CTA: "Fill out the form for a free quote". It runs on a plan.
+- The ladder ends in 50 on purpose, and the math checks: $950 + 5 pages × $200 = $1,950. Features live in
+  the plans; never stack them into a build price and never add a bundle or package build (a test checks).
 - Client portal: not sold on the public site. The only wording is "Need a client portal? Ask us."
-- Public pages never say "launch fee". Say "$250 one-time" / "$500 one-time".
+- Public pages never say "launch fee". Say "$950 one-time" / "$1,950 one-time".
 - Every build runs on a plan. Plans are never bought on their own, and plan cards never link to checkout.
 
 **Plans (monthly).** Headline: "Three plans. Each one includes everything in the plan before it."
@@ -45,7 +50,7 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
   owner's name, within a minute; two automatic quote follow-ups (day 2 and day 7) that stop when the job
   is marked won or lost; an automatic review request when a job is marked done; won/lost counts in the
   monthly report; a chat assistant on the website. **Email only.**
-- **Front Desk, $500/mo.** "Never miss a lead." Everything in Autopilot, plus an AI phone line that
+- **Front Desk, $550/mo.** "Never miss a lead." Everything in Autopilot, plus an AI phone line that
   answers missed calls (after hours, busy, no answer) and an email summary of every call. The owner keeps
   their number (call forwarding). The tagline is about answering calls, nothing more.
 - Annual Core ($1,500/yr) appears only in the FAQ.
@@ -53,12 +58,14 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 **Free month and setup fee:**
 - Core and Autopilot: first month free; the first charge is 30 days after the site goes live.
   (The Terms say "First month free, then $150/mo starting 31 days after your site goes live." Leave the Terms wording as is.)
-- Front Desk: **no free month.** $500/mo starts the day the phone line goes live.
+- Front Desk: **no free month.** $550/mo starts the day the phone line goes live.
 - Front Desk phone setup: **$350 one-time**, charged at signup with the build fee. It covers the number,
   the agent built on the business's details, call forwarding set up with the carrier, and live test calls.
 
 **Ownership and refunds:** build fee refunded if they cancel within 30 days of go-live; the domain is
-always theirs; the site files are theirs after the first paid month; files-only handover is "ask us".
+always theirs (registered in their name, transferred back free if they leave); the website is built and
+run as part of the plan, and if they leave and want the site too, it's theirs for one month of their plan
+(Terms sections 3 and 9; the FAQ's "Do I own my website?" says the same, from `OWN_WEBSITE` in `site-src/lib.mjs`).
 
 **Plan changes:** a new rate starts on the next billing cycle. Moving down from Front Desk ends phone
 answering at the end of the paid period.
@@ -93,7 +100,9 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
 
 - **Prices and plans:** `netlify/lib/catalog.js` (source of truth). Browser copies: `portal/app.js`,
   `portal/lib/admin-core.js`, `portal/lib/plan-core.js`. A test checks they agree.
-- **Stripe IDs:** only `netlify/lib/stripe-ids.js`.
+- **Stripe IDs:** only `netlify/lib/stripe-ids.js`. An entry's `url`/`linkId`/`priceId` are what is sold now;
+  its `retired` list keeps earlier links and prices (the $250 / $500 / $100 builds, the $130 Core) recognised
+  for any purchase still in flight. Only `url` is ever handed out. A blank `url` means checkout isn't open yet.
 - **Demo line number (header "Call the demo line" button + "Hear the line live" in the Front Desk section):**
   `netlify/lib/site-config.js` (`SALES_PHONE`). Never type a number there: it reads `DEMO_LINE_NUMBER`
   from the environment or the local, git-ignored `.env`, and it is used only while
@@ -127,7 +136,7 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   only for the caller's name, and the prompt asks every other detail once, in order (phone, email,
   website or lead services, the intake questions, the job value). The facts sit in the prompt as a
   condensed sheet (`LINEUP`); `setup.mjs` stops if the live FAQ no longer matches `FAQ_FINGERPRINT`, so
-  update the sheet when the FAQ changes. Keep the prompt under 15,500 characters (a test checks): Retell
+  update the sheet when the FAQ changes. Keep the prompt under 16,000 characters (a test checks): Retell
   bills extra when a call's average request passes 4,000 tokens. Cost guardrails on the agent: calls cut
   off at five minutes; silence gets a check-in at about 15 s and 30 s and a goodbye and hang-up at about
   45 s; only US callers reach the number. Retell has no per-caller rate limit (the repeat-caller rule

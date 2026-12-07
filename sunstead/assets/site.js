@@ -75,7 +75,7 @@
   // Fill in what the link asked for: /contact/?need=build-website preselects the website build.
   var params = new URLSearchParams(location.search);
   var need = params.get('need') || params.get('build');
-  var map = { website: 'build-website', 'one-pager': 'build-onepager', onepager: 'build-onepager' };
+  var map = { website: 'build-website', 'one-pager': 'build-onepager', onepager: 'build-onepager', ambitious: 'build-ambitious' };
   if (need) {
     need = map[need] || need;
     var sel = form.elements.need;

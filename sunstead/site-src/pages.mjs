@@ -3,12 +3,15 @@
 // stated plainly and come from the catalog. No texting, no promised lead numbers, no invented results.
 import {
   P, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
-  CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton,
+  CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton, AMBITIOUS, WEBSITE_PAGES, OWN_WEBSITE, catalog,
 } from './lib.mjs';
+
+const { PLANS, BUILDS, EXTRAS } = catalog;
 
 // ------------------------------------------------------------------- facts used more than once
 const FREE_MONTH = 'First month free. Your first charge is 30 days after your site goes live.';
 const FD_BILLING = `Front Desk has no free month: ${P.frontDesk} a month starts the day your phone line goes live.`;
+const AMBITIOUS_LINE = `An ${AMBITIOUS.name} (10 or more pages, custom animation, more than one location or integrations) is quoted free.`;
 const LEADS_RULE = 'Form submissions count as leads. On Front Desk, answered calls tagged “New lead” count as phone leads. The two are always counted and reported separately, and spam is never counted.';
 
 // ====================================================================== HOME
@@ -16,12 +19,12 @@ export function home() {
   const trades = [
     { photo: 'barbershop-chair-barber-website', alt: 'A barber chair and clippers at a barbershop station', name: 'Barbershops', href: '/barbershop-websites-tampa/' },
     { photo: 'tattoo-artist-tattoo-shop-website', alt: 'A tattoo artist in blue gloves working on an arm', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/' },
-    { photo: 'florida-pool-home-hvac-roofing-website', alt: 'A Florida home with a lit pool at dusk', name: 'Pressure washing and home services', href: '/pressure-washing-websites-tampa/' },
-    { photo: 'st-petersburg-pelican-small-business-websites', alt: 'A brown pelican on a seawall in St. Petersburg', name: 'Small businesses in St. Pete', href: '/small-business-websites-st-petersburg/' },
+    { photo: 'pressure-washing-house-siding-website', alt: 'A worker in a yellow raincoat pressure washing the siding of a house', name: 'Pressure washing and home services', href: '/pressure-washing-websites-tampa/' },
+    { photo: 'hvac-technician-condenser-website', alt: 'An HVAC technician checking an outdoor air conditioning condenser with a flashlight', name: 'HVAC' },
     { photo: 'striped-lawn-lawn-care-website', alt: 'A freshly mowed lawn with stripes in front of a house', name: 'Lawn care' },
     { photo: 'welder-sparks-fabrication-website', alt: 'A welder in a helmet working with sparks', name: 'Welding and fabrication' },
     { photo: 'plumber-pipe-wrenches-plumbing-website', alt: 'Pipe wrenches and plumbing fittings on a tiled floor', name: 'Plumbing' },
-    { photo: 'auto-detailing-truck-detailer-website', alt: 'The door of a polished yellow vintage truck', name: 'Auto detailing' },
+    { photo: 'auto-detailing-machine-polish-website', alt: 'A detailer machine-polishing the door of a red sports car', name: 'Auto detailing' },
   ];
   const body = html`
 <section class="hero" aria-labelledby="hero-h">
@@ -39,8 +42,8 @@ export function home() {
 <section class="section" id="builds" aria-labelledby="builds-h">
   <div class="wrap">
     <div class="head">
-      <h2 id="builds-h">Two builds, priced up front</h2>
-      <p>Both go live on your own domain with a quote form that sends every request to your email. You approve a preview before anything goes live.</p>
+      <h2 id="builds-h">Three builds: two priced up front, one quoted free</h2>
+      <p>Each goes live on your own domain with a quote form that sends every request to your email. You approve a preview before anything goes live.</p>
     </div>
     ${buildCards()}
   </div>
@@ -86,7 +89,7 @@ export function home() {
     </div>
     <ol class="steps steps--row">
       <li><div><h3>Free site check</h3><p>Send your website address. Nick tells you what’s working and what needs fixing. No site yet? Ask for a free preview.</p></div></li>
-      <li><div><h3>Start your build</h3><p>Pay the build fee: ${P.onePager} or ${P.website}. Front Desk adds its ${P.phoneSetup} phone setup.</p></div></li>
+      <li><div><h3>Start your build</h3><p>Pay the build fee: ${P.onePager} or ${P.website} — Ambitious builds are quoted free. Front Desk adds its ${P.phoneSetup} phone setup.</p></div></li>
       <li><div><h3>Approve your preview</h3><p>Ready within 5 business days for a one-pager or 10 for a website, once we have your details.</p></div></li>
       <li><div><h3>Go live</h3><p>Your plan starts. On Core and Autopilot the first month is free.</p></div></li>
     </ol>
@@ -200,7 +203,7 @@ export function plans() {
   <div class="wrap page-hero__grid page-hero__grid--media">
     <div class="page-hero__text">
       <h1 id="h1" class="h1--long">Three plans. Each one includes everything in the plan before it.</h1>
-      <p class="lead">Every Sunstead build goes live on a plan. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans come with a build and aren’t sold on their own.</p>
+      <p class="lead">Every Sunstead build goes live on a plan. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Bigger or custom builds are quoted free. Plans come with a build and aren’t sold on their own.</p>
       <dl class="facts facts--links">
         <div><dt><a href="#core">Core</a></dt><dd>${P.core}/mo</dd></div>
         <div><dt><a href="#autopilot">Autopilot</a></dt><dd>${P.autopilot}/mo</dd></div>
@@ -263,8 +266,8 @@ ${section(fd, {
       <div><dt>Free month</dt><dd>On Core and Autopilot, your first charge is 30 days after your site goes live. ${FD_BILLING}</dd></div>
       <div><dt>Changing plans</dt><dd>The new rate starts on your next billing cycle. If you move off Front Desk, phone answering ends at the end of the period you’ve paid for.</dd></div>
       <div><dt>Refund</dt><dd>Cancel within 30 days of your site going live and your build fee is refunded.</dd></div>
-      <div><dt>Your domain</dt><dd>Always yours.</dd></div>
-      <div><dt>Your site files</dt><dd>Yours once your first monthly payment has gone through. Want only the files? <a href="/contact/?need=unsure">Ask us</a>.</dd></div>
+      <div><dt>Your domain</dt><dd>100% yours, forever: we register the one you pick, in your name, and if you ever leave it transfers back to you free.</dd></div>
+      <div><dt>Your website</dt><dd>Built and run as part of your plan: that’s how the price works. If you leave and want the site too, it’s yours for one month of your plan.</dd></div>
       <div><dt>How leads are counted</dt><dd>${LEADS_RULE}</dd></div>
     </dl>
   </div>
@@ -278,10 +281,14 @@ ${closeBand()}`;
     body,
     schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'Plans', path: '/plans/' }]), {
       '@type': 'OfferCatalog', name: 'Sunstead Studio plans and builds',
-      itemListElement: [
-        ['Core plan', 150, 'MON'], ['Autopilot plan', 250, 'MON'], ['Front Desk plan', 500, 'MON'],
-      ].map(([name, price, unit]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name }, priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'USD', unitCode: unit } }))
-        .concat([['One-pager build', 250], ['Website build', 500], ['Front Desk phone setup', 350]].map(([name, price]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name }, price, priceCurrency: 'USD' }))),
+      // Every price from the catalog (netlify/lib/catalog.js), never typed here. The Ambitious Build has no
+      // fixed price, so it is listed without one.
+      itemListElement: [PLANS.core, PLANS.autopilot, PLANS.front_desk]
+        .map((pl) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: `${pl.name} plan` }, priceSpecification: { '@type': 'UnitPriceSpecification', price: pl.cents / 100, priceCurrency: 'USD', unitCode: 'MON' } }))
+        .concat([[`${BUILDS.one_pager_launch.name} build`, BUILDS.one_pager_launch.cents], [`${BUILDS.website_launch.name} build (up to ${WEBSITE_PAGES} pages)`, BUILDS.website_launch.cents],
+          ['Extra page', EXTRAS.extra_page.cents], ['Front Desk phone setup', EXTRAS.phone_setup.cents]]
+          .map(([name, cents]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name }, price: cents / 100, priceCurrency: 'USD' })))
+        .concat([{ '@type': 'Offer', itemOffered: { '@type': 'Service', name: AMBITIOUS.name, description: `Custom scope: ${AMBITIOUS.scope.join(', ').toLowerCase()}. Quoted free.` } }]),
     }],
   });
 }
@@ -296,7 +303,7 @@ export function how() {
     },
     {
       t: 'Choose your build and your plan',
-      p: `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. You pay the build fee when you start. If you choose Front Desk, its ${P.phoneSetup} phone setup is charged at the same time.`,
+      p: `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. ${AMBITIOUS_LINE} You pay the build fee when you start. If you choose Front Desk, its ${P.phoneSetup} phone setup is charged at the same time.`,
       side: '<p><strong>You send:</strong> your business details, services, towns, hours, photos if you have them, and your domain if you own one.</p>',
     },
     {
@@ -373,7 +380,7 @@ ${closeBand()}`;
 export const FAQ_GROUPS = [
   {
     title: 'Prices and billing', items: [
-      { q: 'How much does a website cost?', a: [`A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. The plans are Core at ${P.core} a month, Autopilot at ${P.autopilot} and Front Desk at ${P.frontDesk}. <a href="/plans/">See the plans</a>.`] },
+      { q: 'How much does a website cost?', a: [`A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. ${AMBITIOUS_LINE} The plans are Core at ${P.core} a month, Autopilot at ${P.autopilot} and Front Desk at ${P.frontDesk}. <a href="/plans/">See the plans</a>.`] },
       { q: 'When does my plan start charging?', a: [`On Core and Autopilot the first month is free: your first charge is 30 days after your site goes live, never at signup. ${FD_BILLING}`] },
       { q: `What is the ${P.phoneSetup} phone setup?`, a: [`It’s a one-time charge for Front Desk only, paid at signup together with your build fee. It covers your Front Desk phone number, the phone agent built on your business details, call forwarding set up with your carrier, and live test calls before the line answers real calls.`] },
       { q: 'Can I pay for Core once a year?', a: [`Yes. Core is ${P.coreYear} a year if you’d rather pay once.`] },
@@ -385,7 +392,7 @@ export const FAQ_GROUPS = [
     title: 'Builds', items: [
       { q: 'Do you build for businesses outside Tampa Bay?', a: ['Yes. Sunstead is based in Tampa Bay and builds for service businesses anywhere in the United States. The site check, your preview, your updates and Nick’s replies all happen by email and through your dashboard, so it works the same wherever you are.'] },
       { q: 'What’s the difference between a one-pager and a website?', a: ['A one-pager is a single page: what you do, where you work, how to reach you and a quote form. A website has up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.'] },
-      { q: 'What if I need more than 6 pages?', a: [`Extra pages are ${P.extraPage} each.`] },
+      { q: `What if I need more than ${WEBSITE_PAGES} pages?`, a: [`Extra pages are ${P.extraPage} each. Ten pages or more, custom animation, more than one location or integrations: that’s an ${AMBITIOUS.name}, and Nick quotes it free. <a href="/contact/?need=${AMBITIOUS.need}">Fill out the form for a free quote</a>.`] },
       { q: 'How long does a build take?', a: ['Your preview is ready within 5 business days for a one-pager or 10 for a website, counted from when we have your business details, services, towns, hours and domain. Two revision rounds are included.'] },
       { q: 'Can you build a client portal for my customers?', a: ['Ask us. Tell us what your customers need to do in it and we’ll reply with what it would take.'] },
     ],
@@ -402,7 +409,7 @@ export const FAQ_GROUPS = [
   {
     title: 'Ownership and cancelling', items: [
       { q: 'Do I own my domain?', a: ['Yes. Your domain is always yours.'] },
-      { q: 'Do I own my website?', a: ['Your site files are yours once your first monthly plan payment has gone through. Want to buy only the files? Ask us.'] },
+      { q: 'Do I own my website?', a: [OWN_WEBSITE] },
       { q: 'What if I cancel?', a: ['Cancel within 30 days of your site going live and your build fee is refunded. After that, plans are month-to-month with no cancellation fees: your site stays online through the end of the period you’ve paid for. The <a href="/terms.html">terms</a> have the details.'] },
     ],
   },
@@ -481,8 +488,8 @@ export function about() {
   <div class="wrap">
     <div class="head"><h2 id="promise-h">What you can count on</h2></div>
     <div class="grid grid--3">
-      <article class="card"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. The price on the page is the price.</p></article>
-      <article class="card"><h3>Your domain stays yours</h3><p>Always. Your site files are yours once your first monthly payment has gone through.</p></article>
+      <article class="card"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. Bigger builds get a free quote first. The price on the page is the price.</p></article>
+      <article class="card"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan; if you leave and want it too, it’s yours for one month of your plan.</p></article>
       <article class="card"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
     </div>
   </div>
@@ -526,7 +533,7 @@ export function contact() {
       <ul class="checks">
         <li>Have a site? You get what’s working and what needs fixing.</li>
         <li>No site yet? Ask for a free preview of yours.</li>
-        <li>Ready to build? A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan.</li>
+        <li>Ready to build? A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Something bigger? Ask for an ${AMBITIOUS.name} quote, free.</li>
       </ul>
       <p class="small muted">Prefer email? <a href="mailto:${EMAIL}">${EMAIL}</a></p>
     </div>
@@ -543,6 +550,7 @@ export function contact() {
           <option value="preview">A free preview (no website yet)</option>
           <option value="build-onepager">A one-pager build, ${P.onePager} one-time</option>
           <option value="build-website">A website build, ${P.website} one-time</option>
+          <option value="${AMBITIOUS.need}">${AMBITIOUS.name} (custom — free quote)</option>
           <option value="portal">A client portal</option>
           <option value="unsure">Not sure yet</option>
         </select>
@@ -622,7 +630,7 @@ export function contact() {
   return page({
     path: '/contact/',
     title: 'Get your free site check | Sunstead Studio',
-    description: `Send your business details for a free site check or to start your build: ${P.onePager} for a one-pager or ${P.website} for a website, one-time. Nick replies within one business day.`,
+    description: `Send your details for a free site check or to start your build: ${P.onePager} for a one-pager or ${P.website} for a website, one-time. Nick replies within one business day.`,
     body,
     schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact/' }]), { '@type': 'ContactPage', name: 'Get your free site check', about: { '@id': 'https://sunsteadstudio.com/#business' } }],
   });
@@ -639,7 +647,7 @@ export function thanks() {
     <h2 class="visually-hidden">What happens next</h2>
     <ol class="steps" style="margin-top:48px;max-width:760px">
       <li><div><h3>Nick reads your request</h3><p>A site check comes back with what’s working and what needs fixing. A preview or a build request comes back with what we’d build and what we need from you.</p></div></li>
-      <li><div><h3>You decide</h3><p>Nothing is billed until you choose a build. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan.</p></div></li>
+      <li><div><h3>You decide</h3><p>Nothing is billed until you choose a build. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. An ${AMBITIOUS.name} comes with its free quote first.</p></div></li>
     </ol>
     <div class="btn-row">${btn('/plans/', 'See the plans', 'secondary')}${btn('/', 'Back to the home page', 'secondary')}</div>
   </div>

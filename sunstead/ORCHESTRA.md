@@ -1437,7 +1437,7 @@ Fleet Pause stops every send dead.
 - **Trigger:** the subscription ends.
 - **Inputs:** the client's resources.
 - **Task:** Front Desk teardown (D6.6, exists); turn the domain's auto-renew off and send the free transfer-back steps; switch off lead alerts, analytics and health checks for the site; what happens to the hosted site follows decision 10.
-- **Self-check:** nothing of the client's is deleted; their files and domain stay theirs (locked facts).
+- **Self-check:** nothing of the client's is deleted; their domain transfers back free, and their site files are kept 60 days in case they buy them (locked facts).
 - **Output:** email (template `offboarding`, new: X5 first use); resources marked.
 - **Gate:** automatic.
 - **Next:** D12.7 if they ask for files.
@@ -1446,8 +1446,8 @@ Fleet Pause stops every send dead.
 ### D12.7 · files-handover
 - **Trigger:** a client asks for their site files.
 - **Inputs:** the client's site.
-- **Task:** the public wording is "ask us": it goes to Nick with the facts (first paid month done or not).
-- **Self-check:** the files are theirs after the first paid month (locked fact).
+- **Task:** it goes to Nick with the facts: plan rate, days since cancelling, whether the build fee was refunded.
+- **Self-check:** the domain is always theirs; the website is theirs for one month of their plan, paid within 60 days of cancelling, and not after a build-fee refund (locked fact, Terms section 9).
 - **Output:** `decision.needed` (X4).
 - **Gate:** OWNER (X4).
 - **Next:** none.

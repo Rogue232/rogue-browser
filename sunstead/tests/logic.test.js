@@ -7,7 +7,7 @@ const path = require('node:path');
 const lib = (f) => require(path.join(__dirname, '..', 'netlify', 'lib', f));
 
 const { verifyStripeSignature } = lib('stripe.js');
-const { identify, checkoutUrl, upgradeTargets, PLANS, BUILDS, EXTRAS, OFFERED_PLANS, OFFERED_BUILDS } = lib('catalog.js');
+const { identify, checkoutUrl, upgradeTargets, PLANS, BUILDS, QUOTED_BUILDS, EXTRAS, OFFERED_PLANS, OFFERED_BUILDS } = lib('catalog.js');
 const { validateRequest, validateAttachments, canMoveStatus, canSubmit } = lib('validate.js');
 
 function sign(body, secret, t) {
@@ -75,15 +75,20 @@ test('a product whose IDs are blank is never matched', () => {
 test('prices match the Dec 6 lineup; legacy prices are kept for grandfathered clients', () => {
   assert.equal(PLANS.core.cents, 15000);
   assert.equal(PLANS.autopilot.cents, 25000);
-  assert.equal(PLANS.front_desk.cents, 50000);
+  assert.equal(PLANS.front_desk.cents, 55000);
   assert.equal(PLANS.core.freeMonth, true);
   assert.equal(PLANS.autopilot.freeMonth, true);
   assert.equal(PLANS.front_desk.freeMonth, false, 'Front Desk has no free month');
   assert.equal(EXTRAS.phone_setup.cents, 35000);
   assert.equal(PLANS.front_desk.setupKey, 'phone_setup');
-  assert.equal(BUILDS.one_pager_launch.cents, 25000);
-  assert.equal(BUILDS.website_launch.cents, 50000);
-  assert.equal(EXTRAS.extra_page.cents, 10000);
+  assert.equal(BUILDS.one_pager_launch.cents, 95000);
+  assert.equal(BUILDS.website_launch.cents, 195000);
+  assert.equal(EXTRAS.extra_page.cents, 20000);
+  // The ladder: the website is the one-pager plus five extra pages, and no build price carries plan features.
+  assert.equal(BUILDS.website_launch.cents, BUILDS.one_pager_launch.cents + 5 * EXTRAS.extra_page.cents, '$950 + 5 × $200 = $1,950');
+  assert.equal(QUOTED_BUILDS.ambitious.quoted, true);
+  assert.equal(QUOTED_BUILDS.ambitious.cents, undefined, 'the Ambitious Build has no fixed price');
+  assert.equal(Object.keys(BUILDS).some((k) => /bundle|package/i.test(k)), false, 'no bundle or package build');
   assert.deepEqual(OFFERED_PLANS, ['core', 'autopilot', 'front_desk']);
   assert.deepEqual(OFFERED_BUILDS, ['one_pager_launch', 'website_launch']);
   assert.equal(PLANS.upkeep.cents, 7500); assert.equal(PLANS.upkeep.legacy, true);
@@ -93,6 +98,37 @@ test('prices match the Dec 6 lineup; legacy prices are kept for grandfathered cl
   assert.equal(BUILDS.founding_five, undefined);
   assert.equal(PLANS.managed.link, 'https://buy.stripe.com/00w8wI0bF81Mdb592b9Zm09');
   assert.equal(BUILDS.preview_build.link, 'https://buy.stripe.com/7sYaEQ2jN5TEgnh0vF9Zm03');
+});
+
+test('a price change keeps the old links and prices recognised, and only the new link is ever handed out', () => {
+  const saved = JSON.parse(JSON.stringify(IDS.one_pager_launch));
+  IDS.one_pager_launch.url = '';
+  IDS.one_pager_launch.linkId = '';
+  IDS.one_pager_launch.priceId = '';
+  IDS.one_pager_launch.retired = [{ url: 'https://buy.stripe.com/test_old_250', linkId: 'plink_old_250', priceId: 'price_old_250' }];
+  assert.equal(BUILDS.one_pager_launch.link, '', 'no new link yet: checkout stays closed, never the old price');
+  assert.deepEqual(identify({ mode: 'payment', paymentLinkId: 'plink_old_250' }), { kind: 'build', key: 'one_pager_launch' });
+  assert.deepEqual(identify({ mode: 'payment', priceId: 'price_old_250' }), { kind: 'build', key: 'one_pager_launch' });
+  // Codsworth fills in the new $950 link: it is the one handed out, and both generations still match.
+  Object.assign(IDS.one_pager_launch, { url: 'https://buy.stripe.com/test_new_950', linkId: 'plink_new_950', priceId: 'price_new_950' });
+  assert.equal(BUILDS.one_pager_launch.link, 'https://buy.stripe.com/test_new_950');
+  assert.equal(BUILDS.one_pager_launch.linkId, 'plink_new_950');
+  assert.deepEqual(identify({ mode: 'payment', paymentLinkId: 'plink_new_950' }), { kind: 'build', key: 'one_pager_launch' });
+  assert.deepEqual(identify({ mode: 'payment', paymentLinkId: 'plink_old_250' }), { kind: 'build', key: 'one_pager_launch' });
+  assert.equal(identify({ mode: 'subscription', paymentLinkId: 'plink_old_250' }), null, 'a retired one-time link never activates a plan');
+  for (const k of Object.keys(saved)) IDS.one_pager_launch[k] = saved[k];
+  if (!('retired' in saved)) delete IDS.one_pager_launch.retired;
+});
+
+test('the live config: every new price waits for its Stripe IDs, and every retired one is still recognised', () => {
+  const real = require('node:fs').readFileSync(path.join(__dirname, '..', 'netlify', 'lib', 'stripe-ids.js'), 'utf8');
+  const fresh = new Function('module', real + '; return module.exports;')({});
+  for (const k of ['one_pager_launch', 'website_launch', 'extra_page']) {
+    assert.ok(Array.isArray(fresh[k].retired) && fresh[k].retired.length, `${k} keeps its old IDs under retired`);
+    for (const r of fresh[k].retired) assert.ok(/^plink_/.test(r.linkId) && /^price_/.test(r.priceId), `${k}: retired IDs are real IDs`);
+    assert.ok(!fresh[k].retired.some((r) => r.url && r.url === fresh[k].url), `${k}: the old link is never the offered link`);
+  }
+  assert.ok(fresh.core.retired.length, 'the old $130 Core price still matches');
 });
 
 test('every Stripe ID is read from the one config file', () => {

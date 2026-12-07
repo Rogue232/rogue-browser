@@ -1,4 +1,5 @@
-// THE ONE PLACE STRIPE IDS LIVE. Filled Dec 2, 2026 from the live Stripe dashboard session.
+// THE ONE PLACE STRIPE IDS LIVE. Filled Dec 2, 2026 from the live Stripe dashboard session; restructured
+// Dec 7, 2026 for the new price ladder (new prices waiting on Stripe, old ones kept under `retired`).
 // The one other public setting (Sunstead's own sales phone number) sits next to this file: ./site-config.js.
 //
 // For every product, three values:
@@ -15,22 +16,27 @@
 //
 // These are not secrets (no keys here). Secret keys stay in Netlify environment variables.
 module.exports = {
-  // ---- Offered now (public lineup, Dec 6 2026: Core $150, Autopilot $250, Front Desk $500) ----
-  // TO FILL IN: Stripe has no product yet for the $150 Core price, Autopilot, Front Desk or the $350 Front
-  // Desk phone setup. Create each in Stripe, then paste its link address, plink_ and price_ here.
-  // Until a product's url is filled in, the client dashboard says its checkout "isn't open yet" instead
-  // of sending anyone to a wrong price.
-  // Core: the url is blank on purpose. The old link charges $130; it is kept below only so payments
-  // from the clients who signed up at $130 keep being recognised (their rate stays locked). When the
-  // $150 price exists, put its price_ ID first in the array and its link in url/linkId; keep the old
-  // $130 price_ ID in the array so those clients' renewals still match.
-  core:             { url: '', linkId: 'plink_1UiNdZ2OAFCAfHDMpL36bxQw', priceId: ['price_1UiNch2OAFCAfHDMY7bnvP0b'] }, // old $130/mo link + price (recognition only). Deactivate that link in Stripe.
-  autopilot:        { url: '', linkId: '', priceId: '' }, // Autopilot, $250/mo subscription, first month free (trial set when the subscription is created at go-live)
-  front_desk:       { url: '', linkId: '', priceId: '' }, // Front Desk, $500/mo subscription, NO free month: starts the day the phone line goes live
+  // ---- Offered now (locked ladder, Dec 7 2026) ----
+  // Builds: One-pager $950, Website $1,950 (up to 6 pages), Extra page $200. Plans: Core $150, Autopilot $250,
+  // Front Desk $550 + $350 one-time phone setup. The Ambitious Build is quoted per project (Stripe invoice):
+  // it has no Payment Link here.
+  //
+  // TO FILL IN (Codsworth): for each product below with a blank url, create the Price and its Payment Link in
+  // Stripe and paste the three values into url / linkId / priceId. Touch nothing under `retired`.
+  // Until a product's url is filled in, the client dashboard says its checkout "isn't open yet" and nobody
+  // is sent to an old price. Keep the old links active in Stripe only for quotes already sent at the old
+  // price; deactivate each once it has nothing outstanding.
+  core:             { url: '', linkId: '', priceId: '', // Core, $150/mo subscription, first month free (trial set at go-live)
+    retired: [{ linkId: 'plink_1UiNdZ2OAFCAfHDMpL36bxQw', priceId: 'price_1UiNch2OAFCAfHDMY7bnvP0b', note: '$130/mo, Dec 2 cohort. Renewals keep matching; their rate stays locked. Deactivate the link in Stripe.' }] },
+  autopilot:        { url: '', linkId: '', priceId: '' }, // Autopilot, $250/mo subscription, first month free (trial set at go-live)
+  front_desk:       { url: '', linkId: '', priceId: '' }, // Front Desk, $550/mo subscription, NO free month: starts the day the phone line goes live
   phone_setup:      { url: '', linkId: '', priceId: '' }, // Front Desk phone setup, $350 one-time, charged at signup with the build fee
-  one_pager_launch: { url: 'https://buy.stripe.com/aFa00c9Mf5TE1snfqz9Zm0e', linkId: 'plink_1UiNfS2OAFCAfHDMIXibTYvx', priceId: 'price_1UiNeS2OAFCAfHDMJ8UFkrX7' }, // One-pager launch fee, $250 one-time, tax on top
-  website_launch:   { url: 'https://buy.stripe.com/bJe9AM1fJ5TE0jguD9Zm0f', linkId: 'plink_1UiNhU2OAFCAfHDMOwaFGJOM', priceId: 'price_1UiNgv2OAFCAfHDMdRLSfS5P' }, // Website launch fee, $500 one-time, tax on top
-  extra_page:       { url: 'https://buy.stripe.com/3cI6oAgaD81Mfjd4LV9Zm0g', linkId: 'plink_1UiNil2OAFCAfHDMFMHH4ECO', priceId: 'price_1UiNi92OAFCAfHDMPWEY9bIJ' }, // Extra page beyond the six, $100 one-time each, adjustable quantity
+  one_pager_launch: { url: '', linkId: '', priceId: '', // One-pager, $950 one-time, tax on top
+    retired: [{ url: 'https://buy.stripe.com/aFa00c9Mf5TE1snfqz9Zm0e', linkId: 'plink_1UiNfS2OAFCAfHDMIXibTYvx', priceId: 'price_1UiNeS2OAFCAfHDMJ8UFkrX7', note: '$250 one-time, Dec 2 to Dec 7 2026' }] },
+  website_launch:   { url: '', linkId: '', priceId: '', // Website (up to 6 pages), $1,950 one-time, tax on top
+    retired: [{ url: 'https://buy.stripe.com/bJe9AM1fJ5TE0jguD9Zm0f', linkId: 'plink_1UiNhU2OAFCAfHDMOwaFGJOM', priceId: 'price_1UiNgv2OAFCAfHDMdRLSfS5P', note: '$500 one-time, Dec 2 to Dec 7 2026' }] },
+  extra_page:       { url: '', linkId: '', priceId: '', // Extra page beyond the six, $200 one-time each, adjustable quantity, tax on top
+    retired: [{ url: 'https://buy.stripe.com/3cI6oAgaD81Mfjd4LV9Zm0g', linkId: 'plink_1UiNil2OAFCAfHDMFMHH4ECO', priceId: 'price_1UiNi92OAFCAfHDMPWEY9bIJ', note: '$100 one-time each, Dec 2 to Dec 7 2026' }] },
 
   // ---- Legacy: grandfathered clients only, never shown publicly ----
   // The Dec 1 cohort pays $150 on preview_build + $75/mo on upkeep.

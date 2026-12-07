@@ -20,7 +20,7 @@ export const YEAR = 2026;
 
 // ---------------------------------------------------------------- prices
 const dollars = (cents) => '$' + (cents / 100).toLocaleString('en-US', { maximumFractionDigits: 0 });
-const { PLANS, BUILDS, EXTRAS } = catalog;
+const { PLANS, BUILDS, EXTRAS, QUOTED_BUILDS } = catalog;
 export const P = {
   onePager: dollars(BUILDS.one_pager_launch.cents),
   website: dollars(BUILDS.website_launch.cents),
@@ -32,6 +32,12 @@ export const P = {
   coreYear: '$1,500',
 };
 export const TAG = { core: PLANS.core.tagline, autopilot: PLANS.autopilot.tagline, frontDesk: PLANS.front_desk.tagline };
+// The Ambitious Build: custom scope, no fixed price, quoted free from the quote form.
+export const AMBITIOUS = QUOTED_BUILDS.ambitious;
+// Pages in a website build (the one-pager plus five extra pages: $950 + 5 × $200 = $1,950).
+export const WEBSITE_PAGES = BUILDS.website_launch.pages;
+// The ownership split, in Nick's words (FAQ, plans fine print, About, the five local pages, the Terms).
+export const OWN_WEBSITE = 'Your domain is 100% yours, forever — we register the one you pick, in your name, and if you ever leave it transfers back to you free. The website is built and run as part of your plan — that’s how the price works. If you leave and want the site too, it’s yours for one month of your plan.';
 
 // ---------------------------------------------------------------- html
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -152,6 +158,7 @@ function footer(local = false) {
         <ul class="foot-prices">
           <li><a href="/plans/#builds">One-pager</a><span>${P.onePager} one-time</span></li>
           <li><a href="/plans/#builds">Website</a><span>${P.website} one-time</span></li>
+          <li><a href="/plans/#builds">${AMBITIOUS.name}</a><span>Free quote</span></li>
           <li><a href="/plans/#core">Core</a><span>${P.core}/mo</span></li>
           <li><a href="/plans/#autopilot">Autopilot</a><span>${P.autopilot}/mo</span></li>
           <li><a href="/plans/#front-desk">Front Desk</a><span>${P.frontDesk}/mo</span></li>
@@ -195,7 +202,7 @@ export const BUSINESS = {
   description: 'Websites for Tampa Bay service businesses: a one-pager or a website built once, then a monthly plan that keeps it working and sends the owner every lead.',
   address: { '@type': 'PostalAddress', addressRegion: 'FL', addressCountry: 'US' },
   areaServed: AREAS.map((name) => ({ '@type': 'City', name })),
-  priceRange: `${P.onePager}–${P.website} one-time; plans ${P.core}–${P.frontDesk}/mo`,
+  priceRange: `${P.onePager}–${P.website} one-time (custom builds quoted); plans ${P.core}–${P.frontDesk}/mo`,
   sameAs: [INSTAGRAM],
 };
 export const BUSINESS_US = {
@@ -319,14 +326,19 @@ export const BUILD_CARDS = [
     what: 'Up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.',
     items: [`Extra pages are ${P.extraPage} each`, 'A quote form and tap-to-call on every page', 'Ready within 10 business days of getting your details', 'Two revision rounds'],
   },
+  {
+    need: AMBITIOUS.need, name: AMBITIOUS.name, price: 'Free quote', unit: 'custom scope, then your plan', cta: 'Fill out the form for a free quote', quoted: true,
+    what: 'For a bigger site, or one that has to do more. Tell us what it needs and Nick quotes it, free, before any work starts.',
+    items: AMBITIOUS.scope,
+  },
 ];
 
 export function buildCards({ headingLevel = 3 } = {}) {
   const h = `h${headingLevel}`;
-  return `<div class="grid grid--2">${BUILD_CARDS.map((b, i) => html`
-  <article class="card" aria-labelledby="build-${b.need}">
+  return `<div class="grid builds">${BUILD_CARDS.map((b, i) => html`
+  <article class="card${b.quoted ? ' card--quoted' : ''}" aria-labelledby="build-${b.need}">
     <${h} id="build-${b.need}">${b.name}</${h}>
-    <p class="price"><span class="price__n">${b.price}</span><span class="price__unit">one-time, then your plan</span></p>
+    <p class="price"><span class="price__n">${b.price}</span><span class="price__unit">${b.unit || 'one-time, then your plan'}</span></p>
     <p>${b.what}</p>
     <ul class="checks">${b.items.map((x) => `<li>${x}</li>`)}</ul>
     <div class="card__foot">${btn(`/contact/?need=${b.need}`, b.cta, 'secondary')}</div>

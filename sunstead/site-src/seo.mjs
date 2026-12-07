@@ -1,10 +1,10 @@
 // The five trade-and-town pages and the Instagram landing page (/ig/), plus their thanks page.
 // Their compact form keeps the live wiring: form "sunstead-inquiry", fields source, business, city,
 // contact (and website on website-management-tampa), honeypot bot-field, posting to /ig/thanks/.
-import { P, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, SEO_PAGES, EMAIL, INSTAGRAM, CHEVRON, ORIGIN } from './lib.mjs';
+import { P, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, SEO_PAGES, EMAIL, INSTAGRAM, CHEVRON, ORIGIN, OWN_WEBSITE } from './lib.mjs';
 
 const PRICE_LINE = `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.core} a month.`;
-const OWN = { q: 'Do I own my website?', a: ['Your domain is always yours, and your site files are yours once your first monthly plan payment has gone through.'] };
+const OWN = { q: 'Do I own my website?', a: [OWN_WEBSITE] };
 const CANCEL = { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, plans are month-to-month with no cancellation fees: cancel from your dashboard or by emailing ${EMAIL}, and your site stays online through the end of the period you’ve paid for.`] };
 
 function compactForm({ source, nameLabel, button, website = false }) {

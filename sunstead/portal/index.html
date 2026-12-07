@@ -889,7 +889,7 @@ window.SUNSTEAD_CONFIG = {
       perks: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town; sitemap submitted', 'Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'] },
     autopilot: { key: 'autopilot', name: 'Autopilot', cents: 25000, offered: true, freeMonth: true, tagline: 'Follow-up that runs itself.',
       perks: ['Everything in Core', 'A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'] },
-    front_desk: { key: 'front_desk', name: 'Front Desk', cents: 50000, offered: true, freeMonth: false, setupCents: 35000, tagline: 'Never miss a lead.',
+    front_desk: { key: 'front_desk', name: 'Front Desk', cents: 55000, offered: true, freeMonth: false, setupCents: 35000, tagline: 'Never miss a lead.',
       perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'] },
     // Legacy plans: grandfathered clients only, never sold.
     upkeep: { key: 'upkeep', name: 'Upkeep', cents: 7500, legacy: true,
@@ -902,8 +902,8 @@ window.SUNSTEAD_CONFIG = {
   var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'];
   var OFFERED_PLANS = ['core', 'autopilot', 'front_desk'];
   var BUILDS = {
-    one_pager_launch: { name: 'One-pager', cents: 25000 },
-    website_launch: { name: 'Website', cents: 50000 },
+    one_pager_launch: { name: 'One-pager', cents: 95000 },
+    website_launch: { name: 'Website', cents: 195000 },
     // Legacy names, so a grandfathered client's build still shows its name.
     preview_build: { name: 'Preview Build', cents: 15000, legacy: true },
     one_pager: { name: 'One-Pager', cents: 19900, legacy: true },
@@ -911,7 +911,9 @@ window.SUNSTEAD_CONFIG = {
     portal_build: { name: 'Client Portal', cents: 129900, legacy: true }
   };
   var OFFERED_BUILDS = ['one_pager_launch', 'website_launch'];
-  var EXTRA_PAGE_CENTS = 10000;
+  var EXTRA_PAGE_CENTS = 20000;
+  // The Ambitious Build has no fixed price: custom scope, quoted free (catalog.js QUOTED_BUILDS).
+  var QUOTED_BUILDS = [{ key: 'ambitious', name: 'Ambitious Build', note: 'Custom scope, quoted free' }];
 
   // Same rule as the server: only offered plans ranked above the current one; a grandfathered
   // client keeps their plan (changes go through hello@ by email).
@@ -938,7 +940,8 @@ window.SUNSTEAD_CONFIG = {
   function money(cents) {
     if (cents == null) return '—';
     var d = cents / 100;
-    return '$' + (Number.isInteger(d) ? d.toString() : d.toFixed(2));
+    // Thousands separated, as the public pages print them: $1,950, not $1950.
+    return '$' + (Number.isInteger(d) ? d.toLocaleString('en-US') : d.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   }
   function fmtDate(iso) {
     if (!iso) return '';
@@ -1074,7 +1077,7 @@ window.SUNSTEAD_CONFIG = {
 
   window.SS = {
     configured: CONFIGURED, client: client, PLANS: PLANS, PLAN_ORDER: PLAN_ORDER, BUILDS: BUILDS,
-    OFFERED_PLANS: OFFERED_PLANS, OFFERED_BUILDS: OFFERED_BUILDS, EXTRA_PAGE_CENTS: EXTRA_PAGE_CENTS,
+    OFFERED_PLANS: OFFERED_PLANS, OFFERED_BUILDS: OFFERED_BUILDS, EXTRA_PAGE_CENTS: EXTRA_PAGE_CENTS, QUOTED_BUILDS: QUOTED_BUILDS,
     upgradeTargets: upgradeTargets, plansFor: plansFor,
     esc: esc, money: money, fmtDate: fmtDate, fmtDateTime: fmtDateTime, checkoutUrl: checkoutUrl,
     setup: setup, session: session, requireSession: requireSession, loadProfile: loadProfile, api: api,

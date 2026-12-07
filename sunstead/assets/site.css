@@ -297,6 +297,26 @@ a.card:active { transform: scale(.985); }
 .price__unit { color: var(--muted); font-size: 16px; }
 .price-note { font-size: var(--t-small); color: var(--muted); }
 
+/* builds: the unit always sits under the price, so all three cards line up at every width. Two
+   across with the quoted build on its own row until three cards are wide enough for its label
+   ("Fill out the form for a free quote" needs 276px), then three across. */
+.builds .price__unit { flex-basis: 100%; }
+.builds .btn { padding-block: 12px; line-height: 1.3; text-align: center; }
+@media (min-width: 640px) {
+  .builds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .builds > .card--quoted { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) and (max-width: 1239px) {
+  .builds > .card--quoted { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr auto; column-gap: var(--s-7); align-items: start; }
+  .card--quoted > :is(h2, h3, .price, p) { grid-column: 1; }
+  .card--quoted > .checks { grid-column: 2; grid-row: 1 / 4; }
+  .card--quoted > .card__foot { grid-column: 2; grid-row: 4; padding-top: var(--s-3); }
+}
+@media (min-width: 1240px) {
+  .builds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .builds > .card--quoted { grid-column: auto; }
+}
+
 /* check list */
 .checks { display: grid; gap: var(--s-3); }
 .checks li { position: relative; padding-left: 30px; line-height: 1.5; }
@@ -503,6 +523,8 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .foot-grid { display: grid; gap: var(--s-7); }
 @media (min-width: 720px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+/* Below 1280 the Prices column takes width from Pages, so "Ambitious Build  Free quote" stays on one line. */
+@media (min-width: 1024px) and (max-width: 1279px) { .foot-grid { grid-template-columns: 1.1fr .7fr 1.3fr 1fr; } }
 .foot-brand .brand { color: var(--bg); }
 .foot-brand .brand svg path[stroke="#292420"] { stroke: var(--bg); }
 .foot-brand p { margin-top: var(--s-4); color: #cfc7ba; max-width: 34ch; }
@@ -511,6 +533,7 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .site-foot li a, .site-foot li span { display: inline-flex; align-items: center; min-height: 36px; }
 .foot-prices li { display: flex; justify-content: space-between; gap: var(--s-4); align-items: center; min-height: 36px; }
 .foot-prices span { color: #cfc7ba; }
+.foot-prices li > * { white-space: nowrap; }
 .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-top: var(--s-8); padding-top: var(--s-5);
   border-top: 1px solid rgb(250 243 227 / .16); font-size: var(--t-small); color: #cfc7ba; }
 .foot-base ul { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }

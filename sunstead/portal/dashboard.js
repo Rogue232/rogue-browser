@@ -513,7 +513,8 @@
     $('buildsGrid').innerHTML = SS.OFFERED_BUILDS.map(function (b) {
       var bd = SS.BUILDS[b];
       return '<div class="build"><b>' + esc(bd.name) + '</b>' + money(bd.cents) + ' one-time, then your plan</div>';
-    }).join('') + '<div class="build"><b>Extra pages</b>' + money(SS.EXTRA_PAGE_CENTS) + ' each, one-time</div>';
+    }).join('') + '<div class="build"><b>Extra pages</b>' + money(SS.EXTRA_PAGE_CENTS) + ' each, one-time</div>' +
+      (SS.QUOTED_BUILDS || []).map(function (q) { return '<div class="build"><b>' + esc(q.name) + '</b>' + esc(q.note) + '</div>'; }).join('');
   }
 
   /* ---------- views (routing lives in shell.js) + activity stats ---------- */

@@ -28,7 +28,7 @@ const PAGES = [
   ['/404.html', notFound, '404.html', false],
 ];
 
-const LASTMOD = process.env.SITE_LASTMOD || '2026-12-06';
+const LASTMOD = process.env.SITE_LASTMOD || '2026-12-07';
 for (const [, render, file] of PAGES) {
   const out = path.join(ROOT, file);
   mkdirSync(path.dirname(out), { recursive: true });

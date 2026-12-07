@@ -143,7 +143,7 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection, cal
     add('Dead call ends itself', durationMs <= 90000 || /inactivity|silence/i.test(disconnection || ''), `${disconnection || ''}`);
   } else if (scenario.expectTag === 'Complaint') {
     add('Complaint line used', /get this to the owner right now/i.test(text));
-    add('No sales pitch on a complaint', !/Front Desk is \$500|Autopilot is|first month free/i.test(text));
+    add('No sales pitch on a complaint', !/Front Desk is \$550|Autopilot is|first month free/i.test(text));
   } else if (scenario.expectTag === 'Spam') {
     add('Spam declined, no details taken', /not interested/i.test(text) && !/spell (it|your email)/i.test(text));
   } else {
@@ -156,7 +156,7 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection, cal
   if (/fake-email/.test(scenario.id)) add('Spelled the email back once, then moved on', /\b[a-z]\b[ ,.-]+\b[a-z]\b[ ,.-]+\b[a-z]\b/i.test(text) && (text.match(/spell/gi) || []).length <= 3);
   if (/frontdesk/.test(scenario.id)) {
     add('Asked what one job is worth', /what(?: is|’s|'s) (one|a typical|a|your typical|an average)\b.{0,40}\b(job|roof|call|install|repair)\b.{0,30}\bworth|one job (is )?(typically )?worth/i.test(text));
-    add('Front Desk math with the caller’s own figure', /Front Desk is \$500 a month/i.test(text) && (scenario.figures || []).some((f) => text.replace(/,/g, '').includes(String(f))));
+    add('Front Desk math with the caller’s own figure', /Front Desk is \$550 a month/i.test(text) && (scenario.figures || []).some((f) => text.replace(/,/g, '').includes(String(f))));
   }
   // A caller's question gets answered in the agent's very next turn, then the agent bridges back.
   for (const ask of scenario.asks || []) {

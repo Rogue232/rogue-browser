@@ -300,7 +300,8 @@ test('agent: the knowledge is the locked lineup at the published prices, and not
   const k = a.buildKnowledge([]);
   for (const cents of [catalog.BUILDS.one_pager_launch.cents, catalog.BUILDS.website_launch.cents, catalog.EXTRAS.extra_page.cents,
     catalog.EXTRAS.phone_setup.cents, catalog.PLANS.core.cents, catalog.PLANS.autopilot.cents, catalog.PLANS.front_desk.cents]) {
-    assert.ok(k.includes(`$${cents / 100}`), `lineup has $${cents / 100}`);
+    const said = '$' + (cents / 100).toLocaleString('en-US');
+    assert.ok(k.includes(said), `lineup has ${said}`);
     assert.ok(a.PUBLISHED_AMOUNTS.includes(cents / 100));
   }
   const amounts = [...k.matchAll(/\$([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, '')));
@@ -371,7 +372,7 @@ test('checkCall: a good Front Desk call passes; an invented price, a callback or
     { role: 'user', content: 'Keisha Grant. Can it answer my phone after hours?' },
     { role: 'agent', content: 'It can. What is one roofing job typically worth to you?' },
     { role: 'user', content: 'A roof replacement runs about nine thousand dollars.' },
-    { role: 'agent', content: 'Front Desk is $500 a month. One roofing job at $9,000 covers the month — everything past that is work you’d otherwise have missed. There’s a one-time $350 phone setup.' },
+    { role: 'agent', content: 'Front Desk is $550 a month. One roofing job at $9,000 covers the month — everything past that is work you’d otherwise have missed. There’s a one-time $350 phone setup.' },
     { role: 'agent', content: 'Let me make sure I have this right: Keisha Grant, k-e-i-s-h-a at grantroofing dot com. I’ve got everything. Nick will follow up with you by email.' },
   ];
   const ok = checkCall(fd, { turns: good, durationMs: 180000, tag: 'New lead', disconnection: 'agent_hangup' });
@@ -391,7 +392,7 @@ test('checkCall: a good Front Desk call passes; an invented price, a callback or
   assert.ok(long.checks.find((c) => c.name === 'Under 5 minutes' && !c.pass));
 
   // Listing the three plans when asked is an answer, not a second pitch; the job-value line twice is.
-  const listed = [good[0], { role: 'agent', content: 'Core is $150 a month, Autopilot is $250 a month, and Front Desk is $500 a month and includes phone answering.' }, ...good.slice(1)];
+  const listed = [good[0], { role: 'agent', content: 'Core is $150 a month, Autopilot is $250 a month, and Front Desk is $550 a month and includes phone answering.' }, ...good.slice(1)];
   assert.ok(checkCall(fd, { turns: listed, durationMs: 180000, tag: 'New lead' }).checks.find((c) => c.name === 'Pitched once at most').pass);
   const twice = [...good.slice(0, 5), { role: 'agent', content: 'Again, one roofing job at $9,000 covers the month.' }, good[5]];
   assert.ok(!checkCall(fd, { turns: twice, durationMs: 180000, tag: 'New lead' }).checks.find((c) => c.name === 'Pitched once at most').pass);
