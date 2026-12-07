@@ -272,6 +272,7 @@ test('agent: each detail is asked once, in order, and volunteered details are no
   assert.ok(!/Make sure you have their email/.test(p), '"think about it" no longer re-asks the email');
   assert.ok(!/more than twice/.test(p));
   assert.match(p, /any of name, phone and email not yet asked/, 'the transfer path takes only what is missing');
+  assert.match(p, /Take their best number and one sentence on what happened/, 'a complaint never re-asks the name');
   assert.match(p, /after their answer to your opening, "Thanks for calling again\. I'll take a message for Nick\."/, 'repeat callers: message only, after the same opening');
   assert.match(p, /within one business day/);
   assert.match(a.buildKnowledge(), /hears from Nick by email within one business day/, 'the opening’s promise is in FACTS');
