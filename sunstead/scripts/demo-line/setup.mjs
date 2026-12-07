@@ -3,7 +3,7 @@
 const AGENT_NAME = 'Maya';                 // the name the agent gives on every call (Nick's decision)
 const AI_DISCLOSURE = 'the AI assistant';  // said right after the name: "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line."
 const AREA_CODE = 813;                     // the demo line's area code. No other area code is tried.
-const VOICE_ID = '11labs-Tamsin';          // the voice (ElevenLabs "Tamsin": American, middle-aged, lower and grounded; "Grace" read young). '' = pick from the preferences below
+const VOICE_ID = '11labs-Kathrine';        // the voice (ElevenLabs "Kathrine": American, middle-aged, warm and composed: professional and welcoming; "Grace" read young). '' = pick from the preferences below
 const VOICE_PREFER = { providers: ['elevenlabs', 'cartesia'], gender: 'female', accent: /american|us/i, age: /middle/i };
 const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temperature: 0.2 }; // fast tier: shorter pauses before each reply
 // ===============================================================================
