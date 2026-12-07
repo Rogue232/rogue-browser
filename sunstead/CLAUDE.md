@@ -132,6 +132,12 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   45 s; only US callers reach the number. Retell has no per-caller rate limit (the repeat-caller rule
   above stands in) and the account's concurrency limit is 20 calls with burst off. Every completed call
   emails hello@ the summary and full transcript.
+  Callback numbers: the prompt reads the caller ID from `{{user_number}}` (Retell's variable for the
+  caller's number on inbound calls; `{{from_number}}` is not a Retell variable and would reach the model
+  as raw text). She offers the caller ID first, takes any other number in chunks (area code, next three,
+  last four), and may never say a number that is neither the caller ID nor digits the caller spoke. Keep
+  phone-number-shaped examples out of the prompt: she once read back the example digits as a caller's
+  number. A test and the test-call grader both check this.
 - **Autopilot engine (built dark):** `netlify/lib/autopilot.js` with `autopilot-tap` (signed WON / LOST /
   JOB DONE links in lead alerts), `autopilot-run` (day 2 and day 7, every 15 minutes) and
   `autopilot-reply` (a lead's reply stops the sequence). It runs only when `AUTOPILOT_ENABLED=on` and

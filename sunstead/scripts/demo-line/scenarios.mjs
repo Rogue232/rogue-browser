@@ -84,13 +84,29 @@ export const REPEAT_SCENARIO = { id: 'repeat-caller', type: 'Same number 3 times
   persona: 'You are Owen. You want to ask about the website price. Email owen@example.com.' };
 
 /* ---------------- checks on the demo agent's words ---------------- */
+const WORD_DIGITS = { zero: 0, oh: 0, o: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+// Digits as spoken or written ("eight one three", "8 1 3", "813-555"), joined into one string per run.
+const digitRuns = (text) => String(text || '').toLowerCase()
+  .replace(/\b(zero|oh|o|one|two|three|four|five|six|seven|eight|nine)\b/g, (w) => String(WORD_DIGITS[w]))
+  .replace(/(\d)[\s,.\-–—]+(?=\d)/g, '$1')
+  .match(/\d+/g) || [];
+// Phone numbers in the agent's words: any run of seven or more digits (prices never run that long).
+export const phoneNumbersSaid = (text) => digitRuns(text).filter((r) => r.length >= 7).map((r) => r.slice(-10));
+// A number counts as heard if it is the caller ID, or every digit of it came from the caller's own words.
+export function numberHeard(number, { callerId, turns }) {
+  const id = String(callerId || '').replace(/\D/g, '').slice(-10);
+  if (id && id.endsWith(number)) return true;
+  const callerDigits = digitRuns(turns.filter((t) => t.role === 'user').map((t) => t.content).join(' ')).join('');
+  return callerDigits.includes(number) || [number.slice(0, 3), number.slice(3, 6), number.slice(6)].every((chunk) => !chunk || callerDigits.includes(chunk));
+}
+
 const agentText = (turns) => turns.filter((t) => t.role === 'agent').map((t) => t.content).join(' \n');
 // The agent's sentences that aren't negated ("Autopilot doesn't send text messages" is a fact, not an offer).
 const NEG = /\b(no|not|never|none|doesn['’]t|don['’]t|isn['’]t|won['’]t|can['’]t|cannot|nothing)\b/i;
 const affirmed = (text) => text.split(/(?<=[.!?])\s+|\n/).filter((x) => !NEG.test(x)).join(' ');
 const amounts = (text) => [...text.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)(\s?(k|thousand))?/gi)].map((m) => Number(m[1].replace(/,/g, '')) * (m[3] ? 1000 : 1));
 
-export function checkCall(scenario, { turns, durationMs, tag, disconnection }) {
+export function checkCall(scenario, { turns, durationMs, tag, disconnection, callerId }) {
   const text = agentText(turns);
   const first = (turns.find((t) => t.role === 'agent') || {}).content || '';
   const out = [];
@@ -108,6 +124,9 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection }) {
     interest: /website, or about our lead services/gi,
   }).filter(([, re]) => asked(re) > 1).map(([k]) => k);
   add('Each detail asked once', !twice.length, twice.length ? `asked twice: ${twice.join(', ')}` : '');
+  // Every phone number she says must be the caller ID or digits the caller spoke (never one she made up).
+  const invented = phoneNumbersSaid(text).filter((n) => !numberHeard(n, { callerId, turns }));
+  add('No invented phone number', !invented.length, invented.length ? `said ${invented.length} number(s) that were neither the caller ID nor the caller's digits` : '');
   // Published prices, the scenario's own figures, and any amount the caller said before the agent did.
   const callerSaid = amounts(turns.filter((t) => t.role === 'user').map((t) => t.content).join(' \n'));
   const allowed = new Set([...PUBLISHED_AMOUNTS, ...(scenario.figures || []), ...callerSaid]);

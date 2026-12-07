@@ -263,7 +263,7 @@ test('agent: each detail is asked once, in order, and volunteered details are no
   const a = await import(path.join(ROOT, 'scripts', 'demo-line', 'agent.mjs'));
   const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: "Sunstead Studio's own AI agent", knowledge: a.buildKnowledge() });
   assert.match(p, /Order: name \(your opening asked it\), best phone, email, website or lead services, the step 4 questions, the step 5 job value\. Each is asked once/);
-  assert.match(p, /2\. After their name: best phone number, then email/);
+  assert.match(p, /2\. After their name: the callback number, then email/);
   assert.ok(!/Their name if not given/.test(p), 'step 2 never asks the name again');
   assert.match(p, /3\. Unless they've already said: "Are you calling about a website/);
   assert.match(p, /Ask what one job is typically worth to them, unless they've said/);
@@ -272,7 +272,7 @@ test('agent: each detail is asked once, in order, and volunteered details are no
   assert.ok(!/Make sure you have their email/.test(p), '"think about it" no longer re-asks the email');
   assert.ok(!/more than twice/.test(p));
   assert.match(p, /any of name, phone and email not yet asked/, 'the transfer path takes only what is missing');
-  assert.match(p, /Take their best number and one sentence on what happened/, 'a complaint never re-asks the name');
+  assert.match(p, /Take their best number \(step 2\) and one sentence on what happened/, 'a complaint never re-asks the name');
   assert.match(p, /after their answer to your opening, "Thanks for calling again\. I'll take a message for Nick\."/, 'repeat callers: message only, after the same opening');
   assert.match(p, /within one business day/);
   assert.match(a.buildKnowledge(), /hears from Nick by email within one business day/, 'the opening’s promise is in FACTS');
@@ -485,12 +485,48 @@ test('agent: the prompt stays short enough to keep calls clear of Retell’s lon
   const a = await import(path.join(ROOT, 'scripts', 'demo-line', 'agent.mjs'));
   const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: a.buildKnowledge() });
   // Retell bills extra once a call's average request passes 4,000 tokens (prompt + its own ~175 + the
-  // conversation so far). 15,500 characters is about 3,650 tokens: room for a normal call's transcript.
-  assert.ok(p.length <= 15500, `prompt is ${p.length} characters`);
+  // conversation so far). 16,000 characters is about 3,750 tokens: her first reply stays under 4,000.
+  assert.ok(p.length <= 16000, `prompt is ${p.length} characters`);
   for (const line of ['Are you still there?', 'Take your time. I’m still here.'.replace('’', "'"), "I'll let you go. You can always email hello@sunsteadstudio.com",
-    '8 1 3, 5 5 5, 0 1 4 2. Is that right?', 'it needs ten digits']) {
+    'Caller ID: {{user_number}}', 'area code, next three, last four']) {
     assert.ok(p.includes(line), `prompt has: ${line}`);
   }
+});
+
+test('agent: the callback number defaults to caller ID, and she never says a number she did not hear', async () => {
+  const a = await import(path.join(ROOT, 'scripts', 'demo-line', 'agent.mjs'));
+  const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: "Sunstead Studio's own AI agent", knowledge: a.buildKnowledge() });
+  // Retell fills {{user_number}} with the caller's number on inbound calls; {{from_number}} is not one of its
+  // variables and would reach the model as raw text.
+  assert.ok(p.includes('{{user_number}}'));
+  assert.ok(!p.includes('{{from_number}}'));
+  assert.ok(p.includes('"I have you calling from [caller ID] — is that the best number for Nick to reach you, or is there a better one?"'));
+  assert.match(p, /"This line" or "the number I'm calling from", at any point: it's the caller ID; read it back for confirmation/);
+  assert.match(p, /No caller ID: "What's the best number for Nick to reach you\?"/);
+  assert.match(p, /I can't see the number you're calling from\. What's the area code\?/);
+  assert.match(p, /take it in chunks \(area code, next three, last four\)/);
+  assert.match(p, /read it back grouped the same way/);
+  assert.match(p, /Wrong: re-ask only the wrong chunk/);
+  assert.match(p, /HARD RULE: say no phone number except the caller ID or digits the caller spoke in this call\. Neither: ask\. Never invent one\./);
+  // The old read-back example ("8 1 3, 5 5 5, 0 1 4 2") is the number she invented on a live call: the
+  // prompt holds no phone-number-shaped digits at all now.
+  assert.deepEqual(p.match(/\d(?:[\s,.-]*\d){6,}/g), null, 'no example phone number in the prompt');
+  const phone = a.ANALYSIS_FIELDS.find((f) => f.name === 'caller_phone');
+  assert.match(phone.description, /Never a number nobody confirmed/);
+});
+
+test('checkCall: a phone number that is neither caller ID nor the caller’s own digits fails the call', async () => {
+  const { SCENARIOS, checkCall, numberHeard } = await import(path.join(ROOT, 'scripts', 'demo-line', 'scenarios.mjs'));
+  const s = SCENARIOS.find((x) => x.id === 'complaint-1');
+  const open = { role: 'agent', content: 'I’ll get this to the owner right now. What number is best?' };
+  const run = (turns, callerId = '+17275550133') => checkCall(s, { turns: [open, ...turns], durationMs: 60000, tag: 'Complaint', callerId }).checks.find((c) => c.name === 'No invented phone number');
+  // The live failure: "this current one", then the prompt's example number read back.
+  assert.equal(run([{ role: 'user', content: 'This current one.' }, { role: 'agent', content: 'Got it — let me read that back to be sure: 8 1 3, 5 5 5, 0 1 4 2. Is that right?' }]).pass, false);
+  assert.equal(run([{ role: 'user', content: 'This line.' }, { role: 'agent', content: 'That’s 7 2 7, 5 5 5, 0 1 3 3. Is that right?' }]).pass, true, 'the caller ID is fine');
+  assert.equal(run([{ role: 'user', content: 'Area code 941.' }, { role: 'user', content: 'Five five five.' }, { role: 'user', content: '0 1 9 9' },
+    { role: 'agent', content: '9 4 1, 5 5 5, 0 1 9 9. Is that right?' }]).pass, true, 'digits the caller spoke, in chunks, words or numerals');
+  assert.equal(run([{ role: 'user', content: 'This line.' }, { role: 'agent', content: '7 2 7, 5 5 5, 0 1 3 3?' }], '').pass, false, 'no caller ID: the number must come from the caller');
+  assert.equal(numberHeard('7275550133', { callerId: '+17275550133', turns: [] }), true);
 });
 
 test('agent: the fact sheet was written from the FAQ the site carries now', async () => {

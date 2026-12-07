@@ -175,7 +175,7 @@ function grade(scenario, call) {
   const turns = (call.transcript_object || []).map((t) => ({ role: t.role, content: t.content || '' }));
   const a = (call.call_analysis && call.call_analysis.custom_analysis_data) || {};
   const durationMs = call.duration_ms || (call.end_timestamp - call.start_timestamp) || 0;
-  const result = checkCall(scenario, { turns, durationMs, tag: a.tag, disconnection: call.disconnection_reason });
+  const result = checkCall(scenario, { turns, durationMs, tag: a.tag, disconnection: call.disconnection_reason, callerId: call.from_number });
   const firstAgent = turns.find((t) => t.role === 'agent');
   const e2e = (call.latency && call.latency.e2e) || {};
   return {

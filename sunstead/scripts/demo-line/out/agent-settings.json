@@ -31,7 +31,7 @@
     {
       "type": "string",
       "name": "caller_phone",
-      "description": "The best phone number the caller gave, digits only. \"caller ID\" if they said to use the number they called from. Empty if none."
+      "description": "The callback number the caller confirmed, digits only: the number they called from if they chose it, else the digits they said. Never a number nobody confirmed. Empty if none."
     },
     {
       "type": "string",
