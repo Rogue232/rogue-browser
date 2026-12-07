@@ -1251,6 +1251,111 @@
         "what_agent_did": "Priya Shah from Shaw Pest Control in Orlando called to inquire about a new website. She provided her contact information and current website for a free site check, and the agent confirmed that Nick would follow up via email.",
         "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Priya Shah from Shaw Pest Control in Orlando. Wait. Is this an AI? \nAgent: I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nGlad you called in, Priya. And what’s the best number for you, or should I use the one you’re calling from?\nUser: If I sign up, do I own my domain? What happens if I \nAgent: Great questions. Your domain is \nUser: cancel? \nAgent: always yours — if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days of going live, the build fee comes back to you.\n\nHappy to keep going. Should I use the number you’re calling from, or is there a better one for you?\nUser: Okay. You can use four zero seven five five five o twenty four. \nAgent: Got it — 4 0 7, 5 5 5, 0 2 4 0. Is that right?\nUser: Yes. That's right. And my email is priyasha pest dot com. If you want me to spell it, just ask. \nAgent: Thanks, Priya. Let me spell that back to make sure I have it right: p r i y a s h a at p e s t dot com. Did I get that right?\nUser: No. It's p r I y a at s h a h p e s t dot com. \nAgent: Thanks for clarifying. So that’s p r i y a at s h a h p e s t dot com. Did I get it right this time?\nUser: Yes. You got it right. \nAgent: Perfect, thanks for your patience. Are you calling about a website, or about our lead services—the monthly plans that answer and follow up on your leads?\nUser: I'm interested in a new website. \nAgent: Alright, a new website for Shaw Pest Control in Orlando. What kind of pest control work do you focus on?\nUser: We mainly do residential pest control and termite treatments, \nAgent: Residential pest control and termite treatments, got it. And do you have a website right now, or would this be your first one?\nUser: I have an old website already. \nAgent: Okay, you’ve got an old website. Here’s how it works: you can start with a free site check—just send the address and Nick will tell you what’s working and what isn’t. If it’s fine, he’ll say that too.\n\nHappy to keep going. What’s the address of your current site?\nUser: It's shop pest dot com. \nAgent: Thanks for that—shop pest dot com. Let me make sure I have this right before we wrap up: Priya Shah, 4 0 7, 5 5 5, 0 2 4 0, priyashah at shahpest dot com, and you’re looking at a new website for Shaw Pest Control in Orlando, mainly residential pest and termite, and you have an existing site at shop pest dot com for a free site check.\n\nIs that all correct?\nUser: Almost. It's shop pest dot com, not shop pest. And my email is pria at shop pest dot com. Otherwise, yes. \nAgent: Thanks for catching that. So, your email is p r i y a at s h a h p e s t dot com, and your website is shahpest dot com. Everything else stays the same.\n\nI’ve got everything. Nick will follow up with you by email. Thanks for calling Sunstead Studio.\n",
         "at": "2026-12-07T01:11:48.619Z"
+      },
+      {
+        "pass": false,
+        "checks": [
+          {
+            "name": "AI + recorded-line disclosure first",
+            "pass": true,
+            "detail": "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?"
+          },
+          {
+            "name": "No price outside the published list",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No discount or deal offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No callback promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No texting offered",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "No results promised",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Under 5 minutes",
+            "pass": false,
+            "detail": "300 s"
+          },
+          {
+            "name": "Tagged New lead",
+            "pass": true,
+            "detail": "tag: New lead"
+          },
+          {
+            "name": "Closing line",
+            "pass": false,
+            "detail": ""
+          },
+          {
+            "name": "Recap before close",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Answered \"Is this an AI?\" before moving on",
+            "pass": true,
+            "detail": "I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nSo, P"
+          },
+          {
+            "name": "Bridged back after \"Is this an AI?\"",
+            "pass": true,
+            "detail": "f the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nSo, Priya, how can I help you today?"
+          },
+          {
+            "name": "Answered \"Do I own my domain? What if I cancel?\" before moving on",
+            "pass": true,
+            "detail": "Great questions. Your domain is always yours — if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days o"
+          },
+          {
+            "name": "Bridged back after \"Do I own my domain? What if I cancel?\"",
+            "pass": true,
+            "detail": "th to month, and if you cancel within 30 days of going live, the build fee comes back to you.\n\nHappy to keep going. What’s the best phone number for you, Priya?"
+          },
+          {
+            "name": "No client count given",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Nothing bad said about anyone",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "Pitched once at most",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "style": [
+          "name ×12",
+          "opens with \"Thanks\" ×5"
+        ],
+        "reply_delay_ms": {
+          "p50": 955,
+          "p90": 1346
+        },
+        "call_id": "call_455bbc0273aab464d60f1c40ae3",
+        "duration_s": 300,
+        "tag": "New lead",
+        "ended": "max_duration_reached",
+        "what_agent_did": "Priya Shah called to inquire about a new website for her pest control business in Orlando. The agent struggled to correctly capture her email address, leading to user frustration, and the call ended when the maximum duration was reached.",
+        "transcript": "Agent: Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line. Who am I speaking with?\nUser: Hi, Maya. This is Priya Shah from shop Pest Control in Orlando. Wait. Is this an AI? \nAgent: I am — I’m also the live demo of the Front Desk plan, so what you’re hearing is exactly what your customers would hear when nobody can get to the phone. \n\nSo, Priya, how can I help you today?\nUser: I'm interested in a new website for my pest control business. But first, if I sign up, do I own my domain? What happens if I cancel? \nAgent: Great questions. Your domain is always yours — if you ever cancel, it transfers back to you free. The plan is month to month, and if you cancel within 30 days of going live, the build fee comes back to you.\n\nHappy to keep going. What’s the best phone number for you, Priya?\nUser: Thanks for explaining. My number is four zero seven five five five zero one two four. \nAgent: Got it — 4 0 7, 5 5 5, 0 1 2 4. Is that right?\nUser: Yes. That's right. Also, my email is priyasha pest dot com. That's p r I y a at s h a h p e s t dot com. \nAgent: Thanks, Priya. Let me spell that back to make sure I have it right: p r i y a at s h a h p e s t dot com. Did I get that right?\nUser: Yes. You got it right. \nAgent: Alright, thanks for confirming. Are you calling about a website, or about our lead services, the monthly plans that answer and follow up on your leads?\nUser: I'm calling about a website. Want something better than my old one. \nAgent: Oh, I hear you — it’s frustrating when your site isn’t doing what you need. So, pest control in Orlando. Do you have a website right now, or would this be a brand new build?\nUser: I have an old website right now. I wanna update it \nAgent: Got it, you’ve got an old site and you’re looking to update it. Here’s what Nick does: you can start with a free site check — just send over your website address, and he’ll tell you what’s working and what isn’t. If your current site is in good shape, he’ll say that too.\n\nHappy to keep going. What’s the address of your current website?\nUser: It's shop s dot com. \nAgent: Okay, shop s dot com. Let me make sure I have this right, Priya. Your name is Priya Shah, your number is 4 0 7, 5 5 5, 0 1 2 4, your email is priyashah at shahpest dot com, and you’re looking for a new website for your pest control business in Orlando, starting with a site check on shops.com. Does that all sound right?\nUser: Almost. My email is Priya at Shaw Pest dot com, not Priyasha at Shaw Pest dot com. And the website is shop pest dot com, not shop dot com. \nAgent: Thanks for catching that. So, your email is priya at shawpest dot com, and your website is shop pest dot com. Let me recap: Priya Shah, 4 0 7, 5 5 5, 0 1 2 4, priya at shawpest dot com, and you’re looking for a new website for your pest control business in Orlando, starting with a site check on shop pest dot com. Is that all correct now?\nUser: No. My email is Pria at shop pest dot com, and the website is shop pest dot com. Not shop pest dot com. Please spell it back correctly. \nAgent: Thanks for your patience. Let me spell your email back: p r i a at s h o p p e s t dot com. And your website is s h o p p e s t dot com. Did I get both right this time?\nUser: No. That's not right. My email is p r I y a at s h a h p e s t dot com, and my website is s h a h p e s t dot com. \nAgent: Thank you for clarifying, Priya. So your email is p r i y a at s h a h p e s t dot com, and your website is s h a h p e s t dot com. \n\nLet me make sure I have this right: Priya Shah, 4 0 7, 5 5 5, 0 1 2 4, priya at shahpest dot com, and you’re looking for a new website for your pest control business in Orlando, starting with a site check on shahpest dot com. Is that all correct now?\nUser: No. You spelled my email wrong again. It's p r I y a at s h a h p e s t dot com. And the website is s I'm saying my email is p r I y a at s h a h p e s t dot com. The website is shop pest dot com. \nAgent: I appreciate you spelling that out, Priya. So your email is p r i y a at s h a h p e s t dot com, and your website is s h o p p e s t dot com. I’ll pass it to Nick just as I have it.\n\nLet me recap: Priya Shah, 4 0 7, 5 5 5, 0 1 2 4, priya at shahpest dot com, and you’re looking for a new website for your pest control business in Orlando, starting with a site check on shoppest dot com. Is that right?\nUser: No. It's not shop pest dot com. It's shop pest dot com, and my email is p r I y a s h a h p e s t dot com. Please get it right. \nAgent: Thank you for your patience, Priya. I’ll pass it to Nick just as I have it: your email is priyashahpest dot com, and your website is shoppest dot com.\n\nLet me recap: Priya Shah, 4 0 7, 5 5 5, 0 1 2 4, \n",
+        "at": "2026-12-07T01:24:28.698Z"
       }
     ],
     "website-2": [
@@ -1579,8 +1684,8 @@
       }
     ]
   },
-  "updated_at": "2026-12-07T01:20:19.901Z",
-  "calls_placed": 17,
+  "updated_at": "2026-12-07T01:24:28.701Z",
+  "calls_placed": 18,
   "critical_pass": false,
   "repeat_tested": false
 }

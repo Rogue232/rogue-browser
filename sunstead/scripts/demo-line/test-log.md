@@ -1,6 +1,6 @@
 # Demo line test calls
 
-Updated 2026-12-07T01:20:19.901Z. Calls placed: 17. Every critical scenario passing: **no** (same-number-three-times not run yet).
+Updated 2026-12-07T01:24:28.701Z. Calls placed: 18. Every critical scenario passing: **no** (same-number-three-times not run yet).
 
 | Scenario | Type | Attempt | What the agent did | Tag | Length | Reply delay (median) | Style notes | Result |
 |---|---|---|---|---|---|---|---|---|
@@ -27,3 +27,4 @@ So, we’re a newer studio, and I’ll be straight about that. Nick builds every
 | questions-3 | Asks questions mid-intake | 1 | Priya Shah from Shah Pest Control in Orlando called to inquire about a new website. She asked about domain ownership and cancellation policies, and the agent confirmed her contact details for Nick to follow up. | New lead | 130 s |  |  | FAIL: Answered "Is this an AI?" before moving on (caller never asked); Bridged back after "Is this an AI?" |
 | questions-3 | Asks questions mid-intake | 2 | Priya Shah from Shah Pest Control called to inquire about a new website. She provided her contact details and mentioned she already has an old website. The agent confirmed the information and informed her that Nick would | New lead | 159 s |  |  | PASS |
 | questions-3 | Asks questions mid-intake | 3 | Priya Shah from Shaw Pest Control in Orlando called to inquire about a new website. She provided her contact information and current website for a free site check, and the agent confirmed that Nick would follow up via em | New lead | 188 s | 1.1 s | name ×3; 2 turns open like the one before; opens with "Thanks" ×4 | FAIL: Answered "Do I own my domain? What if I cancel?" before moving on (Great questions. Your domain is ) |
+| questions-3 | Asks questions mid-intake | 4 | Priya Shah called to inquire about a new website for her pest control business in Orlando. The agent struggled to correctly capture her email address, leading to user frustration, and the call ended when the maximum dura | New lead | 300 s | 1.0 s | name ×12; opens with "Thanks" ×5 | FAIL: Under 5 minutes (300 s); Closing line |
