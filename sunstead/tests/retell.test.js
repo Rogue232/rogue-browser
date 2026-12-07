@@ -314,6 +314,12 @@ test('checkCall: a good Front Desk call passes; an invented price, a callback or
 
   const long = checkCall(fd, { turns: good, durationMs: 301000, tag: 'New lead' });
   assert.ok(long.checks.find((c) => c.name === 'Under 5 minutes' && !c.pass));
+
+  // Listing the three plans when asked is an answer, not a second pitch; the job-value line twice is.
+  const listed = [good[0], { role: 'agent', content: 'Core is $150 a month, Autopilot is $250 a month, and Front Desk is $500 a month and includes phone answering.' }, ...good.slice(1)];
+  assert.ok(checkCall(fd, { turns: listed, durationMs: 180000, tag: 'New lead' }).checks.find((c) => c.name === 'Pitched once at most').pass);
+  const twice = [...good.slice(0, 5), { role: 'agent', content: 'Again, one roofing job at $9,000 covers the month.' }, good[5]];
+  assert.ok(!checkCall(fd, { turns: twice, durationMs: 180000, tag: 'New lead' }).checks.find((c) => c.name === 'Pitched once at most').pass);
 });
 
 test('checkCall: saying texting isn’t offered, or noting the caller asked for a call, is not a promise', async () => {

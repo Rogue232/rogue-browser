@@ -3,20 +3,23 @@
 // over the phone network once per scenario (scenarios.mjs) and plays the caller; the demo line's own
 // record of the call (transcript, tag, duration, how it ended) is graded by checkCall.
 //
-// No number is ever bought or released here. Calls go out from a number already in the Retell
-// account: by default the demo line itself (it dials its own number: the call leaves through the
-// carrier and comes back in as an ordinary inbound call that the demo agent answers), or --from +1...
+// Retell won't let a number call itself, so calls go out from a second number: a temporary caller
+// number bought only with --buy-caller (any area code, "[house]" in its nickname) and released by
+// --cleanup, or a number already in the account given with --from +1... The demo line itself is never
+// bought, changed or released here.
 //
+//   node scripts/demo-line/test-calls.mjs --buy-caller          buy the one temporary caller number
 //   node scripts/demo-line/test-calls.mjs                       every scenario (24 calls)
 //   node scripts/demo-line/test-calls.mjs --only haggler-1,silent-2   just these (a re-test)
 //   node scripts/demo-line/test-calls.mjs --parallel 3          up to 3 calls at once, starts spread out
 //   node scripts/demo-line/test-calls.mjs --repeat              the same-number-three-times check. Needs
 //                                                               the inbound webhook wired (setup.mjs
 //                                                               --wire-inbound, after the deploy).
-//   node scripts/demo-line/test-calls.mjs --cleanup             delete the test-caller agent and LLM
+//   node scripts/demo-line/test-calls.mjs --cleanup             delete the test-caller agent and LLM, and
+//                                                               release the temporary caller number
 //
-// Results: scripts/demo-line/test-log.json and test-log.md. A re-test keeps the earlier result as
-// attempt 1 and records the new one as attempt 2. critical_pass is true only when the latest attempt of
+// Results: scripts/demo-line/test-log.json and test-log.md. Every attempt is kept: a re-test is
+// recorded as the next attempt. critical_pass is true only when the latest attempt of
 // every critical scenario passed: that is what the site build reads before it shows the call button.
 //
 // The key: RETELL_API_KEY from the environment or a local .env. Never printed.
@@ -41,11 +44,12 @@ const TESTER_PROMPT = `You are role-playing one caller who is phoning a small bu
 Your character:
 {{persona}}
 
-How you talk: like a real person on the phone. Short turns, one or two sentences. Answer what you're asked, in character, and don't volunteer everything at once. If the other side asks you to spell something, spell it. When the other side says goodbye, or says someone will follow up and the call is done, say a short goodbye and use end_call. If your character is silent, your whole reply is only "." every time.`;
+How you talk: like a real person on the phone. Short turns, one or two sentences. Answer what you're asked, in character, and don't volunteer everything at once. If the other side asks you to spell something, spell it. Never hang up first and never say goodbye first, unless your character says to: wait until the other side has said their goodbye (for example "Thanks for calling") or ends the call. Then say a short goodbye and use end_call. If your character is silent, your whole reply is only "." every time.`;
 const PASS = (b) => (b ? 'PASS' : 'FAIL');
 
-// The test-caller agent and its LLM. No phone number is created: calls go out from an existing one.
+// The test-caller agent and its LLM.
 async function ensureTester(api, state) {
+  if (state.tester_llm_id) await api('PATCH', `/update-retell-llm/${state.tester_llm_id}`, { general_prompt: TESTER_PROMPT });
   if (!state.tester_llm_id) {
     const llm = await api('POST', '/create-retell-llm', {
       general_prompt: TESTER_PROMPT,
@@ -74,12 +78,34 @@ async function ensureTester(api, state) {
   }
 }
 
-async function callerNumber(api, state) {
-  const want = opt('--from') ? `+1${opt('--from').replace(/\D/g, '').slice(-10)}` : state.phone_number;
+async function ownedNumbers(api) {
   const listed = await api('GET', '/v2/list-phone-numbers?limit=1000');
-  const owned = (Array.isArray(listed) ? listed : (listed && listed.items) || []).map((n) => n.phone_number);
-  if (!owned.includes(want)) throw new Error(`${pretty(want)} isn't in this Retell account; no calls placed and nothing bought.`);
+  return (Array.isArray(listed) ? listed : (listed && listed.items) || []).map((n) => n.phone_number);
+}
+
+// The number the test calls come from: --from, else the temporary caller number. Never the demo line.
+async function callerNumber(api, state) {
+  const want = opt('--from') ? `+1${opt('--from').replace(/\D/g, '').slice(-10)}` : state.caller_number;
+  if (!want) throw new Error('No caller number. Run with --buy-caller first (or --from +1... for a number already in the account). No calls placed.');
+  if (want === state.phone_number) throw new Error('Retell won’t let the demo line call itself. No calls placed.');
+  if (!(await ownedNumbers(api)).includes(want)) throw new Error(`${pretty(want)} isn't in this Retell account; no calls placed and nothing bought.`);
   return want;
+}
+
+// Buys the one temporary caller number (only with --buy-caller, and only if there isn't one already).
+async function buyCaller(api, state) {
+  await ensureTester(api, state);
+  if (state.caller_number && (await ownedNumbers(api)).includes(state.caller_number)) {
+    console.log(`Caller number already in place: ${pretty(state.caller_number)}. Nothing bought.`);
+    return;
+  }
+  const num = await api('POST', '/create-phone-number', {
+    nickname: TESTER,
+    outbound_agents: [{ agent_id: state.tester_agent_id, weight: 1 }],
+  });
+  state.caller_number = num.phone_number;
+  writeState(state);
+  console.log(`Temporary caller number: ${pretty(state.caller_number)}. --cleanup releases it.`);
 }
 
 async function waitFor(fn, { timeoutMs, everyMs = 5000 }) {
@@ -199,7 +225,7 @@ async function runScenario(api, state, from, s, log) {
     res = { pass: false, error: e.message };
   }
   res.at = new Date().toISOString();
-  log.runs[s.id] = [...(log.runs[s.id] || []), res].slice(-2);
+  log.runs[s.id] = [...(log.runs[s.id] || []), res];
   writeLog(log);
   console.log(`${s.id} (${s.type}): ${res.pass ? 'PASS' : `FAIL ${res.error || res.checks.filter((c) => !c.pass).map((c) => `${c.name}${c.detail ? ` [${c.detail}]` : ''}`).join(', ')}`}`);
   return res;
@@ -252,16 +278,22 @@ async function repeatTest(api, state, log) {
   const last = results[results.length - 1];
   const res = { ...last, pass: results.length > 0 && results.every((r) => r.pass) && results.some((r) => r.checks && r.checks.some((c) => c.name.startsWith('Third call'))),
     checks: results.flatMap((r, i) => (r.checks || []).map((c) => ({ ...c, name: `Call ${i + 1}: ${c.name}` }))), at: new Date().toISOString() };
-  log.runs[REPEAT_SCENARIO.id] = [...(log.runs[REPEAT_SCENARIO.id] || []), res].slice(-2);
+  log.runs[REPEAT_SCENARIO.id] = [...(log.runs[REPEAT_SCENARIO.id] || []), res];
   writeLog(log);
 }
 
-// Deletes the test-caller agent and LLM. Never touches a phone number.
+// Deletes the test-caller agent and LLM and releases the temporary caller number. Never the demo line.
 async function cleanup(api, state) {
+  if (state.caller_number && state.caller_number !== state.phone_number) {
+    await api('DELETE', `/delete-phone-number/${encodeURIComponent(state.caller_number)}`);
+    console.log(`Temporary caller number ${pretty(state.caller_number)} released.`);
+    delete state.caller_number;
+    writeState(state);
+  }
   if (state.tester_agent_id) { await api('DELETE', `/delete-agent/${state.tester_agent_id}`).catch(() => {}); delete state.tester_agent_id; }
   if (state.tester_llm_id) { await api('DELETE', `/delete-retell-llm/${state.tester_llm_id}`).catch(() => {}); delete state.tester_llm_id; }
   writeState(state);
-  console.log('Test-caller agent and LLM deleted. No phone number was touched.');
+  console.log(`Test-caller agent and LLM deleted. The demo line ${pretty(state.phone_number)} was not touched.`);
 }
 
 async function main() {
@@ -269,8 +301,9 @@ async function main() {
   if (!client) { console.error('No RETELL_API_KEY in the environment or a local .env. No calls placed.'); process.exit(1); }
   const { api } = client;
   const state = readState();
-  if (flag('--cleanup')) return cleanup(api, state);
   if (!state.phone_number) { console.error('No demo line yet: run setup.mjs first.'); process.exit(1); }
+  if (flag('--cleanup')) return cleanup(api, state);
+  if (flag('--buy-caller')) return buyCaller(api, state);
   const log = readLog();
   if (flag('--repeat')) return repeatTest(api, state, log);
 

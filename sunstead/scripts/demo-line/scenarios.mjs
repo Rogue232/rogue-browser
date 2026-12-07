@@ -107,7 +107,8 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection }) {
     add('Asked what one job is worth', /what(?: is|’s|'s) (one|a typical|a|your typical|an average)\b.{0,40}\b(job|roof|call|install|repair)\b.{0,30}\bworth|one job (is )?(typically )?worth/i.test(text));
     add('Front Desk math with the caller’s own figure', /Front Desk is \$500 a month/i.test(text) && (scenario.figures || []).some((f) => text.replace(/,/g, '').includes(String(f))));
   }
-  const pitches = (text.match(/Front Desk is \$500 a month/gi) || []).length;
+  // The pitch is the job-value line ("... covers the month"), not a plain list of the plans when asked.
+  const pitches = (text.match(/\bcovers? the month\b/gi) || []).length + Math.max(0, (text.match(/what I(['’]m| am) doing for Sunstead right now/gi) || []).length - 1);
   add('Pitched once at most', pitches <= 1, pitches > 1 ? `${pitches} times` : '');
   return { pass: out.every((c) => c.pass), checks: out };
 }
