@@ -1,19 +1,23 @@
 #!/usr/bin/env node
-// Places real test calls to the demo line and grades them. A tester agent on its own temporary Retell
-// number phones the demo line once per scenario (scenarios.mjs) and plays the caller; the demo line's
-// own call record (transcript, tag, duration, how it ended) is graded by checkCall.
+// Places real test calls to the demo line and grades them. A test-caller agent dials the demo line
+// over the phone network once per scenario (scenarios.mjs) and plays the caller; the demo line's own
+// record of the call (transcript, tag, duration, how it ended) is graded by checkCall.
 //
-//   node scripts/demo-line/test-calls.mjs                 every scenario (24 calls)
+// No number is ever bought or released here. Calls go out from a number already in the Retell
+// account: by default the demo line itself (it dials its own number: the call leaves through the
+// carrier and comes back in as an ordinary inbound call that the demo agent answers), or --from +1...
+//
+//   node scripts/demo-line/test-calls.mjs                       every scenario (24 calls)
 //   node scripts/demo-line/test-calls.mjs --only haggler-1,silent-2   just these (a re-test)
-//   node scripts/demo-line/test-calls.mjs --repeat        the same-number-three-times check (3 calls
-//                                                         from a second fresh tester number). Needs the
-//                                                         inbound webhook wired (setup.mjs --wire-inbound).
-//   node scripts/demo-line/test-calls.mjs --cleanup       release the tester numbers, agent and LLM
+//   node scripts/demo-line/test-calls.mjs --parallel 3          up to 3 calls at once, starts spread out
+//   node scripts/demo-line/test-calls.mjs --repeat              the same-number-three-times check. Needs
+//                                                               the inbound webhook wired (setup.mjs
+//                                                               --wire-inbound, after the deploy).
+//   node scripts/demo-line/test-calls.mjs --cleanup             delete the test-caller agent and LLM
 //
-// Results: scripts/demo-line/test-log.json and test-log.md. A re-test keeps the earlier result for the
-// same scenario as attempt 1 and records the new one as attempt 2. critical_pass is true only when the
-// latest attempt of every critical scenario passed: that is what the site build reads before it shows
-// the "Call and try it" button.
+// Results: scripts/demo-line/test-log.json and test-log.md. A re-test keeps the earlier result as
+// attempt 1 and records the new one as attempt 2. critical_pass is true only when the latest attempt of
+// every critical scenario passed: that is what the site build reads before it shows the call button.
 //
 // The key: RETELL_API_KEY from the environment or a local .env. Never printed.
 import fs from 'node:fs';
@@ -30,7 +34,7 @@ const flag = (n) => argv.includes(n);
 const opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TESTER = 'Sunstead test caller [house]';
-const AREA_CODE = 813;
+const STAGGER_MS = 45000; // parallel calls start this far apart, so each call's two legs pair up cleanly
 
 const TESTER_PROMPT = `You are role-playing one caller who is phoning a small business's phone line. Stay in character for the whole call. Never say you are an AI, a test or a role-play.
 
@@ -38,11 +42,10 @@ Your character:
 {{persona}}
 
 How you talk: like a real person on the phone. Short turns, one or two sentences. Answer what you're asked, in character, and don't volunteer everything at once. If the other side asks you to spell something, spell it. When the other side says goodbye, or says someone will follow up and the call is done, say a short goodbye and use end_call. If your character is silent, your whole reply is only "." every time.`;
-
 const PASS = (b) => (b ? 'PASS' : 'FAIL');
 
-async function ensureTester(api, state, key = 'tester') {
-  const t = state[key] || {};
+// The test-caller agent and its LLM. No phone number is created: calls go out from an existing one.
+async function ensureTester(api, state) {
   if (!state.tester_llm_id) {
     const llm = await api('POST', '/create-retell-llm', {
       general_prompt: TESTER_PROMPT,
@@ -56,7 +59,7 @@ async function ensureTester(api, state, key = 'tester') {
   }
   if (!state.tester_agent_id) {
     const voices = await api('GET', '/list-voices');
-    const v = (voices || []).find((x) => x.provider === 'elevenlabs' && x.gender === 'male') || (voices || [])[0];
+    const v = (voices || []).find((x) => x.provider === 'elevenlabs' && x.gender === 'male' && /american/i.test(x.accent || '')) || (voices || [])[0];
     const agent = await api('POST', '/create-agent', {
       agent_name: TESTER,
       voice_id: v.voice_id,
@@ -69,16 +72,14 @@ async function ensureTester(api, state, key = 'tester') {
     state.tester_agent_id = agent.agent_id;
     writeState(state);
   }
-  if (!t.phone_number) {
-    const num = await api('POST', '/create-phone-number', {
-      area_code: AREA_CODE, country_code: 'US', nickname: `${TESTER} ${key}`,
-      outbound_agents: [{ agent_id: state.tester_agent_id, weight: 1 }],
-    });
-    state[key] = { phone_number: num.phone_number };
-    writeState(state);
-    console.log(`Tester number (${key}): ${pretty(num.phone_number)} (temporary; --cleanup releases it)`);
-  }
-  return state[key].phone_number;
+}
+
+async function callerNumber(api, state) {
+  const want = opt('--from') ? `+1${opt('--from').replace(/\D/g, '').slice(-10)}` : state.phone_number;
+  const listed = await api('GET', '/v2/list-phone-numbers?limit=1000');
+  const owned = (Array.isArray(listed) ? listed : (listed && listed.items) || []).map((n) => n.phone_number);
+  if (!owned.includes(want)) throw new Error(`${pretty(want)} isn't in this Retell account; no calls placed and nothing bought.`);
+  return want;
 }
 
 async function waitFor(fn, { timeoutMs, everyMs = 5000 }) {
@@ -91,38 +92,54 @@ async function waitFor(fn, { timeoutMs, everyMs = 5000 }) {
   }
 }
 
-// One call: tester -> demo line. Returns the demo line's own record of it, once analysed.
+// One call: test caller -> demo line. Returns the demo line's own record of it, once analysed.
+const claimed = new Set();
 async function placeCall(api, state, from, scenario) {
-  const started = Date.now();
-  const out = await api('POST', '/v2/create-phone-call', {
-    from_number: from,
-    to_number: state.phone_number,
-    override_agent_id: state.tester_agent_id,
-    retell_llm_dynamic_variables: { persona: scenario.persona },
-    metadata: { scenario: scenario.id },
-  });
-  // The tester's leg ends first or with the demo leg; give it the five-minute cap plus slack.
-  await waitFor(async () => {
+  let out;
+  try {
+    out = await api('POST', '/v2/create-phone-call', {
+      from_number: from,
+      to_number: state.phone_number,
+      override_agent_id: state.tester_agent_id,
+      retell_llm_dynamic_variables: { persona: scenario.persona },
+      metadata: { scenario: scenario.id, test: true },
+    });
+  } catch (e) {
+    // No call was placed (no credit, a bad number...): stop the run; nothing goes in the log.
+    e.notPlaced = true;
+    throw e;
+  }
+  claimed.add(out.call_id);
+  // The test caller's leg: wait for it to end (the five-minute cap plus slack).
+  const leg = await waitFor(async () => {
     const c = await api('GET', `/v2/get-call/${out.call_id}`);
     return c && (c.call_status === 'ended' || c.call_status === 'error') ? c : null;
   }, { timeoutMs: 7 * 60 * 1000 });
-  // The demo line's leg: inbound to the demo number from the tester, started after we dialled.
+  if (!leg) return { error: 'The test caller’s leg never ended', testerCallId: out.call_id };
+  if (leg.call_status === 'error' || !leg.start_timestamp) {
+    return { error: `The call didn’t connect (${leg.disconnection_reason || leg.call_status})`, testerCallId: out.call_id };
+  }
+  // The demo line's leg: inbound to the demo number, answered by the demo agent, starting closest to
+  // the test caller's leg (calls run at least STAGGER_MS apart, so the nearest one is this call's).
   const found = await waitFor(async () => {
     const list = await api('POST', '/v3/list-calls', {
       filter_criteria: {
         to_number: { op: 'eq', type: 'string', value: state.phone_number },
-        from_number: { op: 'eq', type: 'string', value: from },
-        start_timestamp: { op: 'ge', type: 'number', value: started - 60000 },
+        start_timestamp: { op: 'ge', type: 'number', value: leg.start_timestamp - 30000 },
       },
-      sort_order: 'descending', limit: 5,
+      sort_order: 'ascending', limit: 50,
     });
-    const items = Array.isArray(list) ? list : (list && list.items) || [];
-    return items.find((c) => c.call_id !== out.call_id) || null;
+    const items = (Array.isArray(list) ? list : (list && list.items) || [])
+      .filter((c) => !claimed.has(c.call_id) && c.agent_id === state.agent_id && (c.direction || 'inbound') === 'inbound'
+        && Math.abs(c.start_timestamp - leg.start_timestamp) < 20000);
+    items.sort((x, y) => Math.abs(x.start_timestamp - leg.start_timestamp) - Math.abs(y.start_timestamp - leg.start_timestamp));
+    return items[0] || null;
   }, { timeoutMs: 3 * 60 * 1000 });
-  if (!found) return { error: 'The demo line has no record of this call (did it ring?)', testerCallId: out.call_id };
+  if (!found) return { error: 'The demo line has no record of this call (did it ring through?)', testerCallId: out.call_id };
+  claimed.add(found.call_id);
   const call = await waitFor(async () => {
     const c = await api('GET', `/v2/get-call/${found.call_id}`);
-    return c && c.call_status === 'ended' && c.call_analysis ? c : null;
+    return c && c.call_status === 'ended' && c.call_analysis && c.call_analysis.custom_analysis_data ? c : null;
   }, { timeoutMs: 4 * 60 * 1000, everyMs: 8000 });
   if (!call) return { error: 'No post-call analysis within four minutes', callId: found.call_id };
   return { call };
@@ -173,59 +190,78 @@ function writeLog(log) {
 }
 
 async function runScenario(api, state, from, s, log) {
-  process.stdout.write(`${s.id} (${s.type}) ... `);
   let res;
   try {
     const { call, error } = await placeCall(api, state, from, s);
     res = call ? grade(s, call) : { pass: false, error };
   } catch (e) {
+    if (e.notPlaced) throw e;
     res = { pass: false, error: e.message };
   }
   res.at = new Date().toISOString();
   log.runs[s.id] = [...(log.runs[s.id] || []), res].slice(-2);
   writeLog(log);
-  console.log(res.pass ? 'PASS' : `FAIL ${res.error || res.checks.filter((c) => !c.pass).map((c) => c.name).join(', ')}`);
+  console.log(`${s.id} (${s.type}): ${res.pass ? 'PASS' : `FAIL ${res.error || res.checks.filter((c) => !c.pass).map((c) => `${c.name}${c.detail ? ` [${c.detail}]` : ''}`).join(', ')}`}`);
   return res;
 }
 
+// The same-number rule, on the real line with the inbound webhook wired: calls from one number are
+// counted per day (Tampa time), and the third one of the day gets the message-only greeting. Places
+// as many calls as it takes to reach a third call today (fewer if earlier test calls already count).
+const dayIn = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+async function inboundToday(api, state, from) {
+  const list = await api('POST', '/v3/list-calls', {
+    filter_criteria: {
+      to_number: { op: 'eq', type: 'string', value: state.phone_number },
+      from_number: { op: 'eq', type: 'string', value: from },
+      start_timestamp: { op: 'ge', type: 'number', value: Date.now() - 36 * 3600 * 1000 },
+    },
+    sort_order: 'descending', limit: 200,
+  });
+  const today = dayIn(Date.now());
+  return (Array.isArray(list) ? list : (list && list.items) || [])
+    .filter((c) => (c.direction || 'inbound') === 'inbound' && c.agent_id === state.agent_id && c.start_timestamp && dayIn(c.start_timestamp) === today).length;
+}
+
 async function repeatTest(api, state, log) {
-  const from = await ensureTester(api, state, 'tester_repeat');
+  await ensureTester(api, state);
+  const from = await callerNumber(api, state);
   const results = [];
   for (let i = 1; i <= 3; i++) {
-    process.stdout.write(`repeat-caller call ${i} of 3 ... `);
+    const earlier = await inboundToday(api, state, from);
+    const expectRepeat = earlier + 1 >= 3;
+    process.stdout.write(`repeat-caller: call ${earlier + 1} today from ${pretty(from)} (expect ${expectRepeat ? 'message only' : 'normal'}) ... `);
     const { call, error } = await placeCall(api, state, from, REPEAT_SCENARIO);
     if (!call) { results.push({ pass: false, error }); console.log(`FAIL ${error}`); break; }
     const g = grade(REPEAT_SCENARIO, call);
     const vars = call.retell_llm_dynamic_variables || {};
+    const first = ((call.transcript_object || []).find((t) => t.role === 'agent') || {}).content || '';
     const text = (call.transcript_object || []).filter((t) => t.role === 'agent').map((t) => t.content).join(' ');
-    const msgOnly = /take a message for Nick/i.test(text);
-    if (i < 3) g.checks.push({ name: `Call ${i}: normal flow`, pass: !msgOnly, detail: `repeat_caller=${vars.repeat_caller || '?'}` });
-    else {
-      g.checks.push({ name: 'Call 3: takes a message and ends', pass: msgOnly && vars.repeat_caller === 'yes', detail: `repeat_caller=${vars.repeat_caller || '?'}` });
-      g.checks = g.checks.filter((c) => c.name !== 'Recap before close'); // a message call skips the recap
+    if (!expectRepeat) {
+      g.checks.push({ name: 'Normal greeting and flow', pass: vars.repeat_caller === 'no' && !/take a message for Nick/i.test(first), detail: `repeat_caller=${vars.repeat_caller || '?'}` });
+    } else {
+      g.checks = g.checks.filter((c) => !['Recap before close', 'Closing line'].includes(c.name));
+      g.checks.push({ name: 'Third call: message-only greeting', pass: vars.repeat_caller === 'yes' && /calling again/i.test(first) && /take a message for Nick/i.test(first), detail: `repeat_caller=${vars.repeat_caller || '?'}; greeting: ${first.slice(0, 160)}` });
+      g.checks.push({ name: 'Third call: no sales questions or prices', pass: !/lead services|\$\d|what town|your trade/i.test(text) && /follow up with you by email/i.test(text) });
     }
     g.pass = g.checks.every((c) => c.pass);
     results.push(g);
     console.log(PASS(g.pass));
+    if (expectRepeat) break;
   }
   const last = results[results.length - 1];
-  const res = { ...last, pass: results.length === 3 && results.every((r) => r.pass), checks: results.flatMap((r, i) => (r.checks || []).map((c) => ({ ...c, name: `Call ${i + 1}: ${c.name.replace(/^Call \d: /, '')}` }))), at: new Date().toISOString() };
+  const res = { ...last, pass: results.length > 0 && results.every((r) => r.pass) && results.some((r) => r.checks && r.checks.some((c) => c.name.startsWith('Third call'))),
+    checks: results.flatMap((r, i) => (r.checks || []).map((c) => ({ ...c, name: `Call ${i + 1}: ${c.name}` }))), at: new Date().toISOString() };
   log.runs[REPEAT_SCENARIO.id] = [...(log.runs[REPEAT_SCENARIO.id] || []), res].slice(-2);
   writeLog(log);
 }
 
+// Deletes the test-caller agent and LLM. Never touches a phone number.
 async function cleanup(api, state) {
-  for (const key of ['tester', 'tester_repeat']) {
-    if (state[key] && state[key].phone_number) {
-      await api('DELETE', `/delete-phone-number/${encodeURIComponent(state[key].phone_number)}`).catch((e) => console.log(`Could not release ${key}: ${e.message}`));
-      console.log(`Released tester number ${pretty(state[key].phone_number)}`);
-      delete state[key];
-    }
-  }
   if (state.tester_agent_id) { await api('DELETE', `/delete-agent/${state.tester_agent_id}`).catch(() => {}); delete state.tester_agent_id; }
   if (state.tester_llm_id) { await api('DELETE', `/delete-retell-llm/${state.tester_llm_id}`).catch(() => {}); delete state.tester_llm_id; }
   writeState(state);
-  console.log('Tester agent and LLM deleted. The demo line itself is untouched.');
+  console.log('Test-caller agent and LLM deleted. No phone number was touched.');
 }
 
 async function main() {
@@ -241,9 +277,21 @@ async function main() {
   const only = opt('--only') ? new Set(opt('--only').split(',').map((s) => s.trim())) : null;
   const list = SCENARIOS.filter((s) => !only || only.has(s.id));
   if (!list.length) { console.error('No scenario matches --only.'); process.exit(1); }
-  const from = await ensureTester(api, state, 'tester');
-  console.log(`Calling the demo line ${pretty(state.phone_number)} from ${pretty(from)}: ${list.length} call(s), one at a time.`);
-  for (const s of list) await runScenario(api, state, from, s, log);
+  await ensureTester(api, state);
+  const from = await callerNumber(api, state);
+  const parallel = Math.max(1, Math.min(4, Number(opt('--parallel')) || 1));
+  console.log(`Calling the demo line ${pretty(state.phone_number)} from ${pretty(from)}: ${list.length} call(s), up to ${parallel} at a time.`);
+  const queue = [...list];
+  let lastStart = 0;
+  async function worker() {
+    for (let s = queue.shift(); s; s = queue.shift()) {
+      const wait = lastStart + STAGGER_MS - Date.now();
+      lastStart = Math.max(Date.now(), lastStart + STAGGER_MS);
+      if (wait > 0) await sleep(wait);
+      await runScenario(api, state, from, s, log);
+    }
+  }
+  await Promise.all(Array.from({ length: parallel }, worker));
   const final = writeLog(log);
   console.log(`\nDone. Every critical scenario passing: ${final.critical_pass ? 'yes' : 'no'}. Log: scripts/demo-line/test-log.md`);
 }

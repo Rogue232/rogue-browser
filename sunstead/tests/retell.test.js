@@ -154,8 +154,10 @@ test('callsToday: counts earlier calls from this number to this line today (Tamp
     call('c', from, Date.parse('2026-12-06T04:30:00Z')), // 11:30 pm Tampa, the day before
     call('d', '+18135550000', NOW - 1000), // another caller
     call('e', from, NOW - 1000, '+18135559999'), // another line
+    { ...call('f', from, NOW - 2000), direction: 'outbound' }, // the line dialling out to test itself
+    { ...call('g', from, NOW - 3000), direction: 'inbound' },
   ];
-  assert.equal(callsToday(list, { from, to: '+18135550100', callId: 'now', now: NOW }), 2);
+  assert.equal(callsToday(list, { from, to: '+18135550100', callId: 'now', now: NOW }), 3);
 });
 
 test('call_inbound: the third call in a day is a repeat caller; the first two are not', async () => {

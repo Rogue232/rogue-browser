@@ -31,10 +31,12 @@ function header(event, name) {
   return k ? h[k] : undefined;
 }
 
-// Earlier calls today from this number to this line, not counting this one.
+// Earlier calls today from this number to this line, not counting this one. Only calls that came in
+// count (when the line dials out to test itself, that outgoing leg isn't a call from a caller).
 function callsToday(calls, { from, to, callId, now = Date.now() }) {
   const today = dayIn(now);
   return (calls || []).filter((c) => c && c.from_number === from && (!to || c.to_number === to) && c.call_id !== callId
+    && (!c.direction || c.direction === 'inbound')
     && c.start_timestamp && dayIn(c.start_timestamp) === today).length;
 }
 

@@ -13,7 +13,10 @@ const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temper
 // (ids kept in scripts/demo-line/.state.json, git-ignored) instead of making duplicates.
 //
 //   node scripts/demo-line/setup.mjs --dry-run        build the prompt from the live FAQ; no API calls
-//   node scripts/demo-line/setup.mjs                  create or update the LLM, agent and number
+//   node scripts/demo-line/setup.mjs --number +1...   create or update the LLM and agent, and bind this
+//                                                     existing number (already in the Retell account)
+//   node scripts/demo-line/setup.mjs                  update everything, on the number already bound
+//   node scripts/demo-line/setup.mjs --buy            only with no number at all: buy one 813 number
 //   node scripts/demo-line/setup.mjs --skip-number    update the LLM and agent only (for prompt changes)
 //   node scripts/demo-line/setup.mjs --wire-inbound   also point the number's inbound webhook at the
 //                                                     site (repeat-caller rule). Only after the deploy
@@ -33,6 +36,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out');
 const args = new Set(process.argv.slice(2));
 const DRY = args.has('--dry-run');
+const ADOPT = (() => { const i = process.argv.indexOf('--number'); return i > 0 ? process.argv[i + 1] || '' : ''; })();
 const WEBHOOK = `${SITE}/.netlify/functions/retell-webhook`;
 const HOUSE = 'Sunstead demo line [house]'; // "[house]": Sunstead's own line, so the cost audit skips it
 
@@ -109,12 +113,27 @@ async function main() {
 
   if (args.has('--skip-number')) { console.log('Number step skipped (--skip-number).'); return; }
 
-  // 4. The number: one 813 number, bound to the agent.
+  // 4. The number: one 813 number, bound to the agent. An existing number is always used rather than
+  // bought: --number +1XXXXXXXXXX adopts one that's already in the Retell account, and if the account
+  // already holds any number in this area code, setup stops instead of buying another.
   const numberBody = { nickname: HOUSE, inbound_agents: [{ agent_id: state.agent_id, weight: 1, agent_version: 'latest' }] };
   if (args.has('--wire-inbound')) numberBody.inbound_webhook_url = WEBHOOK;
+  const listed = await api('GET', '/v2/list-phone-numbers?limit=1000');
+  const owned = (Array.isArray(listed) ? listed : (listed && listed.items) || []).map((n) => n.phone_number);
+  const asked = ADOPT ? `+1${ADOPT.replace(/\D/g, '').slice(-10)}` : '';
+  if (asked) {
+    if (!owned.includes(asked)) throw new Error(`${pretty(asked)} isn't in this Retell account. Nothing was bought or changed.`);
+    state.phone_number = asked;
+    writeState(state);
+  }
   if (state.phone_number) {
     await api('PATCH', `/update-phone-number/${encodeURIComponent(state.phone_number)}`, numberBody);
   } else {
+    const sameArea = owned.filter((n) => n.startsWith(`+1${AREA_CODE}`));
+    if (sameArea.length) {
+      throw new Error(`The account already has ${sameArea.map(pretty).join(', ')}. Run again with --number <that number> to use it. Nothing was bought.`);
+    }
+    if (!args.has('--buy')) throw new Error('No demo number yet. Pass --number <an existing number> to use one, or --buy to buy a new 813 number. Nothing was bought.');
     let num;
     try {
       num = await api('POST', '/create-phone-number', { area_code: AREA_CODE, country_code: 'US', ...numberBody });
