@@ -228,7 +228,7 @@ export function agentSettings({ webhookUrl }) {
   return {
     language: 'en-US',
     voice_speed: 0.9,               // unhurried
-    voice_temperature: 1.25,        // ElevenLabs stability only (0-2, higher = less stable); Cartesia voices ignore it
+    voice_temperature: 1.25,        // a little livelier than default (0-2) where the voice supports it
     enable_backchannel: true,       // small "mm-hmm" while the caller talks
     backchannel_frequency: 0.5,
     interruption_sensitivity: 0.8,  // the caller can cut in; background noise mostly can't

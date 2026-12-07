@@ -119,7 +119,8 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   (git-ignored). After each call Retell posts to `netlify/functions/retell-webhook.js` (signed with the
   API key; unsigned or forged posts get 401), which emails hello@ the summary. Its inbound hook counts
   repeat callers. Sunstead's own Retell items carry "[house]" in their name so the cost audit skips them.
-  Voices are Cartesia only (the owner's call: ElevenLabs costs more); the demo line uses Cartesia "Grace".
+  Never ElevenLabs voices (the owner's call: they cost more). The demo line uses Inworld "Grace" on the
+  `inworld-tts-2` model ($0.015/min, the same as Cartesia).
 - **Autopilot engine (built dark):** `netlify/lib/autopilot.js` with `autopilot-tap` (signed WON / LOST /
   JOB DONE links in lead alerts), `autopilot-run` (day 2 and day 7, every 15 minutes) and
   `autopilot-reply` (a lead's reply stops the sequence). It runs only when `AUTOPILOT_ENABLED=on` and

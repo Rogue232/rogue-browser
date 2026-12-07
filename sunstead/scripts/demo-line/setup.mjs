@@ -3,8 +3,9 @@
 const AGENT_NAME = 'Maya';                 // the name the agent gives on every call (Nick's decision)
 const AI_DISCLOSURE = 'the AI assistant';  // said right after the name: "Hi, this is Maya, the AI assistant from Sunstead Studio, on a recorded line."
 const AREA_CODE = 813;                     // the demo line's area code. No other area code is tried.
-const VOICE_ID = 'cartesia-Grace';         // the voice: Cartesia "Grace" (Nick's pick; Cartesia only: ElevenLabs costs more). '' = pick from the preferences below
-const VOICE_PREFER = { providers: ['cartesia'], gender: 'female', accent: /american|us/i, age: /middle/i };
+const VOICE_ID = 'inworld-Grace';          // the voice: Inworld "Grace" (Nick's pick). Never ElevenLabs: it costs more. '' = pick from the preferences below
+const VOICE_MODEL = 'inworld-tts-2';       // Inworld's full model (more natural than its "flash"). null = Retell's default for the voice
+const VOICE_PREFER = { providers: ['inworld', 'cartesia'], gender: 'female', accent: /american|us/i, age: /middle/i };
 const MODEL = { primary: 'gpt-4.1', tier: 'fast', backup: 'gpt-4.1-mini', temperature: 0.2 }; // fast tier: shorter pauses before each reply
 // ===============================================================================
 //
@@ -49,6 +50,7 @@ async function liveFaq() {
 }
 
 function pickVoice(voices) {
+  if (/^11labs-/i.test(VOICE_ID)) throw new Error('ElevenLabs voices are off the table (they cost more); pick another VOICE_ID');
   if (VOICE_ID) return voices.find((v) => v.voice_id === VOICE_ID) || { voice_id: VOICE_ID, voice_name: VOICE_ID, provider: '?' };
   const fits = voices.filter((v) => VOICE_PREFER.providers.includes(v.provider) && (!VOICE_PREFER.gender || v.gender === VOICE_PREFER.gender));
   const american = fits.filter((v) => VOICE_PREFER.accent.test(String(v.accent || '')));
@@ -101,11 +103,11 @@ async function main() {
   // 2. The voice.
   const voices = await api('GET', '/list-voices');
   const voice = pickVoice(Array.isArray(voices) ? voices : []);
-  if (!voice) throw new Error('No Cartesia voice matched the preferences; set VOICE_ID at the top of this file');
-  console.log(`Voice: ${voice.voice_name} (${voice.provider}, ${voice.voice_id})${voice.preview_audio_url ? ` preview: ${voice.preview_audio_url}` : ''}`);
+  if (!voice) throw new Error('No voice matched the preferences; set VOICE_ID at the top of this file');
+  console.log(`Voice: ${voice.voice_name} (${voice.provider}, ${voice.voice_id}, model ${VOICE_MODEL || 'default'})${voice.preview_audio_url ? ` preview: ${voice.preview_audio_url}` : ''}`);
 
   // 3. The agent.
-  const agentBody = { agent_name: HOUSE, voice_id: voice.voice_id, response_engine: { type: 'retell-llm', llm_id: state.llm_id }, ...settings };
+  const agentBody = { agent_name: HOUSE, voice_id: voice.voice_id, voice_model: VOICE_MODEL, response_engine: { type: 'retell-llm', llm_id: state.llm_id }, ...settings };
   const agent = state.agent_id ? await api('PATCH', `/update-agent/${state.agent_id}`, agentBody) : await api('POST', '/create-agent', agentBody);
   state.agent_id = agent.agent_id || state.agent_id;
   writeState(state);
