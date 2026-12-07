@@ -5,9 +5,10 @@
 // (locked_rate_cents) and are never rewritten by this file.
 const IDS = require('./stripe-ids');
 
-// Every plan, cheapest first. Used for the upgrade ladder. Legacy plans stay so existing
-// (grandfathered) clients keep working; only OFFERED_PLANS are sold.
-const PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'];
+// The plans sold today, cheapest first (the upgrade ladder). The three legacy keys in PLANS below are
+// kept only so Stripe payments made on them are still recognised; they get Core's rules everywhere
+// (portal/lib/plan-core.js) and are never sold or offered as an upgrade.
+const PLAN_ORDER = ['core', 'autopilot', 'front_desk'];
 const OFFERED_PLANS = ['core', 'autopilot', 'front_desk'];
 const OFFERED_BUILDS = ['one_pager_launch', 'website_launch'];
 

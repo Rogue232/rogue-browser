@@ -214,21 +214,38 @@ test('Dec 6 lineup: Autopilot, Front Desk and the phone setup are recognised by 
 
 test('the browser and admin mirrors carry the same prices and order as the catalog', () => {
   const planCore = require(path.join(__dirname, '..', 'portal', 'lib', 'plan-core.js'));
-  const { PLAN_ORDER } = lib('catalog.js');
+  const { PLAN_ORDER, OFFERED_PLANS } = lib('catalog.js');
   assert.deepEqual(planCore.PLAN_ORDER, PLAN_ORDER);
+  assert.deepEqual(PLAN_ORDER, OFFERED_PLANS, 'the ladder is the three plans sold today');
   for (const k of ['core', 'autopilot', 'front_desk']) {
-    assert.equal(planCore.hasFeature(k, 'content_changes'), true, k + ' includes the small monthly updates');
+    assert.equal(planCore.hasFeature(k, 'small_updates'), true, k + ' includes the small monthly updates');
+    assert.equal(planCore.PLAN_CENTS[k], PLANS[k].cents, k + ' price matches the catalog');
   }
-  assert.equal(planCore.hasFeature('core', 'lead_replies'), false);
-  assert.equal(planCore.hasFeature('autopilot', 'lead_replies'), true);
-  assert.equal(planCore.hasFeature('front_desk', 'lead_replies'), true, 'Front Desk includes everything in Autopilot');
-  assert.equal(planCore.hasFeature('autopilot', 'phone_line'), false);
-  assert.equal(planCore.hasFeature('front_desk', 'phone_line'), true);
+  assert.equal(planCore.hasFeature('core', 'instant_reply'), false);
+  assert.equal(planCore.hasFeature('autopilot', 'instant_reply'), true);
+  assert.equal(planCore.hasFeature('front_desk', 'instant_reply'), true, 'Front Desk includes everything in Autopilot');
+  assert.equal(planCore.hasFeature('autopilot', 'calls'), false);
+  assert.equal(planCore.hasFeature('front_desk', 'calls'), true);
   const fs = require('node:fs');
   const app = fs.readFileSync(path.join(__dirname, '..', 'portal', 'app.js'), 'utf8');
   const admin = fs.readFileSync(path.join(__dirname, '..', 'portal', 'lib', 'admin-core.js'), 'utf8');
-  for (const [k, p] of Object.entries(PLANS)) {
-    assert.match(app, new RegExp(`${k}: \\{ key: '${k}', name: '[^']+', cents: ${p.cents}`), `portal/app.js mirrors ${k} at ${p.cents}`);
+  for (const k of OFFERED_PLANS) {
+    const p = PLANS[k];
+    assert.match(app, new RegExp(`${k}: \\{ key: '${k}', name: '${p.name}', cents: ${p.cents}`), `portal/app.js mirrors ${k} at ${p.cents}`);
     assert.match(admin, new RegExp(`${k}: ${p.cents}\\b`), `admin-core.js mirrors ${k} at ${p.cents}`);
+  }
+});
+
+test('no stale tier names, prices or perks in the portal and admin', () => {
+  const fs = require('node:fs');
+  const files = ['app.js', 'lib/admin-core.js', 'lib/plan-core.js', 'client.js', 'admin.js', 'admin-clients.js', 'admin-requests.js', 'admin-exceptions.js']
+    .concat(fs.readdirSync(path.join(__dirname, '..', 'portal', 'views')).map((f) => 'views/' + f))
+    .map((f) => path.join(__dirname, '..', 'portal', f)).filter((f) => fs.existsSync(f));
+  for (const f of files) {
+    const src = fs.readFileSync(f, 'utf8');
+    const rel = path.relative(path.join(__dirname, '..'), f);
+    assert.doesNotMatch(src, /\$(75|130|399)\b|\b(7500|13000|39900)\b/, `${rel} carries an old price`);
+    assert.doesNotMatch(src, /'(Upkeep|Priority|Managed)'|Quarterly section refresh|Same-day urgent|Unlimited changes/, `${rel} carries an old tier name or perk`);
+    assert.doesNotMatch(src, /chat assistant/i, `${rel} promises a chat assistant`);
   }
 });

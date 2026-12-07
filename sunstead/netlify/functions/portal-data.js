@@ -129,7 +129,7 @@ async function view(name, profile, ent, query) {
     const lc = numbers.leadCounts(leads, months);
     const cc = calls ? numbers.callCounts(calls, months) : null;
     const trend = months.map((m) => ({ month: m, leads: lc[m].real, phoneLeads: cc ? cc[m].leads : undefined }));
-    return { ...nums, trend };
+    return { numbers: nums, trend };
   }
   if (name === 'reports') {
     if (!ent.reports) return { locked: true, reason: 'plan' };
@@ -163,6 +163,8 @@ exports.handler = async (event) => {
     const ent = P.entitlements(profile);
     const body = await view(name, profile, ent, qs);
     if (body.error === 'not_found') return json(404, { error: 'That report isn\'t available.' });
+    // A feature the plan doesn't include is refused outright: its data is never sent.
+    if (body.locked) return json(403, { error: body.reason === 'plan_inactive' ? 'Your plan isn\'t active.' : 'This isn\'t part of your plan.', locked: true, reason: body.reason, plan: { key: ent.plan, name: ent.name, active: ent.active } });
     return json(200, { view: name, plan: { key: ent.plan, name: ent.name, active: ent.active }, entitlements: ent, viewingAs: access.role === 'admin' && requested ? { id: profile.id, business: profile.business_name } : null, ...body });
   } catch (e) {
     console.error('portal-data', name, e.message);

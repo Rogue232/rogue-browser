@@ -8,55 +8,47 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   }) : null;
 
-  // Mirrors netlify/lib/catalog.js (names, prices, which products are sold). Payment links are NOT here:
-  // the browser never needs them — start-checkout returns the link from the server's one Stripe ID list.
+  // Mirrors netlify/lib/catalog.js (names, prices, what each plan includes, word for word as /plans/ says
+  // it). Payment links are NOT here: start-checkout returns the link from the server's one Stripe ID list.
+  // A test checks these prices against the catalog.
   var PLANS = {
-    // The three plans sold today. Each includes everything in the plan before it. Email only, no texts.
-    core: { key: 'core', name: 'Core', cents: 15000, offered: true, freeMonth: true, tagline: 'Built to be found.',
+    // Each plan includes everything in the plan before it. Email only, no texts.
+    core: { key: 'core', name: 'Core', cents: 15000, freeMonth: true, tagline: 'Built to be found.',
       perks: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town; sitemap submitted', 'Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'] },
-    autopilot: { key: 'autopilot', name: 'Autopilot', cents: 25000, offered: true, freeMonth: true, tagline: 'Follow-up that runs itself.',
-      perks: ['Everything in Core', 'A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'] },
-    front_desk: { key: 'front_desk', name: 'Front Desk', cents: 55000, offered: true, freeMonth: false, setupCents: 35000, tagline: 'Never miss a lead.',
-      perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'] },
-    // Legacy plans: grandfathered clients only, never sold.
-    upkeep: { key: 'upkeep', name: 'Upkeep', cents: 7500, legacy: true,
-      perks: ['Unlimited changes — one request at a time', 'Live in about 5 business days', 'Monthly site report', 'Housekeeping included', 'Hosting included', 'Your own dashboard for requests'] },
-    upkeep_large: { key: 'upkeep_large', name: 'Priority', cents: 15000, legacy: true,
-      perks: ['Unlimited changes — one request at a time', 'Live in 2–3 business days', 'Same-day urgent fixes', 'Monthly site report', 'Housekeeping included', 'Hosting included'] },
-    managed: { key: 'managed', name: 'Managed', cents: 39900, legacy: true,
-      perks: ['Unlimited changes — one request at a time', 'About 48-hour turnaround', 'Quarterly section refresh — planned by us', 'Monthly report: visits, submissions & fixes', 'Google Business Profile kept in sync', 'Housekeeping included', 'Hosting included'] }
+    autopilot: { key: 'autopilot', name: 'Autopilot', cents: 25000, freeMonth: true, tagline: 'Follow-up that runs itself.',
+      perks: ['Everything in Core', 'A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report'] },
+    front_desk: { key: 'front_desk', name: 'Front Desk', cents: 55000, freeMonth: false, setupCents: 35000, tagline: 'Never miss a lead.',
+      perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'] }
   };
-  var PLAN_ORDER = ['upkeep', 'core', 'upkeep_large', 'autopilot', 'managed', 'front_desk'];
-  var OFFERED_PLANS = ['core', 'autopilot', 'front_desk'];
+  var PLAN_ORDER = ['core', 'autopilot', 'front_desk'];
+  var OFFERED_PLANS = PLAN_ORDER;
+  // Plan keys from before the Dec 6 ladder: the account keeps its locked rate and gets Core's rules.
+  var LEGACY_PLANS = { upkeep: 'core', upkeep_large: 'core', managed: 'core' };
   var BUILDS = {
     one_pager_launch: { name: 'One-pager', cents: 95000 },
-    website_launch: { name: 'Website', cents: 195000 },
-    // Legacy names, so a grandfathered client's build still shows its name.
-    preview_build: { name: 'Preview Build', cents: 15000, legacy: true },
-    one_pager: { name: 'One-Pager', cents: 19900, legacy: true },
-    standard: { name: 'Standard Site', cents: 44900, legacy: true },
-    portal_build: { name: 'Client Portal', cents: 129900, legacy: true }
+    website_launch: { name: 'Website', cents: 195000 }
   };
   var OFFERED_BUILDS = ['one_pager_launch', 'website_launch'];
   var EXTRA_PAGE_CENTS = 20000;
   // The Ambitious Build has no fixed price: custom scope, quoted free (catalog.js QUOTED_BUILDS).
   var QUOTED_BUILDS = [{ key: 'ambitious', name: 'Ambitious Build', note: 'Custom scope, quoted free' }];
 
-  // Same rule as the server: only offered plans ranked above the current one; a grandfathered
-  // client keeps their plan (changes go through hello@ by email).
+  // The plan an account is on, as the portal shows it (a legacy key reads as Core), or null.
+  function planOf(key) { return PLANS[key] || (LEGACY_PLANS[key] ? PLANS[LEGACY_PLANS[key]] : null); }
+  function buildName(key) { return BUILDS[key] ? BUILDS[key].name : key ? 'Website build' : null; }
+
+  // Same rule as the server: only offered plans ranked above the current one; an account still on an
+  // older plan key keeps its locked rate, and a plan change for it goes through hello@ by email.
   function upgradeTargets(current) {
-    if (PLANS[current] && PLANS[current].legacy) return [];
+    if (LEGACY_PLANS[current]) return [];
     var i = PLAN_ORDER.indexOf(current);
-    return PLAN_ORDER.slice(i + 1).filter(function (k) { return OFFERED_PLANS.indexOf(k) !== -1; }).map(function (k) { return PLANS[k]; });
+    return PLAN_ORDER.slice(i + 1).map(function (k) { return PLANS[k]; });
   }
-  // Plans this client can start right now: an upgrade if active; otherwise an offered plan or
-  // restarting their own grandfathered plan.
+  // Plans this client can start right now: an upgrade if active, otherwise any plan sold today.
   function plansFor(profile) {
     var current = profile && profile.plan;
     if (current && profile.plan_status === 'active') return upgradeTargets(current);
-    var keys = OFFERED_PLANS.slice();
-    if (current && PLANS[current] && PLANS[current].legacy) keys.unshift(current);
-    return keys.map(function (k) { return PLANS[k]; });
+    return OFFERED_PLANS.map(function (k) { return PLANS[k]; });
   }
 
   function esc(s) {
@@ -198,14 +190,15 @@
     location.href = r.data.url;
   }
 
+  // The words a client reads for each step (the backend's state machine, portal/lib/plan-core.js).
   function statusLabel(s) {
-    return { submitted: 'Submitted', in_progress: 'In progress', preview_ready: 'Preview ready', approved: 'Approved', done: 'Done' }[s] || s;
+    return { submitted: 'Received', in_progress: 'In progress', preview_ready: 'Preview ready', approved: 'Approved', done: 'Live' }[s] || s;
   }
 
   window.SS = {
-    configured: CONFIGURED, client: client, PLANS: PLANS, PLAN_ORDER: PLAN_ORDER, BUILDS: BUILDS,
+    configured: CONFIGURED, client: client, PLANS: PLANS, PLAN_ORDER: PLAN_ORDER, BUILDS: BUILDS, LEGACY_PLANS: LEGACY_PLANS,
     OFFERED_PLANS: OFFERED_PLANS, OFFERED_BUILDS: OFFERED_BUILDS, EXTRA_PAGE_CENTS: EXTRA_PAGE_CENTS, QUOTED_BUILDS: QUOTED_BUILDS,
-    upgradeTargets: upgradeTargets, plansFor: plansFor,
+    upgradeTargets: upgradeTargets, plansFor: plansFor, planOf: planOf, buildName: buildName,
     esc: esc, money: money, fmtDate: fmtDate, fmtDateTime: fmtDateTime, checkoutUrl: checkoutUrl,
     setup: setup, session: session, requireSession: requireSession, loadProfile: loadProfile, api: api,
     openDialog: openDialog, planPicker: planPicker, startCheckout: startCheckout, statusLabel: statusLabel

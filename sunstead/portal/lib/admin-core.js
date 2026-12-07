@@ -13,8 +13,11 @@
   try { PlanCore = (typeof module === 'object' && module.exports) ? require('./plan-core.js') : (typeof self !== 'undefined' ? self.SSPlanCore : null); } catch (e) { PlanCore = null; }
 
   var DAY = 86400000;
-  var PLAN_CENTS = { core: 15000, autopilot: 25000, front_desk: 55000, upkeep: 7500, upkeep_large: 15000, managed: 39900 }; // mirrors netlify/lib/catalog.js (upkeep, Priority, Managed are legacy)
-  var PLAN_NAMES = { core: 'Core', autopilot: 'Autopilot', front_desk: 'Front Desk', upkeep: 'Upkeep', upkeep_large: 'Priority', managed: 'Managed' };
+  var PLAN_CENTS = { core: 15000, autopilot: 25000, front_desk: 55000 }; // mirrors netlify/lib/catalog.js
+  var PLAN_NAMES = { core: 'Core', autopilot: 'Autopilot', front_desk: 'Front Desk' };
+  // Plan keys from before the Dec 6 ladder count as Core (at the account's own locked rate).
+  var LEGACY_TO = { upkeep: 'core', upkeep_large: 'core', managed: 'core' };
+  function planKey(k) { return PLAN_CENTS[k] ? k : LEGACY_TO[k] || null; }
   var OPEN = { submitted: true, in_progress: true, approved: true }; // Sunstead's move (preview_ready waits on the client)
   var OVERDUE_HOURS = 48;
 
@@ -38,7 +41,7 @@
     return 'other';
   }
   function isPaying(c) { return c.account_type === 'paid' && c.plan_status === 'active' && !!c.plan; }
-  function planRate(c) { return c.locked_rate_cents != null ? c.locked_rate_cents : (PLAN_CENTS[c.plan] || 0); }
+  function planRate(c) { return c.locked_rate_cents != null ? c.locked_rate_cents : (PLAN_CENTS[planKey(c.plan)] || 0); }
   function addonRate(c) { return c.portal_addon_status === 'active' ? (c.portal_addon_rate_cents || 0) : 0; }
   // Monthly revenue from one account: its plan at the locked rate, plus an active add-on.
   function revenueOf(c) { return (isPaying(c) ? planRate(c) : 0) + addonRate(c); }
@@ -49,8 +52,9 @@
       if (c.is_admin) return;
       if (isPaying(c)) {
         var r = planRate(c); out.plans += r; out.paying++;
-        if (out.byPlan[c.plan]) { out.byPlan[c.plan].count++; out.byPlan[c.plan].cents += r; }
-      } else if (groupOf(c) === 'comp') { out.comp++; out.compValue += PLAN_CENTS[c.plan] || 0; }
+        var k = planKey(c.plan);
+        if (out.byPlan[k]) { out.byPlan[k].count++; out.byPlan[k].cents += r; }
+      } else if (groupOf(c) === 'comp') { out.comp++; out.compValue += PLAN_CENTS[planKey(c.plan)] || 0; }
       var a = addonRate(c); if (a) { out.addons += a; out.addonCount++; }
     });
     out.total = out.plans + out.addons;
@@ -93,13 +97,11 @@
 
   /* ---------------- requests ---------------- */
   function requestAge(r, now) { return (new Date(now).getTime() - Date.parse(r.created_at)) / 3600000; }
-  function planOf(r, planLookup) {
-    if (!planLookup) return null;
-    return typeof planLookup === 'function' ? planLookup(r) : planLookup[r.account_id] || null;
-  }
-  function isOverdue(r, now, planLookup) {
-    var plan = planOf(r, planLookup);
-    if (PlanCore && plan) return PlanCore.isOverdue(r, plan, now);
+  // Overdue: Sunstead's move for more than 48 hours (plan-core.js holds the one rule: a request queued
+  // for a later month isn't due yet). The third argument is accepted for older callers and ignored:
+  // every plan has the same turnaround.
+  function isOverdue(r, now) {
+    if (PlanCore) return PlanCore.isOverdue(r, now);
     return !!OPEN[r.status] && requestAge(r, now) > OVERDUE_HOURS;
   }
   function ageLabel(hours) {
@@ -130,7 +132,7 @@
       .sort(function (a, b) { return Date.parse(a.created_at) - Date.parse(b.created_at); })
       .forEach(function (r) { items.push({ kind: 'request', title: r.title, detail: (names[r.account_id] || 'A client') + ' · open ' + ageLabel(requestAge(r, now)), route: 'requests/' + r.id, tone: requestAge(r, now) > 96 ? 'high' : 'mid' }); });
     trials(input.clients, now).filter(function (x) { return x.daysLeft <= 7; }).forEach(function (x) {
-      items.push({ kind: 'trial', title: (x.client.business_name || x.client.email) + '’s free month ends in ' + x.daysLeft + ' day' + (x.daysLeft === 1 ? '' : 's'), detail: (PLAN_NAMES[x.client.plan] || 'Plan') + ' · a good moment to check in', route: 'clients/' + x.client.id, tone: x.daysLeft <= 2 ? 'high' : 'mid' });
+      items.push({ kind: 'trial', title: (x.client.business_name || x.client.email) + '’s free month ends in ' + x.daysLeft + ' day' + (x.daysLeft === 1 ? '' : 's'), detail: (PLAN_NAMES[planKey(x.client.plan)] || 'Plan') + ' · a good moment to check in', route: 'clients/' + x.client.id, tone: x.daysLeft <= 2 ? 'high' : 'mid' });
     });
     (input.payments || []).forEach(function (p) {
       items.push({ kind: 'payment', title: money(p.amount_cents) + ' payment didn’t match an account', detail: (p.email || 'Unknown email') + ' · ' + (p.mode === 'subscription' ? 'monthly' : 'one-time'), route: 'payments', tone: 'high' });
@@ -248,7 +250,7 @@
   }
 
   return {
-    PLAN_CENTS: PLAN_CENTS, PLAN_NAMES: PLAN_NAMES, OVERDUE_HOURS: OVERDUE_HOURS, CATEGORIES: CATEGORIES, CADENCES: CADENCES,
+    PLAN_CENTS: PLAN_CENTS, PLAN_NAMES: PLAN_NAMES, planKey: planKey, OVERDUE_HOURS: OVERDUE_HOURS, CATEGORIES: CATEGORIES, CADENCES: CADENCES,
     money: money, initials: initials, groupOf: groupOf, isPaying: isPaying, planRate: planRate, revenueOf: revenueOf, mrr: mrr,
     weekStart: weekStart, signupsPerWeek: signupsPerWeek, countSince: countSince, trials: trials, activation: activation,
     requestAge: requestAge, isOverdue: isOverdue, ageLabel: ageLabel, requestStats: requestStats,

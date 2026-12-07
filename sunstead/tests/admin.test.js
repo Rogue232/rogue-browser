@@ -26,7 +26,9 @@ test('MRR counts paying plans at their locked rate plus active add-ons; comp and
   assert.equal(m.addons, 19900);
   assert.equal(m.total, 72300);
   assert.equal(m.paying, 3); assert.equal(m.comp, 1); assert.equal(m.compValue, 15000); assert.equal(m.addonCount, 1);
-  assert.deepEqual(m.byPlan.managed, { count: 1, cents: 29900 });
+  // Older plan keys are grouped as Core (the only rules they get), each at its own locked rate.
+  assert.deepEqual(m.byPlan.core, { count: 3, cents: 7500 + 29900 + 15000 });
+  assert.deepEqual(Object.keys(m.byPlan), ['core', 'autopilot', 'front_desk']);
   assert.equal(A.money(72300), '$723'); assert.equal(A.money(1250), '$12.50'); assert.equal(A.money(-500), '−$5');
 });
 

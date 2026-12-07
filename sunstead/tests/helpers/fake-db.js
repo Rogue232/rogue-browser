@@ -1,6 +1,7 @@
 // A small in-memory stand-in for the Supabase REST calls the server code makes (sb.db). It supports
 // the PostgREST filters this codebase uses: eq, neq, lt, lte, gt, gte, is.null, not.is.null, in, ilike,
-// plus order and limit. Unique keys are declared per table, and a clash throws a 409 like PostgREST.
+// plus order and limit. Unique keys are declared per table (or named by on_conflict in the path), and a
+// clash throws a 409 like PostgREST.
 const crypto = require('node:crypto');
 
 function makeFakeDb({ unique = {}, defaults = {} } = {}) {
@@ -11,17 +12,18 @@ function makeFakeDb({ unique = {}, defaults = {} } = {}) {
   function parse(path) {
     const [table, qs = ''] = path.split('?');
     const filters = [];
-    let order = null, limit = null;
+    let order = null, limit = null, conflict = null;
     for (const part of qs.split('&').filter(Boolean)) {
       const i = part.indexOf('=');
       const key = decodeURIComponent(part.slice(0, i));
       const val = decodeURIComponent(part.slice(i + 1));
-      if (key === 'select' || key === 'on_conflict') continue;
+      if (key === 'select') continue;
+      if (key === 'on_conflict') { conflict = val.split(','); continue; }
       if (key === 'order') { order = val; continue; }
       if (key === 'limit') { limit = Number(val); continue; }
       filters.push([key, val]);
     }
-    return { table, filters, order, limit };
+    return { table, filters, order, limit, conflict };
   }
   function test(row, [key, val]) {
     const v = row[key];
@@ -48,7 +50,7 @@ function makeFakeDb({ unique = {}, defaults = {} } = {}) {
 
   async function db(method, path, { body, prefer } = {}) {
     calls.push({ method, path, body });
-    const { table, filters, order, limit } = parse(path);
+    const { table, filters, order, limit, conflict } = parse(path);
     const wantRows = !!(prefer && prefer.includes('return=representation'));
     if (method === 'GET') {
       let out = select(table, filters).map((r) => ({ ...r }));
@@ -62,13 +64,14 @@ function makeFakeDb({ unique = {}, defaults = {} } = {}) {
     if (method === 'POST') {
       const list = Array.isArray(body) ? body : [body];
       const made = [];
-      for (const item of list) {
+      items: for (const item of list) {
         const row = { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...(defaults[table] || {}), ...item };
-        for (const cols of unique[table] || []) {
+        // A path's on_conflict=<cols> is a unique key too, as it is in PostgREST.
+        for (const cols of (unique[table] || []).concat(conflict ? [conflict] : [])) {
           const clash = rows(table).find((r) => cols.every((c) => String(r[c]) === String(row[c])));
           if (clash) {
-            if (prefer && prefer.includes('resolution=merge-duplicates')) { Object.assign(clash, item); made.push(clash); continue; }
-            if (prefer && prefer.includes('resolution=ignore-duplicates')) continue;
+            if (prefer && prefer.includes('resolution=merge-duplicates')) { Object.assign(clash, item); made.push(clash); continue items; }
+            if (prefer && prefer.includes('resolution=ignore-duplicates')) continue items;
             const err = new Error('duplicate key value violates unique constraint'); err.status = 409; throw err;
           }
         }

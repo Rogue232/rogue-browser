@@ -1,0 +1,209 @@
+// The owner's console: the client list (admin home), the exception queue, and one client's full record.
+// Server-side (service role) so every number is counted from the raw rows in one place, the same way
+// the client's own portal counts them (portal/lib/plan-core.js, netlify/lib/client-numbers.js).
+//
+// Every read here tolerates a missing table (the Dec 7 migration may not have run yet): the part that
+// can't be read comes back empty and is named in `unavailable`, never invented.
+const sb = require('./supabase');
+const P = require('../../portal/lib/plan-core.js');
+const numbers = require('./client-numbers');
+
+const DAY = 86400000;
+const GOOGLE_GRACE_DAYS = 14; // Google access should be granted within two weeks of going live
+
+const PROFILE_FIELDS = 'id,email,business_name,owner_first_name,phone,domain,plan,plan_status,pending_plan,account_type,locked_rate_cents,build,is_admin,next_billing_date,trial_ends_at,stripe_customer_id,created_at';
+
+// Reads a table; on failure returns [] and records the table name in `missing`.
+function reader(missing) {
+  return async (name, query) => {
+    try { return (await sb.db('GET', `${name}?${query}`)) || []; } catch (e) { missing.add(name); return []; }
+  };
+}
+
+const FLAG_LABELS = {
+  payment_failed: 'Failed payment', refund: 'Refund', dispute: 'Dispute', request_two_rounds: 'Two rounds of changes',
+  report_needs_note: 'Report needs a note', other: 'Flag',
+};
+
+// The client's billing state in one word, for the list.
+function billingOf(p, flags, now) {
+  const failed = flags.some((f) => f.kind === 'payment_failed' && !f.resolved_at);
+  if (failed) return { key: 'failed', label: 'Payment failed' };
+  if (flags.some((f) => f.kind === 'dispute' && !f.resolved_at)) return { key: 'failed', label: 'Disputed' };
+  if (p.plan_status === 'pending') return { key: 'pending', label: 'Checkout not finished' };
+  if (p.plan_status === 'inactive') return { key: 'ended', label: 'Plan ended' };
+  if (!p.plan || p.plan_status !== 'active') return { key: 'none', label: 'No plan' };
+  if (p.account_type === 'comp') return { key: 'comp', label: 'Complimentary' };
+  if (p.trial_ends_at && Date.parse(p.trial_ends_at) > now.getTime()) return { key: 'free_month', label: 'Free month', until: p.trial_ends_at };
+  return { key: 'active', label: 'Paid up' };
+}
+
+// The site in one word: down (open incident), up (latest check passed), not live yet, or not checked.
+function siteOf(setup, lastCheck, incident) {
+  if (incident) return { key: 'down', label: 'Site down', since: incident.opened_at };
+  if (!setup.site_live_at && !lastCheck) return { key: 'not_live', label: 'Not live yet' };
+  if (!lastCheck) return { key: 'unknown', label: 'Not checked yet' };
+  return lastCheck.ok ? { key: 'up', label: 'Up', at: lastCheck.checked_at } : { key: 'warn', label: 'Last check failed', at: lastCheck.checked_at };
+}
+
+// When Google access becomes overdue for a client: two weeks after the site went live (or after signup).
+function googleDue(p, setup) {
+  const from = Date.parse(setup.site_live_at || p.created_at || 0);
+  return Number.isFinite(from) ? new Date(from + GOOGLE_GRACE_DAYS * DAY).toISOString() : null;
+}
+
+function missingGoogle(conn) {
+  const out = [];
+  if (!conn || conn.ga4_status !== 'connected') out.push('Google Analytics');
+  if (!conn || conn.gbp_status !== 'connected') out.push('Business Profile');
+  return out;
+}
+
+// The exception queue: one list, oldest first. Each item names the client, what is wrong, since when,
+// and where to fix it.
+function exceptionItems({ clients, flags, incidents, setups, conns, unmatched, teardowns, now }) {
+  const name = (id) => { const c = clients.find((x) => x.id === id); return c ? (c.business_name || c.email) : 'Unknown client'; };
+  const items = [];
+  for (const f of flags) {
+    if (f.resolved_at) continue;
+    items.push({ id: `flag:${f.id}`, kind: f.kind, label: FLAG_LABELS[f.kind] || 'Flag', businessId: f.business_id, business: name(f.business_id),
+      title: f.title, detail: f.detail || '', since: f.created_at, resolve: { action: 'flag_resolve', id: f.id } });
+  }
+  for (const i of incidents) {
+    if (i.closed_at) continue;
+    items.push({ id: `incident:${i.id}`, kind: i.kind, label: i.kind === 'site_down' ? 'Site down' : 'Incident', businessId: i.business_id, business: name(i.business_id),
+      title: i.title, detail: i.detail || '', since: i.opened_at, resolve: { action: 'incident_close', id: i.id } });
+  }
+  for (const c of clients) {
+    if (c.is_admin || c.plan_status !== 'active' || !P.tier(c)) continue;
+    const setup = setups[c.id] || {}, conn = conns[c.id] || null, due = googleDue(c, setup);
+    const missing = missingGoogle(conn);
+    if (!missing.length || !due || Date.parse(due) > now.getTime()) continue;
+    items.push({ id: `google:${c.id}`, kind: 'google_missing', label: 'Google access missing', businessId: c.id, business: c.business_name || c.email,
+      title: `${c.business_name || c.email}: ${missing.join(' and ')} not connected`, detail: 'Their report can\'t show visitors, calls from Google or reviews until access is granted.', since: due });
+  }
+  for (const u of unmatched) {
+    items.push({ id: `unmatched:${u.id}`, kind: 'unmatched_payment', label: 'Payment not matched', businessId: null, business: u.email || 'Unknown payer',
+      title: `A ${u.mode === 'subscription' ? 'plan' : 'one-time'} payment didn't match an account`, detail: `Paid with ${u.email || 'an unknown email'}. Link it to a client in Billing.`, since: u.created_at, amountCents: u.amount_cents });
+  }
+  for (const t of teardowns) {
+    if (t.ok || t.resolved_at) continue;
+    items.push({ id: `teardown:${t.id}`, kind: 'teardown_failed', label: 'Phone line not released', businessId: t.account_id, business: t.business_name || name(t.account_id),
+      title: `${t.vendor} ${t.kind || 'item'} still active after Front Desk ended`, detail: t.result || '', since: t.created_at });
+  }
+  return items.sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
+}
+
+// Admin home: every client with plan, billing, site, leads this month and setup state; plus the queue.
+async function overview(now = new Date()) {
+  const missing = new Set();
+  const read = reader(missing);
+  const month = P.monthOf(now), start = numbers.monthStartUtc(month);
+  const since2d = new Date(now.getTime() - 3 * DAY).toISOString();
+  const [clients, setupRows, connRows, incidents, flags, leads, checks, reqs, overrides, unmatched, teardowns] = await Promise.all([
+    read('profiles', `select=${PROFILE_FIELDS}&order=created_at.desc&limit=5000`),
+    read('client_setup', 'select=*&limit=5000'),
+    read('google_connections', 'select=*&limit=5000'),
+    read('incidents', 'select=*&closed_at=is.null&order=opened_at.asc&limit=500'),
+    read('risk_flags', 'select=*&resolved_at=is.null&order=created_at.asc&limit=1000'),
+    read('leads', `select=business_id,classification&received_at=gte.${encodeURIComponent(start)}&classification=eq.real&limit=20000`),
+    read('health_checks', `select=business_id,ok,checked_at&checked_at=gte.${encodeURIComponent(since2d)}&order=checked_at.desc&limit=10000`),
+    read('requests', `select=id,account_id,type,status,created_at,allowance_month,counts_toward_allowance&created_at=gte.${encodeURIComponent(new Date(now.getTime() - 120 * DAY).toISOString())}&limit=5000`),
+    read('plan_overrides', `select=business_id,month,kind,amount,revoked_at&month=eq.${month}&limit=2000`),
+    read('unmatched_payments', 'select=id,email,mode,amount_cents,created_at&resolved_account_id=is.null&order=created_at.asc&limit=200'),
+    read('vendor_teardowns', 'select=*&ok=eq.false&resolved_at=is.null&limit=200'),
+  ]);
+  if (missing.has('profiles')) throw new Error('profiles could not be read');
+  const by = (rows, key = 'business_id') => rows.reduce((m, r) => { (m[r[key]] = m[r[key]] || []).push(r); return m; }, {});
+  const setups = {}; setupRows.forEach((s) => { setups[s.business_id] = s; });
+  const conns = {}; connRows.forEach((c) => { conns[c.business_id] = c; });
+  const leadsBy = by(leads), checkBy = by(checks), reqBy = by(reqs, 'account_id'), ovBy = by(overrides), flagBy = by(flags), incBy = by(incidents);
+  const queue = exceptionItems({ clients, flags, incidents, setups, conns, unmatched, teardowns, now });
+  const queueBy = by(queue.filter((q) => q.businessId), 'businessId');
+
+  const rows = clients.filter((c) => !c.is_admin).map((c) => {
+    const setup = setups[c.id] || {}, conn = conns[c.id] || {}, lastCheck = (checkBy[c.id] || [])[0] || null;
+    const incident = (incBy[c.id] || []).find((i) => i.kind === 'site_down') || null;
+    const checklist = P.setupChecklist({ profile: c, setup, google: conn, lastCheck });
+    const ent = P.entitlements(c);
+    const allowance = ent.active ? P.allowance({ requests: reqBy[c.id] || [], overrides: ovBy[c.id] || [], month, now }) : null;
+    const open = (reqBy[c.id] || []).filter((r) => P.OPEN[r.status]).length;
+    return {
+      id: c.id, business: c.business_name || '', email: c.email, owner: c.owner_first_name || '', domain: c.domain || setup.site_url || '',
+      plan: ent.plan, planName: ent.name, legacy: ent.legacy, rateCents: c.locked_rate_cents || (ent.plan ? P.PLAN_CENTS[ent.plan] : 0),
+      billing: billingOf(c, flagBy[c.id] || [], now), site: siteOf(setup, lastCheck, incident),
+      leadsThisMonth: (leadsBy[c.id] || []).length,
+      setup: { done: checklist.done, total: checklist.total, complete: checklist.complete, missing: checklist.steps.filter((s) => s.state !== 'done').map((s) => s.label) },
+      usage: allowance ? { used: allowance.used, limit: allowance.limit, queued: allowance.queued.length } : null,
+      openRequests: open, exceptions: (queueBy[c.id] || []).length, created_at: c.created_at,
+    };
+  });
+  return { month, clients: rows, exceptions: queue, unavailable: [...missing] };
+}
+
+// Billing history from Stripe (read-only). Returns null without a key or a customer.
+async function stripeInvoices(customerId, env = process.env, fetchImpl = fetch) {
+  if (!customerId || !env.STRIPE_SECRET_KEY) return null;
+  try {
+    const res = await fetchImpl(`https://api.stripe.com/v1/invoices?customer=${encodeURIComponent(customerId)}&limit=24`, {
+      headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
+    });
+    if (!res.ok) return null;
+    const body = await res.json();
+    return (body.data || []).map((i) => ({
+      id: i.id, number: i.number, status: i.status, amount_due: i.amount_due, amount_paid: i.amount_paid, currency: i.currency,
+      created: new Date(i.created * 1000).toISOString(), url: i.hosted_invoice_url || null,
+      description: (i.lines && i.lines.data && i.lines.data[0] && i.lines.data[0].description) || null,
+    }));
+  } catch (e) { return null; }
+}
+
+// One client's full record, for the admin client page: everything the client sees, plus billing
+// history, plan-rule usage, notes, the line, the routes and the audit trail.
+async function client(id, { now = new Date(), env = process.env, fetchImpl = fetch } = {}) {
+  const missing = new Set();
+  const read = reader(missing);
+  const [profileRows, setupRows, connRows, reqs, overrides, leads, calls, reports, payments, flags, incidents, trail, notes, vendor, routes, checks, metrics] = await Promise.all([
+    read('profiles', `select=${PROFILE_FIELDS}&id=eq.${id}`),
+    read('client_setup', `select=*&business_id=eq.${id}`),
+    read('google_connections', `select=*&business_id=eq.${id}`),
+    read('requests', `select=id,type,title,status,created_at,updated_at,allowance_month,counts_toward_allowance,preview_url&account_id=eq.${id}&order=created_at.desc&limit=200`),
+    read('plan_overrides', `select=*&business_id=eq.${id}&order=created_at.desc&limit=100`),
+    read('leads', `select=id,received_at,contact_name,email,phone,service,source_page,classification,class_reason,form_name&business_id=eq.${id}&order=received_at.desc&limit=40`),
+    read('calls', `select=id,started_at,caller_name,caller_number,duration_s,tag,is_lead,summary&business_id=eq.${id}&order=started_at.desc&limit=25`),
+    read('value_reports', `select=id,month,plan,status,note,generated_at,emailed_at,email_outcome&business_id=eq.${id}&order=month.desc&limit=24`),
+    read('payments', `select=*&business_id=eq.${id}&order=occurred_at.desc&limit=50`),
+    read('risk_flags', `select=*&business_id=eq.${id}&order=created_at.desc&limit=50`),
+    read('incidents', `select=*&business_id=eq.${id}&order=opened_at.desc&limit=20`),
+    read('audit_log', `select=id,at,station,kind,actor,target,outcome,detail&business_id=eq.${id}&order=at.desc&limit=100`),
+    read('admin_notes', `select=id,body,created_at&business_id=eq.${id}&order=created_at.desc&limit=50`),
+    read('vendor_resources', `select=id,vendor,kind,external_id,label,status,created_at&account_id=eq.${id}&order=created_at.desc&limit=50`),
+    read('form_routes', `select=*&business_id=eq.${id}`),
+    read('health_checks', `select=ok,checked_at,url,status_code,response_ms,error&business_id=eq.${id}&order=checked_at.desc&limit=10`),
+    read('google_metrics', `select=*&business_id=eq.${id}&order=month.desc&limit=6`),
+  ]);
+  const profile = profileRows[0];
+  if (!profile) return null;
+  const setup = setupRows[0] || {}, conn = connRows[0] || null, lastCheck = checks[0] || null;
+  const ent = P.entitlements(profile);
+  const month = P.monthOf(now);
+  const allowance = P.allowance({ requests: reqs, overrides, month, now });
+  const invoices = await stripeInvoices(profile.stripe_customer_id, env, fetchImpl);
+  const lc = numbers.leadCounts(leads, [month]);
+  const openIncident = incidents.find((i) => !i.closed_at && i.kind === 'site_down') || null;
+  const line = {
+    status: setup.front_desk_status || 'not_started', liveAt: setup.front_desk_live_at || null,
+    items: vendor.filter((v) => v.vendor === 'retell').map((v) => ({ kind: v.kind, status: v.status, label: v.label, id: v.external_id })),
+  };
+  return {
+    profile, entitlements: ent, setup, google: conn, line,
+    checklist: P.setupChecklist({ profile, setup, google: conn || {}, lastCheck }),
+    billing: billingOf(profile, flags, now), site: siteOf(setup, lastCheck, openIncident), checks,
+    allowance: { ...allowance, queued: allowance.queued.map((q) => ({ id: q.id, title: q.title, month: P.requestMonth(q) })), line: P.allowanceLine(allowance) },
+    overrides, requests: reqs, leads, leadCounts: lc[month], calls: ent.calls ? calls : [], reports, payments, invoices,
+    flags, incidents, trail, notes, vendor, routes, metrics,
+    unavailable: [...missing],
+  };
+}
+
+module.exports = { overview, client, exceptionItems, billingOf, siteOf, googleDue, missingGoogle, stripeInvoices, PROFILE_FIELDS, GOOGLE_GRACE_DAYS, FLAG_LABELS };

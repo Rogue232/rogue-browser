@@ -6,6 +6,7 @@ const sb = require('../lib/supabase');
 const { PLANS, identify } = require('../lib/catalog');
 const { applyPaidCheckout } = require('../lib/apply');
 const { json, bearer, parseBody } = require('../lib/http');
+const { audit } = require('../lib/audit');
 
 const site = () => (process.env.SITE_URL || 'https://sunsteadstudio.com').replace(/\/$/, '');
 
@@ -44,6 +45,7 @@ exports.handler = async (event) => {
       account_type: 'comp', plan: plan.key, plan_status: 'active', locked_rate_cents: rate,
       pending_plan: null,
     });
+    await audit({ station: 'ADMIN', kind: 'account.comp', actor: admin.email, businessId: profile.id, target: email, outcome: 'done', payload: { plan: plan.key, rate }, detail: `Complimentary ${plan.name} account at $${rate / 100}/mo` });
     return json(200, { ok: true, account: updated });
   }
 
@@ -56,7 +58,10 @@ exports.handler = async (event) => {
       patch.locked_rate_cents = Math.round(Number(body.locked_rate_dollars) * 100);
     }
     if (!body.account_id) return json(422, { error: 'Pick a client first.' });
+    const before = await sb.getProfile(body.account_id);
     const updated = await sb.updateProfile(body.account_id, patch);
+    const changes = Object.keys(patch).filter((k) => !before || before[k] !== patch[k]).map((k) => `${k}: ${before ? before[k] : '?'} → ${patch[k]}`);
+    await audit({ station: 'ADMIN', kind: 'account.set', actor: admin.email, businessId: body.account_id, outcome: 'done', payload: patch, detail: changes.join('; ') || 'No change' });
     return json(200, { ok: true, account: updated });
   }
 
@@ -81,6 +86,7 @@ exports.handler = async (event) => {
     await sb.db('PATCH', `unmatched_payments?id=eq.${encodeURIComponent(pay.id)}`, {
       body: { resolved_account_id: body.account_id }, prefer: 'return=minimal',
     });
+    await audit({ station: 'ADMIN', kind: 'payment.linked', actor: admin.email, businessId: body.account_id, item: pay.id, outcome: 'done', payload: { mode: pay.mode, amount_cents: pay.amount_cents }, detail: `Unmatched ${pay.mode} payment linked and applied` });
     return json(200, { ok: true });
   }
 

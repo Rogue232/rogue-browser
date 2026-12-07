@@ -97,7 +97,14 @@ Details: Driveway.
 You can reply to this email to reach the customer directly.
 
 — Sunstead Studio (we keep your website working; this alert is part of it)`);
-  assert.equal(fake.calls.length, 0, 'Carone never touches the Autopilot tables');
+  // Dec 7: every lead is now stored per client (leads + audit_log, item 4), but Carone never touches
+  // the Autopilot tables and the alert above is unchanged.
+  assert.equal(fake.calls.filter((c) => /autopilot_/.test(c.path)).length, 0, 'Carone never touches the Autopilot tables');
+  const stored = fake.rows('leads');
+  assert.equal(stored.length, 1);
+  assert.equal(stored[0].form_name, 'carone-quote');
+  assert.equal(stored[0].classification, 'real');
+  assert.equal(stored[0].email, 'maria@example.com');
 });
 
 test('global flag off: the test business gets a plain alert too, and nothing is recorded', async () => {
@@ -105,7 +112,8 @@ test('global flag off: the test business gets a plain alert too, and nothing is 
   await forward(post(testLead()));
   assert.equal(sent.length, 2);
   assert.doesNotMatch(sent[0].text, /WON|autopilot-tap/);
-  assert.equal(fake.calls.length, 0);
+  assert.equal(fake.calls.filter((c) => /autopilot_/.test(c.path)).length, 0, 'nothing recorded in the Autopilot tables');
+  assert.equal(fake.rows('leads')[0].classification, 'test', 'the test business\'s lead is stored and classed as a test, never counted');
 });
 
 /* ---------------- a new lead ---------------- */
