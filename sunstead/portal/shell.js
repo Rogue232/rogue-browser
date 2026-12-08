@@ -24,6 +24,14 @@
 
   /* ---------------- views ---------------- */
   var ICONS = {
+    home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    leads: '<path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/>',
+    calls: '<path d="M6.6 3.5h2.6l1.5 4.2-2 1.3a11 11 0 0 0 6.3 6.3l1.3-2 4.2 1.5v2.6a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+    changes: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    reports: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9.5 17v-3M12.5 17v-6M15.5 17v-4"/>',
+    plan: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    exceptions: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>',
     overview: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
     analytics: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     requests: '<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/>',
@@ -52,6 +60,10 @@
     { key: 'settings', label: 'Settings' }
   ].filter(function (v) { return window.SSConfigCore.moduleOn(cfg, v.key); });
   var LEGACY = PAGE ? (PAGE.legacy || {}) : { overview: 'overview', requests: 'requests', plans: 'billing', details: 'settings' };
+  // The first section (the one the brand link and an unknown address open). PAGE.home overrides it.
+  var HOME = (PAGE && PAGE.home) || 'overview';
+  // PAGE.palette === false: no search box and no Ctrl/Cmd+K (the client portal has too few pages to need one).
+  var PALETTE = !(PAGE && PAGE.palette === false);
   var current = null, loaded = {}, sub = null, started = false;
 
   function icon(key) {
@@ -77,7 +89,7 @@
     var h = (location.hash || '').replace(/^#\/?/, '');
     var key = h.split(/[/?]/)[0];
     if (LEGACY[key] && !viewFor(key)) key = LEGACY[key];
-    return viewFor(key) ? key : 'overview';
+    return viewFor(key) ? key : HOME;
   }
 
   function loadScripts(list) {
@@ -97,9 +109,10 @@
 
   function renderCrumbs() {
     var v = viewFor(current);
-    var parts = ['<a href="#/overview" data-route="overview">' + esc(cfg.brand.shortName) + '</a>'];
-    if (v && v.key !== 'overview') parts.push(sub ? '<a href="#/' + v.key + '" data-route="' + v.key + '">' + esc(v.label) + '</a>' : '<span aria-current="page">' + esc(v.label) + '</span>');
-    else parts.push('<span aria-current="page">Overview</span>');
+    var homeView = viewFor(HOME), homeLabel = homeView ? homeView.label : 'Overview';
+    var parts = PAGE && PAGE.crumbRoot === false ? [] : ['<a href="#/' + HOME + '" data-route="' + HOME + '">' + esc(cfg.brand.shortName) + '</a>'];
+    if (v && v.key !== HOME) parts.push(sub ? '<a href="#/' + v.key + '" data-route="' + v.key + '">' + esc(v.label) + '</a>' : '<span aria-current="page">' + esc(v.label) + '</span>');
+    else parts.push(sub ? '<a href="#/' + HOME + '" data-route="' + HOME + '">' + esc(homeLabel) + '</a>' : '<span aria-current="page">' + esc(homeLabel) + '</span>');
     if (sub) parts.push('<span aria-current="page">' + esc(sub) + '</span>');
     $('crumbs').innerHTML = parts.join('<span class="crumb-sep" aria-hidden="true">›</span>');
   }
@@ -116,7 +129,7 @@
     var more = $('bottomMore');
     if (more) { if (inBottomTabs(key)) more.removeAttribute('aria-current'); else more.setAttribute('aria-current', 'page'); }
     var v = viewFor(key);
-    document.title = (v ? v.label : 'Overview') + ' — ' + cfg.brand.name;
+    document.title = (v ? v.label : 'Overview') + ' · ' + ((PAGE && PAGE.title) || cfg.brand.name);
     renderCrumbs();
     closeSide();
     if (changed && !opts.keepScroll) window.scrollTo(0, 0);
@@ -132,7 +145,7 @@
   }
 
   function go(key, opts) {
-    if (!viewFor(key)) key = LEGACY[key] && viewFor(LEGACY[key]) ? LEGACY[key] : 'overview';
+    if (!viewFor(key)) key = LEGACY[key] && viewFor(LEGACY[key]) ? LEGACY[key] : HOME;
     if (location.hash === '#/' + key) { show(key, opts); return; }
     location.hash = '#/' + key;
   }
@@ -238,6 +251,12 @@
     $('openSide').addEventListener('click', openSide);
     $('sideClose').addEventListener('click', closeSide);
     $('sideScrim').addEventListener('click', closeSide);
+    if ($('brandLink')) $('brandLink').setAttribute('href', '#/' + HOME);
+    if (!PALETTE) {
+      if ($('openPalette')) $('openPalette').hidden = true;
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSide(); });
+      return;
+    }
     $('openPalette').addEventListener('click', openPalette);
     $('paletteClose').addEventListener('click', closePalette);
     $('palette').addEventListener('click', function (e) {
@@ -278,6 +297,8 @@
   window.SSShell = {
     config: cfg, start: start, go: go, toast: toast, badge: badge, addProvider: addProvider,
     setSub: function (text) { sub = text || null; renderCrumbs(); },
-    current: function () { return current; }, has: function (key) { return !!viewFor(key); }
+    current: function () { return current; }, has: function (key) { return !!viewFor(key); },
+    // Drop sections before start() (the client portal shows only what the plan includes).
+    keep: function (fn) { if (started) return; for (var i = VIEWS.length - 1; i >= 0; i--) if (!fn(VIEWS[i])) VIEWS.splice(i, 1); }
   };
 })();
