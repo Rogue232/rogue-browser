@@ -311,7 +311,7 @@ export const PLAN_CARDS = [
     key: 'autopilot', id: 'autopilot', n: 2, name: 'Autopilot', price: P.autopilot, tag: TAG.autopilot,
     terms: 'First month free. Your first charge is 30 days after your site goes live.',
     carry: 'Everything in Core',
-    items: ['A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'],
+    items: ['A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report'],
   },
   {
     key: 'front_desk', id: 'front-desk', n: 3, name: 'Front Desk', price: P.frontDesk, tag: TAG.frontDesk,

@@ -187,7 +187,7 @@ export function plans() {
 
   const [core, auto, fd] = PLAN_CARDS;
   core.full = ['A daily automatic check that your site is up and its forms work', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, and your sitemap submitted to Google', 'Your Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'];
-  auto.full = ['An instant reply email to every new lead, sent in your name within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report', 'A chat assistant on your website'];
+  auto.full = ['An instant reply email to every new lead, sent in your name within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report'];
   fd.full = ['An AI phone line that answers your missed calls: after hours, when you’re busy, and when nobody picks up', 'An email summary of every call it answers', 'You keep your existing number: calls you don’t answer forward to the line'];
 
   const compareRows = [
@@ -195,7 +195,7 @@ export function plans() {
     ['Google Business Profile set up correctly', 1], ['Instant email alert for every quote request', 1], ['Monthly lead count', 1],
     ['Up to 2 small updates a month', 1], ['Hosting', 1],
     ['Reply email to every new lead within a minute', 2], ['Quote follow-ups on day 2 and day 7', 2], ['Review request when a job is done', 2],
-    ['Won and lost counts in your report', 2], ['Chat assistant on your website', 2],
+    ['Won and lost counts in your report', 2],
     ['AI phone line for missed calls', 3], ['Email summary of every answered call', 3],
   ];
   const mark = (on) => (on ? '<span class="yes" role="img" aria-label="Included"></span>' : '<span class="no" aria-label="Not included">–</span>');
@@ -228,7 +228,7 @@ ${section(core, {
   }, true)}
 ${section(auto, {
     who: 'Owners who are often on a job when requests come in, and want every lead answered and followed up without doing it by hand.',
-    setup: '<p>We write the reply and the two follow-ups with you, in your words and signed with your name, and connect the review request to your Google review link. We set up the chat assistant on your site with your services, towns and hours.</p><p>When you mark a job won or lost, its follow-ups stop. When you mark a job done, the review request goes out. Every message is an email: Autopilot never sends texts.</p>',
+    setup: '<p>We write the reply and the two follow-ups with you, in your words and signed with your name, and connect the review request to your Google review link.</p><p>When you mark a job won or lost, its follow-ups stop. When you mark a job done, the review request goes out. Every message is an email: Autopilot never sends texts.</p>',
     billing: FREE_MONTH,
   })}
 ${section(fd, {

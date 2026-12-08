@@ -49,7 +49,8 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 - **Autopilot, $250/mo.** Everything in Core, plus: an instant reply email to every new lead, in the
   owner's name, within a minute; two automatic quote follow-ups (day 2 and day 7) that stop when the job
   is marked won or lost; an automatic review request when a job is marked done; won/lost counts in the
-  monthly report; a chat assistant on the website. **Email only.**
+  monthly report. **Email only.** (No chat assistant: Nick cut it on Dec 7, 2026, because we don't build
+  or deliver one. Don't add it back to any page, catalog entry or portal view.)
 - **Front Desk, $550/mo.** "Never miss a lead." Everything in Autopilot, plus an AI phone line that
   answers missed calls (after hours, busy, no answer) and an email summary of every call. The owner keeps
   their number (call forwarding). The tagline is about answering calls, nothing more.

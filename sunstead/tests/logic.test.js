@@ -249,3 +249,14 @@ test('no stale tier names, prices or perks in the portal and admin', () => {
     assert.doesNotMatch(src, /chat assistant/i, `${rel} promises a chat assistant`);
   }
 });
+
+test('the chat assistant is cut everywhere it was promised (Nick, Dec 7, 2026)', () => {
+  const fs = require('node:fs');
+  const root = path.join(__dirname, '..');
+  const files = ['site-src/pages.mjs', 'site-src/lib.mjs', 'netlify/lib/catalog.js', 'scripts/demo-line/agent.mjs', 'plans/index.html', 'index.html', 'faq/index.html'];
+  for (const rel of files) {
+    const f = path.join(root, rel);
+    if (!fs.existsSync(f)) continue;
+    assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /chat assistant|chatbot/i, `${rel} still promises a chat assistant`);
+  }
+});

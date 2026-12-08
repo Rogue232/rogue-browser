@@ -16,7 +16,7 @@ Builds, one-time; every build runs on a plan:
 - Client portal: ask us; they say what their customers need to do in it, and Nick replies with what it takes.
 Lead services, monthly, month to month; only with a website Sunstead built, never sold alone. Someone else built their site: start with the free site check, and Nick says whether it can be moved or should be rebuilt.
 - Core, $150 a month (or $1,500 a year): the site kept live and checked daily, an instant alert to the owner for every lead, a monthly lead count. First month free.
-- Autopilot, $250 a month: Core plus an instant reply to every new lead, follow-ups on day 2 and day 7, automatic review requests, and a chat assistant on the website. First month free.
+- Autopilot, $250 a month: Core plus an instant reply to every new lead, follow-ups on day 2 and day 7, and automatic review requests. First month free.
 - Front Desk, $550 a month: Autopilot plus an AI that answers the calls they miss (after hours, busy, no answer). They keep their number: missed calls forward to their Front Desk line, the agent answers with their business details, and they get an email summary of each call. One-time $350 phone setup, paid at signup with the build fee: the number, the agent, call forwarding set up with their carrier, and live test calls first. No free month (calls cost per minute): billing starts the day the line goes live.
 - Core and Autopilot first charge 30 days after go-live, never at signup. Plan changes apply from the next billing cycle; leaving Front Desk ends phone answering when the paid period ends.
 - Small update: an edit to existing pages (new hours, a price, a photo, a service added). Fixes (a broken link, a typo) never count. Extra pages, redesigns and new features are quoted first.

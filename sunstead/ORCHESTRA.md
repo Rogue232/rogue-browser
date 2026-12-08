@@ -1371,15 +1371,11 @@ Fleet Pause stops every send dead.
 - **Next:** D8.2.
 - **Code:** `netlify/functions/autopilot-tap.js` `[exists, dark]`
 
-### D11.11 · chat-assistant
-- **Trigger:** a visitor opens the chat on an Autopilot client's site.
-- **Inputs:** the client's facts.
-- **Task:** answer from the client's facts and hand the visitor to the quote form.
-- **Self-check:** to be designed.
-- **Output:** to be designed.
-- **Gate:** automatic once switched on.
-- **Next:** D11.2 when the visitor submits.
-- **Code:** **missing**. The Autopilot plan lists "A chat assistant on your website", and nothing in this codebase builds one (section 15, item 4).
+### D11.11 · chat-assistant (cut)
+- **Status:** **cut** by Nick on Dec 7, 2026. We don't build or deliver a website chat assistant, so the
+  perk came off /plans/ (What's included, the comparison table, How setup works), the plan cards, the
+  demo line's fact sheet and every portal view. No station is planned. Don't list it again unless one is
+  built and running.
 
 ### Department 12: Accounts, domains and offboarding (added)
 
@@ -1638,8 +1634,8 @@ decision is needed before the phase that uses it.
    Autopilot businesses get a lead row). The "lead count every month" Core promises has no data in this
    codebase; the only count is what HQ pushes into the Fleet view. (D11.2)
 3. **No monthly client report exists.** Core and Autopilot promise one. (D8.1)
-4. **The Autopilot chat assistant isn't built.** "A chat assistant on your website" is a listed
-   Autopilot perk; no code anywhere builds one. (D11.11)
+4. ~~**The Autopilot chat assistant isn't built.**~~ Resolved Dec 7, 2026: the perk was cut from
+   every page and catalog entry instead of being built. (D11.11)
 5. **The update allowance isn't enforced either way.** The catalog says "Up to 2 small updates a
    month" for Core; the portal code calls plans unlimited, one open request at a time; the server
    enforces neither (submit-request takes any number of open requests). (decision 12)
@@ -1676,7 +1672,7 @@ broken found. New stations ship dark: they run in dry-run until Nick switches ea
 | 2. Client service and deploy rails | D5.1 to D5.11, D0.19, D0.12, the deploy rails, the builder endpoints | 1, 12, 16, 18 |
 | 3. Onboarding, billing and reports | D4.1 to D4.15, D7.1 to D7.11, D8.1 to D8.5, D12.1 to D12.8, D0.7 to D0.11 | 3, 5, 10, 13, 17 |
 | 4. Leads, outreach and sales | D1.1 to D1.5, D2.1 to D2.8, D3.1 to D3.9 | 4, 9, 11 |
-| 5. Front Desk ops, marketing, research | D6.1 to D6.6, D0.20, D9.1 to D9.4, D10.1 to D10.4; D11.11 if Nick wants it built | 2, 15 |
+| 5. Front Desk ops, marketing, research | D6.1 to D6.6, D0.20, D9.1 to D9.4, D10.1 to D10.4 | 2, 15 |
 
 **Tests per station:** the happy path; each self-check failing; the gate (automatic, owner, locked);
 pause (held, then released in order); dry-run (nothing leaves); the audit row written; idempotency
