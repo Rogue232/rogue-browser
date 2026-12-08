@@ -77,6 +77,12 @@ answering at the end of the paid period.
 - A **phone lead** is an answered Front Desk call tagged "New lead".
 - They are always counted and reported **separately**. Never add them into one number.
 - Counts are real requests only: no spam, no tests, no estimates.
+- Every submission is stored in `leads` and classified once (`real`, `test`, `spam`, `duplicate`) by
+  `netlify/lib/stations/product/lead-record.js`, after the alert email has gone. Only `real` is counted.
+  Answered calls are stored in `calls`; only "New lead" calls are phone leads.
+- Google numbers (visitors, calls from Google, reviews) come only from a client's own GA4 and Business
+  Profile. Not connected means the portal says "Google access not connected yet"; nothing is estimated.
+- The monthly report never shows revenue: we don't track the client's revenue and don't claim to.
 
 ## Never
 
@@ -161,12 +167,31 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   client's Retell items must be recorded in `vendor_resources` when their line is set up. Once a month
   the admin snapshot run audits Retell and Porkbun against active clients and emails hello@ only when
   something doesn't match. Netlify, Google Workspace and Claude are fixed costs and never in this audit.
+- **Client portal (`portal/dashboard.html`):** Home (with the setup checklist), Leads, Calls (Front Desk
+  only), Changes, Reports, Analytics, Messages, Plan & billing, Account. Every number comes from
+  `portal-data`, which gates by plan (`portal/lib/plan-core.js`, shared by the browser and the server
+  functions, and `netlify/lib/client-numbers.js`): a client never sees a view,
+  button or number their plan doesn't include. Change requests: up to 2 small updates a month on every
+  plan, fixes never count, a third waits for next month and the client is told (`submit-request`).
+  Status words are the backend's: Received, In progress, Preview ready, Approved, Live.
+- **Owner view (`portal/admin.html`):** Clients (home), Exceptions (one queue, oldest first), Change
+  requests, Messages, Billing, Fleet. Reads come from `admin-console`; every change goes through
+  `admin-client` or `admin-account` and is written to `audit_log` (append-only). Plan and entitlement
+  changes, goodwill extras, onboarding steps, the Front Desk line state, Google IDs and pulls, lead form
+  routes (`form_routes`), welcome and report emails all live there: nothing needed to run a client's plan
+  needs code or a database console. Fleet is internal tooling and is never client-visible.
+- **Monthly report:** `report-run` on the 1st builds every active client's report for the month that
+  ended (`netlify/lib/stations/retention/value-report.js`); the portal shows it and offers the PDF
+  (`report-download`). Report emails go out only when `REPORTS_EMAIL=on`. An honest zero month waits for
+  Nick's note in the exception queue before it goes out.
 - **Database changes:** `supabase/migration-*.sql` (run in the Supabase SQL editor) and `supabase/schema.sql`.
+  The Dec 7 portal build needs `supabase/migration-orchestra-portal-dec7.sql` run once before its deploy.
 - **Orchestra (the automation map):** `ORCHESTRA.md` lists every process in the business as a station
   (trigger, inputs, task, self-check, output, gate, next), the seven owner exceptions, the deploy rails
-  and the open decisions. As of Dec 7, 2026 it is the map only: nothing marked "to build" exists yet.
-  Once a station is built, `ORCHESTRA.md` and `netlify/lib/orchestra/registry.js` must agree; when they
-  disagree, the map is wrong and is fixed in the same commit.
+  and the open decisions. The stations built so far are listed in `netlify/lib/orchestra/registry.js`
+  (as of Dec 8, 2026: D6.3, D7.3 to D7.6 in part, D8.0, D8.1, D11.2, D11.4); everything still marked
+  "to build" doesn't exist. `ORCHESTRA.md` and the registry must agree (`tests/orchestra-registry.test.js`);
+  when they disagree, the map is wrong and is fixed in the same commit.
 
 ## Brand
 
@@ -193,12 +218,15 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (27 as of Dec 6, 2026), including `form-forward` and `retell-webhook`.
+  the deploy lists every function (34 as of Dec 8, 2026), including `form-forward` and `retell-webhook`.
 - Never put `.env`, `scripts/` or `tests/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,
   `PROFILE_WEBHOOK_SECRET`, `FORM_FORWARD_SECRET`, `SITE_URL`, `FLEET_SYNC_SECRET`, `FLEET_OWNER_EMAIL` (optional),
   `RETELL_API_KEY` (demo line webhook, Front Desk teardown, cost audit), `DEMO_LINE_TEST_CALLERS` (optional),
   `PORKBUN_API_KEY` and `PORKBUN_SECRET_API_KEY` (cost audit), `PORKBUN_HOUSE_DOMAINS` (optional, default
-  sunsteadstudio.com), and, only when the owner switches Autopilot on: `AUTOPILOT_ENABLED`,
+  sunsteadstudio.com), `REPORTS_EMAIL` (`on` sends the monthly report emails; unset, reports are only
+  stored for the portal), `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and
+  `GOOGLE_OAUTH_REFRESH_TOKEN` (the daily GA4 and Business Profile pull; unset, it calls nothing), and,
+  only when the owner switches Autopilot on: `AUTOPILOT_ENABLED`,
   `AUTOPILOT_LINK_SECRET`, `AUTOPILOT_REPLY_DOMAIN`, `AUTOPILOT_INBOUND_SECRET`.

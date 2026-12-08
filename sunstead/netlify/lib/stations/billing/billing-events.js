@@ -8,7 +8,7 @@
 const sb = require('../../supabase');
 const { audit } = require('../../audit');
 
-const STATION = { invoice_failed: 'D7.4', refund: 'D7.5', dispute: 'D7.6', invoice_paid: 'D7.4' };
+const STATION = { invoice_failed: 'D7.4', refund: 'D7.5', dispute: 'D7.6', invoice_paid: 'D7.3' };
 
 async function accountByCustomer(customerId) {
   if (!customerId) return null;

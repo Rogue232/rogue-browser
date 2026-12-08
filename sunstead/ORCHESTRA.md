@@ -1,6 +1,9 @@
 # ORCHESTRA: Sunstead Studio's process registry
 
-Map version 1, December 7, 2026. **Step 1: the map only. No station marked `to build` exists yet.**
+Map version 2, December 8, 2026. Step 1 (Dec 7) was the map only. The Dec 7 portal and admin build
+added the stations listed in `netlify/lib/orchestra/registry.js` (D6.3, D7.3 to D7.6 in part, D8.0,
+D8.1, D11.2, D11.4); their headings below are tagged `[exists`. Everything still tagged `[to build]`
+does not exist yet.
 
 Sunstead runs as a company of stations. Every point in every process is a station: something wakes it
 (its trigger), it does one task, checks its own work, hands its output to the next station, and goes
@@ -10,7 +13,7 @@ the owner (Nick) are the owner exceptions in section 3 and one daily digest (sec
 **The rule for this file.** Once a station is built, the code is the truth. If this map and the code
 ever disagree, the map is wrong and is fixed in the same commit as the code. A test (phase 1) parses
 the station headings here (`### D5.3 · triage`) and fails when they don't match the code's registry
-(`netlify/lib/orchestra/registry.js`), in either direction.
+(`netlify/lib/orchestra/registry.js`), in either direction (`tests/orchestra-registry.test.js`).
 
 Contents
 1. How the system runs
@@ -989,7 +992,7 @@ Fleet Pause stops every send dead.
 - **Output:** email (template `callSummary`, new: X5 first use); a `calls` row.
 - **Gate:** automatic.
 - **Next:** D6.4.
-- **Code:** `netlify/functions/retell-webhook.js` `[exists, changes: route by agent]`
+- **Code:** `netlify/functions/retell-webhook.js`, `netlify/lib/stations/frontdesk/call-record.js` `[exists]` (a client's agent is looked up in `vendor_resources`; Sunstead's demo line still emails hello@ exactly as before)
 
 ### D6.4 · usage-tracking
 - **Trigger:** daily.
@@ -1051,7 +1054,7 @@ Fleet Pause stops every send dead.
 - **Output:** a `payments` row; `payment.recorded`.
 - **Gate:** automatic.
 - **Next:** D7.9 (monthly totals).
-- **Code:** `netlify/lib/stations/billing/payments.js` `[to build]`
+- **Code:** `netlify/functions/stripe-webhook.js`, `netlify/lib/stations/billing/billing-events.js` `[exists]` (records the `payments` row and closes the invoice's failed-payment flag; next billing date comes from the subscription events as before)
 
 ### D7.4 · dunning
 - **Trigger:** Stripe `invoice.payment_failed`; follow-ups on day 3 and day 7 (settings).
@@ -1061,7 +1064,7 @@ Fleet Pause stops every send dead.
 - **Output:** emails (templates `paymentFailed`, new: X5 first use); a risk flag.
 - **Gate:** automatic.
 - **Next:** D8.4.
-- **Code:** `netlify/lib/stations/billing/dunning.js` `[to build]`
+- **Code:** `netlify/lib/stations/billing/billing-events.js` `[exists, part: records the failed payment and opens a risk flag in the admin exception queue]`; the client emails `netlify/lib/stations/billing/dunning.js` `[to build]`
 
 ### D7.5 · refund-request
 - **Trigger:** triage finds a refund or cancellation-within-30-days request (D5.3, D12.5).
@@ -1071,7 +1074,7 @@ Fleet Pause stops every send dead.
 - **Output:** `decision.needed` (X3); after the tap, the refund (`stripe.write`).
 - **Gate:** OWNER (X3). Never automatic.
 - **Next:** D12.6 when it's a cancellation.
-- **Code:** `netlify/lib/stations/billing/refunds.js` `[to build]`
+- **Code:** `netlify/lib/stations/billing/billing-events.js` `[exists, part: a Stripe refund is recorded and flagged in the exception queue]`; issuing a refund on Nick's tap `netlify/lib/stations/billing/refunds.js` `[to build]`
 
 ### D7.6 · dispute
 - **Trigger:** Stripe `charge.dispute.created`.
@@ -1081,7 +1084,7 @@ Fleet Pause stops every send dead.
 - **Output:** `decision.needed` (X3).
 - **Gate:** OWNER (X3).
 - **Next:** none.
-- **Code:** `netlify/lib/stations/billing/disputes.js` `[to build]`
+- **Code:** `netlify/lib/stations/billing/billing-events.js` `[exists, part: the dispute is recorded and flagged in the exception queue]`; the evidence pack `netlify/lib/stations/billing/disputes.js` `[to build]`
 
 ### D7.7 · plan-change
 - **Trigger:** an upgrade checkout (start-checkout); a switch in the Stripe billing portal (`customer.subscription.updated`).
@@ -1135,6 +1138,16 @@ Fleet Pause stops every send dead.
 
 ### Department 8: Retention and reporting
 
+### D8.0 · google-pull
+- **Trigger:** daily (`google-pull-run`, 07:41 UTC), and on demand from the admin client page ("Pull numbers now").
+- **Inputs:** each client's GA4 property and Google Business Profile location (`google_connections`, entered in the admin once the client grants access during onboarding).
+- **Task:** pull this month and last month: GA4 visitors (active users) and quote-form conversions (key events); Business Profile calls, direction requests, times shown on Search and Maps, review count, average rating and new reviews.
+- **Self-check:** a number that wasn't pulled is stored as null and shown as "not available"; a real zero is stored as 0; nothing is estimated. Without access the portal says "Google access not connected yet".
+- **Output:** `google_metrics` rows; an audit row per pull.
+- **Gate:** automatic. Dark until `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and `GOOGLE_OAUTH_REFRESH_TOKEN` are set (it calls nothing and logs `gated`).
+- **Next:** D8.1 and the portal's Analytics view read it.
+- **Code:** `netlify/functions/google-pull-run.js`, `netlify/lib/stations/product/google-pull.js` `[exists]`
+
 ### D8.1 · value-report
 - **Trigger:** monthly, the 1st, for every active client.
 - **Inputs:** real form leads; phone leads (Front Desk) separately; visitors and top pages from analytics; requests completed; site uptime; won and lost (Autopilot).
@@ -1143,7 +1156,7 @@ Fleet Pause stops every send dead.
 - **Output:** email (template `monthlyReport`, new: X5 first use); a `value_reports` row.
 - **Gate:** automatic.
 - **Next:** D8.4 reads it.
-- **Code:** `netlify/lib/stations/retention/value-report.js` `[to build]`
+- **Code:** `netlify/functions/report-run.js` (the 1st, 10:13 UTC), `netlify/lib/stations/retention/value-report.js`, `netlify/lib/report-pdf.js`, `netlify/functions/report-download.js` `[exists]`. Reports are always stored for the portal; the emails wait for `REPORTS_EMAIL=on`. An honest zero month is held as `needs_note` until Nick writes what is being changed. Never shows revenue.
 
 ### D8.2 · customer-review-request
 - **Trigger:** a client's owner taps JOB DONE on a lead (Autopilot).
@@ -1289,7 +1302,7 @@ Fleet Pause stops every send dead.
 - **Output:** a `leads` row.
 - **Gate:** automatic.
 - **Next:** D8.1, D4.14 read it.
-- **Code:** `netlify/lib/stations/product/lead-record.js` `[to build]`
+- **Code:** `netlify/functions/form-forward.js`, `netlify/lib/stations/product/lead-record.js` `[exists]` (routes from `form_routes`, managed in the admin; the alert email is unchanged)
 
 ### D11.3 · site-health
 - **Trigger:** every 6 hours.
@@ -1309,7 +1322,7 @@ Fleet Pause stops every send dead.
 - **Output:** an incident (D0.6).
 - **Gate:** automatic.
 - **Next:** D0.6.
-- **Code:** `netlify/lib/stations/product/down-alert.js` `[to build]`
+- **Code:** `netlify/functions/incident-run.js`, `netlify/lib/stations/product/site-down.js` `[exists]` (opens the incident in the admin exception queue; the client is never emailed)
 
 ### D11.5 · expiry-watch
 - **Trigger:** daily.
@@ -1610,10 +1623,9 @@ decision is needed before the phase that uses it.
     no automatic shutdown: the risk goes to Nick in the digest.
 11. **Outreach cadence.** Bump days (proposed day 3 and day 7) and whether each day's bump batch needs
     its own tap (recommended, as the brief reads) or the campaign launch tap covers them.
-12. **"Up to 2 small updates a month."** The catalog promises it for Core; the portal code says plans
-    are unlimited, one open request at a time (a November note), and neither rule is enforced. Which
-    is live, and what happens with a third request in a month (recommend: it waits for next month, and
-    the client is told).
+12. ~~**"Up to 2 small updates a month."**~~ Decided Dec 7: the published copy wins. Up to 2 small updates
+    a month on every plan, fixes never count, a third waits for next month and the client is told. "One
+    open request at a time" is not published, so it is not enforced; Nick can publish it to turn it on.
 13. **Starting plan billing at go-live automatically** (D7.1). Recommend automatic: it follows the terms
     the client bought, and no money moves until the free month ends.
 14. **Existing templates.** Recommend treating templates already in live use as approved, and gating
@@ -1628,18 +1640,18 @@ decision is needed before the phase that uses it.
 
 ## 15. Broken or missing in the live system today (found while mapping)
 
-1. **Site checks never tell anyone.** `health-check-run` records every 6 hours, but nothing alerts
+1. ~~**Site checks never tell anyone.**~~ Fixed Dec 7: two failed checks open an incident in the admin exception queue. `health-check-run` records every 6 hours, but nothing alerts
    when a client's site is down. Core sells "a daily automatic site check". (D11.4)
-2. **No record of Core clients' leads.** `form-forward` emails each lead and stores nothing (only
+2. ~~**No record of Core clients' leads.**~~ Fixed Dec 7: every submission is stored and classified. `form-forward` emails each lead and stores nothing (only
    Autopilot businesses get a lead row). The "lead count every month" Core promises has no data in this
    codebase; the only count is what HQ pushes into the Fleet view. (D11.2)
-3. **No monthly client report exists.** Core and Autopilot promise one. (D8.1)
+3. ~~**No monthly client report exists.**~~ Fixed Dec 7: built on the 1st, in the portal and (with `REPORTS_EMAIL=on`) by email. (D8.1)
 4. ~~**The Autopilot chat assistant isn't built.**~~ Resolved Dec 7, 2026: the perk was cut from
    every page and catalog entry instead of being built. (D11.11)
-5. **The update allowance isn't enforced either way.** The catalog says "Up to 2 small updates a
+5. ~~**The update allowance isn't enforced either way.**~~ Fixed Dec 7: up to 2 small updates a month, fixes never count, a third waits for next month and the client is told; enforced in `submit-request` and shown in the portal. "One open request at a time" is not published anywhere on the site, so it is not enforced (decision 12). The catalog says "Up to 2 small updates a
    month" for Core; the portal code calls plans unlimited, one open request at a time; the server
    enforces neither (submit-request takes any number of open requests). (decision 12)
-6. **Stripe events go unheard.** The webhook handles four events. Failed payments, trials ending, paid
+6. **Stripe events go unheard.** Partly fixed Dec 7: paid and failed invoices, refunds and disputes are recorded and flagged once Nick adds those four event types to the Stripe webhook (trial ending is still unheard). The webhook handles four events. Failed payments, trials ending, paid
    invoices, refunds and disputes are invisible until a subscription ends. (D7.2 to D7.6)
 7. **Build buyers without a portal account need a hand link.** Their payment lands in unmatched
    payments and waits for Nick. (D4.3, D7.8)
@@ -1658,7 +1670,7 @@ decision is needed before the phase that uses it.
 14. **The known date-dependent test** ("snapshot: owner-only; 'take' writes one row per day…") still
     fails on some dates, as CLAUDE.md notes. Not chased.
 
-Nothing here was changed in this step.
+Items struck through were fixed in the Dec 7 portal and admin build; the rest are unchanged.
 
 ## 16. Build phases, tests and the FIX-IT runbook
 
