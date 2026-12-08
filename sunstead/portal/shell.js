@@ -122,6 +122,7 @@
     opts = opts || {};
     var changed = key !== current;
     current = key; sub = null;
+    document.body.setAttribute('data-section', key);
     document.querySelectorAll('.view').forEach(function (el) { el.hidden = el.getAttribute('data-view') !== key; });
     document.querySelectorAll('#sideNav [data-route], #bottomNav [data-route]').forEach(function (a) {
       if (a.getAttribute('data-route') === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');

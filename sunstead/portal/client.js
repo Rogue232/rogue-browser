@@ -158,11 +158,19 @@
     return '<span class="pill s-' + esc(cls) + '">' + esc(word || q.status) + '</span>';
   }
   // "vs November: 9" with a quiet up/down mark. No percentages on small numbers: they shout.
+  // Last month's figure next to this month's. This month is still running, so it is never shown as a
+  // gain or a drop against a whole month: the client reads both numbers and judges the pace.
   function compare(now, prev, prevMonth) {
-    if (prev == null) return '<span class="cmp">' + esc(monthName(prevMonth, true)) + ': no data</span>';
-    var d = (now || 0) - prev, mark = d > 0 ? 'up' : d < 0 ? 'down' : 'same';
-    var words = d === 0 ? 'same as ' + monthName(prevMonth, true) : (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString('en-US') + ' vs ' + monthName(prevMonth, true);
-    return '<span class="cmp ' + mark + '">' + esc(words) + '</span>';
+    var m = monthName(prevMonth, true);
+    return '<span class="cmp">' + (prev == null ? esc(m) + ': not available' : whole(prev) + ' in ' + esc(m)) + '</span>';
+  }
+  function whole(v) { return (Number(v) || 0).toLocaleString('en-US'); }
+  // Where a lead was sent from, without the client's own domain: "the home page" or "/water-heaters/".
+  function pageName(src) {
+    if (!src) return '';
+    var p = String(src).replace(/^https?:\/\//, '').replace(/^[^/]*/, '') || '/';
+    p = p.split('?')[0].split('#')[0];
+    return p === '/' ? 'the home page' : p;
   }
   function empty(title, text, action) {
     return '<div class="empty"><p class="empty-title">' + esc(title) + '</p>' + (text ? '<p>' + text + '</p>' : '') + (action ? '<div class="actions">' + action + '</div>' : '') + '</div>';
@@ -204,7 +212,7 @@
     if ($('brandSub')) $('brandSub').textContent = isActive(p) ? (SS.planOf(p.plan) || {}).name + ' plan' : 'Sunstead client';
     if ($('adminLink')) $('adminLink').hidden = !(state.me && state.me.is_admin) || !!state.viewAs;
     var top = $('topAction');
-    if (top) top.innerHTML = state.ent.changes && !state.readOnly ? '<a class="btn btn-sm" href="#/changes/new">' + icon('plus') + '<span>Request a change</span></a>' : '';
+    if (top) top.innerHTML = state.ent.changes && !state.readOnly ? '<a class="btn btn-sm" href="#/changes/new" aria-label="Request a change">' + icon('plus') + '<span>Request a change</span></a>' : '';
     if (state.viewAs) {
       var bar = $('viewAsBar');
       bar.innerHTML = icon('eye') + '<span>Viewing as <b>' + esc(p.business_name || 'this client') + '</b>. This is exactly what they see. Nothing here can be changed in this view.</span>' +
@@ -264,7 +272,7 @@
   window.SSC = {
     state: state, data: data, forget: forget, loadHistory: loadHistory, uploadFiles: uploadFiles, downloadReport: downloadReport,
     isActive: isActive, siteHref: siteHref, num: num, monthName: monthName, when: when, day: day, ago: ago, duration: duration, phone: phone, plural: plural,
-    icon: icon, head: head, panel: panel, statusPill: statusPill, compare: compare, empty: empty, skeleton: skeleton, failed: failed, root: root, planLine: planLine
+    icon: icon, head: head, panel: panel, statusPill: statusPill, compare: compare, pageName: pageName, empty: empty, skeleton: skeleton, failed: failed, root: root, planLine: planLine
   };
   // The shared views (messages, files, editors) read the business from window.SSApp.
   window.SSApp = { state: state, isActive: isActive, siteHref: siteHref, uploadFiles: uploadFiles, loadHistory: loadHistory, readOnly: function () { return state.readOnly; } };

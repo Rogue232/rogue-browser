@@ -7,17 +7,12 @@
   var SS = window.SS, C = window.SSC, P = window.SSPlanCore, esc = SS.esc;
   var NOT_CONNECTED = 'Google access not connected yet';
 
-  function change(now, prev) {
-    if (now == null || prev == null) return '<td class="num chg">–</td>';
-    var d = now - prev;
-    return '<td class="num chg ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same') + '">' + (d === 0 ? 'No change' : (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString('en-US')) + '</td>';
-  }
   function row(label, help, v, opts) {
     opts = opts || {};
     var lab = '<th scope="row"><span class="m-label">' + esc(label) + '</span>' + (help ? '<span class="m-help">' + esc(help) + '</span>' : '') + '</th>';
-    if (opts.missing) return '<tr class="is-missing">' + lab + '<td class="num" colspan="3">' + esc(opts.missing) + '</td></tr>';
+    if (opts.missing) return '<tr class="is-missing">' + lab + '<td class="num" colspan="2">' + esc(opts.missing) + '</td></tr>';
     var fmt = function (x) { return x == null ? '–' : C.num(x); };
-    return '<tr' + (opts.lead ? ' class="is-lead"' : '') + '>' + lab + '<td class="num now">' + fmt(v.now) + '</td><td class="num">' + fmt(v.prev) + '</td>' + change(v.now, v.prev) + '</tr>';
+    return '<tr' + (opts.lead ? ' class="is-lead"' : '') + '>' + lab + '<td class="num now">' + fmt(v.now) + '</td><td class="num">' + fmt(v.prev) + '</td></tr>';
   }
   function grow(g, label, help, key, which) {
     if (!g.connected || !g.connected[which]) return row(label, help, null, { missing: NOT_CONNECTED });
@@ -38,7 +33,7 @@
     rows.push(grow(g, 'New reviews', 'On your Business Profile', 'newReviews', 'gbp'));
     var thisM = C.monthName(n.month, true), prevM = C.monthName(n.prev, true);
     return '<div class="table-wrap"><table class="compare"><caption class="sr-only">' + esc(thisM) + ' so far compared with ' + esc(prevM) + '</caption>' +
-      '<thead><tr><th scope="col">What</th><th scope="col" class="num">' + esc(thisM) + ' so far</th><th scope="col" class="num">' + esc(prevM) + '</th><th scope="col" class="num">Change</th></tr></thead>' +
+      '<thead><tr><th scope="col">What</th><th scope="col" class="num">' + esc(thisM) + ' so far</th><th scope="col" class="num">All of ' + esc(prevM) + '</th></tr></thead>' +
       '<tbody>' + rows.join('') + '</tbody></table></div>';
   }
 
@@ -56,7 +51,7 @@
     var max = Math.max(1, Math.max.apply(null, t.map(function (m) { return Math.max(m.leads || 0, phone ? (m.phoneLeads || 0) : 0); })));
     var bars = t.map(function (m, i) {
       var cur = i === t.length - 1;
-      var bar = function (v, cls) { return '<span class="bar ' + cls + '" style="--h:' + ((v || 0) / max * 100).toFixed(1) + '%"><b>' + (v || 0) + '</b></span>'; };
+      var bar = function (v, cls) { return '<span class="tbar ' + cls + '" style="--h:' + ((v || 0) / max * 100).toFixed(1) + '%"><b>' + (v || 0) + '</b></span>'; };
       return '<div class="trend-col' + (cur ? ' is-now' : '') + '"><div class="trend-bars">' + bar(m.leads, 'form') + (phone ? bar(m.phoneLeads, 'phone') : '') + '</div><span class="trend-m">' + esc(new Date(m.month + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })) + (cur ? '<span class="sr-only"> (so far)</span>' : '') + '</span></div>';
     }).join('');
     var tableRows = t.map(function (m) { return '<tr><th scope="row">' + esc(C.monthName(m.month)) + '</th><td>' + (m.leads || 0) + '</td>' + (phone ? '<td>' + (m.phoneLeads || 0) + '</td>' : '') + '</tr>'; }).join('');

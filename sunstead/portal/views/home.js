@@ -47,7 +47,7 @@
   function leadsPanel(list) {
     var body = list.length ? '<ul class="items">' + list.map(function (l) {
       var contact = [l.email ? '<a href="mailto:' + esc(l.email) + '">' + esc(l.email) + '</a>' : '', l.phone ? '<a href="tel:' + esc(String(l.phone).replace(/[^\d+]/g, '')) + '">' + esc(C.phone(l.phone)) + '</a>' : ''].filter(Boolean).join('');
-      return '<li class="item"><div class="item-main"><b>' + esc(l.name || 'No name given') + '</b><span class="item-meta">' + esc(l.service || 'No service picked') + (l.source_page ? ' · from ' + esc(l.source_page) : '') + '</span>' +
+      return '<li class="item"><div class="item-main"><b>' + esc(l.name || 'No name given') + '</b><span class="item-meta">' + esc(l.service || 'No service picked') + (l.source_page ? ' · from ' + esc(C.pageName(l.source_page)) : '') + '</span>' +
         (contact ? '<span class="item-contact">' + contact + '</span>' : '') + '</div><time class="item-side" datetime="' + esc(l.received_at) + '">' + esc(C.ago(l.received_at)) + '</time></li>';
     }).join('') + '</ul>' : C.empty('No leads yet this month', 'When someone sends the quote form on your website, they show up here and in your email within a minute.');
     return C.panel({ id: 'homeLeads', title: 'Newest leads', action: list.length ? '<a class="link-arrow" href="#/leads">All leads' + C.icon('arrow') + '</a>' : '', body: body });

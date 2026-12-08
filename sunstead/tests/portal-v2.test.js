@@ -26,11 +26,11 @@ test('config: empty config resolves to Sunstead defaults, and the theme reproduc
   assert.equal(v['--orange-ink'], '#165F55');
   assert.equal(v['--teal-ink'], '#1D7F71');
   assert.equal(v['--cream-2'], '#F4EAD3');
-  assert.equal(v['--paper'], '#FFFBF2');
+  assert.equal(v['--paper'], '#FFFDF7');
   assert.equal(v['--ink-3'], 'rgba(41,36,32,.7)');
   // ...and every value above is the one portal.css itself declares.
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'portal', 'portal.css'), 'utf8');
-  for (const k of ['--orange', '--orange-ink', '--teal-ink', '--cream-2', '--paper', '--ink-3', '--line', '--line-2']) {
+  for (const k of ['--orange', '--orange-ink', '--teal-ink', '--cream-2', '--cream-3', '--paper', '--ink-2', '--ink-3', '--line', '--line-2']) {
     assert.ok(css.includes(k + ':' + v[k] + ';'), k + ' in portal.css matches the theme (' + v[k] + ')');
   }
 });
@@ -60,7 +60,7 @@ test('config: white-label overrides brand, wording and colours; invalid values f
   const v = C.themeVars(cfg);
   assert.equal(v['--orange'], '#0A7CFF');
   assert.equal(v['--orange-ink'], C.darken('#0A7CFF', 0.22));
-  assert.equal(v['--ink-2'], 'rgba(17,34,51,.78)');
+  assert.equal(v['--ink-2'], 'rgba(17,34,51,.8)');
 });
 
 /* ---------------- dates + aggregation ---------------- */

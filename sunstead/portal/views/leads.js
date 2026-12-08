@@ -8,7 +8,8 @@
   var SS = window.SS, C = window.SSC, P = window.SSPlanCore, esc = SS.esc;
   var list = null, followups = false, query = '', excluded = null;
 
-  var STEPS = [['instant', 'Instant reply'], ['day2', 'Day 2'], ['day7', 'Day 7'], ['review', 'Review request']];
+  // [key, full name, short name on the row track]
+  var STEPS = [['instant', 'Instant reply', 'Reply'], ['day2', 'Day-2 follow-up', 'Day 2'], ['day7', 'Day-7 follow-up', 'Day 7'], ['review', 'Review request', 'Review']];
   var JOB = { open: 'Open', won: 'Won', lost: 'Lost', done: 'Job done' };
 
   // One follow-up step: { state: sent | due | held | failed | stopped | waiting, text }
@@ -28,7 +29,7 @@
     if (!f) return '<span class="fu-none">Follow-up not running for this lead</span>';
     return '<ol class="fu-track">' + STEPS.map(function (s) {
       var x = step(f, s[0]);
-      return '<li class="fu-' + x.state + '" title="' + esc(s[1] + ': ' + x.text) + '"><span class="fu-dot" aria-hidden="true"></span><span class="fu-label">' + esc(s[1]) + '</span><span class="sr-only">: ' + esc(x.text) + '</span></li>';
+      return '<li class="fu-' + x.state + '" title="' + esc(s[1] + ': ' + x.text) + '"><span class="fu-dot" aria-hidden="true"></span><span class="fu-label" aria-hidden="true">' + esc(s[2]) + '</span><span class="sr-only">' + esc(s[1]) + ': ' + esc(x.text) + '</span></li>';
     }).join('') + '</ol>';
   }
   function trackDetail(f) {
@@ -49,7 +50,8 @@
       if (f.status_at && P.monthOf(f.status_at) === m) { if (f.status === 'won') out.won++; if (f.status === 'lost') out.lost++; }
     });
     var cell = function (label, v) { return '<div class="mini"><span>' + esc(label) + '</span><b>' + v + '</b></div>'; };
-    return '<section class="mini-row" aria-label="Follow-up this month">' + cell('Instant replies sent', out.instant) + cell('Follow-ups sent', out.follow) +
+    return '<h2 class="group-head">Follow-up in ' + esc(C.monthName(m, true)) + '<span>Emails sent for you, and jobs you marked</span></h2>' +
+      '<section class="mini-row" aria-label="Follow-up in ' + esc(C.monthName(m, true)) + '">' + cell('Instant replies sent', out.instant) + cell('Follow-ups sent', out.follow) +
       cell('Review requests sent', out.review) + cell('Marked won', out.won) + cell('Marked lost', out.lost) + '</section>';
   }
 
@@ -60,12 +62,12 @@
     return '<li><details class="lead"><summary>' +
       '<span class="lead-who"><b>' + esc(l.name || 'No name given') + '</b><span class="item-meta">' + esc(l.service || 'No service picked') + '</span></span>' +
       (followups ? '<span class="lead-fu">' + track(f) + '</span>' : '') +
-      '<span class="lead-when">' + job + '<time datetime="' + esc(l.received_at) + '">' + esc(C.when(l.received_at)) + '</time></span>' +
+      (followups ? '<span class="lead-job">' + job + '</span>' : '') + '<span class="lead-when"><time datetime="' + esc(l.received_at) + '">' + esc(C.when(l.received_at)) + '</time></span>' +
       '</summary><div class="lead-body">' +
       '<div class="lead-contact">' + (l.email ? '<a class="btn btn-ghost btn-sm" href="mailto:' + esc(l.email) + '">' + C.icon('mail') + esc(l.email) + '</a>' : '') +
         (tel ? '<a class="btn btn-ghost btn-sm" href="tel:' + esc(tel) + '">' + C.icon('phone') + esc(C.phone(l.phone)) + '</a>' : '') + '</div>' +
       (l.message ? '<blockquote class="lead-msg">' + esc(l.message) + '</blockquote>' : '<p class="muted small">No message.</p>') +
-      '<p class="small muted">Sent from ' + esc(l.source_page || 'your website') + ' on ' + esc(C.when(l.received_at, { weekday: 'short', year: 'numeric' })) + '.</p>' +
+      '<p class="small muted">Sent from ' + esc(l.source_page ? C.pageName(l.source_page) : 'your website') + ' on ' + esc(C.when(l.received_at, { weekday: 'short', year: 'numeric' })) + '.</p>' +
       (followups ? '<h3 class="lead-sub">Follow-up</h3>' + trackDetail(f) : '') +
       '</div></details></li>';
   }
@@ -79,7 +81,7 @@
     var body = !list.length ? C.empty('No leads yet', 'When someone sends the quote form on your website, they show up here and in your email within a minute.')
       : !shown.length ? C.empty('Nothing matches “' + query + '”', 'Try a name, an email or a service.')
       : order.map(function (m) {
-        return '<section class="lead-month" aria-label="' + esc(C.monthName(m)) + '"><h2 class="group-head">' + esc(C.monthName(m)) + '<span>' + groups[m].length + ' ' + C.plural(groups[m].length, 'lead') + '</span></h2><ul class="leads">' + groups[m].map(leadRow).join('') + '</ul></section>';
+        return '<section class="lead-month" aria-label="' + esc(C.monthName(m)) + '"><h2 class="group-head">' + esc(C.monthName(m)) + '<span>' + groups[m].length + ' ' + C.plural(groups[m].length, 'lead') + '</span></h2><ul class="leads' + (followups ? ' has-fu' : '') + '">' + groups[m].map(leadRow).join('') + '</ul></section>';
       }).join('');
     var noneRunning = followups && list.length && !list.some(function (l) { return l.followup; });
     var x = excluded || {}, nx = (x.test || 0) + (x.spam || 0) + (x.duplicate || 0);

@@ -99,14 +99,14 @@
       '--teal': c.teal,
       '--teal-ink': c.teal === defaults.teal ? '#1D7F71' : darken(c.teal, 0.36),
       '--ink': c.ink,
-      '--ink-2': 'rgba(' + ink + ',.78)',
+      '--ink-2': 'rgba(' + ink + ',.8)',
       '--ink-3': 'rgba(' + ink + ',.7)',
-      '--line': 'rgba(' + ink + ',.12)',
-      '--line-2': 'rgba(' + ink + ',.24)',
+      '--line': 'rgba(' + ink + ',.11)',
+      '--line-2': 'rgba(' + ink + ',.2)',
       '--cream': c.surface,
       '--cream-2': c.surface === defaults.surface ? '#F4EAD3' : darken(c.surface, 0.035),
-      '--cream-3': c.surface === defaults.surface ? '#EDE0C4' : darken(c.surface, 0.07),
-      '--paper': c.surface === defaults.surface ? '#FFFBF2' : lighten(c.surface, 0.55)
+      '--cream-3': c.surface === defaults.surface ? '#EADCBE' : darken(c.surface, 0.07),
+      '--paper': c.surface === defaults.surface ? '#FFFDF7' : lighten(c.surface, 0.55)
     };
   }
 

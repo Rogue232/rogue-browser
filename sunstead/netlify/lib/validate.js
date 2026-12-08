@@ -13,7 +13,7 @@ const TYPES = {
   text_edit: { label: 'Change words on a page', fields: [
     { k: 'page', label: 'Which page or section?', req: true, max: 200 },
     { k: 'change', label: 'What should it say?', req: true, max: 3000, area: true },
-  ], title: (d) => `Words: ${d.page}` },
+  ], title: (d) => `New wording: ${d.page}` },
   pricing_change: { label: 'Change a price', fields: [
     { k: 'item', label: 'Which item or service?', req: true, max: 200 },
     { k: 'old_price', label: 'What the price is now', req: false, max: 60 },

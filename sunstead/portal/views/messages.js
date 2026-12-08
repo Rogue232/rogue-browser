@@ -18,17 +18,18 @@
   // Keeps line breaks; everything else is escaped.
   function body(text) { return esc(text).replace(/\n/g, '<br>'); }
 
+  function readOnly() { var a = window.SSApp; return !!(a && a.readOnly && a.readOnly()); }
   function shell() {
     var root = $('messagesRoot');
     if ($('chatList')) return;
-    root.innerHTML = '<section class="card chat" aria-labelledby="chatTitle">' +
-      '<div class="card-head"><div><span class="eyebrow">Messages</span><h2 id="chatTitle" style="margin-top:6px">Talk to Sunstead</h2>' +
-      '<p class="muted small" style="margin-top:6px">For anything that isn\'t a change request. We get an email when you write, and you get one when we reply.</p></div></div>' +
+    root.innerHTML = '<header class="ph"><div class="ph-text"><h1 id="chatTitle">Messages</h1>' +
+      '<p class="ph-sub">For anything that isn\'t a change request. Sunstead gets an email when you write, and you get one when Sunstead replies.</p></div></header>' +
+      '<section class="panel chat" aria-labelledby="chatTitle">' +
       '<div class="chat-list" id="chatList" role="log" aria-live="polite" aria-label="Messages" tabindex="0"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="width:70%"></div></div>' +
-      '<form class="chat-form" id="chatForm" novalidate><label class="sr-only" for="chatInput">Write a message</label>' +
+      (readOnly() ? '' : '<form class="chat-form" id="chatForm" novalidate><label class="sr-only" for="chatInput">Write a message</label>' +
       '<textarea id="chatInput" rows="2" maxlength="4000" placeholder="Write a message" aria-describedby="chatHint"></textarea>' +
       '<button class="btn" type="submit" id="chatSend">Send</button></form>' +
-      '<p class="chat-hint" id="chatHint">Enter sends · Shift+Enter starts a new line</p>' +
+      '<p class="chat-hint" id="chatHint">Enter sends. Shift+Enter starts a new line.</p>') +
       '<div class="notice warn" id="chatErr" role="alert" hidden></div></section>';
   }
 
@@ -36,7 +37,7 @@
     var el = $('chatList'); if (!el) return;
     if (!list.length) {
       el.classList.add('is-empty');
-      el.innerHTML = '<div class="empty chat-empty">No messages yet. Ask a question, share an idea, or just say hello — it goes straight to Sunstead.</div>';
+      el.innerHTML = '<div class="empty chat-empty"><p class="empty-title">No messages yet</p><p>' + (readOnly() ? 'Nothing here yet.' : 'Ask a question or share an idea. It goes straight to Sunstead.') + '</p></div>';
       lastId = null; return;
     }
     el.classList.remove('is-empty');
@@ -60,7 +61,7 @@
       var list = await window.SSData.messages(200);
       render(list);
       var hasUnread = list.some(function (m) { return m.from_sunstead; }) && (await window.SSData.unreadMessages()) > 0;
-      if (open && !document.hidden && hasUnread) {
+      if (open && !document.hidden && hasUnread && !readOnly()) {
         await SS.api('messages', { action: 'read' });
       }
       if (open) window.SSShell.badge('messages', 0);
@@ -80,7 +81,7 @@
     var ta = $('chatInput'), err = $('chatErr'), btn = $('chatSend'), v = ta.value.trim();
     err.hidden = true;
     if (!v) { ta.focus(); return; }
-    if (v.length > 4000) { err.textContent = 'That\'s a little long — keep it under 4000 characters.'; err.hidden = false; return; }
+    if (v.length > 4000) { err.textContent = 'That\'s a little long. Keep it under 4,000 characters.'; err.hidden = false; return; }
     sending = true; btn.disabled = true;
     var r = await SS.api('messages', { action: 'send', body: v });
     sending = false; btn.disabled = false;

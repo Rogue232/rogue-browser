@@ -12,8 +12,9 @@
 
   /* ---------------- statuses + timeline ---------------- */
   var STATUSES = ['submitted', 'in_progress', 'preview_ready', 'approved', 'done'];
-  var STATUS_LABELS = { submitted: 'Submitted', in_progress: 'In progress', preview_ready: 'Preview ready', approved: 'Approved', done: 'Done' };
-  var STEP_NOTES = { submitted: 'We have it', in_progress: 'We\'re working on it', preview_ready: 'Look it over', approved: 'You said go', done: 'Live on your site' };
+  // The words a client reads (the same as portal/lib/plan-core.js STATUS_WORDS).
+  var STATUS_LABELS = { submitted: 'Received', in_progress: 'In progress', preview_ready: 'Preview ready', approved: 'Approved', done: 'Live' };
+  var STEP_NOTES = { submitted: 'Sunstead has it', in_progress: 'Being worked on', preview_ready: 'Look it over', approved: 'You said go', done: 'On your site' };
   var OPTIONAL_STEPS = { preview_ready: true, approved: true }; // not every change needs a preview
 
   function statusLabel(s) { return STATUS_LABELS[s] || String(s || ''); }

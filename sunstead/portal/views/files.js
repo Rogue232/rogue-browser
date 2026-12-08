@@ -17,19 +17,20 @@
   }
   function canUpload() { var a = window.SSApp; return a && a.isActive(a.state.profile); }
 
+  function readOnly() { var a = window.SSApp; return !!(a && a.readOnly && a.readOnly()); }
   function frame() {
     var root = $('filesRoot');
     if ($('filesGrid')) return;
-    root.innerHTML = '<section class="card" aria-labelledby="filesTitle">' +
-      '<div class="card-head"><div><span class="eyebrow">Files</span><h2 id="filesTitle" style="margin-top:6px">Your files</h2>' +
-      '<p class="muted small" style="margin-top:6px">Photos and documents you\'ve shared with us, and files we\'ve made for you. Private to your account.</p></div>' +
-      '<div class="actions"><label class="btn btn-sm file-btn" id="upLabel"><input type="file" id="upInput" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip" class="sr-only"><span>Upload files</span></label></div></div>' +
+    var up = readOnly() ? '' : canUpload()
+      ? '<label class="btn btn-ghost btn-sm file-btn" id="upLabel"><input type="file" id="upInput" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip" class="sr-only"><span>Upload files</span></label>'
+      : '';
+    root.innerHTML = '<section class="panel" aria-labelledby="filesTitle">' +
+      '<div class="panel-head"><div><h2 id="filesTitle">Files</h2>' +
+      '<p class="panel-sub">Photos and documents you\'ve shared, and files Sunstead made for you. Private to your account.</p></div>' + up + '</div>' +
       '<div class="files-bar"><div class="seg" role="tablist" aria-label="Folders" id="folderTabs"></div>' +
-      '<label class="files-search"><span class="sr-only">Search files</span><input type="search" id="fileSearch" placeholder="Search by name" autocomplete="off"></label></div>' +
+      '<label class="search files-search"><span class="sr-only">Search files</span><input type="search" id="fileSearch" placeholder="Search by name" autocomplete="off"></label></div>' +
       '<div class="notice" id="upMsg" role="status" hidden></div>' +
       '<div id="filesGrid" class="files-grid" aria-live="polite"><div class="skeleton" style="width:60%"></div></div></section>';
-    var lbl = $('upLabel');
-    if (!canUpload()) { lbl.classList.add('is-locked'); lbl.setAttribute('title', 'Uploading needs an active plan'); }
   }
 
   function counts() {
@@ -48,7 +49,7 @@
     if (f.from_sunstead) return 'From Sunstead';
     if (f.request_id) {
       var hist = (window.SSApp && window.SSApp.state.history) || [], q = hist.filter(function (r) { return r.id === f.request_id; })[0];
-      return '<a class="link" href="#/requests/' + esc(f.request_id) + '">' + (q ? 'Sent with “' + esc(q.title.length > 36 ? q.title.slice(0, 34) + '…' : q.title) + '”' : 'Sent with a request') + '</a>';
+      return '<a class="link" href="#/changes/' + esc(f.request_id) + '">' + (q ? 'Sent with “' + esc(q.title.length > 36 ? q.title.slice(0, 34) + '…' : q.title) + '”' : 'Sent with a request') + '</a>';
     }
     return 'Uploaded by you';
   }
@@ -56,10 +57,10 @@
     var list = rows.filter(function (f) { return (folder === 'all' || f.folder === folder) && (!query || f.name.toLowerCase().indexOf(query) !== -1 || (f.note || '').toLowerCase().indexOf(query) !== -1); });
     var grid = $('filesGrid');
     if (!rows.length) {
-      grid.innerHTML = '<div class="empty">No files yet. Upload a logo, photos or documents — anything you attach to a request shows up here too.</div>';
+      grid.innerHTML = '<div class="empty"><p class="empty-title">No files yet</p><p>' + (readOnly() ? 'Nothing shared yet.' : 'Upload a logo, photos or documents. Anything you attach to a change request shows up here too.') + '</p></div>';
       return;
     }
-    if (!list.length) { grid.innerHTML = '<div class="empty">Nothing matches' + (query ? ' “' + esc(query) + '”' : ' in this folder') + '.</div>'; return; }
+    if (!list.length) { grid.innerHTML = '<div class="empty"><p>Nothing matches' + (query ? ' “' + esc(query) + '”' : ' in this folder') + '.</p></div>'; return; }
     grid.innerHTML = list.map(function (f) {
       var img = f.folder !== 'documents' && R.IMAGE_EXT.test(f.name) && !/\.(heic|heif)$/i.test(f.name) && urls[f.path];
       var ext = (f.name.split('.').pop() || 'file').toUpperCase().slice(0, 4);
@@ -98,7 +99,7 @@
     input.value = '';
     msg.hidden = true;
     if (!files.length) return;
-    if (!canUpload()) { SS.planPicker(window.SSApp.state.profile, 'Adding files needs an active plan.'); return; }
+    if (!canUpload() || readOnly()) return;
     if (files.length > MAX_FILES) { msg.className = 'notice warn'; msg.textContent = 'Up to ' + MAX_FILES + ' files at a time.'; msg.hidden = false; return; }
     var big = files.filter(function (f) { return f.size > MAX_BYTES; })[0];
     if (big) { msg.className = 'notice warn'; msg.textContent = '“' + big.name + '” is larger than 8 MB. Try a smaller copy.'; msg.hidden = false; return; }
@@ -119,22 +120,10 @@
     var t = e.target;
     var fb = t.closest('[data-folder]'); if (fb) { folder = fb.getAttribute('data-folder'); renderTabs(); renderGrid(); return; }
     var dl = t.closest('[data-download]'); if (dl) { download(dl.getAttribute('data-download'), dl.getAttribute('data-name'), dl); return; }
-    var up = t.closest('#upLabel.is-locked'); if (up) { e.preventDefault(); SS.planPicker(window.SSApp.state.profile, 'Adding files needs an active plan.'); }
   });
   document.addEventListener('change', function (e) { if (e.target.id === 'upInput') upload(e.target); });
   document.addEventListener('input', function (e) { if (e.target.id === 'fileSearch') { query = e.target.value.trim().toLowerCase(); if (rows) renderGrid(); } });
 
-  // Load the index once at start so the command palette can find files from anywhere.
-  document.addEventListener('ss:ready', function () {
-    if (!window.SSShell.has('files')) return;
-    window.SSData.files().then(function (r) { if (!rows) rows = r; }).catch(function () {});
-  });
-
   window.SSViews = window.SSViews || {};
   window.SSViews.files = { show: function () { frame(); load(false); } };
-  window.SSShell.addProvider(function () {
-    return (rows || []).slice(0, 60).map(function (f) {
-      return { group: 'Files', label: f.name, hint: R.FOLDERS[f.folder], keywords: 'file download ' + (f.note || ''), run: function () { window.SSShell.go('files'); setTimeout(function () { var s = $('fileSearch'); if (s) { s.value = f.name; query = f.name.toLowerCase(); renderGrid(); } }, 60); } };
-    });
-  });
 })();

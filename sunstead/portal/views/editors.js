@@ -10,7 +10,7 @@
   var HINTS = {
     hours_update: 'Set your regular week and any special dates. We show you exactly what changes before you send.',
     price_list: 'One row per item: add new ones, change prices, or take items off. Great for menus and service lists.',
-    special: 'A deal, an event or an announcement, with the dates it runs. It shows on your specials calendar.',
+    special: 'A deal, an event or an announcement, with the dates it runs. It goes on your site for those dates.',
     photo_drop: 'Drop in a batch of photos, add a caption, and tell us where each one should go.'
   };
   var state = { type: null, photos: [], stored: null, files: [] };
