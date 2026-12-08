@@ -68,7 +68,7 @@
     var r = await SS.api('admin-client', { action: action, id: id, business_id: x && x.businessId });
     U.busy(btn, false);
     if (!r.ok) { U.toast((r.data && r.data.error) || 'That didn\'t save. Please try again.', 'warn'); return; }
-    U.toast(action === 'incident_close' ? 'Closed.' : 'Resolved.', 'ok');
+    U.toast(action === 'incident_close' ? 'Closed' : 'Resolved', 'ok');
     await U.refresh();
   }
 

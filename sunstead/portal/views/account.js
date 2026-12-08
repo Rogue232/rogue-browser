@@ -36,7 +36,7 @@
     if (r.error) { say('That didn\'t save. Please try again in a moment.', 'warn'); return; }
     Object.assign(C.state.profile, patch);
     var bn = document.getElementById('brandName'); if (bn) bn.textContent = patch.business_name;
-    say('Saved.', 'ok');
+    say('Saved', 'ok');
   }
 
   async function show() {

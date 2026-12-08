@@ -372,7 +372,7 @@
       SS.api('request-thread', { request_id: st.current.id, action: 'post', body: v }).then(function (r) {
         b.disabled = false; b.textContent = 'Send note';
         if (!r.ok) { err.textContent = r.data.error || 'That didn\'t send. Please try again.'; err.hidden = false; return; }
-        ta.value = ''; window.SSShell.toast('Note sent to Sunstead.', 'ok'); refreshThread();
+        ta.value = ''; window.SSShell.toast('Note sent to Sunstead', 'ok'); refreshThread();
       });
     }
     if (e.target.id === 'pvTweaks') {

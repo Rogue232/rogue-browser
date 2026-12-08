@@ -239,7 +239,7 @@
     }
     if (t.closest('[data-add-holiday]')) {
       var hol = form.querySelector('#holRows'), m = hol.querySelectorAll('[data-hol]').length;
-      if (m >= 20) { SSShell.toast('Up to 20 special dates at a time.', 'warn'); return; }
+      if (m >= 20) { SSShell.toast('Up to 20 special dates at a time', 'warn'); return; }
       var hi = m ? Number(hol.lastElementChild.getAttribute('data-hol')) + 1 : 0;
       hol.insertAdjacentHTML('beforeend', holidayRow(hi, {}));
       hol.lastElementChild.querySelector('input[type="date"]').focus();
@@ -248,7 +248,7 @@
     var rm = t.closest('[data-remove-row]');
     if (rm) {
       var row = rm.closest('.ed-row'), list = row.parentNode;
-      if (list.id === 'priceRows' && list.children.length === 1) { SSShell.toast('Keep at least one item.', 'warn'); return; }
+      if (list.id === 'priceRows' && list.children.length === 1) { SSShell.toast('Keep at least one item', 'warn'); return; }
       row.remove(); return;
     }
     var rp = t.closest('[data-remove-photo]');
@@ -267,7 +267,7 @@
         form.querySelector('[name="reg.' + d + '.close"]').value = mon.close || '';
         c.closest('.hrs-slot').querySelector('.hrs-times').hidden = !!mon.closed;
       });
-      SSShell.toast('Copied Monday to Tuesday–Friday.', 'ok');
+      SSShell.toast('Copied Monday to Tuesday–Friday', 'ok');
     }
   });
   document.addEventListener('change', function (e) {

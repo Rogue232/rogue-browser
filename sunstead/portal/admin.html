@@ -3433,7 +3433,7 @@ window.SUNSTEAD_CONFIG = {
       if (msgEl) U.showMsg(msgEl, err, 'warn'); else U.toast(err, 'warn');
       return null;
     }
-    U.toast(okText || 'Saved.', 'ok');
+    U.toast(okText || 'Saved', 'ok');
     await reload();
     return r.data;
   }
@@ -3445,14 +3445,14 @@ window.SUNSTEAD_CONFIG = {
 
   async function onClick(t) {
     var b;
-    if ((b = t.closest('[data-setup]'))) { await act({ action: 'setup', field: b.getAttribute('data-setup'), on: b.getAttribute('data-on') === '1' }, b, 'Setup updated.'); return; }
-    if ((b = t.closest('[data-revoke]'))) { await act({ action: 'revoke_override', id: b.getAttribute('data-revoke') }, b, 'Extra change taken back.'); return; }
-    if ((b = t.closest('[data-resolve]'))) { await act({ action: b.getAttribute('data-resolve'), id: b.getAttribute('data-id') }, b, 'Resolved.'); return; }
-    if ((b = t.closest('[data-report-send]'))) { var r = await act({ action: 'report_send', report_id: b.getAttribute('data-report-send') }, b, 'Done.'); if (r && r.message) U.toast(r.message, 'ok'); return; }
+    if ((b = t.closest('[data-setup]'))) { await act({ action: 'setup', field: b.getAttribute('data-setup'), on: b.getAttribute('data-on') === '1' }, b, 'Setup updated'); return; }
+    if ((b = t.closest('[data-revoke]'))) { await act({ action: 'revoke_override', id: b.getAttribute('data-revoke') }, b, 'Extra change taken back'); return; }
+    if ((b = t.closest('[data-resolve]'))) { await act({ action: b.getAttribute('data-resolve'), id: b.getAttribute('data-id') }, b, 'Resolved'); return; }
+    if ((b = t.closest('[data-report-send]'))) { var r = await act({ action: 'report_send', report_id: b.getAttribute('data-report-send') }, b, 'Report sent'); if (r && r.message) U.toast(r.message, 'ok'); return; }
     if ((b = t.closest('[data-note-open]'))) { var f = document.querySelector('[data-note-form="' + b.getAttribute('data-note-open') + '"]'); if (f) { f.hidden = !f.hidden; if (!f.hidden) f.querySelector('textarea').focus(); } return; }
     if ((b = t.closest('[data-route-del]'))) {
       if (!(await U.ask('Remove this form?', 'Submissions from "' + b.getAttribute('data-route-del') + '" would no longer be stored or counted for this client. Lead alerts already set up on the form itself are not touched.', 'Remove form'))) return;
-      await act({ action: 'form_route_delete', form_name: b.getAttribute('data-route-del') }, b, 'Form removed.'); return;
+      await act({ action: 'form_route_delete', form_name: b.getAttribute('data-route-del') }, b, 'Form removed'); return;
     }
     if ((b = t.closest('[data-jump]'))) { var el = $(b.getAttribute('data-jump')); if (el) { el.scrollIntoView({ block: 'start' }); var focus = el.querySelector('input,select,button'); if (focus) focus.focus({ preventScroll: true }); } return; }
     if ((b = t.closest('[data-note-del]'))) {
@@ -3469,10 +3469,10 @@ window.SUNSTEAD_CONFIG = {
     if ((b = t.closest('[data-act]'))) {
       var a = b.getAttribute('data-act');
       if (a === 'grant') {
-        var g = await act({ action: 'grant_update', reason: 'Goodwill' }, b, 'One extra change given for this month.');
+        var g = await act({ action: 'grant_update', reason: 'Goodwill' }, b, 'One extra change given for this month');
         if (g && g.moved) U.toast('"' + g.moved.title + '" moved out of the queue into this month.', 'ok');
       } else if (a === 'welcome') {
-        var w = await act({ action: 'welcome' }, b, 'Welcome email sent.');
+        var w = await act({ action: 'welcome' }, b, 'Welcome email sent');
         if (w && w.held) U.toast('Fleet Pause is on, so the welcome email is held until sends resume.', 'warn');
       } else if (a === 'health') {
         U.busy(b, true, 'Checking…');
@@ -3483,30 +3483,30 @@ window.SUNSTEAD_CONFIG = {
         U.toast((c.ok ? 'Site is up' : 'Site didn\'t answer') + (c.status_code ? ' (HTTP ' + c.status_code + ')' : '') + (c.response_ms != null ? ', ' + c.response_ms + ' ms' : '') + '.', c.ok ? 'ok' : 'warn');
         await reload();
       } else if (a === 'google_pull') {
-        await act({ action: 'google_pull' }, b, 'Pulled from Google.', $('gMsg'));
+        await act({ action: 'google_pull' }, b, 'Pulled from Google', $('gMsg'));
       } else if (a === 'line') {
         var v = $('lineState').value;
         if (v === 'live' && !(await U.ask('Mark the line live?', 'Only after the live test calls pass. Their $550 a month starts the day the line goes live, and the client sees the line as answering.', 'Mark live'))) return;
-        await act({ action: 'front_desk', status: v }, b, 'Line status saved.');
+        await act({ action: 'front_desk', status: v }, b, 'Line status saved');
       } else if (a === 'report_generate') {
-        await act({ action: 'report_generate', month: b.getAttribute('data-month') }, b, 'Report built from stored numbers.');
+        await act({ action: 'report_generate', month: b.getAttribute('data-month') }, b, 'Report built from stored numbers');
       }
     }
   }
 
   async function onSubmit(form) {
     var btn = form.querySelector('button[type="submit"]');
-    if (form.id === 'siteUrlForm') { await act({ action: 'setup', field: 'site_url', site_url: $('suUrl').value.trim() }, btn, 'Website address saved.', $('setupMsg')); return; }
+    if (form.id === 'siteUrlForm') { await act({ action: 'setup', field: 'site_url', site_url: $('suUrl').value.trim() }, btn, 'Website address saved', $('setupMsg')); return; }
     if (form.id === 'gForm') { await act({ action: 'google', ga4_property_id: $('gGa4').value.trim(), gbp_location_id: $('gLoc').value.trim(), gbp_account_id: $('gAcct').value.trim() }, btn, 'Google IDs saved. They count as connected after the first successful pull.', $('gMsg')); return; }
     if (form.id === 'routeForm') {
       if (!$('rfName').value.trim()) { U.showMsg($('routeMsg'), 'Enter the form name Netlify shows for it.', 'warn'); $('rfName').focus(); return; }
-      await act({ action: 'form_route', form_name: $('rfName').value.trim(), alert_email: $('rfAlert').value.trim(), site_url: $('rfSite').value.trim(), is_test: $('rfTest').checked }, btn, 'Form saved.', $('routeMsg'));
+      await act({ action: 'form_route', form_name: $('rfName').value.trim(), alert_email: $('rfAlert').value.trim(), site_url: $('rfSite').value.trim(), is_test: $('rfTest').checked }, btn, 'Form saved', $('routeMsg'));
       return;
     }
     if (form.hasAttribute('data-note-form')) {
       var ta = form.querySelector('textarea');
       if (!ta.value.trim()) { ta.focus(); return; }
-      await act({ action: 'report_note', report_id: form.getAttribute('data-note-form'), note: ta.value.trim() }, btn, 'Note saved on the report.');
+      await act({ action: 'report_note', report_id: form.getAttribute('data-note-form'), note: ta.value.trim() }, btn, 'Note saved on the report');
       return;
     }
     if (form.id === 'acctForm') {
@@ -3515,7 +3515,7 @@ window.SUNSTEAD_CONFIG = {
       var r = await SS.api('admin-account', { action: 'set', account_id: detail.id, plan: $('ep').value || null, plan_status: $('es').value, account_type: $('ea').value, locked_rate_dollars: rate === '' ? null : rate });
       U.busy(btn, false);
       if (!r.ok) { U.showMsg($('acctMsg'), r.data.error || 'That didn\'t save. Please try again.', 'warn'); return; }
-      U.toast('Plan saved.', 'ok'); await reload(); return;
+      U.toast('Plan saved', 'ok'); await reload(); return;
     }
     if (form.id === 'noteForm') {
       var nb = $('noteBody'), v = nb.value.trim();
@@ -3677,7 +3677,7 @@ window.SUNSTEAD_CONFIG = {
     var r = await SS.api('admin-client', { action: action, id: id, business_id: x && x.businessId });
     U.busy(btn, false);
     if (!r.ok) { U.toast((r.data && r.data.error) || 'That didn\'t save. Please try again.', 'warn'); return; }
-    U.toast(action === 'incident_close' ? 'Closed.' : 'Resolved.', 'ok');
+    U.toast(action === 'incident_close' ? 'Closed' : 'Resolved', 'ok');
     await U.refresh();
   }
 
