@@ -46,7 +46,7 @@
       '<div class="chat-list" id="adminChat" role="log" aria-label="Messages" tabindex="0">' + (list.length ? list.map(function (m) {
         return '<div class="bubble ' + (m.from_sunstead ? 'mine' : 'theirs') + '"><div class="b-text">' + text(m.body) + '</div><div class="b-meta">' + esc(m.from_sunstead ? 'Sunstead' : m.author_name) + ' · ' + esc(when(m.created_at)) + '</div></div>';
       }).join('') : '<div class="adm-empty"><b>No messages yet</b><p class="small muted">Write the first one below.</p></div>') + '</div>' +
-      '<form class="chat-form" id="convoForm" novalidate><label class="sr-only" for="convoInput">Reply</label><textarea id="convoInput" rows="2" maxlength="4000" placeholder="Write a reply"></textarea><button class="btn btn-sm" type="submit">Send</button></form>' +
+      '<form class="chat-form" id="convoForm" novalidate><label class="sr-only" for="convoInput">Reply</label><textarea id="convoInput" rows="2" maxlength="4000" placeholder="Write a reply…"></textarea><button class="btn btn-sm" type="submit">Send</button></form>' +
       '<p class="chat-hint">Enter sends · Shift+Enter starts a new line</p><div class="notice warn" id="convoErr" hidden></div>';
     var chat = $('adminChat'); chat.scrollTop = chat.scrollHeight;
     if (U.state.unread[id]) {

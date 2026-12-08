@@ -16,7 +16,7 @@
     return '<form class="form" id="profForm" novalidate>' +
       '<div class="row two"><div class="field"><label for="pBiz">Business name</label><input id="pBiz" value="' + esc(p.business_name || '') + '" autocomplete="organization" required' + dis + '></div>' +
       '<div class="field"><label for="pFirst">Your first name</label><input id="pFirst" value="' + esc(p.owner_first_name || '') + '" autocomplete="given-name" required' + dis + '></div></div>' +
-      '<div class="row two"><div class="field"><label for="pEmail">Sign-in email</label><input id="pEmail" type="email" value="' + esc(p.email || '') + '" disabled><span class="hint">To change it, email hello@sunsteadstudio.com.</span></div>' +
+      '<div class="row two"><div class="field"><label for="pEmail">Sign-in email</label><input id="pEmail" type="email" autocomplete="email" spellcheck="false" value="' + esc(p.email || '') + '" disabled><span class="hint">To change it, email hello@sunsteadstudio.com.</span></div>' +
       '<div class="field"><label for="pPhone">Phone</label><input id="pPhone" type="tel" value="' + esc(p.phone || '') + '" autocomplete="tel"' + dis + '></div></div>' +
       '<div class="field"><label for="pDomain">Website</label><input id="pDomain" value="' + esc(p.domain || '') + '" placeholder="yourbusiness.com" autocomplete="url" spellcheck="false"' + dis + '></div>' +
       '<div class="notice" id="profMsg" role="status" hidden></div>' +

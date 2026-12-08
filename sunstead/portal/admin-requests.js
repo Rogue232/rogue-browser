@@ -45,7 +45,7 @@
       '<section class="panel" aria-labelledby="rqListH"><div class="panel-head"><div><h2 id="rqListH">' + esc(FILTERS.filter(function (f) { return f[0] === filter; })[0][1]) + '</h2></div></div>' +
         '<div class="list-tools"><div class="seg-filter" role="group" aria-label="Show requests">' + FILTERS.map(function (f) {
           return '<button type="button" aria-pressed="' + (filter === f[0]) + '" data-rq-filter="' + f[0] + '">' + esc(f[1]) + ' <span class="count">' + counts[f[0]] + '</span></button>';
-        }).join('') + '</div><label class="search"><span class="sr-only">Search requests</span>' + U.ic('search') + '<input type="search" id="rqSearch" placeholder="Search requests or clients" value="' + esc(query) + '" autocomplete="off"></label></div>' +
+        }).join('') + '</div><label class="search"><span class="sr-only">Search requests</span>' + U.ic('search') + '<input type="search" id="rqSearch" placeholder="Search requests or clients…" value="' + esc(query) + '" autocomplete="off"></label></div>' +
         (rows.length ? '<ul class="items">' + rows.map(function (r) {
           var late = A.isOverdue(r, now);
           return '<li class="item"><a class="item-main" href="#/requests/' + esc(r.id) + '"><b>' + esc(r.title) + '</b><span class="item-meta">' + esc(U.name(r.account_id) + ' · ' + (TYPE_LABELS[r.type] || 'Request') + ' · ' +
@@ -82,7 +82,7 @@
         '<div class="ph-actions">' + (A.isOverdue(r, now) ? U.pill('Late', 'bad') : '') + statusPill(r) + '</div></header>' +
       U.panel({ id: 'mvPanel', title: 'Where it stands', sub: r.status === 'preview_ready' ? 'Waiting for the client to approve or ask for tweaks.' : 'The client sees the same steps and gets an email each time it moves.',
         body: '<ol class="steps" aria-label="Progress" id="rdSteps"></ol>' +
-          '<form class="inline-form" id="pvForm" novalidate><div class="field"><label for="pvUrl">Preview link</label><input id="pvUrl" type="url" inputmode="url" placeholder="https://deploy-preview-12--site.netlify.app/" value="' + esc(r.preview_url || '') + '" aria-describedby="pvHint"></div>' +
+          '<form class="inline-form" id="pvForm" novalidate><div class="field"><label for="pvUrl">Preview link</label><input id="pvUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://deploy-preview-12--site.netlify.app/" value="' + esc(r.preview_url || '') + '" aria-describedby="pvHint"></div>' +
           '<button class="btn btn-ghost btn-sm" type="submit">Save link</button></form><p class="hint" id="pvHint">Needed before "Send the preview". The client opens it inside their portal.</p>' +
           '<div class="actions" style="margin-top:14px">' + next + '</div><div class="notice" id="rdMsg" hidden></div>' }) +
       '<div class="grid-main">' +

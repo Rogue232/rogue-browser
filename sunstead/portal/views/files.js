@@ -28,7 +28,7 @@
       '<div class="panel-head"><div><h2 id="filesTitle">Files</h2>' +
       '<p class="panel-sub">Photos and documents you\'ve shared, and files Sunstead made for you. Private to your account.</p></div>' + up + '</div>' +
       '<div class="files-bar"><div class="seg" role="tablist" aria-label="Folders" id="folderTabs"></div>' +
-      '<label class="search files-search"><span class="sr-only">Search files</span><input type="search" id="fileSearch" placeholder="Search by name" autocomplete="off"></label></div>' +
+      '<label class="search files-search"><span class="sr-only">Search files</span><input type="search" id="fileSearch" placeholder="Search by name…" autocomplete="off"></label></div>' +
       '<div class="notice" id="upMsg" role="status" hidden></div>' +
       '<div id="filesGrid" class="files-grid" aria-live="polite"><div class="skeleton" style="width:60%"></div></div></section>';
   }

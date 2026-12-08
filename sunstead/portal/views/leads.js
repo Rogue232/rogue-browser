@@ -96,7 +96,7 @@
     var el = C.root('leads');
     if (!el.dataset.ready) {
       el.innerHTML = C.head({ title: 'Leads', sub: 'Every real request from your website form, newest first. Open one to see the full message.',
-        actions: '<label class="search">' + C.icon('search') + '<span class="sr-only">Search leads</span><input type="search" id="leadSearch" placeholder="Search leads" autocomplete="off"></label>' }) +
+        actions: '<label class="search">' + C.icon('search') + '<span class="sr-only">Search leads</span><input type="search" id="leadSearch" placeholder="Search leads…" autocomplete="off"></label>' }) +
         '<div class="leads-body">' + C.skeleton(4) + '</div>';
       el.dataset.ready = '1';
       el.querySelector('#leadSearch').addEventListener('input', function (e) { query = e.target.value; if (list) render(); });

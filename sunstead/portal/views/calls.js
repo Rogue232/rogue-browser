@@ -112,7 +112,7 @@
     el.innerHTML = C.head({ title: 'Calls', sub: 'Every call your Front Desk line answered, with a summary and the full conversation.' }) + lineNote +
       '<div class="calls-top"></div>' +
       '<section class="calls panel" aria-label="Answered calls"><div class="calls-list-col">' +
-        '<div class="calls-tools"><label class="search">' + C.icon('search') + '<span class="sr-only">Search calls and transcripts</span><input type="search" id="callSearch" placeholder="Search names, numbers, transcripts" autocomplete="off"></label>' +
+        '<div class="calls-tools"><label class="search">' + C.icon('search') + '<span class="sr-only">Search calls and transcripts</span><input type="search" id="callSearch" placeholder="Search names, numbers, transcripts…" autocomplete="off"></label>' +
         '<div class="seg-filter" role="group" aria-label="Show"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="leads" aria-pressed="false">New leads</button><button type="button" data-filter="other" aria-pressed="false">Other</button></div></div>' +
         '<div class="calls-list"></div></div>' +
       '<div class="calls-detail" tabindex="-1"></div></section>';

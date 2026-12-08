@@ -276,7 +276,7 @@
         }).join('') + '<div id="rdGallery"></div>' }) +
         C.panel({ id: 'rdNotes', title: 'Notes', sub: 'Questions and updates on this request.', body: '<ol class="thread" id="rdThread" aria-live="polite">' + threadHtml(thread) + '</ol>' +
           (ro() ? '' : '<form class="form thread-form" id="rdComment" novalidate><label class="sr-only" for="rdBody">Write a note</label>' +
-          '<textarea id="rdBody" maxlength="4000" rows="3" placeholder="Ask a question or add something Sunstead should know"></textarea>' +
+          '<textarea id="rdBody" maxlength="4000" rows="3" placeholder="Ask a question or add something Sunstead should know…"></textarea>' +
           '<div class="notice warn" id="rdErr" role="alert" hidden></div>' +
           '<div class="actions"><button class="btn btn-sm" type="submit" id="rdSend">Send note</button><span class="small muted">Sunstead gets an email.</span></div></form>') }) +
       '</div>';

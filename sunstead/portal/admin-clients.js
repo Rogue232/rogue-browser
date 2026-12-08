@@ -63,7 +63,7 @@
         '<div class="list-tools"><div class="seg-filter" role="group" aria-label="Show clients">' + FILTERS.map(function (f) {
           return '<button type="button" aria-pressed="' + (filter === f[0]) + '" data-cl-filter="' + f[0] + '">' + esc(f[1]) + ' <span class="count">' + counts[f[0]] + '</span></button>';
         }).join('') + '</div>' +
-        '<label class="search"><span class="sr-only">Search clients</span>' + U.ic('search') + '<input type="search" id="clSearch" placeholder="Search name, email or domain" value="' + esc(query) + '" autocomplete="off"></label></div>' +
+        '<label class="search"><span class="sr-only">Search clients</span>' + U.ic('search') + '<input type="search" id="clSearch" placeholder="Search name, email or domain…" spellcheck="false" value="' + esc(query) + '" autocomplete="off"></label></div>' +
         (shown.length ? '<div class="ctable" role="table" aria-label="Clients">' +
           '<div class="crow crow-head" role="row"><span role="columnheader">Client</span><span role="columnheader">Plan</span><span role="columnheader">Billing</span><span role="columnheader">Website</span><span role="columnheader" class="num">Leads</span><span role="columnheader">Setup</span><span role="columnheader">Changes</span></div>' +
           shown.map(clientRow).join('') + '</div>'
@@ -166,7 +166,7 @@
           '<span><b>' + esc(x.label) + '</b><span class="ck-detail">' + esc(x.detail) + '</span><span class="sr-only">' + (x.state === 'done' ? 'Done' : x.state === 'missing' ? 'Needs attention' : 'Not done yet') + '</span></span>' +
           '<span class="ck-act">' + act(x) + '</span></li>';
       }).join('') + '</ol>' +
-      '<form class="inline-form" id="siteUrlForm" novalidate><div class="field"><label for="suUrl">Website address</label><input id="suUrl" type="url" inputmode="url" placeholder="https://example.com" value="' + esc(s.site_url || '') + '"></div>' +
+      '<form class="inline-form" id="siteUrlForm" novalidate><div class="field"><label for="suUrl">Website address</label><input id="suUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://example.com" value="' + esc(s.site_url || '') + '"></div>' +
       '<button class="btn btn-ghost btn-sm" type="submit">Save</button></form><div class="notice" id="setupMsg" hidden></div>' });
   }
   function toggle(field, on, onLabel, offLabel) {
@@ -269,7 +269,7 @@
         '<form class="form" id="acctForm" novalidate><div class="row two"><div class="field"><label for="ep">Plan</label><select id="ep"><option value="">No plan</option>' + opt(P.PLAN_ORDER.map(function (k) { return [k, P.PLAN_NAMES[k] + ' · ' + SS.money(P.PLAN_CENTS[k]) + '/mo']; }), p.plan) + '</select></div>' +
         '<div class="field"><label for="es">Plan status</label><select id="es">' + opt([['none', 'No plan'], ['pending', 'Checkout not finished'], ['active', 'Active'], ['inactive', 'Ended']], p.plan_status) + '</select></div></div>' +
         '<div class="row two"><div class="field"><label for="ea">Account type</label><select id="ea">' + opt([['free', 'Free'], ['paid', 'Paid'], ['comp', 'Complimentary']], p.account_type) + '</select></div>' +
-        '<div class="field"><label for="er">Locked rate, $ a month</label><input id="er" inputmode="decimal" value="' + (p.locked_rate_cents ? p.locked_rate_cents / 100 : '') + '" placeholder="Plan price"></div></div>' +
+        '<div class="field"><label for="er">Locked rate, $ a month</label><input id="er" inputmode="decimal" autocomplete="off" value="' + (p.locked_rate_cents ? p.locked_rate_cents / 100 : '') + '" placeholder="Plan price"></div></div>' +
         '<div class="notice" id="acctMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Save plan</button></div></form></details>' });
   }
 
@@ -293,9 +293,9 @@
       body: '<dl class="kv"><div><dt>Google Analytics</dt><dd>' + st(g.ga4_status) + '</dd></div><div><dt>Business Profile</dt><dd>' + st(g.gbp_status) + '</dd></div>' +
         (g.last_pull_at ? '<div><dt>Last pull</dt><dd>' + esc(U.when(g.last_pull_at)) + (g.last_error ? ' <span class="muted">(' + esc(g.last_error) + ')</span>' : '') + '</dd></div>' : '') +
         (m ? '<div><dt>Latest month stored</dt><dd>' + esc(P.monthName(String(m.month).slice(0, 10))) + '</dd></div>' : '') + '</dl>' +
-        '<form class="form" id="gForm" novalidate><div class="row two"><div class="field"><label for="gGa4">GA4 property ID</label><input id="gGa4" inputmode="numeric" placeholder="412345678" value="' + esc(g.ga4_property_id || '') + '"></div>' +
-        '<div class="field"><label for="gLoc">Business Profile location ID</label><input id="gLoc" inputmode="numeric" value="' + esc(g.gbp_location_id || '') + '"></div></div>' +
-        '<div class="field"><label for="gAcct">Business Profile account ID <span class="muted">(optional)</span></label><input id="gAcct" inputmode="numeric" value="' + esc(g.gbp_account_id || '') + '"></div>' +
+        '<form class="form" id="gForm" novalidate><div class="row two"><div class="field"><label for="gGa4">GA4 property ID</label><input id="gGa4" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="412345678" value="' + esc(g.ga4_property_id || '') + '"></div>' +
+        '<div class="field"><label for="gLoc">Business Profile location ID</label><input id="gLoc" inputmode="numeric" autocomplete="off" spellcheck="false" value="' + esc(g.gbp_location_id || '') + '"></div></div>' +
+        '<div class="field"><label for="gAcct">Business Profile account ID <span class="muted">(optional)</span></label><input id="gAcct" inputmode="numeric" autocomplete="off" spellcheck="false" value="' + esc(g.gbp_account_id || '') + '"></div>' +
         '<div class="notice" id="gMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Save IDs</button><button class="btn btn-ghost btn-sm" type="button" data-act="google_pull">' + U.ic('refresh') + 'Pull numbers now</button></div></form>' });
   }
 
@@ -307,9 +307,9 @@
           '<span class="item-side"><button type="button" class="btn btn-ghost btn-sm" data-route-del="' + esc(r.form_name) + '" aria-label="Remove ' + esc(r.form_name) + '">Remove</button></span></li>';
       }).join('') + '</ul>' : '<p class="muted small">No forms routed here yet. Until one is, their submissions can\'t be stored or counted.</p>') +
         '<details class="fix-hand"' + (rows.length ? '' : ' open') + '><summary>Add a form</summary><form class="form" id="routeForm" novalidate>' +
-        '<div class="row two"><div class="field"><label for="rfName">Netlify form name</label><input id="rfName" placeholder="business-quote" autocomplete="off"></div>' +
-        '<div class="field"><label for="rfAlert">Alert email</label><input id="rfAlert" type="email" value="' + esc(d.profile.email || '') + '"></div></div>' +
-        '<div class="field"><label for="rfSite">Website <span class="muted">(optional)</span></label><input id="rfSite" type="url" inputmode="url" placeholder="https://"></div>' +
+        '<div class="row two"><div class="field"><label for="rfName">Netlify form name</label><input id="rfName" placeholder="business-quote" autocomplete="off" spellcheck="false"></div>' +
+        '<div class="field"><label for="rfAlert">Alert email</label><input id="rfAlert" type="email" autocomplete="off" spellcheck="false" value="' + esc(d.profile.email || '') + '"></div></div>' +
+        '<div class="field"><label for="rfSite">Website <span class="muted">(optional)</span></label><input id="rfSite" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></div>' +
         '<label class="check"><input type="checkbox" id="rfTest"> This is a test form</label>' +
         '<div class="notice" id="routeMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Save form</button></div></form></details>' });
   }
@@ -331,7 +331,7 @@
       body: (notes.length ? '<ul class="items compact">' + notes.map(function (n) {
         return '<li class="item"><div class="item-main"><b class="note-body">' + esc(n.body) + '</b><span class="item-meta">' + esc(U.day(n.created_at)) + '</span></div><span class="item-side"><button type="button" class="btn btn-ghost btn-sm" data-note-del="' + esc(String(n.id)) + '">Remove</button></span></li>';
       }).join('') + '</ul>' : '') +
-        '<form class="form" id="noteForm" novalidate><label for="noteBody" class="sr-only">New note</label><textarea id="noteBody" rows="2" maxlength="4000" placeholder="Anything worth remembering about this client"></textarea>' +
+        '<form class="form" id="noteForm" novalidate><label for="noteBody" class="sr-only">New note</label><textarea id="noteBody" rows="2" maxlength="4000" autocomplete="off" placeholder="Anything worth remembering about this client"></textarea>' +
         '<div class="notice" id="noteMsg" hidden></div><div class="actions"><button class="btn btn-ghost btn-sm" type="submit">Add note</button></div></form>' });
   }
 
@@ -340,7 +340,7 @@
       body: '<div id="cfBody"><div class="skeleton" style="width:70%"></div></div>' +
         '<details class="fix-hand"><summary>Send files</summary><form class="form" id="deliverForm" novalidate><div class="field"><span class="label">Files <span class="muted">(up to 10, 8 MB each)</span></span>' +
         '<label class="file-drop" for="dlFiles"><span id="dlPicked">Choose files to send</span><input id="dlFiles" type="file" multiple></label></div>' +
-        '<div class="field"><label for="dlNote">Note <span class="muted">(optional)</span></label><input id="dlNote" maxlength="300" placeholder="Full site backup, November"></div>' +
+        '<div class="field"><label for="dlNote">Note <span class="muted">(optional)</span></label><input id="dlNote" maxlength="300" autocomplete="off" placeholder="Full site backup, November"></div>' +
         '<div class="notice" id="dlMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Upload and tell the client</button></div></form></details>' });
   }
 
@@ -386,7 +386,7 @@
   async function onClick(t) {
     var b;
     if ((b = t.closest('[data-setup]'))) { await act({ action: 'setup', field: b.getAttribute('data-setup'), on: b.getAttribute('data-on') === '1' }, b, 'Setup updated'); return; }
-    if ((b = t.closest('[data-revoke]'))) { await act({ action: 'revoke_override', id: b.getAttribute('data-revoke') }, b, 'Extra change taken back'); return; }
+    if ((b = t.closest('[data-revoke]'))) { if (!(await U.ask('Take back this extra change?', 'The client loses the extra change this month. You can give one again at any time.', 'Take back'))) return; await act({ action: 'revoke_override', id: b.getAttribute('data-revoke') }, b, 'Extra change taken back'); return; }
     if ((b = t.closest('[data-resolve]'))) { await act({ action: b.getAttribute('data-resolve'), id: b.getAttribute('data-id') }, b, 'Resolved'); return; }
     if ((b = t.closest('[data-report-send]'))) { var r = await act({ action: 'report_send', report_id: b.getAttribute('data-report-send') }, b, 'Report sent'); if (r && r.message) U.toast(r.message, 'ok'); return; }
     if ((b = t.closest('[data-note-open]'))) { var f = document.querySelector('[data-note-form="' + b.getAttribute('data-note-open') + '"]'); if (f) { f.hidden = !f.hidden; if (!f.hidden) f.querySelector('textarea').focus(); } return; }
@@ -396,9 +396,10 @@
     }
     if ((b = t.closest('[data-jump]'))) { var el = $(b.getAttribute('data-jump')); if (el) { el.scrollIntoView({ block: 'start' }); var focus = el.querySelector('input,select,button'); if (focus) focus.focus({ preventScroll: true }); } return; }
     if ((b = t.closest('[data-note-del]'))) {
+      if (!(await U.ask('Remove this note?', 'The note is deleted for good. The audit log keeps a record that it was removed.', 'Remove note'))) return;
       U.busy(b, true, 'Removing…');
       var nr = await SS.api('admin-notes', { action: 'delete', id: b.getAttribute('data-note-del') });
-      if (!nr.ok) { U.busy(b, false); U.toast(nr.data.error || 'That didn\'t remove.', 'warn'); return; }
+      if (!nr.ok) { U.busy(b, false); U.toast(nr.data.error || 'That note didn\'t remove. Try again', 'warn'); return; }
       await reload(); return;
     }
     if ((b = t.closest('[data-admin-dl]'))) {
@@ -495,10 +496,10 @@
     var html = '<h2>Add a complimentary client</h2>' +
       '<p class="muted small" style="margin-top:8px">For friends and family. No payment is taken. They get an email to set their password, and the account is written to the audit trail.</p>' +
       '<form class="form" id="compForm" novalidate style="margin-top:14px">' +
-      '<div class="row two"><div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="off"></div><div class="field"><label for="cFirst">First name</label><input id="cFirst" autocomplete="off"></div></div>' +
+      '<div class="row two"><div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="off" spellcheck="false"></div><div class="field"><label for="cFirst">First name</label><input id="cFirst" autocomplete="off"></div></div>' +
       '<div class="row two"><div class="field"><label for="cBizName">Business name</label><input id="cBizName" autocomplete="off"></div><div class="field"><label for="cPlan">Plan</label><select id="cPlan">' +
         P.PLAN_ORDER.map(function (k) { return '<option value="' + k + '">' + esc(P.PLAN_NAMES[k] + ' · ' + SS.money(P.PLAN_CENTS[k]) + '/mo') + '</option>'; }).join('') + '</select></div></div>' +
-      '<div class="field"><label for="cRate">Locked rate, $ a month <span class="muted">(optional)</span></label><input id="cRate" inputmode="decimal" placeholder="Leave blank for the plan price"></div>' +
+      '<div class="field"><label for="cRate">Locked rate, $ a month <span class="muted">(optional)</span></label><input id="cRate" inputmode="decimal" autocomplete="off" placeholder="Leave blank for the plan price"></div>' +
       '<div class="notice" id="compMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Send invite and activate</button></div></form>';
     SS.openDialog(html, function (dialog) {
       dialog.querySelector('#compForm').addEventListener('submit', async function (e) {

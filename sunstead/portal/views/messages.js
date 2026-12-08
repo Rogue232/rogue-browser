@@ -27,7 +27,7 @@
       '<section class="panel chat" aria-labelledby="chatTitle">' +
       '<div class="chat-list" id="chatList" role="log" aria-live="polite" aria-label="Messages" tabindex="0"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="width:70%"></div></div>' +
       (readOnly() ? '' : '<form class="chat-form" id="chatForm" novalidate><label class="sr-only" for="chatInput">Write a message</label>' +
-      '<textarea id="chatInput" rows="2" maxlength="4000" placeholder="Write a message" aria-describedby="chatHint"></textarea>' +
+      '<textarea id="chatInput" rows="2" maxlength="4000" placeholder="Write a message…" aria-describedby="chatHint"></textarea>' +
       '<button class="btn" type="submit" id="chatSend">Send</button></form>' +
       '<p class="chat-hint" id="chatHint">Enter sends. Shift+Enter starts a new line.</p>') +
       '<div class="notice warn" id="chatErr" role="alert" hidden></div></section>';
