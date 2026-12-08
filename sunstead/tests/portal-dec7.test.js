@@ -157,8 +157,8 @@ test('report PDF: a real one-page PDF with the sample label only on samples', ()
   const text = pdf.toString('latin1');
   assert.match(text, /^%PDF-1\.4/);
   assert.match(text, /\/Count 1 /, 'fits on one page');
-  assert.match(text, /SAMPLE WITH MADE-UP NUMBERS/);
-  assert.doesNotMatch(renderReport(R.view({ ...data, sample: false })).toString('latin1'), /SAMPLE WITH/);
+  assert.match(text, /Sample report with made-up numbers/);
+  assert.doesNotMatch(renderReport(R.view({ ...data, sample: false })).toString('latin1'), /made-up numbers/);
 });
 
 /* ---------------- billing events and calls ---------------- */

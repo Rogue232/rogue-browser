@@ -9,7 +9,7 @@ const BOLD = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,55
 
 const COLORS = {
   ink: [0x29, 0x24, 0x20], muted: [0x6b, 0x65, 0x5d], teal: [0x1d, 0x7f, 0x71], cream: [0xfa, 0xf3, 0xe3], card: [0xff, 0xfd, 0xf7],
-  line: [0xe2, 0xd8, 0xc4], sky: [0x2c, 0xa6, 0xbe], teal2: [0x2f, 0xb3, 0xa1], sun: [0xf2, 0xc2, 0x30], orange: [0xe8, 0x6a, 0x2c], white: [0xff, 0xff, 0xff],
+  line: [0xe2, 0xd8, 0xc4], sky: [0x2c, 0xa6, 0xbe], teal2: [0x2f, 0xb3, 0xa1], sun: [0xf2, 0xc2, 0x30], orange: [0xe8, 0x6a, 0x2c], orangeInk: [0xa8, 0x44, 0x1a], white: [0xff, 0xff, 0xff],
 };
 
 function ascii(s) {
@@ -99,8 +99,8 @@ function renderReport(view) {
   d.newPage = () => { origNew(); drawChrome(); d.y = H - M; };
 
   d.y = H - M - 4;
-  d.text(M, d.y - 10, 'SUNSTEAD STUDIO', { size: 8.5, bold: true, color: COLORS.teal });
-  if (view.sample) d.text(W - M, d.y - 10, 'SAMPLE WITH MADE-UP NUMBERS', { size: 8.5, bold: true, color: COLORS.orange, align: 'right' });
+  d.text(M, d.y - 10, 'Sunstead Studio', { size: 10, bold: true, color: COLORS.teal });
+  if (view.sample) d.text(W - M, d.y - 10, 'Sample report with made-up numbers. Not a real client', { size: 10, bold: true, color: COLORS.orangeInk, align: 'right' });
   d.y -= 34;
   d.text(M, d.y - 22, `${view.monthLabel} report`, { size: 26, bold: true });
   d.y -= 36;
