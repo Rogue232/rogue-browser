@@ -58,7 +58,7 @@
         var bits = [(r.leads == null ? '–' : r.leads) + ' ' + C.plural(r.leads || 0, 'lead')];
         if (ent.phoneLeads && r.phoneLeads != null) bits.push(r.phoneLeads + ' ' + C.plural(r.phoneLeads, 'phone lead'));
         return '<li class="item"><a class="item-main" href="#/reports/' + esc(r.id) + '"><b>' + esc(C.monthName(r.month)) + '</b><span class="item-meta">' + esc(bits.join(' · ')) + (r.emailed_at ? ' · emailed ' + esc(C.day(r.emailed_at)) : '') + '</span></a>' +
-          '<span class="item-side"><button type="button" class="btn btn-ghost btn-sm" data-pdf="' + esc(r.id) + '" data-name="report-' + esc(String(r.month).slice(0, 7)) + '.pdf">' + C.icon('down') + '<span>PDF</span></button></span></li>';
+          '<span class="item-side"><a class="btn btn-ghost btn-sm" href="#/reports/' + esc(r.id) + '" aria-label="Read the ' + esc(C.monthName(r.month)) + ' report">Read</a><button type="button" class="btn btn-ghost btn-sm" data-pdf="' + esc(r.id) + '" data-name="report-' + esc(String(r.month).slice(0, 7)) + '.pdf" aria-label="Download the ' + esc(C.monthName(r.month)) + ' report as a PDF">' + C.icon('down') + '<span>PDF</span></button></span></li>';
       }).join('') + '</ul>' }) : C.empty('Your first report is on its way', 'It arrives on the 1st of next month, by email and here. It counts your leads, your visitors and calls from Google, your reviews, and what Sunstead did for your site that month.'));
     } catch (e) { el.innerHTML = top + C.failed(e, 'reports'); }
   }

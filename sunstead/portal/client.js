@@ -142,8 +142,8 @@
   }
   // Page head: title, one plain line under it, and up to two actions on the right.
   function head(o) {
-    return '<header class="ph"><div class="ph-text">' + (o.kicker ? '<p class="ph-kicker">' + o.kicker + '</p>' : '') +
-      '<h1 id="' + (o.id || 'pageTitle') + '">' + esc(o.title) + '</h1>' + (o.sub ? '<p class="ph-sub">' + o.sub + '</p>' : '') + '</div>' +
+    return '<header class="ph"><div class="ph-text">' +
+      '<h1 id="' + (o.id || 'pageTitle') + '">' + esc(o.title) + '</h1>' + (o.meta ? '<p class="ph-meta">' + o.meta + '</p>' : '') + (o.sub ? '<p class="ph-sub">' + o.sub + '</p>' : '') + '</div>' +
       (o.actions ? '<div class="ph-actions">' + o.actions + '</div>' : '') + '</header>';
   }
   function panel(o) {

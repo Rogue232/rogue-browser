@@ -262,7 +262,7 @@
     var steps = R.timeline(q, thread || []), acts = R.clientActions(q.status), preview = safeUrl(q.preview_url);
     var word = P.statusWord(q), queuedNote = word === 'Queued' ? '<div class="notice"><b>Queued for ' + esc(C.monthName(P.requestMonth(q), true)) + '.</b> You\'d used both changes for the month you sent it, so it starts on the 1st. Nothing for you to do.</div>' : '';
     el.innerHTML = '<a class="back-link" href="#/changes">' + C.icon('back') + 'Website changes</a>' +
-      '<section class="panel rd" aria-labelledby="rdTitle"><div class="rd-head"><div><p class="ph-kicker">' + esc(typeLabel(q.type)) + '</p><h1 id="rdTitle">' + esc(q.title) + '</h1>' +
+      '<section class="panel rd" aria-labelledby="rdTitle"><div class="rd-head"><div><h1 id="rdTitle">' + esc(q.title) + '</h1><p class="ph-meta">' + esc(typeLabel(q.type)) + '</p>' +
         '<p class="ph-sub">Sent ' + esc(C.day(q.created_at)) + ' · reference ' + esc(q.id.slice(0, 8)) + (q.counts_toward_allowance === false || !P.counts(q.type) ? ' · doesn\'t count toward your 2 changes' : '') + '</p></div>' + C.statusPill(q) + '</div>' +
         queuedNote +
         '<ol class="steps" aria-label="Progress">' + steps.map(function (s) {

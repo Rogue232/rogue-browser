@@ -3,6 +3,8 @@
    calls, directions, searches and reviews). Zero shows as zero. A Google number whose access isn't
    connected says "Google access not connected yet"; nothing is estimated. */
 (function () {
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg>';
+  var STARS = STAR + STAR + STAR + STAR + STAR;
   'use strict';
   var SS = window.SS, C = window.SSC, P = window.SSPlanCore, esc = SS.esc;
   var NOT_CONNECTED = 'Google access not connected yet';
@@ -42,7 +44,7 @@
     if (g.reviewsTotal == null) return '<p class="rev-missing">Not available yet</p>';
     var r = g.rating != null ? Number(g.rating) : null;
     return '<div class="rev"><b class="rev-n">' + C.num(g.reviewsTotal) + '</b><span>' + C.plural(g.reviewsTotal, 'review') + ' on Google</span>' +
-      (r != null ? '<span class="rev-rating" aria-label="Average rating ' + r.toFixed(1) + ' out of 5"><b>' + r.toFixed(1) + '</b><span class="stars" style="--r:' + (r / 5 * 100).toFixed(0) + '%" aria-hidden="true">★★★★★</span></span>' : '') + '</div>';
+      (r != null ? '<span class="rev-rating" aria-label="Average rating ' + r.toFixed(1) + ' out of 5"><b>' + r.toFixed(1) + '</b><span class="stars" style="--r:' + (r / 5 * 100).toFixed(0) + '%" aria-hidden="true"><span class="stars-row">' + STARS + '</span><span class="stars-row stars-fill">' + STARS + '</span></span></span>' : '') + '</div>';
   }
 
   // Six months of leads: form leads and, on Front Desk, phone leads side by side (never stacked into one number).

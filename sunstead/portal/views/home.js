@@ -23,7 +23,7 @@
     if (!g.connected || !g.connected.gbp) return cell('Reviews', '–', '<span class="cmp">Google access not connected yet</span>', { missing: true });
     if (g.reviewsTotal == null) return cell('Reviews', '–', '<span class="cmp">Not available yet</span>', { missing: true });
     var nr = g.newReviews && g.newReviews.now != null ? g.newReviews.now : null;
-    return cell('Reviews', C.num(g.reviewsTotal) + (g.rating != null ? '<small>' + Number(g.rating).toFixed(1) + ' ★</small>' : ''),
+    return cell('Reviews', C.num(g.reviewsTotal) + (g.rating != null ? '<small class="rating">' + Number(g.rating).toFixed(1) + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg><span class="sr-only"> out of 5</span></small>' : ''),
       '<span class="cmp">' + (nr == null ? 'On Google' : nr + ' new this month') + '</span>');
   }
 
@@ -103,7 +103,8 @@
   async function show() {
     var el = C.root('home'), st = C.state, p = st.profile, ent = st.ent;
     var month = P.monthOf();
-    var top = C.head({ kicker: esc(p.business_name || ''), title: C.monthName(month), sub: ent.active ? 'What your website brought in this month, and what Sunstead is working on.' : '' });
+    var biz = p.business_name ? esc(p.business_name) : 'your business';
+    var top = C.head({ title: C.monthName(month), sub: ent.active ? 'What the website for ' + biz + ' brought in this month, and what Sunstead is working on.' : '' });
     if (!el.dataset.ready) el.innerHTML = top + '<div class="ledger is-loading">' + C.skeleton(2) + '</div>';
     var d;
     try { d = await C.data('home'); } catch (e) { el.innerHTML = top + C.failed(e, 'home'); return; }

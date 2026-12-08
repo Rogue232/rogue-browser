@@ -158,7 +158,7 @@
     var current = profile && profile.plan;
     var list = plansFor(profile);
     var title = opts.title || 'Pick your plan';
-    var html = '<span class="eyebrow">Your plan</span><h2 style="margin-top:8px">' + esc(title) + '</h2>' +
+    var html = '<h2>' + esc(title) + '</h2>' +
       '<p style="margin-top:10px" class="muted">' + esc(reason || 'That needs an active plan.') + ' Month to month, cancel anytime.</p>' +
       '<div class="plans">' + list.map(function (p) {
         return '<div class="plan"><h3>' + esc(p.name) + '</h3><div class="price">' + money(p.cents) + '<small>per month</small></div>' +

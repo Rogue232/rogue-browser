@@ -42,7 +42,7 @@
     if (active && plan) {
       var actions = '';
       if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card, invoices or cancel</button>';
-      out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><p class="ph-kicker">Your plan</p><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
+      out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
         '<p class="pn-price"><b>' + SS.money(p.locked_rate_cents || plan.cents) + '</b><span>/mo</span></p></div>' +
         '<div class="pn-body"><div><h3>What\'s included</h3>' + perks(plan.perks) + '</div><div><h3>Billing</h3>' + billingFacts(p) +
         (actions ? '<div class="actions">' + actions + '</div>' : '') +

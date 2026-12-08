@@ -121,7 +121,7 @@
       (d.setup.site_url || p.domain) ? '<a class="link" href="' + esc(siteUrl(d.setup.site_url || p.domain)) + '" target="_blank" rel="noopener">' + esc(String(d.setup.site_url || p.domain).replace(/^https?:\/\//, '')) + '</a>' : ''].filter(Boolean).join(' · ');
 
     $('clientsRoot').innerHTML = back() +
-      '<header class="ph"><div class="ph-text"><p class="ph-kicker">' + kicker + '</p><h1 id="cdTitle">' + esc(p.business_name || p.email) + '</h1><p class="ph-sub">' + contact + '</p></div>' +
+      '<header class="ph"><div class="ph-text"><h1 id="cdTitle">' + esc(p.business_name || p.email) + '</h1><p class="ph-meta">' + kicker + '</p><p class="ph-sub">' + contact + '</p></div>' +
         '<div class="ph-actions"><a class="btn btn-ghost btn-sm" href="/portal/dashboard.html?as=' + esc(id) + '" target="_blank" rel="noopener">' + U.ic('eye') + 'See their portal</a>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="welcome">' + U.ic('mail') + 'Resend welcome email</button></div></header>' +
       (d.unavailable && d.unavailable.length ? '<p class="notice small">Not readable yet: ' + esc(d.unavailable.join(', ')) + '. Those parts read as empty until the Dec 7 migration runs.</p>' : '') +

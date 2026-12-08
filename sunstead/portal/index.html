@@ -318,7 +318,7 @@ body[data-section="changes"] .top-action{display:none}
 /* ============================== page parts ============================== */
 .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;margin-bottom:4px}
 .ph-text{display:grid;gap:6px;min-width:0;max-width:72ch}
-.ph-kicker{font-size:.9375rem;font-weight:500;color:var(--ink-3)}
+.ph-meta{font-size:.9375rem;font-weight:500;color:var(--ink-2)}
 .ph-sub{color:var(--ink-3);font-size:1rem;max-width:64ch}
 .ph-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 @media (max-width:640px){.ph-actions,.ph-actions .search{width:100%}.ph-actions .search input{width:100%}}
@@ -328,7 +328,7 @@ body[data-section="changes"] .top-action{display:none}
 .panel-head h2{font-size:1.125rem}
 .panel-sub{color:var(--ink-3);font-size:.9375rem;margin-top:4px}
 @media (max-width:640px){.panel{padding:18px;border-radius:var(--r)}}
-.callout{border-color:color-mix(in oklab,var(--action) 35%,var(--line));box-shadow:inset 4px 0 0 var(--action)}
+.callout{border-color:color-mix(in oklab,var(--action) 35%,var(--line));background:color-mix(in oklab,var(--action) 5%,var(--paper))}
 .callout h2{font-size:1.375rem}
 .callout p{color:var(--ink-2);margin:8px 0 16px;max-width:60ch}
 .callout .actions:last-child{margin-bottom:0}
@@ -580,8 +580,12 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .rev>span{color:var(--ink-3)}
 .rev-rating{display:flex!important;align-items:center;gap:10px;margin-top:10px;color:var(--ink)!important}
 .rev-rating b{font-size:1.25rem;font-weight:500}
-.stars{position:relative;color:var(--cream-3);letter-spacing:2px;font-size:1.125rem;line-height:1}
-.stars::before{content:"★★★★★";position:absolute;inset:0;width:var(--r);overflow:hidden;color:#E3A80F;white-space:nowrap}
+.stars{position:relative;display:inline-flex;line-height:0}
+.stars-row{display:flex;gap:2px;color:var(--cream-3)}
+.stars-row svg{width:18px;height:18px;flex:none}
+.stars-fill{position:absolute;inset:0 auto 0 0;width:var(--r);overflow:hidden;color:#E3A80F}
+.ledger-value small.rating{display:inline-flex;align-items:center;gap:3px}
+.ledger-value small.rating svg{width:14px;height:14px;color:#E3A80F}
 .rev-missing{color:var(--ink-3)}
 .conn{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:14px}
 .conn li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;align-items:start}
@@ -607,8 +611,8 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .sh-value{font-size:clamp(2.25rem,4vw,3rem);font-weight:500;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .sh-tile.is-missing .sh-value{color:var(--line-3)}
 .sh-note{font-size:.8125rem;color:var(--ink-3)}
-.sh-noteblock{margin:0 0 28px;padding:18px 20px;border-radius:var(--r);background:var(--cream);box-shadow:inset 3px 0 0 var(--action)}
-.sh-noteblock.is-zero{box-shadow:inset 3px 0 0 var(--sun)}
+.sh-noteblock{margin:0 0 28px;padding:18px 20px;border-radius:var(--r);background:color-mix(in oklab,var(--action) 5%,var(--paper));border:1px solid color-mix(in oklab,var(--action) 30%,var(--line))}
+.sh-noteblock.is-zero{background:color-mix(in oklab,var(--sun) 6%,var(--paper));border-color:rgba(232,106,44,.4)}
 .sh-noteblock h3{margin-bottom:6px}
 .sh-noteblock p{max-width:72ch}
 .sh-secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
@@ -923,6 +927,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 @media (max-width:640px){.item-stack .item-main{flex:1 1 100%}.item-stack .item-acts{justify-content:flex-start}}
 .item-col{flex-direction:column;align-items:stretch;gap:12px}
 .name-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+@media (max-width:640px){.reports-list .item{flex-wrap:wrap;row-gap:12px}.reports-list .item-main{flex:1 1 100%}}
 .link-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;flex:none;align-items:center}
 @media (max-width:520px){.link-form{grid-template-columns:1fr}}
 .link-form select{min-height:44px;border:1px solid var(--line-2);border-radius:var(--r-btn);background:var(--paper);padding:0 12px;font:inherit;min-width:0}
@@ -938,7 +943,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .check input{width:20px;height:20px;accent-color:var(--action)}
 .clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .note-body{white-space:pre-wrap}
-.callout-bad{border-color:rgba(232,106,44,.4);box-shadow:inset 4px 0 0 var(--sun)}
+.callout-bad{border-color:rgba(232,106,44,.45);background:color-mix(in oklab,var(--sun) 6%,var(--paper))}
 .panel .group-head{margin-top:20px}
 .panel h3.group-head{font-size:1rem}
 
@@ -953,7 +958,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 
 /* the exception queue */
 .xq{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.xq-item{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px 20px;align-items:center;padding:18px 20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:inset 4px 0 0 var(--xq,var(--line-3))}
+.xq-item{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px 20px;align-items:center;padding:18px 20px;background:var(--paper);border:1px solid color-mix(in oklab,var(--xq,var(--line-3)) 45%,var(--line));border-radius:var(--r-lg)}
 .xq-money,.xq-sites,.xq-lines{--xq:var(--sun)}
 .xq-google,.xq-work{--xq:#D9A514}
 .xq-when{display:grid;gap:2px;font-variant-numeric:tabular-nums}
@@ -1291,7 +1296,7 @@ window.SUNSTEAD_CONFIG = {
     var current = profile && profile.plan;
     var list = plansFor(profile);
     var title = opts.title || 'Pick your plan';
-    var html = '<span class="eyebrow">Your plan</span><h2 style="margin-top:8px">' + esc(title) + '</h2>' +
+    var html = '<h2>' + esc(title) + '</h2>' +
       '<p style="margin-top:10px" class="muted">' + esc(reason || 'That needs an active plan.') + ' Month to month, cancel anytime.</p>' +
       '<div class="plans">' + list.map(function (p) {
         return '<div class="plan"><h3>' + esc(p.name) + '</h3><div class="price">' + money(p.cents) + '<small>per month</small></div>' +

@@ -318,7 +318,7 @@ body[data-section="changes"] .top-action{display:none}
 /* ============================== page parts ============================== */
 .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;margin-bottom:4px}
 .ph-text{display:grid;gap:6px;min-width:0;max-width:72ch}
-.ph-kicker{font-size:.9375rem;font-weight:500;color:var(--ink-3)}
+.ph-meta{font-size:.9375rem;font-weight:500;color:var(--ink-2)}
 .ph-sub{color:var(--ink-3);font-size:1rem;max-width:64ch}
 .ph-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 @media (max-width:640px){.ph-actions,.ph-actions .search{width:100%}.ph-actions .search input{width:100%}}
@@ -328,7 +328,7 @@ body[data-section="changes"] .top-action{display:none}
 .panel-head h2{font-size:1.125rem}
 .panel-sub{color:var(--ink-3);font-size:.9375rem;margin-top:4px}
 @media (max-width:640px){.panel{padding:18px;border-radius:var(--r)}}
-.callout{border-color:color-mix(in oklab,var(--action) 35%,var(--line));box-shadow:inset 4px 0 0 var(--action)}
+.callout{border-color:color-mix(in oklab,var(--action) 35%,var(--line));background:color-mix(in oklab,var(--action) 5%,var(--paper))}
 .callout h2{font-size:1.375rem}
 .callout p{color:var(--ink-2);margin:8px 0 16px;max-width:60ch}
 .callout .actions:last-child{margin-bottom:0}
@@ -580,8 +580,12 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .rev>span{color:var(--ink-3)}
 .rev-rating{display:flex!important;align-items:center;gap:10px;margin-top:10px;color:var(--ink)!important}
 .rev-rating b{font-size:1.25rem;font-weight:500}
-.stars{position:relative;color:var(--cream-3);letter-spacing:2px;font-size:1.125rem;line-height:1}
-.stars::before{content:"★★★★★";position:absolute;inset:0;width:var(--r);overflow:hidden;color:#E3A80F;white-space:nowrap}
+.stars{position:relative;display:inline-flex;line-height:0}
+.stars-row{display:flex;gap:2px;color:var(--cream-3)}
+.stars-row svg{width:18px;height:18px;flex:none}
+.stars-fill{position:absolute;inset:0 auto 0 0;width:var(--r);overflow:hidden;color:#E3A80F}
+.ledger-value small.rating{display:inline-flex;align-items:center;gap:3px}
+.ledger-value small.rating svg{width:14px;height:14px;color:#E3A80F}
 .rev-missing{color:var(--ink-3)}
 .conn{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:14px}
 .conn li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;align-items:start}
@@ -607,8 +611,8 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .sh-value{font-size:clamp(2.25rem,4vw,3rem);font-weight:500;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .sh-tile.is-missing .sh-value{color:var(--line-3)}
 .sh-note{font-size:.8125rem;color:var(--ink-3)}
-.sh-noteblock{margin:0 0 28px;padding:18px 20px;border-radius:var(--r);background:var(--cream);box-shadow:inset 3px 0 0 var(--action)}
-.sh-noteblock.is-zero{box-shadow:inset 3px 0 0 var(--sun)}
+.sh-noteblock{margin:0 0 28px;padding:18px 20px;border-radius:var(--r);background:color-mix(in oklab,var(--action) 5%,var(--paper));border:1px solid color-mix(in oklab,var(--action) 30%,var(--line))}
+.sh-noteblock.is-zero{background:color-mix(in oklab,var(--sun) 6%,var(--paper));border-color:rgba(232,106,44,.4)}
 .sh-noteblock h3{margin-bottom:6px}
 .sh-noteblock p{max-width:72ch}
 .sh-secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
@@ -923,6 +927,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 @media (max-width:640px){.item-stack .item-main{flex:1 1 100%}.item-stack .item-acts{justify-content:flex-start}}
 .item-col{flex-direction:column;align-items:stretch;gap:12px}
 .name-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+@media (max-width:640px){.reports-list .item{flex-wrap:wrap;row-gap:12px}.reports-list .item-main{flex:1 1 100%}}
 .link-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;flex:none;align-items:center}
 @media (max-width:520px){.link-form{grid-template-columns:1fr}}
 .link-form select{min-height:44px;border:1px solid var(--line-2);border-radius:var(--r-btn);background:var(--paper);padding:0 12px;font:inherit;min-width:0}
@@ -938,7 +943,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .check input{width:20px;height:20px;accent-color:var(--action)}
 .clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .note-body{white-space:pre-wrap}
-.callout-bad{border-color:rgba(232,106,44,.4);box-shadow:inset 4px 0 0 var(--sun)}
+.callout-bad{border-color:rgba(232,106,44,.45);background:color-mix(in oklab,var(--sun) 6%,var(--paper))}
 .panel .group-head{margin-top:20px}
 .panel h3.group-head{font-size:1rem}
 
@@ -953,7 +958,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 
 /* the exception queue */
 .xq{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.xq-item{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px 20px;align-items:center;padding:18px 20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:inset 4px 0 0 var(--xq,var(--line-3))}
+.xq-item{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px 20px;align-items:center;padding:18px 20px;background:var(--paper);border:1px solid color-mix(in oklab,var(--xq,var(--line-3)) 45%,var(--line));border-radius:var(--r-lg)}
 .xq-money,.xq-sites,.xq-lines{--xq:var(--sun)}
 .xq-google,.xq-work{--xq:#D9A514}
 .xq-when{display:grid;gap:2px;font-variant-numeric:tabular-nums}
@@ -2116,7 +2121,7 @@ window.SUNSTEAD_CONFIG = {
     var current = profile && profile.plan;
     var list = plansFor(profile);
     var title = opts.title || 'Pick your plan';
-    var html = '<span class="eyebrow">Your plan</span><h2 style="margin-top:8px">' + esc(title) + '</h2>' +
+    var html = '<h2>' + esc(title) + '</h2>' +
       '<p style="margin-top:10px" class="muted">' + esc(reason || 'That needs an active plan.') + ' Month to month, cancel anytime.</p>' +
       '<div class="plans">' + list.map(function (p) {
         return '<div class="plan"><h3>' + esc(p.name) + '</h3><div class="price">' + money(p.cents) + '<small>per month</small></div>' +
@@ -2689,8 +2694,8 @@ window.SUNSTEAD_CONFIG = {
   }
   // Page head: title, one plain line under it, and up to two actions on the right.
   function head(o) {
-    return '<header class="ph"><div class="ph-text">' + (o.kicker ? '<p class="ph-kicker">' + o.kicker + '</p>' : '') +
-      '<h1 id="' + (o.id || 'pageTitle') + '">' + esc(o.title) + '</h1>' + (o.sub ? '<p class="ph-sub">' + o.sub + '</p>' : '') + '</div>' +
+    return '<header class="ph"><div class="ph-text">' +
+      '<h1 id="' + (o.id || 'pageTitle') + '">' + esc(o.title) + '</h1>' + (o.meta ? '<p class="ph-meta">' + o.meta + '</p>' : '') + (o.sub ? '<p class="ph-sub">' + o.sub + '</p>' : '') + '</div>' +
       (o.actions ? '<div class="ph-actions">' + o.actions + '</div>' : '') + '</header>';
   }
   function panel(o) {
@@ -2854,7 +2859,7 @@ window.SUNSTEAD_CONFIG = {
     if (!g.connected || !g.connected.gbp) return cell('Reviews', '–', '<span class="cmp">Google access not connected yet</span>', { missing: true });
     if (g.reviewsTotal == null) return cell('Reviews', '–', '<span class="cmp">Not available yet</span>', { missing: true });
     var nr = g.newReviews && g.newReviews.now != null ? g.newReviews.now : null;
-    return cell('Reviews', C.num(g.reviewsTotal) + (g.rating != null ? '<small>' + Number(g.rating).toFixed(1) + ' ★</small>' : ''),
+    return cell('Reviews', C.num(g.reviewsTotal) + (g.rating != null ? '<small class="rating">' + Number(g.rating).toFixed(1) + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg><span class="sr-only"> out of 5</span></small>' : ''),
       '<span class="cmp">' + (nr == null ? 'On Google' : nr + ' new this month') + '</span>');
   }
 
@@ -2934,7 +2939,8 @@ window.SUNSTEAD_CONFIG = {
   async function show() {
     var el = C.root('home'), st = C.state, p = st.profile, ent = st.ent;
     var month = P.monthOf();
-    var top = C.head({ kicker: esc(p.business_name || ''), title: C.monthName(month), sub: ent.active ? 'What your website brought in this month, and what Sunstead is working on.' : '' });
+    var biz = p.business_name ? esc(p.business_name) : 'your business';
+    var top = C.head({ title: C.monthName(month), sub: ent.active ? 'What the website for ' + biz + ' brought in this month, and what Sunstead is working on.' : '' });
     if (!el.dataset.ready) el.innerHTML = top + '<div class="ledger is-loading">' + C.skeleton(2) + '</div>';
     var d;
     try { d = await C.data('home'); } catch (e) { el.innerHTML = top + C.failed(e, 'home'); return; }
@@ -3776,7 +3782,7 @@ window.SUNSTEAD_CONFIG = {
     var steps = R.timeline(q, thread || []), acts = R.clientActions(q.status), preview = safeUrl(q.preview_url);
     var word = P.statusWord(q), queuedNote = word === 'Queued' ? '<div class="notice"><b>Queued for ' + esc(C.monthName(P.requestMonth(q), true)) + '.</b> You\'d used both changes for the month you sent it, so it starts on the 1st. Nothing for you to do.</div>' : '';
     el.innerHTML = '<a class="back-link" href="#/changes">' + C.icon('back') + 'Website changes</a>' +
-      '<section class="panel rd" aria-labelledby="rdTitle"><div class="rd-head"><div><p class="ph-kicker">' + esc(typeLabel(q.type)) + '</p><h1 id="rdTitle">' + esc(q.title) + '</h1>' +
+      '<section class="panel rd" aria-labelledby="rdTitle"><div class="rd-head"><div><h1 id="rdTitle">' + esc(q.title) + '</h1><p class="ph-meta">' + esc(typeLabel(q.type)) + '</p>' +
         '<p class="ph-sub">Sent ' + esc(C.day(q.created_at)) + ' · reference ' + esc(q.id.slice(0, 8)) + (q.counts_toward_allowance === false || !P.counts(q.type) ? ' · doesn\'t count toward your 2 changes' : '') + '</p></div>' + C.statusPill(q) + '</div>' +
         queuedNote +
         '<ol class="steps" aria-label="Progress">' + steps.map(function (s) {
@@ -3971,7 +3977,7 @@ window.SUNSTEAD_CONFIG = {
         var bits = [(r.leads == null ? '–' : r.leads) + ' ' + C.plural(r.leads || 0, 'lead')];
         if (ent.phoneLeads && r.phoneLeads != null) bits.push(r.phoneLeads + ' ' + C.plural(r.phoneLeads, 'phone lead'));
         return '<li class="item"><a class="item-main" href="#/reports/' + esc(r.id) + '"><b>' + esc(C.monthName(r.month)) + '</b><span class="item-meta">' + esc(bits.join(' · ')) + (r.emailed_at ? ' · emailed ' + esc(C.day(r.emailed_at)) : '') + '</span></a>' +
-          '<span class="item-side"><button type="button" class="btn btn-ghost btn-sm" data-pdf="' + esc(r.id) + '" data-name="report-' + esc(String(r.month).slice(0, 7)) + '.pdf">' + C.icon('down') + '<span>PDF</span></button></span></li>';
+          '<span class="item-side"><a class="btn btn-ghost btn-sm" href="#/reports/' + esc(r.id) + '" aria-label="Read the ' + esc(C.monthName(r.month)) + ' report">Read</a><button type="button" class="btn btn-ghost btn-sm" data-pdf="' + esc(r.id) + '" data-name="report-' + esc(String(r.month).slice(0, 7)) + '.pdf" aria-label="Download the ' + esc(C.monthName(r.month)) + ' report as a PDF">' + C.icon('down') + '<span>PDF</span></button></span></li>';
       }).join('') + '</ul>' }) : C.empty('Your first report is on its way', 'It arrives on the 1st of next month, by email and here. It counts your leads, your visitors and calls from Google, your reviews, and what Sunstead did for your site that month.'));
     } catch (e) { el.innerHTML = top + C.failed(e, 'reports'); }
   }
@@ -3998,6 +4004,8 @@ window.SUNSTEAD_CONFIG = {
    calls, directions, searches and reviews). Zero shows as zero. A Google number whose access isn't
    connected says "Google access not connected yet"; nothing is estimated. */
 (function () {
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg>';
+  var STARS = STAR + STAR + STAR + STAR + STAR;
   'use strict';
   var SS = window.SS, C = window.SSC, P = window.SSPlanCore, esc = SS.esc;
   var NOT_CONNECTED = 'Google access not connected yet';
@@ -4037,7 +4045,7 @@ window.SUNSTEAD_CONFIG = {
     if (g.reviewsTotal == null) return '<p class="rev-missing">Not available yet</p>';
     var r = g.rating != null ? Number(g.rating) : null;
     return '<div class="rev"><b class="rev-n">' + C.num(g.reviewsTotal) + '</b><span>' + C.plural(g.reviewsTotal, 'review') + ' on Google</span>' +
-      (r != null ? '<span class="rev-rating" aria-label="Average rating ' + r.toFixed(1) + ' out of 5"><b>' + r.toFixed(1) + '</b><span class="stars" style="--r:' + (r / 5 * 100).toFixed(0) + '%" aria-hidden="true">★★★★★</span></span>' : '') + '</div>';
+      (r != null ? '<span class="rev-rating" aria-label="Average rating ' + r.toFixed(1) + ' out of 5"><b>' + r.toFixed(1) + '</b><span class="stars" style="--r:' + (r / 5 * 100).toFixed(0) + '%" aria-hidden="true"><span class="stars-row">' + STARS + '</span><span class="stars-row stars-fill">' + STARS + '</span></span></span>' : '') + '</div>';
   }
 
   // Six months of leads: form leads and, on Front Desk, phone leads side by side (never stacked into one number).
@@ -4389,7 +4397,7 @@ window.SUNSTEAD_CONFIG = {
     if (active && plan) {
       var actions = '';
       if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card, invoices or cancel</button>';
-      out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><p class="ph-kicker">Your plan</p><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
+      out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
         '<p class="pn-price"><b>' + SS.money(p.locked_rate_cents || plan.cents) + '</b><span>/mo</span></p></div>' +
         '<div class="pn-body"><div><h3>What\'s included</h3>' + perks(plan.perks) + '</div><div><h3>Billing</h3>' + billingFacts(p) +
         (actions ? '<div class="actions">' + actions + '</div>' : '') +

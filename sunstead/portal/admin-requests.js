@@ -77,8 +77,8 @@
     var counts = r.counts_toward_allowance === false ? 'Doesn\'t count toward their 2 a month' : queued(r) ? 'Queued: starts ' + P.monthName(P.requestMonth(r)) : 'Counts toward ' + P.monthName(P.requestMonth(r));
     $('requestsRoot').innerHTML =
       '<a class="back-link" href="#/requests">' + U.ic('back') + 'Change requests</a>' +
-      '<header class="ph"><div class="ph-text"><p class="ph-kicker">' + esc(TYPE_LABELS[r.type] || 'Request') + ' · <a class="link" href="#/clients/' + esc(r.account_id) + '">' + esc(U.name(r.account_id)) + '</a></p>' +
-        '<h1 id="rdTitle">' + esc(r.title) + '</h1><p class="ph-sub">' + esc('Sent ' + U.day(r.created_at) + (r.status === 'done' ? '' : ' · open ' + A.ageLabel(A.requestAge(r, now))) + ' · ' + counts) + '</p></div>' +
+      '<header class="ph"><div class="ph-text"><h1 id="rdTitle">' + esc(r.title) + '</h1>' +
+        '<p class="ph-meta">' + esc(TYPE_LABELS[r.type] || 'Request') + ' for <a class="link" href="#/clients/' + esc(r.account_id) + '">' + esc(U.name(r.account_id)) + '</a></p><p class="ph-sub">' + esc('Sent ' + U.day(r.created_at) + (r.status === 'done' ? '' : ' · open ' + A.ageLabel(A.requestAge(r, now))) + ' · ' + counts) + '</p></div>' +
         '<div class="ph-actions">' + (A.isOverdue(r, now) ? U.pill('Late', 'bad') : '') + statusPill(r) + '</div></header>' +
       U.panel({ id: 'mvPanel', title: 'Where it stands', sub: r.status === 'preview_ready' ? 'Waiting for the client to approve or ask for tweaks.' : 'The client sees the same steps and gets an email each time it moves.',
         body: '<ol class="steps" aria-label="Progress" id="rdSteps"></ol>' +
