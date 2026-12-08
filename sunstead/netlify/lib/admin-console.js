@@ -67,7 +67,7 @@ function exceptionItems({ clients, flags, incidents, setups, conns, unmatched, t
   for (const f of flags) {
     if (f.resolved_at) continue;
     items.push({ id: `flag:${f.id}`, kind: f.kind, label: FLAG_LABELS[f.kind] || 'Flag', businessId: f.business_id, business: name(f.business_id),
-      title: f.title, detail: f.detail || '', since: f.created_at, resolve: { action: 'flag_resolve', id: f.id } });
+      title: f.title, detail: f.detail || '', since: f.opened_at || f.created_at, resolve: { action: 'flag_resolve', id: f.id } });
   }
   for (const i of incidents) {
     if (i.closed_at) continue;
@@ -105,7 +105,7 @@ async function overview(now = new Date()) {
     read('client_setup', 'select=*&limit=5000'),
     read('google_connections', 'select=*&limit=5000'),
     read('incidents', 'select=*&closed_at=is.null&order=opened_at.asc&limit=500'),
-    read('risk_flags', 'select=*&resolved_at=is.null&order=created_at.asc&limit=1000'),
+    read('risk_flags', 'select=*&resolved_at=is.null&order=opened_at.asc&limit=1000'),
     read('leads', `select=business_id,classification&received_at=gte.${encodeURIComponent(start)}&classification=eq.real&limit=20000`),
     read('health_checks', `select=business_id,ok,checked_at&checked_at=gte.${encodeURIComponent(since2d)}&order=checked_at.desc&limit=10000`),
     read('requests', `select=id,account_id,type,status,created_at,allowance_month,counts_toward_allowance&created_at=gte.${encodeURIComponent(new Date(now.getTime() - 120 * DAY).toISOString())}&limit=5000`),
@@ -163,7 +163,8 @@ async function stripeInvoices(customerId, env = process.env, fetchImpl = fetch) 
 async function client(id, { now = new Date(), env = process.env, fetchImpl = fetch } = {}) {
   const missing = new Set();
   const read = reader(missing);
-  const [profileRows, setupRows, connRows, reqs, overrides, leads, calls, reports, payments, flags, incidents, trail, notes, vendor, routes, checks, metrics] = await Promise.all([
+  const month = P.monthOf(now), start = numbers.monthStartUtc(month);
+  const [profileRows, setupRows, connRows, reqs, overrides, leads, calls, reports, payments, flags, incidents, trail, notes, vendor, routes, checks, metrics, monthLeads, monthCalls] = await Promise.all([
     read('profiles', `select=${PROFILE_FIELDS}&id=eq.${id}`),
     read('client_setup', `select=*&business_id=eq.${id}`),
     read('google_connections', `select=*&business_id=eq.${id}`),
@@ -173,7 +174,7 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
     read('calls', `select=id,started_at,caller_name,caller_number,duration_s,tag,is_lead,summary&business_id=eq.${id}&order=started_at.desc&limit=25`),
     read('value_reports', `select=id,month,plan,status,note,generated_at,emailed_at,email_outcome&business_id=eq.${id}&order=month.desc&limit=24`),
     read('payments', `select=*&business_id=eq.${id}&order=occurred_at.desc&limit=50`),
-    read('risk_flags', `select=*&business_id=eq.${id}&order=created_at.desc&limit=50`),
+    read('risk_flags', `select=*&business_id=eq.${id}&order=opened_at.desc&limit=50`),
     read('incidents', `select=*&business_id=eq.${id}&order=opened_at.desc&limit=20`),
     read('audit_log', `select=id,at,station,kind,actor,target,outcome,detail&business_id=eq.${id}&order=at.desc&limit=100`),
     read('admin_notes', `select=id,body,created_at&business_id=eq.${id}&order=created_at.desc&limit=50`),
@@ -181,15 +182,18 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
     read('form_routes', `select=*&business_id=eq.${id}`),
     read('health_checks', `select=ok,checked_at,url,status_code,response_ms,error&business_id=eq.${id}&order=checked_at.desc&limit=10`),
     read('google_metrics', `select=*&business_id=eq.${id}&order=month.desc&limit=6`),
+    // This month's counts, read in full (the lists above are only the latest rows).
+    read('leads', `select=received_at,classification,service&business_id=eq.${id}&received_at=gte.${encodeURIComponent(start)}&limit=20000`),
+    read('calls', `select=started_at,tag,is_lead&business_id=eq.${id}&started_at=gte.${encodeURIComponent(start)}&limit=20000`),
   ]);
   const profile = profileRows[0];
   if (!profile) return null;
   const setup = setupRows[0] || {}, conn = connRows[0] || null, lastCheck = checks[0] || null;
   const ent = P.entitlements(profile);
-  const month = P.monthOf(now);
   const allowance = P.allowance({ requests: reqs, overrides, month, now });
   const invoices = await stripeInvoices(profile.stripe_customer_id, env, fetchImpl);
-  const lc = numbers.leadCounts(leads, [month]);
+  const lc = numbers.leadCounts(monthLeads, [month]);
+  const cc = numbers.callCounts(monthCalls, [month]);
   const openIncident = incidents.find((i) => !i.closed_at && i.kind === 'site_down') || null;
   const line = {
     status: setup.front_desk_status || 'not_started', liveAt: setup.front_desk_live_at || null,
@@ -200,7 +204,7 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
     checklist: P.setupChecklist({ profile, setup, google: conn || {}, lastCheck }),
     billing: billingOf(profile, flags, now), site: siteOf(setup, lastCheck, openIncident), checks,
     allowance: { ...allowance, queued: allowance.queued.map((q) => ({ id: q.id, title: q.title, month: P.requestMonth(q) })), line: P.allowanceLine(allowance) },
-    overrides, requests: reqs, leads, leadCounts: lc[month], calls: ent.calls ? calls : [], reports, payments, invoices,
+    overrides, requests: reqs, leads, month, leadCounts: lc[month], callCounts: ent.calls ? cc[month] : null, calls: ent.calls ? calls : [], reports, payments, invoices,
     flags, incidents, trail, notes, vendor, routes, metrics,
     unavailable: [...missing],
   };

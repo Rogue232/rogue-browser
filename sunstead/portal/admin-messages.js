@@ -41,8 +41,8 @@
     if (idFromHash() !== id) return;
     if (res.error) { pane.innerHTML = '<div class="notice warn">Messages didn\'t load.</div>'; return; }
     var list = res.data.slice().reverse();
-    pane.innerHTML = '<a class="link small back-link msg-back" href="#/messages">← All conversations</a>' +
-      '<div class="msg-pane-head">' + U.avatar(U.name(id)) + '<div><b>' + esc(U.name(id)) + '</b><a class="link small" href="#/clients/' + esc(id) + '">Client details</a></div></div>' +
+    pane.innerHTML = '<a class="back-link msg-back" href="#/messages">' + U.ic('back') + 'All conversations</a>' +
+      '<div class="msg-pane-head">' + U.avatar(U.name(id)) + '<div><b>' + esc(U.name(id)) + '</b><a class="link small" href="#/clients/' + esc(id) + '">Open client</a></div></div>' +
       '<div class="chat-list" id="adminChat" role="log" aria-label="Messages" tabindex="0">' + (list.length ? list.map(function (m) {
         return '<div class="bubble ' + (m.from_sunstead ? 'mine' : 'theirs') + '"><div class="b-text">' + text(m.body) + '</div><div class="b-meta">' + esc(m.from_sunstead ? 'Sunstead' : m.author_name) + ' · ' + esc(when(m.created_at)) + '</div></div>';
       }).join('') : '<div class="adm-empty"><b>No messages yet</b><p class="small muted">Write the first one below.</p></div>') + '</div>' +

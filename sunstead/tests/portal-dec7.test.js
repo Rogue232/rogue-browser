@@ -237,7 +237,7 @@ test('admin: resending the welcome email goes through the one email path', async
 
 test('admin console: problems are visible; the queue runs oldest first', async () => {
   const old = '2026-10-01T00:00:00Z';
-  fake.tables.risk_flags = [{ id: 1, kind: 'payment_failed', business_id: OWN, title: 'Bayside Barber: payment failed', created_at: '2026-12-01T00:00:00Z' }];
+  fake.tables.risk_flags = [{ id: 1, kind: 'payment_failed', business_id: OWN, title: 'Bayside Barber: payment failed', opened_at: '2026-12-01T00:00:00Z' }];
   fake.tables.incidents = [{ id: 1, kind: 'site_down', business_id: FD, title: 'Harbor Plumbing: site down', opened_at: '2026-12-05T00:00:00Z' }];
   const r = await consoleLib.overview(new Date('2026-12-07T15:00:00Z'));
   const own = r.clients.find((c) => c.id === OWN), fd = r.clients.find((c) => c.id === FD);

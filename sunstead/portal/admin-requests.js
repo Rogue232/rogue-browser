@@ -1,94 +1,102 @@
-/* Owner view: the request queue (#/requests) and one request's page (#/requests/<id>).
-   Everything the old owner page could do with a request is here: move it through the statuses,
-   set the preview link, read the details and files, and reply on its thread. */
+/* Owner view: change requests (#/requests) and one request's page (#/requests/<id>).
+   The statuses are the backend's own state machine (submitted -> in_progress -> preview_ready ->
+   approved -> done), shown in the words the client reads: Received, In progress, Preview ready,
+   Approved, Live. Moving a request goes through admin-update-request, which checks the move, emails the
+   client and writes the thread. A request waiting for a later month reads "Queued", as it does for them. */
 (function () {
   'use strict';
-  var SS = window.SS, A = window.SSAdminCore, R = window.SSRequestCore, U = window.SSA, esc = SS.esc;
+  var SS = window.SS, A = window.SSAdminCore, R = window.SSRequestCore, P = window.SSPlanCore, U = window.SSA, esc = SS.esc;
   var $ = function (id) { return document.getElementById(id); };
   var filter = 'open', query = '';
-  var FILTERS = [['open', 'Open'], ['overdue', 'Overdue'], ['preview_ready', 'Waiting on client'], ['approved', 'Approved'], ['done', 'Done'], ['all', 'All']];
-  var TYPE_LABELS = { menu_update: 'Menu update', pricing_change: 'Pricing change', product_change: 'Product change', fix_request: 'Fix request', blog_post: 'Blog post', portal_service: 'Portal help', other: 'Something else', hours_update: 'Hours update', price_list: 'Price list', special: 'Special', photo_drop: 'Photo drop' };
+  var FILTERS = [['open', 'Your move'], ['overdue', 'Past 48 hours'], ['preview_ready', 'Waiting on client'], ['queued', 'Queued'], ['done', 'Live'], ['all', 'All']];
+  var TYPE_LABELS = {
+    text_edit: 'New wording', pricing_change: 'Price change', hours_update: 'Hours', price_list: 'Price list or menu', special: 'Special', photo_drop: 'New photos',
+    fix_request: 'Fix', bigger_change: 'Bigger change', other: 'Something else',
+    menu_update: 'Menu update', product_change: 'Product change', blog_post: 'Blog post', portal_service: 'Portal help'
+  };
 
   function idFromHash() { var m = (location.hash || '').match(/^#\/requests\/([0-9a-f-]{36})$/i); return m ? m[1].toLowerCase() : null; }
-  function when(iso) { return iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; }
-  function planLookup() { var m = {}; ((U.state && U.state.clients) || []).forEach(function (c) { m[c.id] = c.plan; }); return m; }
-  function matches(r, now) {
-    if (filter === 'open') return r.status === 'submitted' || r.status === 'in_progress' || r.status === 'approved';
-    if (filter === 'overdue') return A.isOverdue(r, now, planLookup());
-    if (filter === 'all') return true;
-    return r.status === filter;
+  function queued(r) { return P.statusWord(r) === 'Queued'; }
+  function matches(r, f, now) {
+    if (f === 'open') return P.OPEN[r.status] && !queued(r);
+    if (f === 'overdue') return A.isOverdue(r, now);
+    if (f === 'queued') return queued(r);
+    if (f === 'all') return true;
+    return r.status === f;
   }
-  function statusRight(r, now) {
-    return (r.details && r.details.urgent ? U.pill('URGENT', 'urgent') + ' ' : '') + (A.isOverdue(r, now, planLookup()) ? U.pill('Overdue', 'inactive') + ' ' : '') + U.pill(R.statusLabel(r.status), r.status);
-  }
+  function statusPill(r) { var w = P.statusWord(r); return '<span class="pill s-' + esc(w === 'Queued' ? 'queued' : r.status) + '">' + esc(w || r.status) + '</span>'; }
 
   /* ---------------- the queue ---------------- */
   function renderList() {
-    var st = U.state, now = new Date(), rs = A.requestStats(st.requests, now, planLookup());
+    var st = U.state, now = new Date(), rs = A.requestStats(st.requests, now);
     window.SSShell.setSub(null);
-    var counts = {}; FILTERS.forEach(function (f) { counts[f[0]] = st.requests.filter(function (r) { var o = filter; filter = f[0]; var ok = matches(r, now); filter = o; return ok; }).length; });
+    var counts = {}; FILTERS.forEach(function (f) { counts[f[0]] = st.requests.filter(function (r) { return matches(r, f[0], now); }).length; });
     var q = query.toLowerCase();
-    var rows = st.requests.filter(function (r) { return matches(r, now) && (!q || r.title.toLowerCase().indexOf(q) !== -1 || U.name(r.account_id).toLowerCase().indexOf(q) !== -1); })
+    var rows = st.requests.filter(function (r) { return matches(r, filter, now) && (!q || r.title.toLowerCase().indexOf(q) !== -1 || U.name(r.account_id).toLowerCase().indexOf(q) !== -1); })
       .sort(function (a, b) { return filter === 'done' || filter === 'all' ? Date.parse(b.created_at) - Date.parse(a.created_at) : Date.parse(a.created_at) - Date.parse(b.created_at); });
     $('requestsRoot').innerHTML =
-      U.head('Requests', 'Request queue', 'Everything clients have asked for, oldest open work first. Anything open past its plan\'s turnaround is flagged.', null, 'rqTitle') +
-      '<section class="tiles adm-tiles" aria-label="Request numbers">' +
-        U.tile('Open requests', String(rs.open), { text: 'Sunstead\'s move', dir: 'flat' }) +
-        U.tile('Open past turnaround', String(rs.overdue), rs.overdue ? { text: 'Needs attention', dir: 'down' } : { text: 'None — nicely done', dir: 'up' }) +
-        U.tile('Waiting on clients', String(rs.waiting), { text: 'Previews to approve', dir: 'flat' }) +
-        U.tile('Done this week', String(rs.doneWeek), A.change(rs.doneWeek, rs.donePrevWeek, null, 'last week')) +
-      '</section>' +
-      '<section class="card" aria-labelledby="rqListTitle">' + U.cardHead('Queue', FILTERS.filter(function (f) { return f[0] === filter; })[0][1] + ' requests', null, null, 'rqListTitle') +
-        '<div class="adm-tools"><div class="seg" role="tablist" aria-label="Filter requests">' + FILTERS.map(function (f) {
-          return '<button type="button" role="tab" class="seg-btn" aria-selected="' + (filter === f[0]) + '" data-rq-filter="' + f[0] + '">' + esc(f[1]) + ' <span class="muted">' + counts[f[0]] + '</span></button>';
-        }).join('') + '</div><label class="files-search"><span class="sr-only">Search requests</span><input type="search" id="rqSearch" placeholder="Search requests or clients" value="' + esc(query) + '" autocomplete="off"></label></div>' +
-        U.list(rows.map(function (r) {
-          return U.row({ href: '#/requests/' + r.id, name: r.title, avatar: U.name(r.account_id), meta: U.name(r.account_id) + ' · ' + (TYPE_LABELS[r.type] || 'Request') + ' · ' + (r.status === 'done' ? 'done ' + SS.fmtDate(r.updated_at) : 'open ' + A.ageLabel(A.requestAge(r, now))), right: statusRight(r, now) });
-        }), filter === 'open' ? ['Queue is clear', 'Nothing is waiting on Sunstead right now.'] : ['Nothing here', 'No requests match this filter.']) +
+      U.head(null, 'Change requests', 'What clients have asked for, oldest first. The status here is the one the client sees.', null, 'rqTitle') +
+      '<div class="ledger" style="--cells:4">' +
+        cell('Your move', rs.open - counts.queued, 'Received, in progress or approved') +
+        cell('Past 48 hours', rs.overdue, rs.overdue ? 'Oldest first below' : 'Nothing late', rs.overdue ? 'is-bad' : '') +
+        cell('Waiting on client', rs.waiting, 'Previews to approve') +
+        cell('Live this week', rs.doneWeek, rs.donePrevWeek + ' the week before') +
+      '</div>' +
+      '<section class="panel" aria-labelledby="rqListH"><div class="panel-head"><div><h2 id="rqListH">' + esc(FILTERS.filter(function (f) { return f[0] === filter; })[0][1]) + '</h2></div></div>' +
+        '<div class="list-tools"><div class="seg-filter" role="group" aria-label="Show requests">' + FILTERS.map(function (f) {
+          return '<button type="button" aria-pressed="' + (filter === f[0]) + '" data-rq-filter="' + f[0] + '">' + esc(f[1]) + ' <span class="count">' + counts[f[0]] + '</span></button>';
+        }).join('') + '</div><label class="search"><span class="sr-only">Search requests</span>' + U.ic('search') + '<input type="search" id="rqSearch" placeholder="Search requests or clients" value="' + esc(query) + '" autocomplete="off"></label></div>' +
+        (rows.length ? '<ul class="items">' + rows.map(function (r) {
+          var late = A.isOverdue(r, now);
+          return '<li class="item"><a class="item-main" href="#/requests/' + esc(r.id) + '"><b>' + esc(r.title) + '</b><span class="item-meta">' + esc(U.name(r.account_id) + ' · ' + (TYPE_LABELS[r.type] || 'Request') + ' · ' +
+            (r.status === 'done' ? 'live ' + U.day(r.updated_at) : queued(r) ? 'starts ' + P.monthName(P.requestMonth(r)) : 'open ' + A.ageLabel(A.requestAge(r, now)))) + '</span></a>' +
+            '<span class="item-side">' + (late ? U.pill('Late', 'bad') : '') + statusPill(r) + '</span></li>';
+        }).join('') + '</ul>' : U.emptyState(filter === 'open' ? 'Nothing is waiting on you' : 'Nothing here', filter === 'open' ? 'New requests show up here the moment a client sends one.' : 'No requests match this filter.')) +
       '</section>';
+  }
+  function cell(label, value, foot, cls) {
+    return '<div class="ledger-cell ' + (cls || '') + '"><span class="ledger-label">' + esc(label) + '</span><b class="ledger-value">' + esc(String(value)) + '</b><span class="cmp">' + esc(foot) + '</span></div>';
   }
 
   /* ---------------- one request ---------------- */
   async function renderDetail(id) {
     var st = U.state, r = st.requests.filter(function (x) { return x.id === id; })[0], now = new Date();
     if (!r) {
-      $('requestsRoot').innerHTML = '<a class="link small back-link" href="#/requests">← Request queue</a>' + U.emptyState('Request not found', 'It may have been removed. Go back to the queue.');
+      $('requestsRoot').innerHTML = '<a class="back-link" href="#/requests">' + U.ic('back') + 'Change requests</a>' + U.emptyState('Request not found', 'It may have been removed.');
       window.SSShell.setSub('Not found'); return;
     }
     window.SSShell.setSub(r.title.length > 42 ? r.title.slice(0, 40) + '…' : r.title);
-    var client = st.names[r.account_id] || {};
     var mv = function (to, label, ghost) { return '<button class="btn btn-sm' + (ghost ? ' btn-ghost' : '') + '" type="button" data-move="' + to + '">' + esc(label) + '</button>'; };
     var next = {
-      submitted: mv('in_progress', 'Mark In progress'),
-      in_progress: mv('preview_ready', 'Send preview to client') + mv('done', 'Mark Done', true),
-      preview_ready: mv('approved', 'Mark Approved', true) + mv('in_progress', 'Back to In progress', true),
-      approved: mv('done', 'Mark Done'),
+      submitted: mv('in_progress', 'Start work'),
+      in_progress: mv('preview_ready', 'Send the preview') + mv('done', 'Mark live without a preview', true),
+      preview_ready: mv('approved', 'Mark approved', true) + mv('in_progress', 'Back to in progress', true),
+      approved: mv('done', 'Mark live'),
       done: mv('in_progress', 'Reopen', true)
     }[r.status] || '';
+    var counts = r.counts_toward_allowance === false ? 'Doesn\'t count toward their 2 a month' : queued(r) ? 'Queued: starts ' + P.monthName(P.requestMonth(r)) : 'Counts toward ' + P.monthName(P.requestMonth(r));
     $('requestsRoot').innerHTML =
-      '<a class="link small back-link" href="#/requests">← Request queue</a>' +
-      '<section class="card" aria-labelledby="rdTitle"><div class="detail-head">' + U.avatar(client.business_name || client.email, 'lg') +
-        '<div class="detail-text"><span class="eyebrow">' + esc(TYPE_LABELS[r.type] || 'Request') + '</span><h1 id="rdTitle">' + esc(r.title) + '</h1>' +
-        '<p class="adm-desc"><a class="link" href="#/clients/' + esc(r.account_id) + '">' + esc(U.name(r.account_id)) + '</a> · sent ' + esc(SS.fmtDate(r.created_at)) + (r.status === 'done' ? '' : ' · open ' + esc(A.ageLabel(A.requestAge(r, now)))) + '</p></div>' +
-        '<div class="detail-right">' + statusRight(r, now) + '</div></div>' +
-        '<ol class="steps" aria-label="Progress" id="rdSteps"></ol></section>' +
-      '<section class="card" aria-labelledby="mvTitle">' + U.cardHead('Next step', 'Move it along', r.status === 'preview_ready' ? 'Waiting for the client to approve or ask for tweaks.' : 'The client gets an email each time it moves.', null, 'mvTitle') +
-        '<form class="form adm-preview" id="pvForm" novalidate><div class="field"><label for="pvUrl">Preview link</label><input id="pvUrl" type="url" inputmode="url" placeholder="https://deploy-preview-…netlify.app/" value="' + esc(r.preview_url || '') + '" aria-describedby="pvHint"></div>' +
-        '<button class="btn btn-ghost btn-sm" type="submit">Save link</button><span class="hint" id="pvHint">Needed before "Send preview to client". The client sees it inside their portal.</span></form>' +
-        '<div class="actions" style="margin-top:16px">' + next + '</div><div class="notice" id="rdMsg" hidden></div></section>' +
-      '<div class="grid-2 even-2">' +
-        '<section class="card" aria-labelledby="dtTitle">' + U.cardHead('Brief', 'What they asked for', null, null, 'dtTitle') +
-          R.describe(r.type, r.details).map(function (sec) { return '<div class="sum-sec"><h4>' + esc(sec.heading) + '</h4><ul>' + sec.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>'; }).join('') +
-          '<div id="rdFiles"></div></section>' +
-        '<section class="card thread-card" aria-labelledby="thTitle">' + U.cardHead('Conversation', 'Notes on this request', 'The client gets an email when you reply.', null, 'thTitle') +
-          '<ol class="thread" id="rdThread"><li><div class="skeleton" style="width:60%"></div></li></ol>' +
-          '<form class="form thread-form" id="rdReply" novalidate><label for="rdBody">Reply to the client</label><textarea id="rdBody" rows="3" maxlength="4000"></textarea>' +
-          '<div class="actions"><button class="btn btn-sm" type="submit">Send reply</button></div></form></section>' +
+      '<a class="back-link" href="#/requests">' + U.ic('back') + 'Change requests</a>' +
+      '<header class="ph"><div class="ph-text"><p class="ph-kicker">' + esc(TYPE_LABELS[r.type] || 'Request') + ' · <a class="link" href="#/clients/' + esc(r.account_id) + '">' + esc(U.name(r.account_id)) + '</a></p>' +
+        '<h1 id="rdTitle">' + esc(r.title) + '</h1><p class="ph-sub">' + esc('Sent ' + U.day(r.created_at) + (r.status === 'done' ? '' : ' · open ' + A.ageLabel(A.requestAge(r, now))) + ' · ' + counts) + '</p></div>' +
+        '<div class="ph-actions">' + (A.isOverdue(r, now) ? U.pill('Late', 'bad') : '') + statusPill(r) + '</div></header>' +
+      U.panel({ id: 'mvPanel', title: 'Where it stands', sub: r.status === 'preview_ready' ? 'Waiting for the client to approve or ask for tweaks.' : 'The client sees the same steps and gets an email each time it moves.',
+        body: '<ol class="steps" aria-label="Progress" id="rdSteps"></ol>' +
+          '<form class="inline-form" id="pvForm" novalidate><div class="field"><label for="pvUrl">Preview link</label><input id="pvUrl" type="url" inputmode="url" placeholder="https://deploy-preview-12--site.netlify.app/" value="' + esc(r.preview_url || '') + '" aria-describedby="pvHint"></div>' +
+          '<button class="btn btn-ghost btn-sm" type="submit">Save link</button></form><p class="hint" id="pvHint">Needed before "Send the preview". The client opens it inside their portal.</p>' +
+          '<div class="actions" style="margin-top:14px">' + next + '</div><div class="notice" id="rdMsg" hidden></div>' }) +
+      '<div class="grid-main">' +
+        U.panel({ id: 'dtPanel', title: 'What they asked for', body: R.describe(r.type, r.details).map(function (sec) { return '<div class="sum-sec"><h4>' + esc(sec.heading) + '</h4><ul>' + sec.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '<div id="rdFiles"></div>' }) +
+        U.panel({ id: 'thPanel', title: 'Notes on this request', sub: 'The client gets an email when you reply.',
+          body: '<ol class="thread" id="rdThread"><li><div class="skeleton" style="width:60%"></div></li></ol>' +
+            '<form class="form thread-form" id="rdReply" novalidate><label for="rdBody">Reply to the client</label><textarea id="rdBody" rows="3" maxlength="4000"></textarea>' +
+            '<div class="actions"><button class="btn btn-sm" type="submit">Send reply</button></div></form>' }) +
       '</div>';
     var thread = await loadThread(id);
     if (idFromHash() !== id) return;
     $('rdSteps').innerHTML = R.timeline(r, thread || []).map(function (s) {
-      return '<li class="step ' + s.state + '"' + (s.state === 'current' ? ' aria-current="step"' : '') + '><span class="step-dot" aria-hidden="true"></span><b>' + esc(s.label) + '</b><span class="small muted">' + (s.state === 'skipped' ? 'Not needed' : s.at ? esc(when(s.at)) : esc(s.note)) + '</span></li>';
+      return '<li class="step ' + s.state + '"' + (s.state === 'current' ? ' aria-current="step"' : '') + '><span class="step-dot" aria-hidden="true">' + (s.state === 'done' ? U.ic('check') : '') + '</span><b>' + esc(s.label) + '</b>' +
+        '<span class="step-note">' + (s.state === 'skipped' ? 'Not needed' : s.at ? esc(U.when(s.at)) : '') + '</span></li>';
     }).join('');
     files(r);
   }
@@ -98,10 +106,10 @@
     if (res.error) { el.innerHTML = '<li class="notice warn">The conversation didn\'t load.</li>'; return null; }
     el.innerHTML = res.data.length ? res.data.map(function (m) {
       var who = m.from_sunstead ? 'Sunstead' : m.author_name;
-      if (m.kind === 'status') return '<li class="t-status"><span>' + esc(who) + ' moved this to <b>' + esc(R.statusLabel(m.meta && m.meta.to)) + '</b></span><time>' + esc(when(m.created_at)) + '</time></li>';
-      var tag = m.kind === 'approve' ? '<span class="pill approved">Approved</span> ' : m.kind === 'tweaks' ? '<span class="pill in_progress">Tweaks requested</span> ' : '';
-      return '<li class="t-msg ' + (m.from_sunstead ? 'theirs' : 'mine') + '"><div class="t-head"><b>' + esc(who) + '</b><time>' + esc(when(m.created_at)) + '</time></div>' + (tag || m.body ? '<p>' + tag + esc(m.body) + '</p>' : '') + '</li>';
-    }).join('') : '<li class="adm-empty small"><b>No notes yet</b><p class="small muted">Questions and replies about this request show here.</p></li>';
+      if (m.kind === 'status') return '<li class="t-status"><span>' + esc(who) + ' moved this to <b>' + esc(R.statusLabel(m.meta && m.meta.to)) + '</b></span><time>' + esc(U.when(m.created_at)) + '</time></li>';
+      var tag = m.kind === 'approve' ? '<span class="pill s-approved">Approved</span> ' : m.kind === 'tweaks' ? '<span class="pill s-in_progress">Tweaks asked for</span> ' : '';
+      return '<li class="t-msg ' + (m.from_sunstead ? 'theirs' : 'mine') + '"><div class="t-head"><b>' + esc(who) + '</b><time>' + esc(U.when(m.created_at)) + '</time></div>' + (tag || m.body ? '<p>' + tag + esc(m.body) + '</p>' : '') + '</li>';
+    }).join('') : '<li class="muted small">No notes yet. Questions and replies about this request show here.</li>';
     return res.data;
   }
   async function files(r) {
@@ -110,10 +118,10 @@
     var res = await SS.client.storage.from('request-files').createSignedUrls(list, 3600);
     var urls = {}; ((res && res.data) || []).forEach(function (x) { if (x && x.signedUrl && !x.error) urls[x.path] = x.signedUrl; });
     var captions = {}; ((r.details && r.details.photos) || []).forEach(function (p) { captions[p.path] = (p.caption ? p.caption + ' · ' : '') + p.placement; });
-    holder.innerHTML = '<h4 class="gal-title">Attachments <span class="muted small">(' + list.length + ')</span></h4><div class="gallery">' + list.map(function (p) {
+    holder.innerHTML = '<h3 class="group-head">Attachments<span>' + list.length + '</span></h3><div class="gallery">' + list.map(function (p) {
       var nm = R.fileName(p), url = urls[p], img = R.IMAGE_EXT.test(p) && !/\.(heic|heif)$/i.test(p);
       if (!url) return '<span class="gal-item gal-missing" title="' + esc(nm) + '">Unavailable</span>';
-      return '<a class="gal-item' + (img ? '' : ' gal-file') + '" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc(captions[p] || nm) + '">' + (img ? '<img src="' + esc(url) + '" alt="' + esc(captions[p] || nm) + '" loading="lazy">' : '<span class="gal-ext">' + esc((nm.split('.').pop() || 'file').toUpperCase().slice(0, 4)) + '</span>') + '<span class="gal-name">' + esc(captions[p] || nm) + '</span></a>';
+      return '<a class="gal-item' + (img ? '' : ' gal-file') + '" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc(captions[p] || nm) + '">' + (img ? '<img src="' + esc(url) + '" alt="' + esc(captions[p] || nm) + '" loading="lazy">' : '<span>' + esc(nm) + '</span>') + '</a>';
     }).join('') + '</div>';
   }
 
@@ -151,7 +159,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t.closest('#requestsRoot')) return;
-    var f = t.closest('[data-rq-filter]'); if (f) { filter = f.getAttribute('data-rq-filter'); renderList(); return; }
+    var f = t.closest('[data-rq-filter]'); if (f) { filter = f.getAttribute('data-rq-filter'); renderList(); var nb = document.querySelector('[data-rq-filter="' + filter + '"]'); if (nb) nb.focus(); return; }
     var m = t.closest('[data-move]'); if (m) move(m.getAttribute('data-move'), m);
   });
   document.addEventListener('input', function (e) {

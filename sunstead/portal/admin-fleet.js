@@ -134,7 +134,7 @@
         days.map(function (d) { return '<tr><th scope="row">' + esc(SS.fmtDate(d.day)) + '</th><td>' + esc(money(d.mrr_cents)) + '</td><td>' + esc(money(d.collected_cents)) + '</td><td>' + esc(money(d.costs_cents)) + '</td></tr>'; }).join('') +
         '</tbody></table></div>'
       : U.emptyState('No money numbers yet', 'HQ sends one row per day.');
-    return '<section class="card" aria-labelledby="fMoTitle">' + U.cardHead('Money', 'Money', 'As HQ reports it. The Money section has the Stripe-synced view.', null, 'fMoTitle') + body + '</section>';
+    return '<section class="card" aria-labelledby="fMoTitle">' + U.cardHead('Money', 'Money', 'As HQ reports it. Each client\'s own billing history from Stripe is on their page under Clients.', null, 'fMoTitle') + body + '</section>';
   }
 
   function risksCard() {
