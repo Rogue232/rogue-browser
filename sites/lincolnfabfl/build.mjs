@@ -283,6 +283,7 @@ function statement({ id, h, level = "h2", size = "d-xl" }) {
 </section>`;
 }
 const COUNTY_LINE = COUNTIES.join(" · ") + ".";
+const SVC_DETAIL = {"metal-roofing": "Full reroofs &amp; tear-offs · New metal roof installation · Standing seam &amp; panel systems · Leak &amp; storm-damage repair", "metal-buildings": "Frame, eave struts &amp; purlins · Warehouses &amp; commercial buildings · Shops, barns &amp; work buildings · Small to large structures", "wall-panels": "Re-skins of existing buildings · Wall panel installation · Building close-in · Panel replacement", "gutters-trim": "Gutter installation · Trim &amp; flashing work · Clean, tight finish details", "welding": "On-site welding as needed · Connections &amp; repairs · Support for building &amp; install work"};
 
 /* HOME */
 pages.push({
@@ -312,7 +313,29 @@ pages.push({
   </div>
 </section>
 
+<section class="txt ink" id="process" aria-labelledby="process-h">
+  <div class="wrap">
+    <h2 id="process-h" class="txt-h">From drawings to done</h2>
+    <ol class="steps">
+      <li><span class="num" aria-hidden="true">1</span><h3 class="item-h">Talk &amp; Measure</h3><p>We review your plans or walk the site, talk through scope, and give you a straight, honest quote.</p></li>
+      <li><span class="num" aria-hidden="true">2</span><h3 class="item-h">Order the Metal</h3><p>The building package and metal come from our supplier company, ordered to your plans.</p></li>
+      <li><span class="num" aria-hidden="true">3</span><h3 class="item-h">Build &amp; Install</h3><p>When the metal lands on site, our crew puts it up — frame, roof, panels, insulation, gutters, and trim.</p></li>
+      <li><span class="num" aria-hidden="true">4</span><h3 class="item-h">Finish &amp; Stand Behind It</h3><p>We finish it out and stand behind the work — our name is on every building.</p></li>
+    </ol>
+  </div>
+</section>
+
 ${band({ id: "area", photo: "green", h: "Five counties, one crew", line: COUNTY_LINE })}
+
+<section class="txt paper" id="paths" aria-labelledby="paths-h">
+  <div class="wrap">
+    <h2 id="paths-h" class="txt-h">Two ways in — pick your path</h2>
+    <ul class="paths">
+      <li><h3 class="item-h"><a href="/contact/subcontractors/">Subcontractor Network</a></h3><p>Companies &amp; independent crews — partner with us on projects in your county.</p></li>
+      <li><h3 class="item-h"><a href="/contact/crew/">Join the Crew</a></h3><p>Employment (W-2) — payroll positions on the main crew in Hillsborough County.</p></li>
+    </ul>
+  </div>
+</section>
 
 ${close({ plain: true })}`,
 });
@@ -324,21 +347,27 @@ pages.push({
   description: "Commercial metal roofs and reroofs, new metal buildings, re-skins and wall panels, insulation, gutters and trim. Installed by Lincoln's own crew across Tampa Bay.",
   type: "CollectionPage",
   crumbs: [["Home", "/"], ["Services", "/services/"]],
-  body: `${statement({ id: "top", level: "h1", size: "d-xxl", h: "Metal roofing, buildings &amp; trim" })}
-${SERVICES.map((s, i) => s.img
-  ? band({ id: s.id, photo: s.img, h: s.name, line: s.line, eager: i === 0, cls: s.img === "interior" ? "portrait" : "" })
-  : statement({ id: s.id, h: s.name })).join("\n")}
-${statement({ id: "supplier", h: `<span class="muted">The metal comes from our supplier.</span> The install is ours.` })}
-${close({ heading: "Tell us what you're building", photo: "green" })}`,
+  preload: preloadHero("roof", "100vw"),
+  body: `${band({ id: "top", photo: "roof", level: "h1", size: "d-xxl", h: "Metal roofing, buildings &amp; trim", line: "New metal buildings, re-skins, reroofs and metal roofs, insulation, gutters and trim.", eager: true, hero: true })}
+<section class="txt ink" aria-label="Services">
+  <div class="wrap">
+    <ol class="svc-index">${SERVICES.map((s, i) => `
+      <li id="${s.id}"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><h2 class="svc-iname">${s.name}</h2><p class="svc-iline">${s.line}</p>${SVC_DETAIL[s.id] ? `<p class="svc-idetail">${SVC_DETAIL[s.id]}</p>` : ""}</div></li>`).join("")}
+    </ol>
+  </div>
+</section>
+${band({ id: "supplier", photo: "charcoal", h: "The metal comes from our supplier. The install is ours.", size: "d-l" })}
+${close({ heading: "Tell us what you're building", plain: true })}`,
 });
 
 /* WORK */
 const GALLERY = [
-  ["sheeting", "Wall sheets over red iron"],
-  ["interior", "Insulated roof panels, inside"],
-  ["frame", "Steel frame going up"],
-  ["roof", "White metal roof"],
-  ["green", "Finished shop building"],
+  ["charcoal", "Finished Warehouse", "A charcoal metal warehouse, sheeted, trimmed out, and ready for work."],
+  ["sheeting", "Metal Building Under Construction", "Wall sheets going on over the red-iron frame of a large building."],
+  ["interior", "Interior Framing &amp; Insulation", "Inside a nearly finished building — framing and insulated roof panels overhead."],
+  ["frame", "Steel Frame Going Up", "Red-iron frame and purlins going up beside an existing building."],
+  ["roof", "Metal Roof Work", "A finished white metal roof, seen from up top."],
+  ["green", "Finished Shop Building", "A dark green metal building with two open bays, done and in use."],
 ];
 pages.push({
   path: "/work/",
@@ -346,9 +375,15 @@ pages.push({
   description: "Photos of Lincoln's own jobs around Tampa Bay: finished metal warehouses, red-iron frames going up, insulated interiors, and commercial metal roofs.",
   type: "CollectionPage",
   crumbs: [["Home", "/"], ["Work", "/work/"]],
-  preload: preloadHero("charcoal", "100vw"),
-  body: `${band({ id: "top", photo: "charcoal", level: "h1", size: "d-xxl", h: "Our jobs, shot on site", line: "Every photo here is a Lincoln job: our buildings, our roofs, our crew.", eager: true, hero: true })}
-${GALLERY.map(([k, t], i) => band({ id: "job-" + (i + 1), photo: k, h: t, size: "d-l", cls: k === "interior" ? "portrait" : "" })).join("\n")}
+  body: `<section class="txt ink work-sec" aria-labelledby="top-h">
+  <div class="wrap">
+    <h1 id="top-h" class="display d-xl work-h">Our jobs, shot on site</h1>
+    <p class="work-line">Every photo here is a Lincoln job: our buildings, our roofs, our crew.</p>
+    <ul class="grid">${GALLERY.map(([k, t, d], i) => `
+      <li id="job-${i + 1}"><figure>${img(k, { sizes: "(min-width: 900px) 46vw, 100vw", eager: i < 2 })}<figcaption><h2 class="tile-h">${t}</h2><p>${d}</p></figcaption></figure></li>`).join("")}
+    </ul>
+  </div>
+</section>
 ${close({ heading: "Have a project like these?", plain: true })}`,
 });
 
@@ -359,13 +394,39 @@ pages.push({
   description: "Lincoln Welding & Fabrication has put up metal buildings and metal roofs on Florida's Gulf Coast since 1994. Family-owned, 20 on the crew, 100+ projects.",
   type: "AboutPage",
   crumbs: [["Home", "/"], ["About", "/about/"]],
-  preload: preloadHero("green", "100vw"),
-  body: `${band({ id: "top", photo: "green", level: "h1", size: "d-xxl", h: "Family-owned. Florida-built.", line: "Putting up metal buildings on Florida's Gulf Coast since 1994. 100+ projects, 20 on the crew.", eager: true, hero: true })}
-${band({ id: "quality", photo: "frame", h: "Quality first", line: "Measured twice, put up once, built to last." })}
-${band({ id: "safety", photo: "interior", h: "Safety first", line: "Trained, experienced crews on every job site.", cls: "portrait" })}
-${band({ id: "one-crew", photo: "roof", h: "One crew", line: "Building, roof, insulation, gutters, and trim by our own people." })}
-${band({ id: "area", photo: "charcoal", h: "Where we work", line: COUNTY_LINE })}
-${close({ heading: "Let's talk about your project", photo: "sheeting" })}`,
+  preload: preloadHero("frame", "100vw"),
+  body: `${band({ id: "top", photo: "frame", level: "h1", size: "d-xxl", h: "Family-owned. Florida-built.", line: "Putting up metal buildings on Florida's Gulf Coast since 1994. 100+ projects, 20 on the crew.", eager: true, hero: true })}
+<section class="txt paper" aria-label="How we work">
+  <div class="wrap">
+    <div class="trio">
+      <div id="quality"><h2 class="item-h">Quality first</h2><p>Measured twice, put up once, built to last.</p></div>
+      <div id="safety"><h2 class="item-h">Safety first</h2><p>Trained, experienced crews on every job site.</p></div>
+      <div id="one-crew"><h2 class="item-h">One crew</h2><p>Building, roof, insulation, gutters, and trim by our own people.</p></div>
+    </div>
+  </div>
+</section>
+<section class="txt ink" aria-label="Supplier and crew">
+  <div class="wrap">
+    <div class="duo">
+      <div><h2 class="item-h">Where the metal comes from</h2><p>The building package, panels, and metal come from an outside supplier company, ordered to your plans.</p></div>
+      <div><h2 class="item-h">Who puts it up</h2><p>Our crew physically builds the building, puts the roof on, and does the insulation, gutter, and trim work on site.</p></div>
+    </div>
+  </div>
+</section>
+<figure class="photo-band">${img("green", { sizes: "100vw" })}</figure>
+<section class="txt paper" id="area" aria-labelledby="area-h">
+  <div class="wrap">
+    <h2 id="area-h" class="txt-h">Where we work</h2>
+    <ul class="counties">
+      <li><h3 class="county-h">Hillsborough</h3><p>Home base. Main crew — metal buildings, reroofs, and commercial work across Tampa and the county.</p></li>
+      <li><h3 class="county-h">Pasco</h3><p>Taking on new projects — metal buildings, roofing, wall panels, and trim installation.</p></li>
+      <li><h3 class="county-h">Pinellas</h3><p>Growing fast — commercial metal buildings, reroofs, and metal roofing.</p></li>
+      <li><h3 class="county-h">Hernando</h3><p>Expanding north — commercial roofing, reroofs, wall panels, and trim projects.</p></li>
+      <li><h3 class="county-h">Manatee</h3><p>Expanding south — building partnerships and taking on metal building and roofing work.</p></li>
+    </ul>
+  </div>
+</section>
+${close({ heading: "Let's talk about your project", plain: true })}`,
 });
 
 /* CONTACT — three forms, one shell */
@@ -406,7 +467,7 @@ const SWITCH = (cur) => `<nav class="switch" aria-label="Contact options">${[
   ["Request a quote", "/contact/"], ["Join the crew", "/contact/crew/"], ["Subcontractors", "/contact/subcontractors/"],
 ].map(([t, h]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
-function contactPage({ path, h1, lede, aside, form, photo }) {
+function contactPage({ path, h1, lede, aside, form, photo, above = "", after = "" }) {
   return `${band({ id: "top", photo, level: "h1", size: "d-xl", h: h1, line: lede, eager: true, cls: "sec-contact",
     extra: `\n    <div class="switch-wrap">${SWITCH(path)}</div>` })}
 <div class="contact-grid">
@@ -415,8 +476,8 @@ function contactPage({ path, h1, lede, aside, form, photo }) {
     <a class="phone-big" href="tel:${TEL}">${PHONE}</a>
     ${aside}
   </aside>
-  <div class="form-panel paper">${form}</div>
-</div>`;
+  <div class="form-panel paper">${above}${form}</div>
+</div>${after}`;
 }
 
 pages.push({
@@ -430,6 +491,19 @@ pages.push({
     h1: "Request a quote",
     lede: "Tell us what you’re building and where. No drawings? We’ll walk the site with you.",
     aside: `<p class="muted">Contractors and owners welcome. Plans or no plans.</p>`,
+    after: `
+<section class="txt ink" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 id="faq-h" class="txt-h">Quick answers</h2>
+    <div class="faq">
+      <div><h3 class="faq-q">What’s the difference between the Subcontractor Network and Join the Crew?</h3><p>The Subcontractor Network is for independent companies and crews who keep their own business and partner with us on projects in their county. Join the Crew is employment — W-2 payroll on Lincoln’s main crew, based in Hillsborough County.</p></div>
+      <div><h3 class="faq-q">Which areas do you serve?</h3><p>Hillsborough (home base), Pasco, Pinellas, Hernando, and Manatee counties — metal buildings, reroofs, metal roofing, wall panels, and gutter and trim work across Florida’s Gulf Coast.</p></div>
+      <div><h3 class="faq-q">Do you make the metal panels yourselves?</h3><p>No. The metal and building materials come from an outside supplier company. Lincoln’s job is the install — our crew builds the building, puts the roof on, and does the gutter and trim work on site.</p></div>
+      <div><h3 class="faq-q">Do you work with general contractors or directly with owners?</h3><p>Both. Contractors bring us in to build buildings and put on roofs, and business and property owners hire us directly for new metal buildings, reroofs, and metal roofs.</p></div>
+      <div><h3 class="faq-q">How long has Lincoln been in business?</h3><p>Since 1994 — family-owned for more than 30 years, with a dedicated crew of 20 and 100+ completed projects.</p></div>
+    </div>
+  </div>
+</section>`,
     form: leadForm({
       name: "lincoln-quote", title: "Your project", submitLabel: "Send quote request",
       fields: [
@@ -453,7 +527,7 @@ pages.push({
   body: contactPage({
     path: "/contact/crew/", photo: "interior",
     h1: "Join the crew",
-    lede: "W-2 payroll jobs on our main crew in Hillsborough County. Steady work, fair pay, room to grow.",
+    lede: "W-2 payroll jobs on our main crew in Hillsborough County. Steady work, fair pay, team-first crew, room to grow.",
     aside: `<p class="muted">Run your own company or crew? <a class="tlink" href="/contact/subcontractors/">Use the subcontractor form</a>.</p>`,
     form: leadForm({
       name: "lincoln-crew", title: "Your application", submitLabel: "Send application",
@@ -481,7 +555,14 @@ pages.push({
     path: "/contact/subcontractors/", photo: "roof",
     h1: "Partner as a subcontractor",
     lede: "For licensed, insured crews who want metal building, roofing, and wall panel projects in our five counties.",
-    aside: `<p class="muted">Looking for a payroll job? <a class="tlink" href="/contact/crew/">Apply to join the crew</a>.</p>`,
+    aside: `<div class="need"><h2 class="need-h">Where crews are needed</h2><ul>
+      <li>Hillsborough &amp; Pasco — active demand for qualified crews on new projects now.</li>
+      <li>Pinellas — growing fast; commercial metal buildings, reroofs, and roofing work.</li>
+      <li>Hernando — expanding north; commercial roofing, reroofs, wall panels, and trim.</li>
+      <li>Manatee — expanding south; partnerships with experienced crews ready for work.</li>
+    </ul></div>
+    <p class="muted">Looking for a payroll job? <a class="tlink" href="/contact/crew/">Apply to join the crew</a>.</p>`,
+    above: `<p class="form-note">This path is for independent companies and crews — not individual job seekers.</p>`,
     form: leadForm({
       name: "lincoln-subcontractor", title: "Your company", submitLabel: "Send company profile",
       fields: [
@@ -588,6 +669,7 @@ https://lincolnfabfl.netlify.app/*  https://lincolnfabfl.com/:splat  301!
 # Old single-page anchors and common paths
 /quote          /contact/                 301
 /get-a-quote    /contact/                 301
+/crew           /contact/crew/            301
 /careers        /contact/crew/            301
 /jobs           /contact/crew/            301
 /subcontractors /contact/subcontractors/  301

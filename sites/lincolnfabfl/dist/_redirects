@@ -4,6 +4,7 @@ https://lincolnfabfl.netlify.app/*  https://lincolnfabfl.com/:splat  301!
 # Old single-page anchors and common paths
 /quote          /contact/                 301
 /get-a-quote    /contact/                 301
+/crew           /contact/crew/            301
 /careers        /contact/crew/            301
 /jobs           /contact/crew/            301
 /subcontractors /contact/subcontractors/  301
