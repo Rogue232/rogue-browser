@@ -129,14 +129,14 @@ function footer() {
 function close({ heading = "Got a building, a roof, or a reroof coming up?", photo, plain = false } = {}) {
   const actions = `<div class="actions"><a class="btn btn-primary" href="/contact/">Request a quote</a><a class="btn" href="tel:${TEL}">${PHONE_ICON}Call ${PHONE}</a></div>`;
   if (plain || !photo) {
-    return `<section class="section" aria-labelledby="close-h">
+    return `<section class="ink-screen close-ink" aria-labelledby="close-h">
   <div class="wrap">
-    <h2 id="close-h" class="display d-xl" style="max-width:22ch;margin-bottom:clamp(24px,3vw,40px)">${heading}</h2>
+    <h2 id="close-h" class="display d-xl">${heading}</h2>
     ${actions}
   </div>
 </section>`;
   }
-  return `<section class="band-photo close" aria-labelledby="close-h">
+  return `<section class="band-photo sec close" aria-labelledby="close-h">
   <figure class="media">${img(photo, { sizes: "100vw" })}</figure>
   <div class="copy wrap">
     <h2 id="close-h" class="display d-xl">${heading}</h2>
@@ -266,6 +266,24 @@ const preloadHero = (key, sizes) => {
 /* ------------------------------------------------------------------ */
 const pages = [];
 
+/* Section recipe: a full-width photo, dark shade over it, the headline on the photo, one short line max */
+function band({ id, photo, h, line = "", level = "h2", size = "d-xl", eager = false, extra = "", cls = "", hero = false }) {
+  const hid = `${id}-h`;
+  return `<section class="band-photo sec${hero ? " sec-hero" : ""}${cls ? " " + cls : ""}" id="${id}" aria-labelledby="${hid}">
+  <figure class="media">${img(photo, { sizes: "100vw", eager })}</figure>
+  <div class="copy wrap">
+    <${level} id="${hid}" class="display ${size}">${h}</${level}>${line ? `\n    <p class="line">${line}</p>` : ""}${extra}
+  </div>
+</section>`;
+}
+/* No strong photo: one huge statement on plain ink, nothing else */
+function statement({ id, h, level = "h2", size = "d-xl" }) {
+  return `<section class="ink-screen" id="${id}" aria-labelledby="${id}-h">
+  <div class="wrap"><${level} id="${id}-h" class="display ${size}">${h}</${level}></div>
+</section>`;
+}
+const COUNTY_LINE = COUNTIES.join(" · ") + ".";
+
 /* HOME */
 pages.push({
   path: "/",
@@ -284,34 +302,10 @@ pages.push({
   </div>
 </section>
 
-<section class="section paper svc-band" aria-labelledby="svc-h">
-  <div class="wrap">
-    <div class="top">
-      <h2 id="svc-h" class="display d-m">Services</h2>
-      <p>The metal comes from our supplier. The install is ours, start to finish.</p>
-    </div>
-    <ul class="svc-list">
-${SERVICES.map((s) => `      <li${s.img ? "" : ' class="quiet"'}><a href="/services/#${s.id}">${s.name}</a></li>`).join("\n")}
-    </ul>
-  </div>
-</section>
+${band({ id: "services", photo: "roof", h: "Services", size: "d-m", cls: "sec-list",
+  extra: `\n    <ul class="svc-names">${SERVICES.map((s) => `<li><a href="/services/#${s.id}">${s.name}</a></li>`).join("")}</ul>\n    <p class="line">The metal comes from our supplier. The install is ours, start to finish.</p>` })}
 
-<div class="pair">
-  <figure>${img("roof", { sizes: "(min-width: 760px) 67vw, 100vw" })}</figure>
-  <figure>${img("interior", { sizes: "(min-width: 760px) 33vw, 100vw" })}</figure>
-</div>
-
-<section class="section counties" aria-labelledby="area-h">
-  <div class="wrap">
-    <div class="top">
-      <h2 id="area-h" class="display d-m">Five counties, one crew</h2>
-      <p class="muted">Home base in Hillsborough County.</p>
-    </div>
-    <ul>
-${COUNTIES.map((c, i) => `      <li><span class="cn">${c}</span>${i === 0 ? `<span class="nt">Home base</span>` : ""}</li>`).join("\n")}
-    </ul>
-  </div>
-</section>
+${band({ id: "area", photo: "green", h: "Five counties, one crew", line: COUNTY_LINE })}
 
 ${close({ photo: "frame" })}`,
 });
@@ -320,98 +314,51 @@ ${close({ photo: "frame" })}`,
 pages.push({
   path: "/services/",
   title: "Metal Roofing, Metal Buildings & Trim Services | Tampa Bay, FL",
-  description: "Commercial metal roofs and reroofs, new metal buildings, re-skins and wall panels, insulation, gutters and trim. Installed by Lincoln’s own crew across Tampa Bay.",
+  description: "Commercial metal roofs and reroofs, new metal buildings, re-skins and wall panels, insulation, gutters and trim. Installed by Lincoln's own crew across Tampa Bay.",
   type: "CollectionPage",
   crumbs: [["Home", "/"], ["Services", "/services/"]],
-  body: `<div class="wrap page-head head-split">
-  <h1 class="display d-xl">Metal roofing, buildings &amp; trim</h1>
-  <p class="lede">Our crew does the install on site, start to finish.</p>
-</div>
-${SERVICES.map((s, i) => s.img ? `<section class="band-photo svc${s.img === "interior" ? " portrait" : ""}" id="${s.id}" aria-labelledby="${s.id}-h">
-  <figure class="media">${img(s.img, { sizes: "100vw", eager: i === 0 })}</figure>
-  <div class="copy wrap">
-    <h2 id="${s.id}-h" class="display d-xl">${s.name}</h2>
-    <p>${s.line}</p>
-  </div>
-</section>` : `<section class="svc-quiet paper" id="${s.id}" aria-labelledby="${s.id}-h">
-  <div class="wrap">
-    <h2 id="${s.id}-h" class="display d-l">${s.name}</h2>
-    <p>${s.line}</p>
-  </div>
-</section>`).join("\n")}
-<section class="section statement" aria-labelledby="sup-h">
-  <div class="wrap">
-    <h2 id="sup-h" class="display d-l muted">The metal comes from our supplier</h2>
-    <p class="display d-xl">The install is ours</p>
-  </div>
-</section>
-${close({ heading: "Tell us what you’re building", photo: "green" })}`,
+  body: `${statement({ id: "top", level: "h1", size: "d-xxl", h: "Metal roofing, buildings &amp; trim" })}
+${SERVICES.map((s, i) => s.img
+  ? band({ id: s.id, photo: s.img, h: s.name, line: s.line, eager: i === 0, cls: s.img === "interior" ? "portrait" : "" })
+  : statement({ id: s.id, h: s.name })).join("\n")}
+${statement({ id: "supplier", h: `<span class="muted">The metal comes from our supplier.</span> The install is ours.` })}
+${close({ heading: "Tell us what you're building", photo: "green" })}`,
 });
 
 /* WORK */
 const GALLERY = [
-  ["charcoal", "Finished warehouse", "g1"],
-  ["sheeting", "Wall sheets over red iron", "g2"],
-  ["interior", "Insulated roof panels, inside", "g3"],
-  ["frame", "Steel frame going up", "g4"],
-  ["roof", "White metal roof", "g5"],
-  ["green", "Finished shop building", "g6"],
+  ["sheeting", "Wall sheets over red iron"],
+  ["interior", "Insulated roof panels, inside"],
+  ["frame", "Steel frame going up"],
+  ["roof", "White metal roof"],
+  ["green", "Finished shop building"],
 ];
 pages.push({
   path: "/work/",
   title: "Commercial Metal Building & Roofing Projects | Lincoln Welding",
-  description: "Photos of Lincoln’s own jobs around Tampa Bay: finished metal warehouses, red-iron frames going up, insulated interiors, and commercial metal roofs.",
+  description: "Photos of Lincoln's own jobs around Tampa Bay: finished metal warehouses, red-iron frames going up, insulated interiors, and commercial metal roofs.",
   type: "CollectionPage",
   crumbs: [["Home", "/"], ["Work", "/work/"]],
-  body: `<div class="wrap page-head head-split">
-  <h1 class="display d-xl">Our jobs, shot on site</h1>
-  <p class="lede">Every photo here is a Lincoln job: our buildings, our roofs, our crew.</p>
-</div>
-<div class="gallery">
-${GALLERY.map(([k, t, c], i) => `  <figure class="${c}">${img(k, { eager: i < 2, sizes: c === "g5" || c === "g6" ? "100vw" : "(min-width: 760px) 67vw, 100vw" })}<h2>${t}</h2></figure>`).join("\n")}
-</div>
-${close({ heading: "Have a project like these?", photo: "charcoal", plain: true })}`,
+  preload: preloadHero("charcoal", "100vw"),
+  body: `${band({ id: "top", photo: "charcoal", level: "h1", size: "d-xxl", h: "Our jobs, shot on site", line: "Every photo here is a Lincoln job: our buildings, our roofs, our crew.", eager: true, hero: true })}
+${GALLERY.map(([k, t], i) => band({ id: "job-" + (i + 1), photo: k, h: t, size: "d-l", cls: k === "interior" ? "portrait" : "" })).join("\n")}
+${close({ heading: "Have a project like these?", plain: true })}`,
 });
 
 /* ABOUT */
 pages.push({
   path: "/about/",
   title: "Family-Owned Metal Building Contractor Since 1994 | Tampa Bay",
-  description: "Lincoln Welding & Fabrication has put up metal buildings and metal roofs on Florida’s Gulf Coast since 1994. Family-owned, 20 on the crew, 100+ projects.",
+  description: "Lincoln Welding & Fabrication has put up metal buildings and metal roofs on Florida's Gulf Coast since 1994. Family-owned, 20 on the crew, 100+ projects.",
   type: "AboutPage",
   crumbs: [["Home", "/"], ["About", "/about/"]],
   preload: preloadHero("green", "100vw"),
-  body: `<div class="wrap page-head head-split">
-  <h1 class="display d-xl">Family-owned. Florida-built.</h1>
-  <p class="lede">Putting up metal buildings on Florida’s Gulf Coast since 1994. 100+ projects, 20 on the crew.</p>
-</div>
-<figure class="wide-photo">${img("green", { eager: true, sizes: "100vw" })}</figure>
-<section class="section paper" aria-labelledby="how-h">
-  <div class="wrap">
-    <h2 id="how-h" class="display d-m principles-h">How we work</h2>
-    <div class="principles">
-      <div><h3>Quality first</h3><p>Measured twice, put up once, built to last.</p></div>
-      <div><h3>Safety first</h3><p>Trained, experienced crews on every job site.</p></div>
-      <div><h3>One crew</h3><p>Building, roof, insulation, gutters, and trim by our own people.</p></div>
-    </div>
-  </div>
-</section>
-<section class="section counties" aria-labelledby="area-h">
-  <div class="wrap">
-    <div class="top">
-      <h2 id="area-h" class="display d-m">Where we work</h2>
-      <p class="muted">Five counties across the Gulf Coast.</p>
-    </div>
-    <ul>
-      <li><span class="cn">Hillsborough</span><span class="nt">Home base, main crew</span></li>
-      <li><span class="cn">Pasco</span><span class="nt">Taking on new projects</span></li>
-      <li><span class="cn">Pinellas</span><span class="nt">Growing fast</span></li>
-      <li><span class="cn">Hernando</span><span class="nt">Expanding north</span></li>
-      <li><span class="cn">Manatee</span><span class="nt">Expanding south</span></li>
-    </ul>
-  </div>
-</section>
-${close({ heading: "Let’s talk about your project", photo: "sheeting" })}`,
+  body: `${band({ id: "top", photo: "green", level: "h1", size: "d-xxl", h: "Family-owned. Florida-built.", line: "Putting up metal buildings on Florida's Gulf Coast since 1994. 100+ projects, 20 on the crew.", eager: true, hero: true })}
+${band({ id: "quality", photo: "frame", h: "Quality first", line: "Measured twice, put up once, built to last." })}
+${band({ id: "safety", photo: "interior", h: "Safety first", line: "Trained, experienced crews on every job site.", cls: "portrait" })}
+${band({ id: "one-crew", photo: "roof", h: "One crew", line: "Building, roof, insulation, gutters, and trim by our own people." })}
+${band({ id: "area", photo: "charcoal", h: "Where we work", line: COUNTY_LINE })}
+${close({ heading: "Let's talk about your project", photo: "sheeting" })}`,
 });
 
 /* CONTACT — three forms, one shell */
@@ -453,16 +400,13 @@ const SWITCH = (cur) => `<nav class="switch" aria-label="Contact options">${[
 ].map(([t, h]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
 function contactPage({ path, h1, lede, aside, form, photo }) {
-  return `<div class="wrap page-head">
-  <h1 class="display d-xl">${h1}</h1>
-  <p class="lede">${lede}</p>
-  <div style="margin-top:28px">${SWITCH(path)}</div>
-</div>
-<div class="wrap contact-grid">
-  <aside class="contact-aside" aria-label="Call instead">
-    <div><p class="muted">Rather talk it through?</p><a class="phone-big" href="tel:${TEL}">${PHONE}</a></div>
+  return `${band({ id: "top", photo, level: "h1", size: "d-xl", h: h1, line: lede, eager: true, cls: "sec-contact",
+    extra: `\n    <div class="switch-wrap">${SWITCH(path)}</div>` })}
+<div class="contact-grid">
+  <aside class="contact-aside wrap" aria-label="Call instead">
+    <p class="muted">Rather talk it through?</p>
+    <a class="phone-big" href="tel:${TEL}">${PHONE}</a>
     ${aside}
-    <figure class="ph">${img(photo, { sizes: "(min-width: 980px) 36vw, 100vw" })}</figure>
   </aside>
   <div class="form-panel paper">${form}</div>
 </div>`;
@@ -478,7 +422,7 @@ pages.push({
     path: "/contact/", photo: "frame",
     h1: "Request a quote",
     lede: "Tell us what you’re building and where. No drawings? We’ll walk the site with you.",
-    aside: `<ul class="checks"><li>Contractors and owners welcome</li><li>Plans or no plans</li></ul>`,
+    aside: `<p class="muted">Contractors and owners welcome. Plans or no plans.</p>`,
     form: leadForm({
       name: "lincoln-quote", title: "Your project", submitLabel: "Send quote request",
       fields: [
@@ -503,7 +447,7 @@ pages.push({
     path: "/contact/crew/", photo: "interior",
     h1: "Join the crew",
     lede: "W-2 payroll jobs on our main crew in Hillsborough County. Steady work, fair pay, room to grow.",
-    aside: `<p class="small">Run your own company or crew? <a class="tlink" href="/contact/subcontractors/">Use the subcontractor form</a>.</p>`,
+    aside: `<p class="muted">Run your own company or crew? <a class="tlink" href="/contact/subcontractors/">Use the subcontractor form</a>.</p>`,
     form: leadForm({
       name: "lincoln-crew", title: "Your application", submitLabel: "Send application",
       fields: [
@@ -530,7 +474,7 @@ pages.push({
     path: "/contact/subcontractors/", photo: "roof",
     h1: "Partner as a subcontractor",
     lede: "For licensed, insured crews who want metal building, roofing, and wall panel projects in our five counties.",
-    aside: `<p class="small">Looking for a payroll job? <a class="tlink" href="/contact/crew/">Apply to join the crew</a>.</p>`,
+    aside: `<p class="muted">Looking for a payroll job? <a class="tlink" href="/contact/crew/">Apply to join the crew</a>.</p>`,
     form: leadForm({
       name: "lincoln-subcontractor", title: "Your company", submitLabel: "Send company profile",
       fields: [
