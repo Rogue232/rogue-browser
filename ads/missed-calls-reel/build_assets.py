@@ -32,9 +32,17 @@ for s in (3,8,20,50,120):
     fill[take]=est[take]
 plate=src.copy(); plate[hole]=fill[hole]
 dist=nd.distance_transform_edt(hole)
-shade=np.interp(dist,[0,6,30,80],[1.0,0.55,0.22,0.12])[...,None]
+shade=np.interp(dist,[0,14,40,90],[1.0,0.92,0.45,0.2])[...,None]  # edge strip matches its surroundings, so the outline visibly moves
 plate[hole]=plate[hole]*shade[hole]
 # outside the hull the plate keeps the photo's own pixels, so phone-over-plate at rest == the photo
+# the strip just inside the outline: mirror the real ground just outside it (skipping the phone's own
+# 6px edge fringe), so when the phone shifts a pixel or two the rock and concrete carry on under it
+far=nd.binary_dilation(hull,iterations=6)
+dd,(iy,ix)=nd.distance_transform_edt(far,return_indices=True)
+my=np.clip(2*iy-np.arange(src.shape[0])[:,None],0,src.shape[0]-1); mx=np.clip(2*ix-np.arange(src.shape[1])[None,:],0,src.shape[1]-1)
+mir=src[my,mx]; mir[far[my,mx]]=plate[far[my,mx]]  # mirror landed back inside: keep the smooth fill
+w=np.clip(1-(dd-6)/26,0,1)[...,None]*hull[...,None]
+plate=plate*(1-w)+mir*w
 ring=hole&~hull; plate[ring]=src[ring]
 
 # ---------- extension above (concrete) and below (rock)
