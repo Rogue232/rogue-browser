@@ -8,16 +8,11 @@ def text(f):
     return ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', m)).split())
 SPEC = {
 'index.html': ["We build it, roof it, and trim it out.", "Commercial metal roofing and fabrication across five Gulf Coast counties.", "Request a quote",
- "Metal roofs & reroofs", "The main job. Tear-offs, new metal roofs, and leak repair, built for Florida sun, rain, and storms.",
- "New metal buildings", "What we do most: warehouse-type commercial buildings and shops, all sizes.",
- "Re-skins & wall panels", "New panels on an existing building, or wall panels hung to close in a new one.",
- "Insulation", "Installed with the building or roof job, by the same crew.",
- "Gutters & trim", "Gutters, trim, and flashing that keep water out and make the building look done.",
- "Welding, when a job needs it", "On-site welding for connections and repairs. Part of the work, not the whole job.",
- "From drawings to done", "Talk & Measure", "We review your plans or walk the site, talk through scope, and give you a straight, honest quote.",
- "Order the Metal", "The building package and metal come from our supplier company, ordered to your plans.",
- "Build & Install", "When the metal lands on site, our crew puts it up — frame, roof, panels, insulation, gutters, and trim.",
- "Finish & Stand Behind It", "We finish it out and stand behind the work — our name is on every building.",
+ "Metal roofs & reroofs", "New metal buildings", "Re-skins & wall panels", "Insulation", "Gutters & trim", "Welding, when a job needs it",
+ "From drawings to done", "Talk & Measure", "Plans reviewed or site walked. Straight, honest quote.",
+ "Order the Metal", "Package and metal ordered from our supplier, to your plans.",
+ "Build & Install", "Frame, roof, panels, insulation, gutters, trim — our crew puts it up.",
+ "Finish & Stand Behind It", "Finished out, and our name is on every building.",
  "Five counties, one crew", "Hillsborough · Pasco · Pinellas · Hernando · Manatee.", "Two ways in — pick your path",
  "Subcontractor Network", "Companies & independent crews — partner with us on projects in your county.",
  "Join the Crew", "Employment (W-2) — payroll positions on the main crew in Hillsborough County.",
@@ -68,4 +63,6 @@ t = text('contact/subcontractors/index.html'); print('subs note directly before 
 t = text('services/index.html'); rows = re.findall(r'0[1-6] ', t); print('services numbered rows:', rows)
 s = open(f'{D}/services/index.html').read(); blocks = re.findall(r'<li><div class="row"[^>]*>(.*?)</div></div></li>', s, re.S)
 print('services detail line per row:', ['detail' in b for b in blocks])
+gone = ["The main job.", "What we do most", "New panels on an existing", "Installed with the building", "keep water out", "On-site welding for connections", "We review your plans", "The building package and metal come", "When the metal lands", "We finish it out"]
+t = text('index.html'); left = [g for g in gone if g in t]; print('home removed lines still present:', left or 'none'); bad += len(left)
 sys.exit(1 if bad else 0)

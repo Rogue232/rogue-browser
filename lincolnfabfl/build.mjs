@@ -170,12 +170,12 @@ const SERVICES = [
   ['05', 'Gutters & trim', 'Gutters, trim, and flashing that keep water out and make the building look done.', 'Gutter installation · Trim & flashing work · Clean, tight finish details'],
   ['06', 'Welding, when a job needs it', 'On-site welding for connections and repairs. Part of the work, not the whole job.', 'On-site welding as needed · Connections & repairs · Support for building & install work'],
 ];
-function serviceIndex({ linked, details }) {
+function serviceIndex({ linked, details, lines = true }) {
   const rows = SERVICES.map(([n, name, line, detail]) => {
     const title = `<h2 class="row-title d3"><span class="num" aria-hidden="true">${n}</span><span class="name">${esc(name)}</span></h2>`;
     const text = `<div class="text"><p class="desc">${esc(line)}</p>${details && detail ? `<p class="detail">${esc(detail)}</p>` : ''}</div>`;
     return linked
-      ? `<li><a class="row" href="/services/">${title}${text}</a></li>`
+      ? `<li><a class="row${lines ? '' : ' solo'}" href="/services/">${title}${lines ? text : ''}</a></li>`
       : `<li><div class="row" id="service-${n}">${title}${text}</div></li>`;
   }).join('\n      ');
   return `<section class="ink sec" aria-label="Services">
@@ -273,16 +273,16 @@ pages.push({
   })}</script>\n`,
   body: [
     hero({ photo: 'job-midbuild-sheeting', h1: 'We build it, roof it, and trim it out.', line: 'Commercial metal roofing and fabrication across five Gulf Coast counties.', button: ['Request a quote', '/contact/'] }),
-    serviceIndex({ linked: true, details: false }),
+    serviceIndex({ linked: true, details: false, lines: false }),
     `<section class="ink sec sec-tight" aria-labelledby="process-h">
   <div class="wrap">
     <h2 class="d2 sec-head" id="process-h">From drawings to done</h2>
     <ol class="steps">
       ${[
-        ['1', 'Talk & Measure', 'We review your plans or walk the site, talk through scope, and give you a straight, honest quote.'],
-        ['2', 'Order the Metal', 'The building package and metal come from our supplier company, ordered to your plans.'],
-        ['3', 'Build & Install', 'When the metal lands on site, our crew puts it up — frame, roof, panels, insulation, gutters, and trim.'],
-        ['4', 'Finish & Stand Behind It', 'We finish it out and stand behind the work — our name is on every building.'],
+        ['1', 'Talk & Measure', 'Plans reviewed or site walked. Straight, honest quote.'],
+        ['2', 'Order the Metal', 'Package and metal ordered from our supplier, to your plans.'],
+        ['3', 'Build & Install', 'Frame, roof, panels, insulation, gutters, trim — our crew puts it up.'],
+        ['4', 'Finish & Stand Behind It', 'Finished out, and our name is on every building.'],
       ].map(([n, t, l]) => `<li class="step"><span class="num d2" aria-hidden="true">${n}</span><h3 class="d4">${esc(t)}</h3><p>${esc(l)}</p></li>`).join('\n      ')}
     </ol>
   </div>

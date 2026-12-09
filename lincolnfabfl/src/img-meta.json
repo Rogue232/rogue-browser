@@ -1,0 +1,56 @@
+{
+ "job-midbuild-sheeting": {
+  "w": 1206,
+  "h": 898,
+  "sizes": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "job-shop-green": {
+  "w": 1100,
+  "h": 814,
+  "sizes": [
+   480,
+   800,
+   1100
+  ]
+ },
+ "job-roof-white": {
+  "w": 1100,
+  "h": 808,
+  "sizes": [
+   480,
+   800,
+   1100
+  ]
+ },
+ "job-warehouse-charcoal": {
+  "w": 880,
+  "h": 820,
+  "sizes": [
+   480,
+   800,
+   880
+  ]
+ },
+ "steel-frame": {
+  "w": 1100,
+  "h": 808,
+  "sizes": [
+   480,
+   800,
+   1100
+  ]
+ },
+ "job-interior-insulated": {
+  "w": 1000,
+  "h": 1323,
+  "sizes": [
+   480,
+   800,
+   1000
+  ]
+ }
+}
