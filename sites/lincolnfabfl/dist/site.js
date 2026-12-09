@@ -2,6 +2,10 @@
 (function () {
   "use strict";
 
+  /* Old single-page links (lincolnfabfl.com/#/quote etc.) land on the new pages */
+  var legacy = { "#/services": "/services/", "#/work": "/work/", "#/about": "/about/", "#/quote": "/contact/", "#/crew": "/contact/crew/", "#/subcontractors": "/contact/subcontractors/" };
+  if (location.pathname === "/" && legacy[location.hash]) { location.replace(legacy[location.hash]); return; }
+
   /* ---------- Mobile menu ---------- */
   var btn = document.querySelector(".menu-btn");
   var sheet = document.getElementById("menu");

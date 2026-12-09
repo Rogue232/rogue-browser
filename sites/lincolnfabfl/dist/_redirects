@@ -1,3 +1,6 @@
+# Serve one host: the custom domain
+https://lincolnfabfl.netlify.app/*  https://lincolnfabfl.com/:splat  301!
+
 # Old single-page anchors and common paths
 /quote          /contact/                 301
 /get-a-quote    /contact/                 301

@@ -96,7 +96,7 @@ main:focus{outline:none}
   .menu-btn[aria-expanded="true"] .bars::before{transform:translateY(6px) rotate(45deg)}
   .menu-btn[aria-expanded="true"] .bars::after{transform:translateY(-6px) rotate(-45deg)}
 }
-@media (max-width:420px){.brand-name span{display:none}.brand-name b{font-size:1.5rem}.menu-label{display:none}}
+@media (max-width:420px){.brand-name span{display:none}.brand-name b{font-size:1.5rem}.menu-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 
 .sheet{position:fixed;inset:var(--header-h) 0 0 0;z-index:49;background:var(--ink);padding:12px var(--pad) calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
   opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity 200ms var(--ease-out),transform 260ms var(--ease-out),visibility 0s 260ms}

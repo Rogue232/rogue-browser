@@ -631,7 +631,10 @@ writeFileSync(join(out, "_headers"), `/*
 /site.js
   Cache-Control: public, max-age=31536000, immutable
 `);
-writeFileSync(join(out, "_redirects"), `# Old single-page anchors and common paths
+writeFileSync(join(out, "_redirects"), `# Serve one host: the custom domain
+https://lincolnfabfl.netlify.app/*  https://lincolnfabfl.com/:splat  301!
+
+# Old single-page anchors and common paths
 /quote          /contact/                 301
 /get-a-quote    /contact/                 301
 /careers        /contact/crew/            301
