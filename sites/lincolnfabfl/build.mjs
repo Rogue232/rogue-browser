@@ -302,12 +302,19 @@ pages.push({
   </div>
 </section>
 
-${band({ id: "services", photo: "roof", h: "Services", size: "d-m", cls: "sec-list",
-  extra: `\n    <ul class="svc-names">${SERVICES.map((s) => `<li><a href="/services/#${s.id}">${s.name}</a></li>`).join("")}</ul>\n    <p class="line">The metal comes from our supplier. The install is ours, start to finish.</p>` })}
+<section class="svc-ink" id="services" aria-labelledby="services-h">
+  <div class="wrap">
+    <h2 id="services-h" class="svc-label">Services</h2>
+    <ul class="svc-grid">${SERVICES.map((s) => `
+      <li><h3 class="svc-name"><a href="/services/#${s.id}">${s.name}</a></h3><p>${s.line}</p></li>`).join("")}
+    </ul>
+    <p class="svc-foot">The metal comes from our supplier. The install is ours, start to finish.</p>
+  </div>
+</section>
 
 ${band({ id: "area", photo: "green", h: "Five counties, one crew", line: COUNTY_LINE })}
 
-${close({ photo: "frame" })}`,
+${close({ plain: true })}`,
 });
 
 /* SERVICES */
