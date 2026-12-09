@@ -6,6 +6,13 @@
   var legacy = { "#/services": "/services/", "#/work": "/work/", "#/about": "/about/", "#/quote": "/contact/", "#/crew": "/contact/crew/", "#/subcontractors": "/contact/subcontractors/" };
   if (location.pathname === "/" && legacy[location.hash]) { location.replace(legacy[location.hash]); return; }
 
+  /* Home: header sits on the hero photo, turns solid once the photo scrolls away */
+  var hero = document.querySelector(".home .hero"), hdr = document.querySelector(".site-header");
+  if (hero && hdr && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (e) { hdr.classList.toggle("solid", !e[0].isIntersecting); },
+      { rootMargin: "-68px 0px 0px 0px" }).observe(hero);
+  }
+
   /* ---------- Mobile menu ---------- */
   var btn = document.querySelector(".menu-btn");
   var sheet = document.getElementById("menu");

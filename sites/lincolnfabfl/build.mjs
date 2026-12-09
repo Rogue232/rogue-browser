@@ -244,7 +244,7 @@ ${page.preload || ""}
 <script>document.documentElement.classList.add('js')</script>
 ${ga}
 </head>
-<body>
+<body${page.path === "/" ? ' class="home"' : ""}>
 ${header(page.path)}
 <main id="main" tabindex="-1">
 ${body}
@@ -276,10 +276,10 @@ pages.push({
   body: `<section class="band-photo hero" aria-labelledby="h1">
   <figure class="media">${img("sheeting", { eager: true, sizes: "100vw" })}</figure>
   <div class="copy wrap">
-    <h1 id="h1" class="display d-xxl"><span class="ln l1"><span>We build it,</span></span> <span class="ln l2"><span>roof it,</span></span> <span class="ln"><span>and trim it out</span></span></h1>
+    <h1 id="h1" class="display d-xxl"><span class="ln l1"><span>We build it,</span></span> <span class="ln l2"><span>roof it,</span></span> <span class="ln"><span>and trim it out.</span></span></h1>
     <div class="hero-row">
-      <p class="lede">Commercial metal roofing and fabrication across five Gulf Coast counties. Family-owned, Florida-built since 1994.</p>
-      <div class="actions"><a class="btn btn-primary" href="/contact/">Request a quote</a><a class="btn" href="tel:${TEL}">${PHONE_ICON}Call ${PHONE}</a></div>
+      <p class="lede">Commercial metal roofing and fabrication across five Gulf Coast counties.</p>
+      <div class="actions hero-actions"><a class="btn btn-primary" href="/contact/">Request a quote</a><a class="hero-phone" href="tel:${TEL}">${PHONE}</a></div>
     </div>
   </div>
 </section>

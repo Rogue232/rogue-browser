@@ -288,3 +288,21 @@ body.menu-open{overflow:hidden}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
 @media print{.site-header,.sheet,.site-footer{display:none}body{background:#fff;color:#000}}
+
+/* ---------- Home hero, recipe 1: photo fills the whole first screen, header sits on it ---------- */
+.home .site-header{position:fixed;left:0;right:0;background:transparent;transition:background-color 220ms ease}
+.home .site-header.solid,.home.menu-open .site-header{background:var(--ink)}
+.home .hero{min-height:100svh;max-height:none}
+.home .hero>.copy{padding-top:calc(var(--header-h) + 24px);padding-bottom:clamp(32px,6vh,72px)}
+.hero>.media::after{background:linear-gradient(to bottom,rgba(17,18,20,.55) 0%,rgba(17,18,20,.55) 40%,rgba(17,18,20,.88) 100%)}
+.hero-row{grid-template-columns:1fr!important;justify-items:start}
+.hero-actions{align-items:center;gap:16px 28px}
+.hero-phone{font-stretch:62%;font-weight:800;font-size:clamp(1.9rem,2.6vw,2.6rem);line-height:1;text-decoration:none;color:var(--paper);font-variant-numeric:tabular-nums;min-height:52px;display:inline-flex;align-items:center}
+@media (hover:hover) and (pointer:fine){.hero-phone:hover{text-decoration:underline;text-decoration-color:var(--arc);text-decoration-thickness:3px;text-underline-offset:.12em}}
+@media (max-width:899px){
+  .home .hero{min-height:100svh}
+  .home .hero>.copy{padding-top:calc(var(--header-h) + 24px)}
+  .hero>.media::after{background:linear-gradient(to bottom,rgba(17,18,20,.55) 0%,rgba(17,18,20,.6) 35%,rgba(17,18,20,.92) 100%)}
+}
+@media (max-width:560px){.hero-actions>.btn{flex:1 1 100%}}
+.home .site-header:not(.solid) .brand-name span{color:var(--paper)}
