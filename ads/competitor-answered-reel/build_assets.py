@@ -1,9 +1,9 @@
 import numpy as np, json
 from PIL import Image
 from scipy import ndimage as nd
-src=np.asarray(Image.open('src.webp').convert('RGB')).astype(np.float32)
+src=np.asarray(Image.open('src_ext.png').convert('RGB')).astype(np.float32)   # the still, extended downward (extend.py)
 H,W,_=src.shape; L=src.mean(2)
-scr=np.load('screen.npy')
+scr0=np.load('screen.npy'); scr=np.zeros((H,W),bool); scr[:scr0.shape[0]]=scr0
 mx=src.max(2); mn=src.min(2); sat=mx-mn
 # --- content on the glass (logo + text): bright or saturated pixels
 content=scr & ((L>58)|(sat>45))
@@ -73,7 +73,7 @@ l,k=nd.label(fg); sz=nd.sum(fg,l,range(1,k+1)); fg=l==(np.argmax(sz)+1)
 fg[-3:]=fg[-4]  # last rows lost to the closing
 alpha=nd.gaussian_filter(nd.binary_dilation(fg,iterations=1).astype(np.float32),0.8)
 # plinth falls into shadow over the last 220 rows: darken + alpha fade (no baked backdrop colour)
-t=np.clip((np.arange(H)-(H-95))/95,0,1); fade=(1-t)**1.3
+t=np.clip((np.arange(H)-(H-40))/40,0,1); fade=(1-t)  # the pedestal now runs out of frame; only the last rows (never on screen) fade
 def fgimg(base):
     rgb=base*(0.35+0.65*fade)[:,None,None]
     return np.dstack([np.clip(rgb,0,255),alpha*fade[:,None]*255]).astype(np.uint8)
@@ -100,3 +100,7 @@ print({n:meta['layers'][n] for n in meta['layers']})
 
 g=np.random.default_rng(3).normal(128,40,(256,256)).clip(0,255).astype(np.uint8)
 Image.fromarray(g).save('grain.png')
+
+# the still itself (extended), as one image, for the settled part of the move and the end-frame check
+fs=np.asarray(Image.open('fg_blank.png')).astype(np.float32); fs[scr,:3]=src[scr]
+Image.fromarray(fs.astype(np.uint8)).save('fg_still.png')
