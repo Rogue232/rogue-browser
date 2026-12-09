@@ -17,11 +17,11 @@ const PHONE = "(813) 927-1210";
 const TEL = "+18139271210";
 const COUNTIES = ["Hillsborough", "Pasco", "Pinellas", "Hernando", "Manatee"];
 
-/* GA4: paste Lincoln's measurement ID here (format G-XXXXXXXXXX). Empty = no tag loads. */
+/* GA4: paste Lincoln’s measurement ID here (format G-XXXXXXXXXX). Empty = no tag loads. */
 const GA4_ID = "";
 
 /* ------------------------------------------------------------------ */
-/* Photos — Lincoln's own jobs. Files renamed for search; alt is honest */
+/* Photos — Lincoln’s own jobs. Files renamed for search; alt is honest */
 /* ------------------------------------------------------------------ */
 const IMG = {
   sheeting: { base: "metal-building-wall-panels-red-iron-frame-tampa", w: [640, 960, 1200], size: [1206, 898],
@@ -54,25 +54,19 @@ function img(key, { sizes = "100vw", eager = false, cls = "" } = {}) {
 const SERVICES = [
   { id: "metal-roofing", name: "Metal roofs & reroofs", img: "roof",
     line: "The main job. Tear-offs, new metal roofs, and leak repair, built for Florida sun, rain, and storms.",
-    tags: ["Full reroofs & tear-offs", "New metal roofs", "Standing seam & panel systems", "Leak & storm-damage repair"],
     schema: "Commercial metal roofing, reroofs, tear-offs, and metal roof leak and storm-damage repair." },
   { id: "metal-buildings", name: "New metal buildings", img: "frame",
     line: "What we do most: warehouse-type commercial buildings and shops, all sizes.",
-    tags: ["Frame, eave struts & purlins", "Warehouses & shops"],
     schema: "Erection of new commercial metal buildings and steel frames: warehouses, shops, and work buildings of all sizes." },
   { id: "wall-panels", name: "Re-skins & wall panels", img: "sheeting",
     line: "New panels on an existing building, or wall panels hung to close in a new one.",
-    tags: [],
     schema: "Metal building re-skins, wall panel installation, and panel replacement." },
   { id: "insulation", name: "Insulation", img: "interior",
-    line: "Installed with the building or roof job, by the same crew.",
-    tags: [], schema: "Metal building and metal roof insulation, installed with the building or roof job." },
+    line: "Installed with the building or roof job, by the same crew.", schema: "Metal building and metal roof insulation, installed with the building or roof job." },
   { id: "gutters-trim", name: "Gutters & trim", img: "charcoal",
-    line: "Gutters, trim, and flashing that keep water out and make the building look done.",
-    tags: [], schema: "Gutter, trim, and flashing installation for metal buildings and roofs." },
+    line: "Gutters, trim, and flashing that keep water out and make the building look done.", schema: "Gutter, trim, and flashing installation for metal buildings and roofs." },
   { id: "welding", name: "Welding, when a job needs it", img: null,
-    line: "On-site welding for connections and repairs. Part of the work, not the whole job.",
-    tags: [], schema: "On-site welding for connections and repairs as part of metal building and roofing work." },
+    line: "On-site welding for connections and repairs. Part of the work, not the whole job.", schema: "On-site welding for connections and repairs as part of metal building and roofing work." },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -93,7 +87,7 @@ function header(path) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="/" aria-label="${NAME}, home">${MARK}<span class="brand-name" aria-hidden="true"><b>Lincoln</b><span>Welding &amp; Fabrication</span></span></a>
+    <a class="brand" href="/" aria-label="${NAME}, home">${MARK}<span class="brand-name" aria-hidden="true" translate="no"><b>Lincoln</b><span>Welding &amp; Fabrication</span></span></a>
     <nav class="nav" aria-label="Main">${navLinks}</nav>
     <a class="bar-phone" href="tel:${TEL}">${PHONE}</a>
     <a class="btn btn-primary" href="/contact/">Request a quote</a>
@@ -112,7 +106,7 @@ function footer() {
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <p class="foot-mark" aria-hidden="true">Lincoln<span>Welding &amp; Fabrication</span></p>
+        <p class="foot-mark" aria-hidden="true" translate="no">Lincoln<span>Welding &amp; Fabrication</span></p>
         <a class="phone" href="tel:${TEL}">${PHONE}</a>
       </div>
       <div>
@@ -132,11 +126,21 @@ function footer() {
 </footer>`;
 }
 
-function close(heading = "Got a building, a roof, or a reroof coming up?") {
-  return `<section class="close" aria-labelledby="close-h">
+function close({ heading = "Got a building, a roof, or a reroof coming up?", photo, plain = false } = {}) {
+  const actions = `<div class="actions"><a class="btn btn-primary" href="/contact/">Request a quote</a><a class="btn" href="tel:${TEL}">${PHONE_ICON}Call ${PHONE}</a></div>`;
+  if (plain || !photo) {
+    return `<section class="section" aria-labelledby="close-h">
   <div class="wrap">
+    <h2 id="close-h" class="display d-xl" style="max-width:22ch;margin-bottom:clamp(24px,3vw,40px)">${heading}</h2>
+    ${actions}
+  </div>
+</section>`;
+  }
+  return `<section class="band-photo close" aria-labelledby="close-h">
+  <figure class="media">${img(photo, { sizes: "100vw" })}</figure>
+  <div class="copy wrap">
     <h2 id="close-h" class="display d-xl">${heading}</h2>
-    <div class="actions"><a class="btn btn-primary" href="/contact/">Request a quote</a><a class="btn" href="tel:${TEL}">${PHONE_ICON}Call ${PHONE}</a></div>
+    ${actions}
   </div>
 </section>`;
 }
@@ -203,7 +207,7 @@ function doc(page, body) {
   const ga = GA4_ID
     ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4_ID}');</script>`
-    : `<!-- GA4 slot: set GA4_ID in build.mjs to Lincoln's measurement ID (G-XXXXXXXXXX). No ID on file, so no tag loads. -->`;
+    : `<!-- GA4 slot: set GA4_ID in build.mjs to Lincoln’s measurement ID (G-XXXXXXXXXX). No ID on file, so no tag loads. -->`;
   return `<!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -268,139 +272,123 @@ pages.push({
   title: "Commercial Metal Roofing Contractor, Tampa Bay FL | Lincoln Welding",
   ogTitle: "Lincoln Welding & Fabrication — We build it, roof it, and trim it out",
   description: "Family-owned commercial metal roofing and metal building contractor since 1994. Reroofs, new metal buildings, wall panels, gutters and trim across five Tampa Bay counties.",
-  preload: preloadHero("sheeting", "min(100vw, 1600px)"),
-  body: `<section class="hero" aria-labelledby="h1">
-  <div class="wrap">
-    <h1 id="h1" class="display d-xxl"><span class="ln l1"><span>We build it,</span></span> <span class="ln l2"><span>roof it,</span></span> <span class="ln"><span>and trim it out.</span></span></h1>
+  preload: preloadHero("sheeting", "100vw"),
+  body: `<section class="band-photo hero" aria-labelledby="h1">
+  <figure class="media">${img("sheeting", { eager: true, sizes: "100vw" })}</figure>
+  <div class="copy wrap">
+    <h1 id="h1" class="display d-xxl"><span class="ln l1"><span>We build it,</span></span> <span class="ln l2"><span>roof it,</span></span> <span class="ln"><span>and trim it out</span></span></h1>
     <div class="hero-row">
-      <p class="lede">Commercial metal roofing and fabrication across five Gulf Coast counties. Family-owned, Florida-built.</p>
+      <p class="lede">Commercial metal roofing and fabrication across five Gulf Coast counties. Family-owned, Florida-built since 1994.</p>
       <div class="actions"><a class="btn btn-primary" href="/contact/">Request a quote</a><a class="btn" href="tel:${TEL}">${PHONE_ICON}Call ${PHONE}</a></div>
     </div>
   </div>
-  <figure class="hero-photo">${img("sheeting", { eager: true, sizes: "min(100vw, 1600px)" })}</figure>
-  <div class="wrap">
-    <dl class="plate">
-      <div><dt>Established</dt><dd>1994</dd></div>
-      <div><dt>Projects completed</dt><dd>100+</dd></div>
-      <div><dt>On the crew</dt><dd>20</dd></div>
-      <div><dt>Gulf Coast counties</dt><dd>5</dd></div>
-    </dl>
-  </div>
 </section>
 
-<section class="section" aria-labelledby="svc-h">
+<section class="section paper svc-band" aria-labelledby="svc-h">
   <div class="wrap">
-    <div class="sec-head">
-      <h2 id="svc-h" class="display d-l">Services</h2>
-      <p class="small">The metal comes from our supplier. The install is ours, start to finish.</p>
+    <div class="top">
+      <h2 id="svc-h" class="display d-m">Services</h2>
+      <p>The metal comes from our supplier. The install is ours, start to finish.</p>
     </div>
-    <ul class="svc-index">
-${SERVICES.map((s) => `      <li><a href="/services/#${s.id}"><span class="nm">${s.name}</span>${s.img ? `<span class="th">${img(s.img, { sizes: "(min-width: 900px) 232px, 96px" })}</span>` : `<span class="th-note">Part of the work, not the whole job</span>`}</a></li>`).join("\n")}
+    <ul class="svc-list">
+${SERVICES.map((s) => `      <li${s.img ? "" : ' class="quiet"'}><a href="/services/#${s.id}">${s.name}</a></li>`).join("\n")}
     </ul>
   </div>
 </section>
 
-<section class="section on-ink" aria-labelledby="area-h">
+<div class="pair">
+  <figure>${img("roof", { sizes: "(min-width: 760px) 67vw, 100vw" })}</figure>
+  <figure>${img("interior", { sizes: "(min-width: 760px) 33vw, 100vw" })}</figure>
+</div>
+
+<section class="section counties" aria-labelledby="area-h">
   <div class="wrap">
-    <div class="sec-head">
-      <h2 id="area-h" class="display d-l">Five counties, one crew</h2>
-      <p class="ink-muted">Home base in Hillsborough County.</p>
+    <div class="top">
+      <h2 id="area-h" class="display d-m">Five counties, one crew</h2>
+      <p class="muted">Home base in Hillsborough County.</p>
     </div>
-    <ul class="counties-list">
+    <ul>
 ${COUNTIES.map((c, i) => `      <li><span class="cn">${c}</span>${i === 0 ? `<span class="nt">Home base</span>` : ""}</li>`).join("\n")}
     </ul>
   </div>
 </section>
 
-${close()}`,
+${close({ photo: "frame" })}`,
 });
 
 /* SERVICES */
 pages.push({
   path: "/services/",
   title: "Metal Roofing, Metal Buildings & Trim Services | Tampa Bay, FL",
-  description: "Commercial metal roofs and reroofs, new metal buildings, re-skins and wall panels, insulation, gutters and trim. Installed by Lincoln's own crew across Tampa Bay.",
+  description: "Commercial metal roofs and reroofs, new metal buildings, re-skins and wall panels, insulation, gutters and trim. Installed by Lincoln’s own crew across Tampa Bay.",
   type: "CollectionPage",
   crumbs: [["Home", "/"], ["Services", "/services/"]],
   body: `<div class="wrap page-head head-split">
   <h1 class="display d-xl">Metal roofing, buildings &amp; trim</h1>
   <p class="lede">Our crew does the install on site, start to finish.</p>
 </div>
-<div class="wrap">
-${SERVICES.map((s) => s.img ? `  <section class="svc" id="${s.id}" aria-labelledby="${s.id}-h">
-    <div>
-      <h2 id="${s.id}-h" class="display d-m">${s.name}</h2>
-      <p>${s.line}</p>
-      ${s.tags.length ? `<ul class="tags">${s.tags.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
-    </div>
-    <figure class="svc-photo${s.img === "interior" ? " tall" : ""}">${img(s.img, { sizes: "(min-width: 900px) 56vw, 100vw" })}</figure>
-  </section>` : `  <section class="svc svc-quiet" id="${s.id}" aria-labelledby="${s.id}-h">
-    <h2 id="${s.id}-h" class="display d-m">${s.name}</h2>
-    <p class="aside">${s.line}</p>
-  </section>`).join("\n")}
-</div>
-<section class="section" aria-labelledby="sup-h">
+${SERVICES.map((s, i) => s.img ? `<section class="band-photo svc${s.img === "interior" ? " portrait" : ""}" id="${s.id}" aria-labelledby="${s.id}-h">
+  <figure class="media">${img(s.img, { sizes: "100vw", eager: i === 0 })}</figure>
+  <div class="copy wrap">
+    <h2 id="${s.id}-h" class="display d-xl">${s.name}</h2>
+    <p>${s.line}</p>
+  </div>
+</section>` : `<section class="svc-quiet paper" id="${s.id}" aria-labelledby="${s.id}-h">
   <div class="wrap">
-    <div class="split-note">
-      <div><h2 id="sup-h" class="display d-m">The metal comes from our supplier.</h2></div>
-      <div><p class="display d-m">The install is ours.</p></div>
-    </div>
+    <h2 id="${s.id}-h" class="display d-l">${s.name}</h2>
+    <p>${s.line}</p>
+  </div>
+</section>`).join("\n")}
+<section class="section statement" aria-labelledby="sup-h">
+  <div class="wrap">
+    <h2 id="sup-h" class="display d-l muted">The metal comes from our supplier</h2>
+    <p class="display d-xl">The install is ours</p>
   </div>
 </section>
-${close("Tell us what you're building")}`,
+${close({ heading: "Tell us what you’re building", photo: "green" })}`,
 });
 
 /* WORK */
 const GALLERY = [
-  ["charcoal", "Finished warehouse", "g1", "880/820"],
-  ["sheeting", "Wall sheets over red iron", "g2", "4/3"],
-  ["interior", "Insulated roof panels, inside", "g3", "3/4"],
-  ["frame", "Steel frame going up", "g4", "4/3"],
-  ["roof", "White metal roof", "g5", "4/3"],
-  ["green", "Finished shop building", "g6", "4/3"],
+  ["charcoal", "Finished warehouse", "g1"],
+  ["sheeting", "Wall sheets over red iron", "g2"],
+  ["interior", "Insulated roof panels, inside", "g3"],
+  ["frame", "Steel frame going up", "g4"],
+  ["roof", "White metal roof", "g5"],
+  ["green", "Finished shop building", "g6"],
 ];
 pages.push({
   path: "/work/",
   title: "Commercial Metal Building & Roofing Projects | Lincoln Welding",
-  description: "Photos of Lincoln's own jobs around Tampa Bay: finished metal warehouses, red-iron frames going up, insulated interiors, and commercial metal roofs.",
+  description: "Photos of Lincoln’s own jobs around Tampa Bay: finished metal warehouses, red-iron frames going up, insulated interiors, and commercial metal roofs.",
   type: "CollectionPage",
   crumbs: [["Home", "/"], ["Work", "/work/"]],
   body: `<div class="wrap page-head head-split">
   <h1 class="display d-xl">Our jobs, shot on site</h1>
   <p class="lede">Every photo here is a Lincoln job: our buildings, our roofs, our crew.</p>
 </div>
-<div class="wrap">
-  <div class="gallery">
-${GALLERY.map(([k, t, c, ar], i) => `    <figure class="${c}"><div class="ph" style="--ar:${ar}">${img(k, { eager: i < 2, sizes: "(min-width: 760px) 58vw, 100vw" })}</div><h2>${t}</h2></figure>`).join("\n")}
-  </div>
+<div class="gallery">
+${GALLERY.map(([k, t, c], i) => `  <figure class="${c}">${img(k, { eager: i < 2, sizes: c === "g5" || c === "g6" ? "100vw" : "(min-width: 760px) 67vw, 100vw" })}<h2>${t}</h2></figure>`).join("\n")}
 </div>
-${close("Have a project like these?")}`,
+${close({ heading: "Have a project like these?", photo: "charcoal", plain: true })}`,
 });
 
 /* ABOUT */
 pages.push({
   path: "/about/",
   title: "Family-Owned Metal Building Contractor Since 1994 | Tampa Bay",
-  description: "Lincoln Welding & Fabrication has put up metal buildings and metal roofs on Florida's Gulf Coast since 1994. Family-owned, 20 on the crew, 100+ projects.",
+  description: "Lincoln Welding & Fabrication has put up metal buildings and metal roofs on Florida’s Gulf Coast since 1994. Family-owned, 20 on the crew, 100+ projects.",
   type: "AboutPage",
   crumbs: [["Home", "/"], ["About", "/about/"]],
-  preload: preloadHero("green", "min(100vw, 1600px)"),
+  preload: preloadHero("green", "100vw"),
   body: `<div class="wrap page-head head-split">
   <h1 class="display d-xl">Family-owned. Florida-built.</h1>
-  <p class="lede">Putting up metal buildings on Florida's Gulf Coast since 1994.</p>
+  <p class="lede">Putting up metal buildings on Florida’s Gulf Coast since 1994. 100+ projects, 20 on the crew.</p>
 </div>
-<figure class="hero-photo about-photo">${img("green", { eager: true, sizes: "min(100vw, 1600px)" })}</figure>
-<div class="wrap">
-  <dl class="plate">
-    <div><dt>Established</dt><dd>1994</dd></div>
-    <div><dt>Projects completed</dt><dd>100+</dd></div>
-    <div><dt>On the crew</dt><dd>20</dd></div>
-    <div><dt>Gulf Coast counties</dt><dd>5</dd></div>
-  </dl>
-</div>
-<section class="section" aria-labelledby="how-h">
+<figure class="wide-photo">${img("green", { eager: true, sizes: "100vw" })}</figure>
+<section class="section paper" aria-labelledby="how-h">
   <div class="wrap">
-    <h2 id="how-h" class="display d-l" style="margin-bottom:clamp(24px,3vw,40px)">How we work</h2>
+    <h2 id="how-h" class="display d-m principles-h">How we work</h2>
     <div class="principles">
       <div><h3>Quality first</h3><p>Measured twice, put up once, built to last.</p></div>
       <div><h3>Safety first</h3><p>Trained, experienced crews on every job site.</p></div>
@@ -408,13 +396,13 @@ pages.push({
     </div>
   </div>
 </section>
-<section class="section on-ink" aria-labelledby="area-h">
+<section class="section counties" aria-labelledby="area-h">
   <div class="wrap">
-    <div class="sec-head">
-      <h2 id="area-h" class="display d-l">Where we work</h2>
-      <p class="ink-muted">Five counties across the Gulf Coast.</p>
+    <div class="top">
+      <h2 id="area-h" class="display d-m">Where we work</h2>
+      <p class="muted">Five counties across the Gulf Coast.</p>
     </div>
-    <ul class="counties-list">
+    <ul>
       <li><span class="cn">Hillsborough</span><span class="nt">Home base, main crew</span></li>
       <li><span class="cn">Pasco</span><span class="nt">Taking on new projects</span></li>
       <li><span class="cn">Pinellas</span><span class="nt">Growing fast</span></li>
@@ -423,7 +411,7 @@ pages.push({
     </ul>
   </div>
 </section>
-${close("Let's talk about your project")}`,
+${close({ heading: "Let’s talk about your project", photo: "sheeting" })}`,
 });
 
 /* CONTACT — three forms, one shell */
@@ -438,7 +426,7 @@ function field({ id, label, type = "text", req = false, opts, full = false, auto
   } else if (type === "textarea") {
     ctl = `<textarea id="${id}" name="${id}" rows="${rows || 5}"${reqAttr}${described}${dl}></textarea>`;
   } else {
-    ctl = `<input id="${id}" name="${id}" type="${type}"${auto ? ` autocomplete="${auto}"` : ""}${type === "tel" ? ' inputmode="tel"' : ""}${reqAttr}${described}${dl}>`;
+    ctl = `<input id="${id}" name="${id}" type="${type}"${auto ? ` autocomplete="${auto}"` : ""}${type === "tel" ? ' inputmode="tel"' : ""}${type === "email" ? ' spellcheck="false" autocapitalize="off"' : ""}${reqAttr}${described}${dl}>`;
   }
   return `<div class="field${full ? " full" : ""}">${lab}${ctl}<p class="err" id="${id}-err" aria-live="polite"></p></div>`;
 }
@@ -472,11 +460,11 @@ function contactPage({ path, h1, lede, aside, form, photo }) {
 </div>
 <div class="wrap contact-grid">
   <aside class="contact-aside" aria-label="Call instead">
-    <div><p>Rather talk it through?</p><a class="phone-big" href="tel:${TEL}">${PHONE}</a></div>
+    <div><p class="muted">Rather talk it through?</p><a class="phone-big" href="tel:${TEL}">${PHONE}</a></div>
     ${aside}
-    <figure class="ph">${img(photo, { sizes: "(min-width: 980px) 38vw, 100vw" })}</figure>
+    <figure class="ph">${img(photo, { sizes: "(min-width: 980px) 36vw, 100vw" })}</figure>
   </aside>
-  ${form}
+  <div class="form-panel paper">${form}</div>
 </div>`;
 }
 
@@ -489,7 +477,7 @@ pages.push({
   body: contactPage({
     path: "/contact/", photo: "frame",
     h1: "Request a quote",
-    lede: "Tell us what you're building and where. No drawings? We'll walk the site with you.",
+    lede: "Tell us what you’re building and where. No drawings? We’ll walk the site with you.",
     aside: `<ul class="checks"><li>Contractors and owners welcome</li><li>Plans or no plans</li></ul>`,
     form: leadForm({
       name: "lincoln-quote", title: "Your project", submitLabel: "Send quote request",
@@ -509,7 +497,7 @@ pages.push({
 pages.push({
   path: "/contact/crew/",
   title: "Metal Building & Roofing Jobs, Hillsborough County | Lincoln",
-  description: "Apply to Lincoln Welding & Fabrication's main crew: W-2 payroll jobs for metal building erectors, metal roofers, panel, gutter and trim installers, and welders.",
+  description: "Apply to Lincoln Welding & Fabrication’s main crew: W-2 payroll jobs for metal building erectors, metal roofers, panel, gutter and trim installers, and welders.",
   crumbs: [["Home", "/"], ["Contact", "/contact/"], ["Join the crew", "/contact/crew/"]],
   body: contactPage({
     path: "/contact/crew/", photo: "interior",
@@ -536,7 +524,7 @@ pages.push({
 pages.push({
   path: "/contact/subcontractors/",
   title: "Metal Roofing Subcontractors, Tampa Bay & Gulf Coast | Lincoln",
-  description: "Licensed, insured metal building, metal roofing, and wall panel crews: join Lincoln's subcontractor network for project work in five Gulf Coast counties.",
+  description: "Licensed, insured metal building, metal roofing, and wall panel crews: join Lincoln’s subcontractor network for project work in five Gulf Coast counties.",
   crumbs: [["Home", "/"], ["Contact", "/contact/"], ["Subcontractors", "/contact/subcontractors/"]],
   body: contactPage({
     path: "/contact/subcontractors/", photo: "roof",
@@ -566,8 +554,8 @@ pages.push({
   description: "Your message reached Lincoln Welding & Fabrication. We reply by phone or email.",
   noindex: true,
   body: `<div class="wrap thanks">
-  <h1 class="display d-xl">Got it. Thanks.</h1>
-  <p class="lede">Lincoln's office has your message. Need us sooner? Call <a class="tlink" href="tel:${TEL}">${PHONE}</a>.</p>
+  <h1 class="display d-xl">Got it, thanks</h1>
+  <p class="lede">Lincoln’s office has your message. Need us sooner? Call <a class="tlink" href="tel:${TEL}">${PHONE}</a>.</p>
   <div class="actions"><a class="btn" href="/">Back to home</a></div>
 </div>`,
 });
@@ -576,11 +564,11 @@ pages.push({
 const notFound = {
   path: "/404.html",
   title: "Page Not Found | Lincoln Welding & Fabrication",
-  description: "This page isn't here. Head back to Lincoln Welding & Fabrication's home page or call (813) 927-1210.",
+  description: "This page isn’t here. Head back to Lincoln Welding & Fabrication’s home page or call (813) 927-1210.",
   noindex: true,
   body: `<div class="wrap thanks">
-  <h1 class="display d-xl">Nothing built here.</h1>
-  <p class="lede">That page doesn't exist. Try the home page, or call <a class="tlink" href="tel:${TEL}">${PHONE}</a>.</p>
+  <h1 class="display d-xl">Nothing built here</h1>
+  <p class="lede">That page doesn’t exist. Try the home page, or call <a class="tlink" href="tel:${TEL}">${PHONE}</a>.</p>
   <div class="actions"><a class="btn btn-primary" href="/">Go to home</a><a class="btn" href="/services/">See services</a></div>
 </div>`,
 };
