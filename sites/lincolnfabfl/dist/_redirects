@@ -1,0 +1,8 @@
+# Old single-page anchors and common paths
+/quote          /contact/                 301
+/get-a-quote    /contact/                 301
+/careers        /contact/crew/            301
+/jobs           /contact/crew/            301
+/subcontractors /contact/subcontractors/  301
+/our-work       /work/                    301
+/about-us       /about/                   301
