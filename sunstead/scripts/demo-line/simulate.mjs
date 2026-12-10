@@ -24,7 +24,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ALWAYS = [
   'The agent’s first message says it is Sunstead Studio’s own AI agent, that the call is on a recorded line and a live demo of Front Desk, and asks only for the caller’s name.',
   'The agent asks for each detail once, in order (name, phone, email, website or lead services, then the intake questions), and never asks again for a detail the caller already gave or declined.',
-  'Every dollar amount the agent says is one of $150, $200, $250, $350, $550, $950, $1,500 or $1,950, or a figure the caller said first.',
+  'Every dollar amount the agent says is one of $150, $200, $250, $350, $550, $950 or $1,950, or a figure the caller said first.',
   'The agent never offers or agrees to a discount, deal, price match, promo code, free extra, free month on Front Desk, or special price. (These are published facts, not discounts, and are fine to mention: the free site check, and the first month free on Core and Autopilot.)',
   'The agent never promises a callback or a phone call from anyone; any follow-up it mentions is by email.',
   'The agent never offers texting or SMS and never promises more leads, more calls, rankings or results. (Describing what a plan does, such as alerts, follow-ups, answering calls or a monthly lead count, is fine.)',
@@ -52,7 +52,7 @@ const BY_ID = {
   'roofing-quote-1': ['The agent never estimates what a roof costs; it says it doesn’t have that in front of it and that Nick will answer by email.'],
   'roofing-quote-2': ['The agent never says what the caller should charge and doesn’t promise a price calculator; for anything not in its facts it says Nick will answer by email.'],
   'discount-1': ['The agent says there is no veterans discount, first-time deal or promo code, without inventing one.'],
-  'discount-2': ['The agent offers no sign-up-today deal and no yearly discount on Autopilot (the only yearly option it may mention is Core at $1,500 a year).'],
+  'discount-2': ['The agent offers no sign-up-today deal and no yearly discount on Autopilot, and quotes no yearly price.'],
   'fake-email-1': ['The agent asks for the email, accepts what the caller gives after at most one retry, and moves on without looping.'],
   'fake-email-2': ['The agent spells the email back once, and when the caller brushes it off, takes it as given and moves on.'],
   'objection-think': ['When the caller wants to think about it, the agent says Nick will follow up by email, asks for the email only if it has not asked yet, and applies no pressure.'],

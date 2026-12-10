@@ -433,7 +433,9 @@ test('checkCall: a question mid-intake is answered in the next turn, then the ag
 test('agent: Nick’s approved answers are in the knowledge, with only published prices', async () => {
   const a = await import(path.join(ROOT, 'scripts', 'demo-line', 'agent.mjs'));
   const k = a.buildKnowledge([]);
-  assert.equal(a.APPROVED_ANSWERS.length, 8);
+  assert.equal(a.APPROVED_ANSWERS.length, 9);
+  assert.ok(k.includes('$550 a month plus a one-time $350 setup'), 'the answering-service price answer');
+  assert.ok(!/\$1,500/.test(k), 'no yearly price');
   for (const { a: answer } of a.APPROVED_ANSWERS) assert.ok(k.includes(answer));
   assert.match(k, /Front Desk has no free month/);
   const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: k });
