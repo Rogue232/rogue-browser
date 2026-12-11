@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en" data-type="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{BUSINESS_NAME}} | Heating &amp; air conditioning in {{CITY}}, {{STATE}}</title>
+<meta name="description" content="Heating and air conditioning repair, system replacement, maintenance plans and ductwork for homes in {{CITY}}, {{STATE}}. Call {{PHONE}}.">
+<meta name="theme-color" content="#FFFCE3">
+<meta name="page-type" content="service">
+<meta name="site-kind" content="other">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{BUSINESS_NAME}} | Heating &amp; air conditioning in {{CITY}}">
+<meta property="og:description" content="Repairs, new systems and seasonal tune-ups for homes in {{CITY}}, {{STATE}}.">
+<meta property="og:image" content="https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200&amp;h=630&amp;fit=crop">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%231C2321'/%3E%3Cpath d='M9 21l7-10 7 10' fill='none' stroke='%23FFFCE3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.pexels.com" crossorigin>
+<link rel="preload" as="image" href="https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400" imagesrcset="https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400 1400w, https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2000 2000w" imagesizes="(min-width: 900px) 56vw, 100vw" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HVACBusiness",
+  "name": "{{BUSINESS_NAME}}",
+  "telephone": "{{PHONE}}",
+  "email": "{{EMAIL}}",
+  "areaServed": "{{SERVICE_AREA}}",
+  "address": { "@type": "PostalAddress", "addressLocality": "{{CITY}}", "addressRegion": "{{STATE}}" },
+  "aggregateRating": { "@type": "AggregateRating", "ratingValue": "{{RATING}}", "reviewCount": "{{REVIEW_COUNT}}" }
+}
+</script>
+
+<!--
+  HVAC premium template.
+  Placeholder tokens (swap per business, each written in double curly braces in the markup):
+  BUSINESS_NAME CITY STATE PHONE PHONE_LINK EMAIL SERVICE_AREA HOURS RATING REVIEW_COUNT
+  REVIEW_1_TEXT REVIEW_1_NAME REVIEW_2_TEXT REVIEW_2_NAME REVIEW_3_TEXT REVIEW_3_NAME PRIMARY_COLOR ACCENT_COLOR
+  Defaults: PRIMARY_COLOR #1C2321, ACCENT_COLOR #14665A. PHONE_LINK is digits for tel: (e.g. +15555550123).
+
+  Photography (Pexels license, stand-ins until the client's own photos replace them):
+    hero          pexels 20046693  heat pump beside a white house
+    comfort       pexels 32497161  technician inspecting an outdoor unit (frame crops the maker badge)
+    services      pexels 41253532  outdoor unit on siding
+    service area  pexels 38067300  heat pump in a garden beside a brick house
+    contact       pexels 36730582  homeowner adjusting a thermostat
+
+  Views are menu-driven (hash routes): #home, #services, #reviews, #service-area, #contact.
+  Without JavaScript every view shows in order and the menu works as anchors.
+-->
+
+<style>
+:root {
+  --primary: {{PRIMARY_COLOR}};
+  --accent: {{ACCENT_COLOR}};
+  --bg: #FFFCE3;
+  --stone: #E2DEDB;
+  --ink: #1C2321;
+  --muted: #4E5552;
+  --field: #FFFEF6;
+  --field-line: #85898A;
+  --on-primary: #FFFCE3;
+  --error: #9E2A1F;
+
+  --font: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --pad: max(clamp(20px, 4.4vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --max: 1440px;
+  --gap: clamp(16px, 2.2vw, 32px);
+  --section: clamp(96px, 13vw, 208px);
+  --header-h: 76px;
+  --bar-h: 0px;
+
+  --r-photo: 6px;
+  --r-field: 12px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 24px);
+  scroll-padding-bottom: calc(var(--bar-h) + 16px);
+  scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) var(--bg);
+  caret-color: var(--accent);
+}
+a, button, input, select, textarea, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+::selection { background: var(--accent); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+[tabindex="-1"]:focus { outline: none; }
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.skip {
+  position: absolute;
+  left: var(--pad);
+  top: 12px;
+  z-index: 100;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  transform: translateY(-160%);
+}
+.skip:focus-visible { transform: none; }
+
+/* ---------- Type ---------- */
+.display {
+  font-size: clamp(2.75rem, 1.15rem + 5.6vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.h2 {
+  font-size: clamp(2.125rem, 1.1rem + 3.4vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.038em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.h3 {
+  font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+.lead {
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.body { color: var(--muted); max-width: 36em; text-wrap: pretty; }
+
+/* ---------- Buttons and links ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: color-mix(in srgb, var(--primary) 84%, var(--accent)); }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  transition: text-decoration-color 200ms ease, color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover { color: var(--accent); text-decoration-color: var(--accent); }
+}
+
+/* ---------- Stars ---------- */
+.stars[hidden] { display: none; }
+.stars {
+  --rating: 5;
+  position: relative;
+  display: inline-block;
+  width: 104px;
+  height: 18px;
+  flex: none;
+}
+.stars svg { position: absolute; inset: 0; width: 104px; height: 18px; }
+.stars .stars-empty { color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.stars .stars-fill-wrap {
+  position: absolute;
+  inset: 0;
+  width: calc(var(--rating) / 5 * 100%);
+  overflow: hidden;
+  color: var(--accent);
+}
+
+/* ---------- Header ---------- */
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--header-h);
+  transition: background-color 240ms ease, box-shadow 240ms ease;
+}
+.header.is-solid {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  box-shadow: 0 12px 32px -24px rgba(28, 35, 33, 0.35);
+}
+.header-inner {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--gap);
+  max-width: none;
+}
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 1.125rem;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-decoration: none;
+  max-width: 22ch;
+}
+.nav ul { display: flex; gap: clamp(20px, 2.6vw, 40px); }
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9875rem;
+  font-weight: 500;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1px no-repeat;
+  transition: background-size 260ms var(--ease-out);
+}
+.nav a[aria-current="page"] { background-size: 100% 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover { background-size: 100% 1px; }
+}
+.header-call { justify-self: end; min-height: 46px; padding: 0 20px; font-size: 0.9875rem; }
+.menu-btn { display: none; }
+
+/* Mobile menu */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: var(--bg);
+  padding: calc(var(--header-h) + 32px) var(--pad) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s linear 220ms;
+}
+.menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out), visibility 0s;
+}
+.menu ul { display: grid; gap: 4px; }
+.menu a:not(.btn) {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+}
+.menu a[aria-current="page"] { color: var(--accent); }
+.menu-meta { color: var(--muted); font-size: 1rem; }
+
+/* ---------- Views ---------- */
+.view { display: block; }
+.view[hidden] { display: none; }
+.js .view.is-entering { animation: view-in 420ms var(--ease-out) both; }
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+.page-head {
+  padding-top: calc(var(--header-h) + clamp(72px, 10vw, 160px));
+  padding-bottom: clamp(56px, 7vw, 112px);
+}
+.page-head .lead { margin-top: clamp(20px, 2.4vw, 32px); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+}
+.hero-text {
+  align-self: end;
+  padding-top: calc(var(--header-h) + 48px);
+  padding-bottom: clamp(48px, 9vh, 112px);
+  padding-left: max(var(--pad), calc((100vw - var(--max)) / 2 + var(--pad)));
+  padding-right: clamp(24px, 4vw, 72px);
+}
+.hero-text > * { animation: rise 900ms var(--ease-out) both; }
+.hero-text > :nth-child(2) { animation-delay: 70ms; }
+.hero-text > :nth-child(3) { animation-delay: 130ms; }
+.hero-text > :nth-child(4) { animation-delay: 210ms; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+.hero .lead { margin-top: clamp(24px, 2.6vw, 36px); max-width: 27em; }
+.hero-actions {
+  margin-top: clamp(32px, 3.6vw, 48px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+.rating {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.9875rem;
+  text-decoration: none;
+  width: fit-content;
+  min-height: 44px;
+}
+.rating span:last-child { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; transition: text-decoration-color 200ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .rating:hover span:last-child { text-decoration-color: currentColor; }
+}
+.hero-photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--stone);
+}
+.hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 62%;
+  animation: settle 1600ms var(--ease-out) both;
+}
+@keyframes settle {
+  from { transform: scale(1.05); }
+}
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 160px;
+  background: linear-gradient(to bottom, rgba(255, 252, 227, 0.28), rgba(255, 252, 227, 0));
+  pointer-events: none;
+}
+
+/* ---------- Shared section rhythm ---------- */
+.section { padding-block: var(--section); }
+.section-tight-top { padding-top: 0; }
+.ground-stone { background: var(--stone); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-photo);
+  background: var(--stone);
+}
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1400ms var(--ease-out);
+}
+.frame.is-settling img { transform: scale(1.035); }
+.frame.crop-top img { height: 118%; object-position: 62% 0; }
+
+/* ---------- Home: comfort ---------- */
+.comfort-photo { aspect-ratio: 16 / 9; }
+.comfort-copy {
+  margin-top: clamp(48px, 6vw, 96px);
+  align-items: start;
+}
+.comfort-copy h2 { grid-column: 1 / span 6; }
+.comfort-copy .comfort-body { grid-column: 8 / span 5; display: grid; gap: 1.1em; padding-top: 0.6em; }
+
+/* ---------- Home: service index ---------- */
+.index-head { display: grid; gap: 24px; max-width: 44rem; }
+.index-list {
+  margin-top: clamp(48px, 6vw, 88px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: clamp(8px, 1.4vw, 20px);
+}
+.index-list a {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  font-size: clamp(1.625rem, 1.05rem + 1.9vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-decoration: none;
+  width: fit-content;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 320ms var(--ease-out), color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .index-list a:hover { color: var(--accent); background-size: 100% 2px; }
+}
+.index-foot { margin-top: clamp(40px, 5vw, 72px); }
+
+/* ---------- Home: call moment ---------- */
+.call-moment h2 { max-width: 16ch; }
+.call-number {
+  display: inline-block;
+  margin-top: clamp(32px, 4vw, 56px);
+  font-size: clamp(2.5rem, 0.9rem + 6vw, 6rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  transition: color 220ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .call-number:hover { color: var(--accent); }
+}
+.call-meta {
+  margin-top: clamp(28px, 3vw, 40px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  color: var(--muted);
+  align-items: center;
+}
+
+/* ---------- Services view ---------- */
+.services-layout { align-items: start; }
+.services-photo {
+  grid-column: 1 / span 5;
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  height: calc(100vh - var(--header-h) - 64px);
+  max-height: 820px;
+}
+.services-photo img { object-position: 34% 50%; }
+.services-list { grid-column: 7 / span 6; display: grid; gap: clamp(64px, 7vw, 112px); padding-bottom: 8px; }
+.service { scroll-margin-top: calc(var(--header-h) + 40px); }
+.service p { margin-top: 16px; }
+.service .link { margin-top: 12px; }
+.services-cta {
+  margin-top: clamp(72px, 9vw, 144px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  align-items: center;
+}
+
+/* ---------- Reviews view ---------- */
+.score {
+  margin-top: clamp(24px, 2.6vw, 36px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.reviews {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(72px, 8vw, 128px) var(--gap);
+}
+.review { grid-column: span 5; font-size: 1rem; }
+.review:first-child { grid-column: 1 / span 10; }
+.review:nth-child(3) { grid-column: 7 / span 6; }
+.review:first-child blockquote p { font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem); line-height: 1.14; letter-spacing: -0.035em; }
+.review blockquote p {
+  font-size: clamp(1.375rem, 1rem + 1vw, 2rem);
+  line-height: 1.22;
+  letter-spacing: -0.028em;
+  font-weight: 400;
+  text-indent: -0.42em;
+  text-wrap: pretty;
+}
+.review figcaption {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.review figcaption strong { font-weight: 600; }
+.review figcaption span { color: var(--muted); }
+
+/* ---------- Service area view ---------- */
+.area-name {
+  font-size: clamp(2rem, 1rem + 3.6vw, 4.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+.area-photo { aspect-ratio: 21 / 9; margin-top: clamp(56px, 7vw, 112px); }
+.area-photo img { object-position: 50% 48%; }
+.facts { margin-top: clamp(56px, 7vw, 112px); row-gap: 48px; }
+.fact { grid-column: span 4; }
+.fact dt { color: var(--muted); font-size: 0.9875rem; }
+.fact dd { margin-top: 8px; font-size: clamp(1.25rem, 1rem + 0.7vw, 1.625rem); letter-spacing: -0.02em; line-height: 1.3; overflow-wrap: anywhere; }
+.fact dd a { text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); transition: color 200ms ease, text-decoration-color 200ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .fact dd a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+}
+
+/* ---------- Contact view ---------- */
+.contact-layout { align-items: start; }
+.contact-photo {
+  grid-column: 1 / span 5;
+  aspect-ratio: 4 / 5;
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+}
+.contact-photo img { object-position: 6% 50%; }
+.form { grid-column: 7 / span 6; display: grid; gap: 28px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px var(--gap); }
+.field { display: grid; gap: 8px; }
+.field label { font-weight: 500; font-size: 1rem; }
+.field .opt { color: var(--muted); font-weight: 400; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 20px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-field);
+  background: var(--field);
+  font-size: 1.0625rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.field select {
+  padding-right: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='%231C2321' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+}
+.field textarea { min-height: 168px; resize: vertical; line-height: 1.5; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.field [aria-invalid="true"] { border-color: var(--error); }
+.field-error { color: var(--error); font-size: 0.9375rem; min-height: 0; }
+.field-error:empty { display: none; }
+.form-foot { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; margin-top: 8px; }
+.form-note { color: var(--muted); font-size: 0.9875rem; max-width: 30em; }
+.form-status {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  max-width: 34em;
+}
+.form-status:empty { display: none; }
+
+/* ---------- Footer ---------- */
+.footer {
+  background: var(--ink);
+  color: var(--bg);
+  padding-top: clamp(80px, 9vw, 144px);
+  padding-bottom: calc(32px + var(--bar-h));
+}
+.footer :focus-visible { outline-color: var(--bg); }
+.footer-name {
+  grid-column: 1 / span 6;
+  font-size: clamp(2rem, 1.1rem + 2.8vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.footer-cols { grid-column: 7 / span 6; display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); }
+.footer h2 { font-size: 0.9875rem; font-weight: 500; color: color-mix(in srgb, var(--bg) 66%, transparent); }
+.footer-cols p, .footer-cols ul { margin-top: 12px; }
+.footer-cols ul { display: grid; gap: 2px; }
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 10px) / 0 1px no-repeat;
+  transition: background-size 260ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer a:hover { background-size: 100% 1px; }
+}
+.footer-cols p { overflow-wrap: anywhere; }
+.footer-base {
+  margin-top: clamp(80px, 9vw, 144px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, var(--bg) 66%, transparent);
+  align-items: center;
+}
+.footer-base a { color: color-mix(in srgb, var(--bg) 78%, transparent); }
+
+/* ---------- Mobile call bar ---------- */
+.callbar { display: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .nav { display: none; }
+  .header-inner { grid-template-columns: 1fr auto auto; }
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -10px;
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+  }
+  .menu-btn:active { transform: scale(0.94); }
+  .menu-btn svg { width: 24px; height: 24px; }
+  .menu-btn .i-close { display: none; }
+  .menu-btn[aria-expanded="true"] .i-open { display: none; }
+  .menu-btn[aria-expanded="true"] .i-close { display: block; }
+}
+
+@media (min-width: 901px) and (max-width: 1240px) {
+  .hero { grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); }
+  .hero .display { font-size: clamp(2.75rem, 0.6rem + 5.4vw, 4.75rem); }
+}
+
+@media (max-width: 900px) {
+  :root { --header-h: 64px; --bar-h: calc(76px + env(safe-area-inset-bottom)); }
+  .header-call { display: none; }
+  .header-inner { grid-template-columns: 1fr auto; }
+
+  .hero { grid-template-columns: 1fr; grid-template-rows: auto minmax(260px, 1fr); min-height: calc(100svh - var(--bar-h)); }
+  .hero-text { align-self: start; padding: calc(var(--header-h) + 28px) var(--pad) 36px; }
+  .hero-photo { margin-inline: var(--pad); border-radius: var(--r-photo); margin-bottom: var(--pad); }
+  .hero-photo::after { display: none; }
+  .hero-actions { gap: 8px 24px; }
+  .rating { margin-top: 16px; }
+
+  .comfort-photo { aspect-ratio: 4 / 3; }
+  .comfort-copy h2, .comfort-copy .comfort-body { grid-column: 1 / -1; }
+  .comfort-copy { row-gap: 28px; }
+
+  .index-list { grid-template-columns: 1fr; }
+
+  .services-photo, .contact-photo { position: relative; top: 0; grid-column: 1 / -1; height: auto; aspect-ratio: 4 / 3; }
+  .services-list, .form { grid-column: 1 / -1; }
+  .services-layout, .contact-layout { row-gap: clamp(56px, 10vw, 96px); }
+  .contact-photo { order: 2; }
+
+  .review, .review:first-child, .review:nth-child(3) { grid-column: 1 / -1; }
+  .area-photo { aspect-ratio: 4 / 3; }
+  .fact { grid-column: 1 / -1; }
+
+  .footer-name, .footer-cols { grid-column: 1 / -1; }
+  .footer-cols { margin-top: 48px; }
+
+  .callbar {
+    display: flex;
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 -12px 32px -24px rgba(28, 35, 33, 0.4);
+    transition: transform 240ms var(--ease-out), visibility 0s;
+  }
+  .callbar .btn { width: 100%; }
+  .callbar.is-hidden { transform: translateY(110%); visibility: hidden; transition: transform 200ms var(--ease-out), visibility 0s linear 200ms; }
+}
+
+@media (max-width: 560px) {
+  .form-row { grid-template-columns: 1fr; }
+  .footer-cols { grid-template-columns: 1fr; }
+  .hero-actions .btn { flex: 1 1 auto; }
+  .brand { font-size: 1.0625rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .frame.is-settling img { transform: none; }
+}
+</style>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="#home" data-route translate="no">{{BUSINESS_NAME}}</a>
+
+    <nav class="nav" aria-label="Main">
+      <ul role="list">
+        <li><a href="#services" data-route>Services</a></li>
+        <li><a href="#reviews" data-route>Reviews</a></li>
+        <li><a href="#service-area" data-route>Service Area</a></li>
+        <li><a href="#contact" data-route>Contact</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn header-call" href="tel:{{PHONE_LINK}}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+      {{PHONE}}
+    </a>
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+      <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" inert>
+  <nav aria-label="Mobile">
+    <ul role="list">
+      <li><a href="#home" data-route>Home</a></li>
+      <li><a href="#services" data-route>Services</a></li>
+      <li><a href="#reviews" data-route>Reviews</a></li>
+      <li><a href="#service-area" data-route>Service Area</a></li>
+      <li><a href="#contact" data-route>Contact</a></li>
+    </ul>
+  </nav>
+  <p class="menu-meta">{{HOURS}}</p>
+</div>
+
+<main id="main" tabindex="-1">
+
+  <!-- ===================== HOME ===================== -->
+  <div class="view" id="home" data-view="home" data-title="{{BUSINESS_NAME}} | Heating &amp; air conditioning in {{CITY}}, {{STATE}}">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 class="display" id="hero-title" tabindex="-1">Heating&nbsp;&amp; cooling, done right in&nbsp;{{CITY}}.</h1>
+        <p class="lead">Repairs, new systems and seasonal tune-ups for homes in {{CITY}}, {{STATE}}, with the price agreed before any work starts.</p>
+        <div class="hero-actions">
+          <a class="btn" href="tel:{{PHONE_LINK}}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+            Call {{PHONE}}
+          </a>
+          <a class="link" href="#contact" data-route>Request a quote</a>
+        </div>
+        <a class="rating" href="#reviews" data-route>
+          <span class="stars" data-rating="{{RATING}}" aria-hidden="true">
+            <svg class="stars-empty" viewBox="0 0 104 18" aria-hidden="true"><use href="#star-row"/></svg>
+            <span class="stars-fill-wrap"><svg viewBox="0 0 104 18" aria-hidden="true"><use href="#star-row"/></svg></span>
+          </span>
+          <span>{{RATING}} stars from {{REVIEW_COUNT}} Google reviews</span>
+        </a>
+      </div>
+      <div class="hero-photo">
+        <img
+          src="https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400"
+          srcset="https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400 1400w, https://images.pexels.com/photos/20046693/pexels-photo-20046693.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2000 2000w"
+          sizes="(min-width: 900px) 56vw, 100vw"
+          width="2000" height="1333"
+          alt="A grey heat pump installed beside a white modern house, between trimmed shrubs and a pale gravel path"
+          fetchpriority="high" decoding="async">
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="comfort-title">
+      <div class="wrap">
+        <div class="frame crop-top comfort-photo" data-settle>
+          <img
+            src="https://images.pexels.com/photos/32497161/pexels-photo-32497161.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600"
+            srcset="https://images.pexels.com/photos/32497161/pexels-photo-32497161.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900 900w, https://images.pexels.com/photos/32497161/pexels-photo-32497161.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w, https://images.pexels.com/photos/32497161/pexels-photo-32497161.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2400 2400w"
+            sizes="(min-width: 1440px) 1300px, 92vw"
+            width="1600" height="1067" loading="lazy" decoding="async"
+            alt="A technician with a flashlight inspecting an outdoor air conditioning unit beside a white-sided house">
+        </div>
+        <div class="grid comfort-copy">
+          <h2 class="h2" id="comfort-title">A clear price.<br> A real arrival time.</h2>
+          <div class="comfort-body">
+            <p class="lead">You see the price in writing before we start, and it doesn’t change halfway through the job.</p>
+            <p class="body">We give you an arrival window and keep it. If we’re running late, we call before the window closes. And when a repair will do, we won’t sell you a new system.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ground-stone" aria-labelledby="index-title">
+      <div class="wrap">
+        <div class="index-head">
+          <h2 class="h2" id="index-title">Repairs, replacements and everything between.</h2>
+          <p class="lead">One team for the furnace, the air conditioner and the ducts that connect them.</p>
+        </div>
+        <ul class="index-list" role="list">
+          <li><a href="#services/ac-repair" data-route>AC repair</a></li>
+          <li><a href="#services/heating-repair" data-route>Heating repair</a></li>
+          <li><a href="#services/replacement" data-route>System replacement</a></li>
+          <li><a href="#services/maintenance" data-route>Maintenance plans</a></li>
+          <li><a href="#services/ductwork" data-route>Ductwork</a></li>
+          <li><a href="#services/emergency" data-route>Emergency service</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section call-moment" aria-labelledby="call-title">
+      <div class="wrap">
+        <h2 class="h2" id="call-title">No heat, no cooling, or just a question?</h2>
+        <a class="call-number" href="tel:{{PHONE_LINK}}" aria-label="Call {{PHONE}}">{{PHONE}}</a>
+        <div class="call-meta">
+          <p>{{HOURS}}</p>
+          <a class="link" href="#contact" data-route>Request a quote</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== SERVICES ===================== -->
+  <div class="view" id="services" data-view="services" data-title="Services | {{BUSINESS_NAME}}">
+    <section aria-labelledby="services-title">
+      <div class="wrap page-head">
+        <h1 class="display" id="services-title" tabindex="-1">Services</h1>
+        <p class="lead">Heating and cooling work for homes in {{CITY}}, {{STATE}}. We diagnose first, quote second and only start once you say yes.</p>
+      </div>
+      <div class="wrap grid services-layout">
+        <div class="frame services-photo" data-settle>
+          <img
+            src="https://images.pexels.com/photos/41253532/pexels-photo-41253532.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200"
+            srcset="https://images.pexels.com/photos/41253532/pexels-photo-41253532.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/41253532/pexels-photo-41253532.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200 1200w, https://images.pexels.com/photos/41253532/pexels-photo-41253532.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1800 1800w"
+            sizes="(min-width: 900px) 40vw, 92vw"
+            width="1600" height="1067" loading="lazy" decoding="async"
+            alt="A white outdoor heat pump unit mounted on a steel bracket against cream vinyl siding">
+        </div>
+        <div class="services-list">
+          <article class="service" id="svc-ac-repair">
+            <h2 class="h3">AC repair</h2>
+            <p class="body">Warm air from the vents, a unit that hums but won’t start, water where it shouldn’t be. We find the cause, show you what failed and fix it.</p>
+          </article>
+          <article class="service" id="svc-heating-repair">
+            <h2 class="h3">Heating repair</h2>
+            <p class="body">Furnaces, heat pumps and boilers that stop on the coldest night. We test before we replace anything, and you approve the price first.</p>
+          </article>
+          <article class="service" id="svc-replacement">
+            <h2 class="h3">System replacement</h2>
+            <p class="body">When repairs stop making sense, we size a new system to your house and how you live in it, then install it cleanly and walk you through it.</p>
+          </article>
+          <article class="service" id="svc-maintenance">
+            <h2 class="h3">Maintenance plans</h2>
+            <p class="body">Two visits a year, one before summer and one before winter. We clean, test and adjust so small problems stay small.</p>
+          </article>
+          <article class="service" id="svc-ductwork">
+            <h2 class="h3">Ductwork</h2>
+            <p class="body">Sealing, repairs and new runs for rooms that never feel right. Better airflow means steadier temperatures and less dust.</p>
+          </article>
+          <article class="service" id="svc-emergency">
+            <h2 class="h3">Emergency service</h2>
+            <p class="body">No heat in a cold snap or no cooling in a heat wave. Call and we’ll tell you straight how soon we can be there.</p>
+            <a class="link" href="tel:{{PHONE_LINK}}">Call {{PHONE}}</a>
+          </article>
+        </div>
+      </div>
+      <div class="wrap section section-tight-top">
+        <div class="services-cta">
+          <a class="btn" href="#contact" data-route>Request a quote</a>
+          <p class="body">{{HOURS}}</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== REVIEWS ===================== -->
+  <div class="view" id="reviews" data-view="reviews" data-title="Reviews | {{BUSINESS_NAME}}">
+    <section aria-labelledby="reviews-title">
+      <div class="wrap page-head">
+        <h1 class="display" id="reviews-title" tabindex="-1">Reviews</h1>
+        <p class="score">
+          <span class="stars" data-rating="{{RATING}}" aria-hidden="true">
+            <svg class="stars-empty" viewBox="0 0 104 18" aria-hidden="true"><use href="#star-row"/></svg>
+            <span class="stars-fill-wrap"><svg viewBox="0 0 104 18" aria-hidden="true"><use href="#star-row"/></svg></span>
+          </span>
+          <span>{{RATING}} out of 5 from {{REVIEW_COUNT}} Google reviews</span>
+        </p>
+      </div>
+      <div class="wrap section section-tight-top">
+        <div class="reviews">
+          <figure class="review">
+            <blockquote><p>&ldquo;{{REVIEW_1_TEXT}}&rdquo;</p></blockquote>
+            <figcaption><strong>{{REVIEW_1_NAME}}</strong><span>Google review</span></figcaption>
+          </figure>
+          <figure class="review">
+            <blockquote><p>&ldquo;{{REVIEW_2_TEXT}}&rdquo;</p></blockquote>
+            <figcaption><strong>{{REVIEW_2_NAME}}</strong><span>Google review</span></figcaption>
+          </figure>
+          <figure class="review">
+            <blockquote><p>&ldquo;{{REVIEW_3_TEXT}}&rdquo;</p></blockquote>
+            <figcaption><strong>{{REVIEW_3_NAME}}</strong><span>Google review</span></figcaption>
+          </figure>
+        </div>
+        <div class="services-cta">
+          <a class="btn" href="tel:{{PHONE_LINK}}">Call {{PHONE}}</a>
+          <a class="link" href="#contact" data-route>Request a quote</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== SERVICE AREA ===================== -->
+  <div class="view" id="service-area" data-view="service-area" data-title="Service area | {{BUSINESS_NAME}}">
+    <section aria-labelledby="area-title">
+      <div class="wrap page-head">
+        <h1 class="display" id="area-title" tabindex="-1">Where we work</h1>
+      </div>
+      <div class="wrap section section-tight-top">
+        <p class="area-name">{{SERVICE_AREA}}</p>
+        <div class="frame area-photo" data-settle>
+          <img
+            src="https://images.pexels.com/photos/38067300/pexels-photo-38067300.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600"
+            srcset="https://images.pexels.com/photos/38067300/pexels-photo-38067300.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900 900w, https://images.pexels.com/photos/38067300/pexels-photo-38067300.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w, https://images.pexels.com/photos/38067300/pexels-photo-38067300.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2400 2400w"
+            sizes="(min-width: 1440px) 1300px, 92vw"
+            width="1600" height="1067" loading="lazy" decoding="async"
+            alt="A heat pump installed in a garden beside a brick house, between a clipped hedge and a flowering shrub">
+        </div>
+        <dl class="grid facts">
+          <div class="fact">
+            <dt>Hours</dt>
+            <dd>{{HOURS}}</dd>
+          </div>
+          <div class="fact">
+            <dt>Phone</dt>
+            <dd><a href="tel:{{PHONE_LINK}}">{{PHONE}}</a></dd>
+          </div>
+          <div class="fact">
+            <dt>Email</dt>
+            <dd><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== CONTACT ===================== -->
+  <div class="view" id="contact" data-view="contact" data-title="Request a quote | {{BUSINESS_NAME}}">
+    <section aria-labelledby="contact-title">
+      <div class="wrap page-head">
+        <h1 class="display" id="contact-title" tabindex="-1">Request a quote</h1>
+        <p class="lead">Tell us what’s going on and we’ll reply with a price and a time. If it’s urgent, call {{PHONE}}.</p>
+      </div>
+      <div class="wrap section section-tight-top">
+        <div class="grid contact-layout">
+          <div class="frame contact-photo" data-settle>
+            <img
+              src="https://images.pexels.com/photos/36730582/pexels-photo-36730582.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200"
+              srcset="https://images.pexels.com/photos/36730582/pexels-photo-36730582.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/36730582/pexels-photo-36730582.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200 1200w, https://images.pexels.com/photos/36730582/pexels-photo-36730582.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1800 1800w"
+              sizes="(min-width: 900px) 40vw, 92vw"
+              width="1600" height="900" loading="lazy" decoding="async"
+              alt="A woman adjusting a wall thermostat in a bright room with tall windows and a large potted plant">
+          </div>
+
+          <form class="form" id="quote-form" novalidate data-endpoint="" data-email="{{EMAIL}}">
+            <div class="form-row">
+              <div class="field">
+                <label for="f-name">Name</label>
+                <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
+                <p class="field-error" id="e-name" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="f-phone">Phone</label>
+                <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-phone">
+                <p class="field-error" id="e-phone" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-email">Email <span class="opt">(optional)</span></label>
+              <input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="e-email">
+              <p class="field-error" id="e-email" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="f-need">What do you need?</label>
+              <select id="f-need" name="need" required aria-describedby="e-need">
+                <option value="">Choose one</option>
+                <option>AC repair</option>
+                <option>Heating repair</option>
+                <option>System replacement</option>
+                <option>Maintenance plan</option>
+                <option>Ductwork</option>
+                <option>Emergency service</option>
+                <option>Something else</option>
+              </select>
+              <p class="field-error" id="e-need" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="f-message">Message <span class="opt">(optional)</span></label>
+              <textarea id="f-message" name="message" rows="5"></textarea>
+            </div>
+            <div class="form-foot">
+              <button class="btn" type="submit">Send request</button>
+              <p class="form-note">Or email <a class="link" href="mailto:{{EMAIL}}">{{EMAIL}}</a></p>
+            </div>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="grid">
+      <p class="footer-name" translate="no">{{BUSINESS_NAME}}</p>
+      <div class="footer-cols">
+        <div>
+          <h2>Call or write</h2>
+          <ul role="list">
+            <li><a href="tel:{{PHONE_LINK}}">{{PHONE}}</a></li>
+            <li><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Hours</h2>
+          <p>{{HOURS}}</p>
+        </div>
+        <div>
+          <h2>Service area</h2>
+          <p>{{SERVICE_AREA}}</p>
+        </div>
+        <div>
+          <h2>Pages</h2>
+          <ul role="list">
+            <li><a href="#services" data-route>Services</a></li>
+            <li><a href="#reviews" data-route>Reviews</a></li>
+            <li><a href="#service-area" data-route>Service Area</a></li>
+            <li><a href="#contact" data-route>Contact</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-base">
+      <p>&copy; <span data-year>2026</span> {{BUSINESS_NAME}}, {{CITY}}, {{STATE}}</p>
+      <p><a href="https://sunsteadstudio.com" rel="noopener">Site by Sunstead Studio</a></p>
+    </div>
+  </div>
+</footer>
+
+<div class="callbar" id="callbar">
+  <a class="btn" href="tel:{{PHONE_LINK}}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+    Call {{PHONE}}
+  </a>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="star-row" fill="currentColor">
+      <path id="star" d="M9 1.2l2.35 4.9 5.35.7-3.9 3.75.97 5.3L9 13.3l-4.77 2.55.97-5.3L1.3 6.8l5.35-.7z"/>
+      <use href="#star" x="21.5"/>
+      <use href="#star" x="43"/>
+      <use href="#star" x="64.5"/>
+      <use href="#star" x="86"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add('js');
+
+  /* ---------- Star ratings from the rating token ---------- */
+  document.querySelectorAll('.stars').forEach(function (el) {
+    var r = parseFloat(String(el.getAttribute('data-rating')).replace(',', '.'));
+    if (!isFinite(r)) { el.hidden = true; return; }
+    el.style.setProperty('--rating', Math.max(0, Math.min(5, r)));
+  });
+
+  /* ---------- A review token left empty: drop that review ---------- */
+  document.querySelectorAll('.review').forEach(function (fig) {
+    var q = fig.querySelector('blockquote').textContent.replace(/[\u201C\u201D\s]/g, '');
+    if (!q) fig.hidden = true;
+  });
+
+  document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+  /* ---------- Header: transparent at top, solid on scroll ---------- */
+  var header = document.querySelector('.header');
+  function onScroll() { header.classList.toggle('is-solid', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Mobile menu ---------- */
+  var menu = document.getElementById('menu');
+  var menuBtn = document.querySelector('.menu-btn');
+  var callbar = document.getElementById('callbar');
+  function setMenu(open) {
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.classList.toggle('is-open', open);
+    if (open) { menu.removeAttribute('inert'); } else { menu.setAttribute('inert', ''); }
+    ['main', 'callbar'].forEach(function (id) { document.getElementById(id).inert = open; });
+    document.querySelector('.footer').inert = open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    header.classList.toggle('is-solid', open || window.scrollY > 8);
+    updateCallbar();
+    if (open) { var first = menu.querySelector('a'); if (first) first.focus(); }
+  }
+  menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && menu.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); }
+  });
+  window.matchMedia('(min-width: 1081px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
+
+  /* ---------- Call bar: never over a field being typed in ---------- */
+  var typing = false;
+  var heroCallVisible = false;
+  var formVisible = false;
+  function updateCallbar() {
+    var homeShown = !document.getElementById('home').hidden;
+    var contactShown = !document.getElementById('contact').hidden;
+    callbar.classList.toggle('is-hidden', typing || menu.classList.contains('is-open') ||
+      (heroCallVisible && homeShown) || (formVisible && contactShown));
+  }
+  if ('IntersectionObserver' in window) {
+    var heroCall = document.querySelector('.hero-actions .btn');
+    if (heroCall) new IntersectionObserver(function (en) { heroCallVisible = en[0].isIntersecting; updateCallbar(); }).observe(heroCall);
+    new IntersectionObserver(function (en) { formVisible = en[0].isIntersecting; updateCallbar(); }).observe(document.getElementById('quote-form'));
+  }
+  document.addEventListener('focusin', function (e) {
+    typing = !!(e.target.closest && e.target.closest('input, select, textarea'));
+    updateCallbar();
+  });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      var a = document.activeElement;
+      typing = !!(a && a.closest && a.closest('input, select, textarea'));
+      updateCallbar();
+    }, 0);
+  });
+
+  /* ---------- Menu-driven views (hash routes) ---------- */
+  var views = Array.prototype.slice.call(document.querySelectorAll('[data-view]'));
+  var names = views.map(function (v) { return v.getAttribute('data-view'); });
+  var current = null;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  function parse() {
+    var raw = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    var parts = raw.split('/');
+    return { name: parts[0], sub: parts[1] || '' };
+  }
+
+  function show(initial) {
+    var p = parse();
+    if (p.name && names.indexOf(p.name) === -1 && current) {
+      // A same-page target (e.g. the skip link): keep the current view.
+      var t = document.getElementById(p.name);
+      if (t) { t.focus({ preventScroll: true }); return; }
+    }
+    var name = names.indexOf(p.name) !== -1 ? p.name : 'home';
+    var view = views[names.indexOf(name)];
+
+    if (current !== view) {
+      views.forEach(function (v) { v.hidden = v !== view; v.classList.remove('is-entering'); });
+      if (!initial && !reduce.matches) { void view.offsetWidth; view.classList.add('is-entering'); }
+      current = view;
+    }
+    document.title = view.getAttribute('data-title');
+    document.querySelectorAll('[data-route]').forEach(function (a) {
+      var target = a.getAttribute('href').replace(/^#\/?/, '').split('/')[0];
+      if (a.closest('.nav, .menu') && target === name) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+
+    var anchor = p.sub ? document.getElementById('svc-' + p.sub) : null;
+    if (anchor) {
+      anchor.scrollIntoView({ block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
+    }
+    if (!initial) {
+      var h = (anchor && anchor.querySelector('h2')) || view.querySelector('h1');
+      if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+    onScroll();
+    updateCallbar();
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-route]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (menu.classList.contains('is-open')) setMenu(false);
+    if (a.getAttribute('href') === location.hash) { e.preventDefault(); show(false); }
+  });
+  window.addEventListener('hashchange', function () { show(false); });
+  show(true);
+
+  /* ---------- Photos settle as they arrive (always visible) ---------- */
+  if ('IntersectionObserver' in window && !reduce.matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.remove('is-settling'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('[data-settle]').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) return;
+      el.classList.add('is-settling');
+      io.observe(el);
+    });
+  }
+
+  /* ---------- Quote form ---------- */
+  var form = document.getElementById('quote-form');
+  var status = document.getElementById('form-status');
+  var rules = {
+    name: function (v) { return v.trim() ? '' : 'Enter your name so we know who to ask for.'; },
+    phone: function (v) { return v.replace(/\D/g, '').length >= 7 ? '' : 'Enter a phone number we can call you back on.'; },
+    email: function (v) { return !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'Check the email address, or leave it empty.'; },
+    need: function (v) { return v ? '' : 'Choose what you need help with.'; }
+  };
+  function check(field) {
+    var rule = rules[field.name];
+    if (!rule) return true;
+    var msg = rule(field.value);
+    var err = document.getElementById('e-' + field.name);
+    field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (err) err.textContent = msg;
+    return !msg;
+  }
+  form.addEventListener('blur', function (e) {
+    if (e.target.name && e.target.value) check(e.target);
+  }, true);
+  form.addEventListener('input', function (e) {
+    if (e.target.getAttribute('aria-invalid') === 'true') check(e.target);
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    status.textContent = '';
+    var firstBad = null;
+    ['name', 'phone', 'email', 'need'].forEach(function (n) {
+      var f = form.elements[n];
+      if (!check(f) && !firstBad) firstBad = f;
+    });
+    if (firstBad) { firstBad.focus(); return; }
+
+    var data = {
+      name: form.elements.name.value.trim(),
+      phone: form.elements.phone.value.trim(),
+      email: form.elements.email.value.trim(),
+      need: form.elements.need.value,
+      message: form.elements.message.value.trim()
+    };
+    var endpoint = form.getAttribute('data-endpoint');
+    var button = form.querySelector('[type="submit"]');
+
+    if (endpoint) {
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          form.reset();
+          status.textContent = 'Request sent. We’ll be in touch with a price and a time.';
+        })
+        .catch(function () {
+          status.textContent = 'The request didn’t go through. Call us instead, or try again in a minute.';
+        })
+        .then(function () { button.disabled = false; button.textContent = 'Send request'; });
+      return;
+    }
+
+    // No form service connected: hand the request to the visitor's email app.
+    var body = 'Name: ' + data.name + '\nPhone: ' + data.phone + (data.email ? '\nEmail: ' + data.email : '') +
+      '\nNeed: ' + data.need + (data.message ? '\n\n' + data.message : '');
+    location.href = 'mailto:' + form.getAttribute('data-email') +
+      '?subject=' + encodeURIComponent('Quote request: ' + data.need) + '&body=' + encodeURIComponent(body);
+    status.textContent = 'Your email app should open with the request filled in. Press send there to reach us.';
+  });
+})();
+</script>
+</body>
+</html>
