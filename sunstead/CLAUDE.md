@@ -32,6 +32,9 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 - One-pager: **$950 one-time, then your plan.**
 - Website: **$1,950 one-time, then your plan.** Up to 6 pages: Home, Services, Gallery, About, Contact, and one service-area page.
 - Extra pages: **$200 each.**
+- Without a plan (design and files only): **$1,950** for the one-pager, **$3,350** for the website (owner, Dec 11, 2026).
+  Shown only as a muted footnote under "one-time, then your plan" on the One-pager and Website cards
+  (`P.onePagerNoPlan` / `P.websiteNoPlan` in `site-src/lib.mjs`). The plan price stays the headline price.
 - **Ambitious Build:** custom scope (10 or more pages, custom animation, more than one location,
   integrations). No fixed price and no Stripe product: Nick quotes it free from the form
   (`need=build-ambitious`), then invoices it. CTA: "Fill out the form for a free quote". It runs on a plan.

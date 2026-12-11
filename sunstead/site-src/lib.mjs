@@ -30,6 +30,9 @@ export const P = {
   autopilot: dollars(PLANS.autopilot.cents),
   frontDesk: dollars(PLANS.front_desk.cents),
   coreYear: '$1,500',
+  // A build without a plan: design and files only (owner's prices, Dec 11, 2026). Shown as a footnote on the build cards.
+  onePagerNoPlan: '$1,950',
+  websiteNoPlan: '$3,350',
 };
 export const TAG = { core: PLANS.core.tagline, autopilot: PLANS.autopilot.tagline, frontDesk: PLANS.front_desk.tagline };
 // The Ambitious Build: custom scope, no fixed price, quoted free from the quote form.
@@ -339,12 +342,12 @@ export function planCards({ link = true, headingLevel = 3 } = {}) {
 
 export const BUILD_CARDS = [
   {
-    need: 'build-onepager', name: 'One-pager', price: P.onePager, cta: 'Start your one-pager',
+    need: 'build-onepager', name: 'One-pager', price: P.onePager, noPlan: P.onePagerNoPlan, cta: 'Start your one-pager',
     what: 'One page that says what you do, where you work and how to reach you, with a quote form that sends every request to your email.',
     items: ['Your services and the towns you serve', 'A quote form and tap-to-call', 'Ready within 5 business days of getting your details', 'Two revision rounds'],
   },
   {
-    need: 'build-website', name: 'Website', price: P.website, cta: 'Start your website',
+    need: 'build-website', name: 'Website', price: P.website, noPlan: P.websiteNoPlan, cta: 'Start your website',
     what: 'Up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.',
     items: [`Extra pages are ${P.extraPage} each`, 'A quote form and tap-to-call on every page', 'Ready within 10 business days of getting your details', 'Two revision rounds'],
   },
@@ -360,7 +363,7 @@ export function buildCards({ headingLevel = 3 } = {}) {
   return `<div class="grid builds">${BUILD_CARDS.map((b, i) => html`
   <article class="card${b.quoted ? ' card--quoted' : ''}" aria-labelledby="build-${b.need}">
     <${h} id="build-${b.need}">${b.name}</${h}>
-    <p class="price"><span class="price__n">${b.price}</span><span class="price__unit">${b.unit || 'one-time, then your plan'}</span></p>
+    <p class="price"><span class="price__n">${b.price}</span><span class="price__unit">${b.unit || 'one-time, then your plan'}</span>${b.noPlan ? `<span class="price__unit price__alt">or ${b.noPlan} without a&nbsp;plan — <span class="nowrap">design and files only</span></span>` : ''}</p>
     <p>${b.what}</p>
     <ul class="checks">${b.items.map((x) => `<li>${x}</li>`)}</ul>
     <div class="card__foot">${btn(`/contact/?need=${b.need}`, b.cta, 'secondary')}</div>
