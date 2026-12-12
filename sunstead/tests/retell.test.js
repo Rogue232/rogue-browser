@@ -549,3 +549,24 @@ test('agent: the fact sheet was written from the FAQ the site carries now', asyn
   const faq = a.faqFromHtml(fs.readFileSync(path.join(ROOT, 'faq', 'index.html'), 'utf8'));
   assert.equal(a.faqFingerprint(faq), a.FAQ_FINGERPRINT, 'the FAQ changed: update LINEUP in agent.mjs, then FAQ_FINGERPRINT');
 });
+
+test('agent: the price sheet matches the live /plans/ page and carries no retired price or rule', async () => {
+  const { buildKnowledge, buildPrompt, PUBLISHED_AMOUNTS } = await import('../scripts/demo-line/agent.mjs');
+  const p = buildPrompt({ agentName: 'Maya', aiDisclosure: 'x', knowledge: buildKnowledge() });
+  for (const s of ['$950 with a monthly plan, or $1,950 without a plan (design and files only)',
+    '$1,950 with a monthly plan, or $3,350 without a plan (design and files only)', 'extra pages $200 each',
+    'Ready within 5 business days', 'Ready within 10 business days', 'two revision rounds', 'quotes it free, before any work starts',
+    'A plan is never required', 'no hosting, no updates, no lead alerts, no phone answering', 'never sold alone',
+    'Core, $150 a month', 'first charge 30 days after go-live', 'Autopilot, $250 a month', 'Autopilot never sends texts',
+    'Front Desk, $550 a month plus a one-time $350 phone setup', 'No free month', 'billing starts the day the line goes live',
+    'Cancel within 30 days of go-live: build fee refunded', 'registered in their name, transferred back free',
+    'theirs for one month of their plan', "it doesn't produce them", 'take their name, number and question for Nick']) {
+    assert.ok(p.includes(s), `missing: ${s}`);
+  }
+  for (const bad of [/\$75\b/, /\$500\b/, /\$250 one-time/, /\$250 build/i, /at least one month/i, /every build runs on a plan/i, /must (take|have|buy) a plan/i, /\$130\b/, /\$100\b/]) {
+    assert.doesNotMatch(p, bad);
+  }
+  const said = [...p.matchAll(/\$([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+  // $450 is the caller's-own-job example in the Front Desk walkthrough, not a Sunstead price.
+  for (const n of said) assert.ok(PUBLISHED_AMOUNTS.includes(n) || n === 450, `unpublished amount $${n}`);
+});
