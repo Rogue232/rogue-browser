@@ -383,7 +383,9 @@ ${closeBand()}`;
 export const FAQ_GROUPS = [
   {
     title: 'Prices and billing', items: [
-      { q: 'How much does a website cost?', a: [`A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. ${AMBITIOUS_LINE} The plans are Core at ${P.core} a month, Autopilot at ${P.autopilot} and Front Desk at ${P.frontDesk}. <a href="/plans/">See the plans</a>.`] },
+      { q: 'How much does a website cost?', a: [`With a plan, a one-pager is ${P.onePager} one-time and a website is ${P.website} one-time. Without a plan, a one-pager is ${P.onePagerNoPlan} and a website is ${P.websiteNoPlan}, design and files only. ${AMBITIOUS_LINE} The plans are Core at ${P.core} a month, Autopilot at ${P.autopilot} and Front Desk at ${P.frontDesk}. <a href="/plans/">See the plans</a>.`] },
+      { q: 'Can I buy a website without a monthly plan?', a: [`Yes. A one-pager is ${P.onePagerNoPlan} and a website (up to ${WEBSITE_PAGES} pages) is ${P.websiteNoPlan}, design and files only. You get the finished site files to host and run yourself. No hosting, updates, lead alerts, Google Business Profile setup or monthly report is included: those are what the plans cover.`] },
+      { q: 'Why is it cheaper with a plan?', a: [`With a plan, a one-pager is ${P.onePager} and a website is ${P.website}, because the plan is how the site keeps working: hosting, updates, lead alerts and someone responsible for it every month. The build price assumes that ongoing relationship.`] },
       { q: 'When does my plan start charging?', a: [`On Core and Autopilot the first month is free: your first charge is 30 days after your site goes live, never at signup. ${FD_BILLING}`] },
       { q: `What is the ${P.phoneSetup} phone setup?`, a: [`It’s a one-time charge for Front Desk only, paid at signup together with your build fee. It covers your Front Desk phone number, the phone agent built on your business details, call forwarding set up with your carrier, and live test calls before the line answers real calls.`] },
       { q: 'Can I pay for Core once a year?', a: [`Yes. Core is ${P.coreYear} a year if you’d rather pay once.`] },

@@ -40,7 +40,7 @@ export const AMBITIOUS = QUOTED_BUILDS.ambitious;
 // Pages in a website build (the one-pager plus five extra pages: $950 + 5 × $200 = $1,950).
 export const WEBSITE_PAGES = BUILDS.website_launch.pages;
 // The ownership split, in Nick's words (FAQ, plans fine print, About, the five local pages, the Terms).
-export const OWN_WEBSITE = 'Your domain is 100% yours, forever — we register the one you pick, in your name, and if you ever leave it transfers back to you free. The website is built and run as part of your plan — that’s how the price works. If you leave and want the site too, it’s yours for one month of your plan.';
+export const OWN_WEBSITE = `Your domain is 100% yours, forever — we register the one you pick, in your name, and if you ever leave it transfers back to you free. On a plan, the website is built and run as part of it — that’s how the price works. If you leave and want the site too, it’s yours for one month of your plan. Don’t want a plan at all? Buy the build design-and-files-only (${P.onePagerNoPlan} for a one-pager, ${P.websiteNoPlan} for a website) and the site files are yours from the start.`;
 
 // ---------------------------------------------------------------- html
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

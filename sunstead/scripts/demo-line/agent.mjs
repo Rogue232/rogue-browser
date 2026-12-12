@@ -73,7 +73,9 @@ export function faqFromHtml(html) {
 }
 
 // The live FAQ this sheet was written from (faqFingerprint of https://sunsteadstudio.com/faq/).
-export const FAQ_FINGERPRINT = '4fdcc281ff24b2c4';
+// Dec 12, 2026: FAQ gained the build-only (design and files only) answers. LINEUP deliberately does not
+// quote build-only prices yet; that waits on the owner's call-test and ship-it.
+export const FAQ_FINGERPRINT = 'ceae58bc5dbca11b';
 export function faqFingerprint(faq) {
   return createHash('sha256').update(JSON.stringify(faq.map(({ q, a }) => [q, a]))).digest('hex').slice(0, 16);
 }
