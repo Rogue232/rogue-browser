@@ -1,0 +1,177 @@
+-- PROOF, step 3 (see README.md in this folder): Client A cannot read or change Client B's data.
+--
+-- Run it after proof-1-setup.sql. It changes nothing that stays: every check runs inside a block that
+-- is rolled back at the end, including the extra rows it adds just for the check (a stored file in each
+-- client's folder, a consent record for each, and a pretend authenticator for Client A).
+--
+-- How a check works: the SQL editor normally runs as the database owner, which skips Row Level
+-- Security. Each check switches to the role the website's own API uses for a signed-in person
+-- ("authenticated"), with that person's session details (who they are, and whether this session used
+-- a two-step code: aal1 = password only, aal2 = password + code), runs one query, and switches back.
+-- That is exactly what the database sees when that person's browser asks for data.
+--
+-- The result has one row per check: who was signed in, the query, what should happen, what did, pass.
+-- Paste the whole result back. Every row should say pass = true.
+-- proof-4-cleanup.sql removes the sunstead_proof schema this creates.
+
+create schema if not exists sunstead_proof;
+
+-- Run one query as a signed-in person (or signed out, when uid is null). Returns its single value as
+-- text, or 'refused: <the database's reason>'.
+create or replace function sunstead_proof.as_user(uid uuid, aal text, q text) returns text
+language plpgsql as $$
+declare r text;
+begin
+  begin
+    perform set_config('request.jwt.claims',
+      case when uid is null then json_build_object('role', 'anon')::text
+           else json_build_object('sub', uid, 'role', 'authenticated', 'aal', aal)::text end, true);
+    perform set_config('role', case when uid is null then 'anon' else 'authenticated' end, true);
+    execute q into r;
+    perform set_config('role', 'none', true);
+    perform set_config('request.jwt.claims', '', true);
+    return coalesce(r, '(no row)');
+  exception when others then
+    -- Everything inside this block is undone here, the role switch included.
+    return 'refused: ' || sqlerrm;
+  end;
+end $$;
+
+-- Run a list of checks; each is {who, aal, q, want, note}. {A} and {B} stand for the two account ids.
+create or replace function sunstead_proof.check(a uuid, b uuid, checks jsonb, first_step int, sim_files boolean, sim_mfa boolean)
+returns jsonb
+language plpgsql as $$
+declare e jsonb; who uuid; q text; got text; want text; ok boolean; i int := first_step; out_acc jsonb := '[]'::jsonb;
+begin
+  for e in select x from jsonb_array_elements(checks) x loop
+    i := i + 1;
+    who := case e->>'who' when 'Client A' then a when 'Client B' then b else null end;
+    q := replace(replace(e->>'q', '{A}', quote_literal(a::text) || '::uuid'), '{B}', quote_literal(b::text) || '::uuid');
+    got := sunstead_proof.as_user(who, coalesce(nullif(e->>'aal', ''), 'aal1'), q);
+    want := e->>'want';
+    if want = 'FILES' then want := case when sim_files then '1' else 'skipped' end; end if;
+    if want = 'MFA0' then want := case when sim_mfa then '0' else 'skipped' end; end if;
+    if want = 'MFA2' then want := case when sim_mfa then '2' else 'skipped' end; end if;
+    ok := case when want = 'refused' then got like 'refused:%'
+               when want = 'skipped' then null
+               else got = want end;
+    out_acc := out_acc || jsonb_build_object(
+      'step', i,
+      'who', (e->>'who') || case when e ? 'note' then ' (' || (e->>'note') || ')'
+                                 when coalesce(e->>'aal', '') = '' then '' else ' (' || (e->>'aal') || ')' end,
+      'q', replace(replace(e->>'q', '{A}', '''<Client A id>'''), '{B}', '''<Client B id>'''),
+      'want', case when want = 'skipped' then 'skipped: the test row could not be added from SQL' else want end,
+      'got', got, 'ok', ok);
+  end loop;
+  return out_acc;
+end $$;
+
+create or replace function sunstead_proof.run()
+returns table (step int, signed_in_as text, query text, expected text, got text, pass boolean)
+language plpgsql as $$
+declare
+  a uuid; b uuid; adm uuid;
+  acc jsonb := '[]'::jsonb;
+  sim_files boolean := false;
+  sim_mfa boolean := false;
+  got text;
+  main jsonb := jsonb_build_array(
+    -- Client A, password-only session (Client A has no authenticator yet)
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.leads where business_id = {B}', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.leads', 'want', '2'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.leads where classification = ''real''', 'want', '1'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.calls where business_id = {B}', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.calls', 'want', '1'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.client_files where business_id = {B}', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.client_files', 'want', '1'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from storage.objects where bucket_id = ''request-files'' and name like {B}::text || ''/%''', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from storage.objects where bucket_id = ''request-files'' and name like {A}::text || ''/%''', 'want', 'FILES'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.payments where business_id = {B}', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.payments', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select coalesce((select stripe_customer_id from public.profiles where id = {B}), ''(no row)'')', 'want', '(no row)'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.profiles', 'want', '1'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.consent_records where business_id = {B}', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.consent_records where business_id = {A}', 'want', '1'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.deletion_requests where business_id = {B}', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.mfa_backup_codes', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.auth_attempts', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.auth_locks', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.leads set contact_name = ''changed by A'' where business_id = {B} returning 1) select count(*) from u', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with d as (delete from public.leads where business_id = {B} returning 1) select count(*) from d', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with i as (insert into public.leads (business_id, form_name) values ({B}, ''forged'') returning 1) select count(*) from i', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set business_name = ''changed by A'' where id = {B} returning 1) select count(*) from u', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set is_admin = true where id = {A} returning 1) select count(*) from u', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with i as (insert into public.consent_records (business_id, surface, consent_text) values ({A}, ''signup'', ''forged'') returning 1) select count(*) from i', 'want', 'refused'),
+    -- Client B the other way round
+    jsonb_build_object('who', 'Client B', 'aal', 'aal1', 'q', 'select count(*) from public.leads where business_id = {A}', 'want', '0'),
+    jsonb_build_object('who', 'Client B', 'aal', 'aal1', 'q', 'select count(*) from public.calls where business_id = {A}', 'want', '0'),
+    jsonb_build_object('who', 'Client B', 'aal', 'aal1', 'q', 'select count(*) from public.client_files where business_id = {A}', 'want', '0'),
+    jsonb_build_object('who', 'Client B', 'aal', 'aal1', 'q', 'select count(*) from public.payments where business_id = {A}', 'want', '0'),
+    -- Nobody signed in
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.leads', 'want', '0'),
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.consent_records', 'want', '0'));
+  mfa jsonb := jsonb_build_array(
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'note', 'two-step on, password only', 'q', 'select count(*) from public.leads where business_id = {A}', 'want', 'MFA0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'note', 'two-step on, password only', 'q', 'select count(*) from public.profiles', 'want', 'MFA0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal2', 'note', 'two-step on, with the code', 'q', 'select count(*) from public.leads where business_id = {A}', 'want', 'MFA2'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal2', 'note', 'two-step on, with the code', 'q', 'select count(*) from public.leads where business_id = {B}', 'want', '0'));
+begin
+  select id into a from auth.users where lower(email) = 'delivered+sunstead-proof-a@resend.dev';
+  select id into b from auth.users where lower(email) = 'delivered+sunstead-proof-b@resend.dev';
+  if a is null or b is null then raise exception 'Run README steps 1 and 2 first (test accounts not found).'; end if;
+  if (select count(*) from public.leads where business_id = b) < 2 then raise exception 'Run proof-1-setup.sql first.'; end if;
+  if exists (select 1 from auth.mfa_factors where user_id = a and status = 'verified') then
+    raise exception 'Client A already has two-step sign-in. Run this before the portal demo (README step 4).';
+  end if;
+  select id into adm from public.profiles where is_admin order by created_at limit 1;
+
+  begin
+    -- Rows that exist only for these checks (all rolled back at the end).
+    begin
+      insert into storage.objects (bucket_id, name) values
+        ('request-files', a::text || '/proof-a-upload.jpg'),
+        ('request-files', b::text || '/proof-b-upload.jpg');
+      sim_files := true;
+    exception when others then sim_files := false;
+    end;
+    insert into public.consent_records (business_id, user_id, email, surface, terms_version, privacy_version, consent_text, source_ref) values
+      (a, a, 'delivered+sunstead-proof-a@resend.dev', 'reaccept', 'proof', 'proof', 'PROOF: seeded for the isolation check', 'proof-consent-a'),
+      (b, b, 'delivered+sunstead-proof-b@resend.dev', 'reaccept', 'proof', 'proof', 'PROOF: seeded for the isolation check', 'proof-consent-b');
+
+    acc := sunstead_proof.check(a, b, main, 0, sim_files, false);
+
+    -- Client B's rows are untouched after everything Client A tried (read as the database owner).
+    got := (select count(*)::text from public.leads where business_id = b and contact_name like 'Proof Lead B%');
+    acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Database owner, after A''s attempts',
+      'q', 'select count(*) from public.leads where business_id = ''<Client B id>'' and contact_name like ''Proof Lead B%''',
+      'want', '2', 'got', got, 'ok', got = '2');
+
+    -- Two-step sign-in, enforced by the database: give Client A a verified authenticator.
+    begin
+      insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+      values (gen_random_uuid(), a, 'sunstead-proof-check', 'totp', 'verified', now(), now());
+      sim_mfa := true;
+    exception when others then sim_mfa := false;
+    end;
+    acc := acc || sunstead_proof.check(a, b, mfa, jsonb_array_length(acc), sim_files, sim_mfa);
+
+    -- The owner account reads every client's rows.
+    if adm is not null then
+      got := sunstead_proof.as_user(adm, 'aal2', format('select count(*) from public.leads where business_id in (%L::uuid, %L::uuid)', a, b));
+      acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Owner account (aal2)',
+        'q', 'select count(*) from public.leads where business_id in (''<Client A id>'', ''<Client B id>'')',
+        'want', '4', 'got', got, 'ok', got = '4');
+    end if;
+
+    raise exception using message = 'sunstead-proof-rollback';
+  exception when others then
+    if sqlerrm <> 'sunstead-proof-rollback' then raise; end if;
+  end;
+
+  return query
+    select (x->>'step')::int, x->>'who', x->>'q', x->>'want', x->>'got', (x->>'ok')::boolean
+      from jsonb_array_elements(acc) x
+     order by (x->>'step')::int;
+end $$;
+
+select * from sunstead_proof.run();

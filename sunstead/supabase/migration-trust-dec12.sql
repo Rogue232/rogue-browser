@@ -353,3 +353,12 @@ end $$;
 drop trigger if exists on_auth_user_email_changed on auth.users;
 create trigger on_auth_user_email_changed after update of email on auth.users
   for each row execute function public.sync_profile_email();
+
+-- ---------------------------------------------------------------
+-- Check: what the migration left in place (the result to paste back)
+-- ---------------------------------------------------------------
+select
+  (select count(*) from pg_policies where policyname = 'two-step sign-in when enrolled') as tables_under_two_step_rule,
+  (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as public_tables_without_rls,
+  (select value from public.app_settings where key = 'admin_mfa_required') as admin_two_step_required,
+  (select count(*) from pg_policies where tablename in ('leads', 'calls') and policyname like 'client reads own%') as client_read_policies;

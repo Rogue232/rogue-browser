@@ -1,6 +1,6 @@
 // The versions of the Terms of Service and Privacy Policy, and the exact consent wording.
 // One source for the public pages (site-src/legal.mjs), the server functions that write consent
-// records (portal-signup, legal-accept, stripe-webhook) and the portal's re-accept banner.
+// records (portal-signup, account-security's re-accept, stripe-webhook) and the portal's re-accept banner.
 //
 // A version is the date the text was published (YYYY-MM-DD, so versions compare as strings).
 // `lastMaterial` is the most recent version a client has to accept again: bump it only for a

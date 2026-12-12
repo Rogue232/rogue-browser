@@ -1,0 +1,29 @@
+<!--
+  Contact consent line for a client's quote form.
+  Paste it directly ABOVE the form's submit button. Change nothing else on the form: the form name,
+  the field names and the action stay exactly as they are, so lead alerts and forwarding keep working.
+
+  1. Replace the business name if this isn't Carone Care Maintenance.
+  2. The link goes to the privacy page on the client's own site (privacy-page-template.html, published
+     at /privacy/). Publish that page first so the link never points at nothing.
+  3. Once it's live, open Owner view -> Clients -> the client -> Lead form routes, and put the same line,
+     word for word, in "Consent line on the form". From then on every lead from that form gets a
+     consent record with this wording.
+-->
+
+<!-- Carone Care Maintenance (form: carone-quote) -->
+<p class="form-consent">By submitting, you agree Carone Care Maintenance may contact you about your request. <a href="/privacy/">Privacy policy</a></p>
+
+<!--
+  Optional style, if the site's own CSS doesn't already style small print. Keep the text at least 14px
+  and the link underlined so it reads as a link.
+-->
+<style>
+  .form-consent { font-size: 0.875rem; line-height: 1.5; margin: 12px 0 16px; }
+  .form-consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>
+
+<!--
+  The line to paste in the admin view for Carone (exactly this, without the link text):
+  By submitting, you agree Carone Care Maintenance may contact you about your request.
+-->

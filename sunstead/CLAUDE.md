@@ -89,8 +89,8 @@ answering at the end of the paid period.
 
 ## Never
 
-- Never promise texting or SMS. No plan sends text messages. (The Terms and Privacy pages still carry
-  the live site's SMS wording word for word; that is the owner's decision to change, not ours.)
+- Never promise texting or SMS. No plan sends text messages. (The owner removed the SMS wording from the
+  Terms and Privacy pages on Dec 12, 2026; accurate wording comes back only when texting is built.)
 - Never promise lead volume, rankings or "more calls".
 - Never invent testimonials, results, review scores or client counts. Real clients may be named only for
   facts: Lincoln Welding & Fabrication, Carone Care Maintenance.
@@ -123,7 +123,10 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   re-inlines the portal scripts and CSS into `portal/*.html`). Edit `site-src/`, never the generated
   HTML. Styles: `assets/site.css`; script: `assets/site.js`.
 - **Terms and Privacy:** `site-src/legal/*.live.html` are the live text word for word; `site-src/legal.mjs`
-  applies the few agreed edits. Don't rewrite them.
+  applies the agreed edits (the Dec 12 "Your data" section, subprocessors, lead data, call recording,
+  retention, GA4). Don't rewrite them. Their versions and the exact checkbox wording live in
+  `netlify/lib/legal.js`: a material change bumps `lastMaterial` (clients see the re-accept banner and the
+  portal blocks 30 days later); a wording fix bumps only `version`.
 - **Quote form:** Netlify Forms, form name `sunstead-inquiry`. Keep the form name and every field name.
   A hidden copy of the form with every field is on each page so Netlify keeps all fields.
   `assets/site.js` sends each visible form with a POST to `/` and then opens the form's own `action`
@@ -177,18 +180,40 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   button or number their plan doesn't include. Change requests: up to 2 small updates a month on every
   plan, fixes never count, a third waits for next month and the client is told (`submit-request`).
   Status words are the backend's: Received, In progress, Preview ready, Approved, Live.
+  Account holds the trust panels: two-step sign-in, password and email changes, and Your data (CSV
+  export of leads and calls, account deletion).
 - **Owner view (`portal/admin.html`):** Clients (home), Exceptions (one queue, oldest first), Change
   requests, Messages, Billing, Fleet. Reads come from `admin-console`; every change goes through
   `admin-client` or `admin-account` and is written to `audit_log` (append-only). Plan and entitlement
   changes, goodwill extras, onboarding steps, the Front Desk line state, Google IDs and pulls, lead form
   routes (`form_routes`), welcome and report emails all live there: nothing needed to run a client's plan
-  needs code or a database console. Fleet is internal tooling and is never client-visible.
+  needs code or a database console. Fleet is internal tooling and is never client-visible. Security
+  (`portal/admin-security.js`) shows sign-in pauses (and clears them), who still has to accept the
+  Terms, and the admin two-step requirement.
+- **Trust (Dec 12, 2026):** sign-in goes through `auth-login`, never straight to Supabase from the page.
+  Cooldowns (`netlify/lib/auth-guard.js`): 5 misses pause an account 15 minutes, then 1 hour, then 4 hours;
+  30 misses from one IP pause that IP; the owner of the account is emailed; an admin can clear a pause.
+  Signup is `portal-signup` (the Terms box is required server-side; the optional box is portfolio
+  permission only). Every acceptance is a row in `consent_records` (versions, wording, time, surface, IP,
+  user agent), written only by the server and append-only. Two-step sign-in is Supabase TOTP
+  (`auth-mfa`, `netlify/lib/mfa.js`): 10 backup codes, hashed; using one removes the authenticator and asks
+  for a new one. Email change, password change, billing, export and deletion need a step-up (10 minutes).
+  `account-security`, `account-export`, `account-delete` (cancel at period end, export for 30 days,
+  deleted by day 60 except billing and tax records). `privacy-run` (daily) keeps the retention promises:
+  sign-in records 30 days, call recordings and transcripts 90 days, due deletions. Leads stay for the
+  account's life plus 60 days, billing 7 years, GA4 14 months (set in GA4 itself). Every Front Desk
+  greeting must say the call is recorded. The admin two-step requirement is `app_settings.admin_mfa_required`:
+  it stays `off` until the owner says they have enrolled and saved their backup codes. Every public table
+  sits behind `mfa_ok()`: after creating a table, run `select public.enforce_mfa_policies();`.
+  The two-account proof is in `supabase/proof-trust-dec12/` (README first); the snippet and privacy page
+  template for a client's own site are in `client-site-kit/` (never in the deploy zip).
 - **Monthly report:** `report-run` on the 1st builds every active client's report for the month that
   ended (`netlify/lib/stations/retention/value-report.js`); the portal shows it and offers the PDF
   (`report-download`). Report emails go out only when `REPORTS_EMAIL=on`. An honest zero month waits for
   Nick's note in the exception queue before it goes out.
 - **Database changes:** `supabase/migration-*.sql` (run in the Supabase SQL editor) and `supabase/schema.sql`.
-  The Dec 7 portal build needs `supabase/migration-orchestra-portal-dec7.sql` run once before its deploy.
+  The Dec 7 portal build needs `supabase/migration-orchestra-portal-dec7.sql` run once before its deploy;
+  the Dec 12 trust build needs `supabase/migration-trust-dec12.sql` run once before its deploy.
 - **Orchestra (the automation map):** `ORCHESTRA.md` lists every process in the business as a station
   (trigger, inputs, task, self-check, output, gate, next), the seven owner exceptions, the deploy rails
   and the open decisions. The stations built so far are listed in `netlify/lib/orchestra/registry.js`
@@ -221,8 +246,8 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (34 as of Dec 8, 2026), including `form-forward` and `retell-webhook`.
-- Never put `.env`, `scripts/` or `tests/` in the zip: the zip is built from an allowlist of site files.
+  the deploy lists every function (41 as of Dec 12, 2026), including `form-forward` and `retell-webhook`.
+- Never put `.env`, `scripts/`, `tests/`, `supabase/` or `client-site-kit/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,
   `PROFILE_WEBHOOK_SECRET`, `FORM_FORWARD_SECRET`, `SITE_URL`, `FLEET_SYNC_SECRET`, `FLEET_OWNER_EMAIL` (optional),

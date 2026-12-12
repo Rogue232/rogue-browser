@@ -95,7 +95,7 @@
       '<li>By day 60, your account, leads, call records and uploaded files are deleted. Billing records are kept for 7 years for taxes.</li>' +
       '<li>Your domain stays yours. Sunstead contacts you to transfer it.</li>' +
       '<li>Until the deletion date, you can stop it from this page.</li></ul>' +
-      '<form class="form" novalidate><div class="field"><label for="delConfirm">Type DELETE to confirm</label><input id="delConfirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>' +
+      '<form class="form" novalidate><div class="field"><label for="delConfirm">Type DELETE to confirm</label><input id="delConfirm" name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>' +
       '<div class="notice warn" role="alert" hidden></div>' +
       '<div class="actions"><button class="btn btn-danger" type="submit">Schedule deletion</button><button class="btn btn-ghost" type="button" data-no>Cancel</button></div></form>', function (dialog, close) {
       var form = dialog.querySelector('form'), input = dialog.querySelector('#delConfirm'), msg = form.querySelector('.notice'), btn = form.querySelector('[type="submit"]');
@@ -109,8 +109,8 @@
         if (!ok) { say('Type DELETE in the box to confirm.'); input.focus(); return; }
         btn.disabled = true; btn.textContent = 'Scheduling…';
         var r = await T.guarded(function () { return SS.api('account-delete', { action: 'request', confirm: 'DELETE' }); });
-        if (r.cancelled) return;
         btn.disabled = false; btn.textContent = 'Schedule deletion';
+        if (r.cancelled) return;
         if (!r.ok) { say(r.data.error === 'billing_unavailable' ? 'We couldn\'t reach billing to stop your plan, so nothing changed. Try again in a few minutes.' : 'That didn\'t go through, so nothing changed. Try again in a moment.'); return; }
         close();
         window.SSShell.toast('Deletion scheduled. We emailed you the dates.', 'ok');

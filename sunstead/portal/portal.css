@@ -178,7 +178,7 @@ code{font-size:.88em}
 /* dialog */
 .scrim{position:fixed;inset:0;background:rgba(41,36,32,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
 .scrim.open{display:flex}
-.dialog{background:var(--cream);border-radius:var(--r-lg);max-width:640px;width:100%;min-width:0;max-height:calc(100dvh - 40px);overflow:auto;padding:clamp(20px,4vw,32px);position:relative;box-shadow:0 24px 64px -28px rgba(41,36,32,.5)}
+.dialog{background:var(--cream);border-radius:var(--r-lg);max-width:640px;width:100%;min-width:0;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;padding:clamp(20px,4vw,32px);position:relative;box-shadow:0 24px 64px -28px rgba(41,36,32,.5)}
 .scrim.open .dialog{animation:dlg-in .24s var(--ease-out)}
 @keyframes dlg-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
 .dialog .x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:#fff;cursor:pointer;font-size:1.2rem;line-height:1}
@@ -1005,7 +1005,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ============================== sign-in codes, agreements, security ============================== */
 /* Phones and touch screens: every small button and arrow link is a 44px target. */
-@media (pointer:coarse),(max-width:899px){.btn-sm,.link-arrow{min-height:44px}}
+@media (pointer:coarse),(max-width:899px){.btn-sm,.link-arrow,.seg button,.seg-btn{min-height:44px}}
 .auth-title{font-size:clamp(1.5rem,3.6vw,1.875rem);margin:0 0 8px}
 .auth-title:focus{outline:none}
 .dialog .auth-title{font-size:1.25rem;padding-right:44px}
@@ -1020,7 +1020,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .enroll-steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:24px}
 .enroll-steps>li{counter-increment:step;position:relative;display:grid;gap:12px;padding-left:40px;min-width:0}
 .enroll-steps>li::before{content:counter(step);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font:500 .875rem/1 var(--f-body);font-variant-numeric:tabular-nums}
-.enroll-steps h3{font-size:1rem}
+.enroll-steps .step-title{font-size:1rem}
 .enroll-actions .btn{flex:1 1 auto}
 .enroll-qr{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-start}
 .enroll-qr img{width:176px;height:176px;flex:none;padding:8px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm)}
@@ -1061,7 +1061,8 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .sec-act{display:flex;flex-wrap:wrap;gap:8px}
 .sec-row.is-due .sec-main b{color:var(--sun-ink)}
 .dlg-list{margin:12px 0 20px;padding-left:20px;display:grid;gap:8px;color:var(--ink-2)}
-.req-state{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:500}
+.req-state{display:flex;align-items:flex-start;gap:8px;margin:0 0 6px;font-weight:500}
+.req-state .dot{flex:none;margin-top:.5em}
 #reqPanel .actions{margin-top:16px}
 .adm-mfa{max-width:640px;margin:clamp(16px,6vh,64px) auto 0}
 

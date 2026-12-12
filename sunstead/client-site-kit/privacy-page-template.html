@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--
+  Privacy page template for a client's own website. Publish it at /privacy/ on the client's site.
+
+  Fill in every {{PLACEHOLDER}}. Delete the "Phone calls" section if the client isn't on Front Desk.
+  Delete the "Website visits" section only if the site has no Google Analytics.
+  Keep it in the site's own layout (header, footer, fonts): the markup below is plain on purpose.
+  Update the date at the top whenever the wording changes.
+
+  This is a starting point written for a small service business, not legal advice. Sunstead's lawyer
+  review covers Sunstead's own Terms and Privacy Policy; the client should have theirs checked too.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy | {{BUSINESS_NAME}}</title>
+<meta name="description" content="How {{BUSINESS_NAME}} handles the details you send through this website or give on a call.">
+<link rel="canonical" href="https://{{DOMAIN}}/privacy/">
+<style>
+  /* Only used when the page is published on its own. Inside the client's layout, drop this block. */
+  body { margin: 0; font: 400 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #292420; background: #fffdf7; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; font-weight: 600; }
+  h2 { font-size: 1.25rem; line-height: 1.3; margin: 32px 0 8px; font-weight: 600; }
+  p, li { max-width: 65ch; }
+  ul { padding-left: 20px; }
+  a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .updated { color: #6b655d; margin: 0 0 24px; }
+  footer { max-width: 680px; margin: 0 auto; padding: 0 20px 32px; font-size: 0.875rem; color: #6b655d; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="updated">Last updated {{MONTH DAY, YEAR}}</p>
+
+  <p>This page explains what {{BUSINESS_NAME}} does with the details you send us through this website<!-- FRONT DESK: keep the next words --> or give us on a phone call<!-- /FRONT DESK -->. Questions: email <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>.</p>
+
+  <h2>What you send us</h2>
+  <p>When you fill out the request form, we get what you type: your name, phone number, email address, and the details of the job. We use them to answer your request: to call or email you back, give you a quote, and schedule the work.</p>
+
+  <!-- FRONT DESK: delete this whole section if the client isn't on Front Desk -->
+  <h2>Phone calls</h2>
+  <p>When our line can't pick up, an automated assistant answers for us. Those calls are recorded and transcribed, and the assistant tells you so at the start of the call. We get a summary of the call so we can call you back. Recordings and full transcripts are deleted after 90 days; the short summary stays with your request.</p>
+  <!-- /FRONT DESK -->
+
+  <h2>Who else handles it</h2>
+  <p>Our website is built and run by Sunstead Studio. Sunstead stores the requests sent through this site and passes them to us, using these services to do it:</p>
+  <ul>
+    <li>Netlify, which hosts the website and receives the form</li>
+    <li>Supabase, which stores requests</li>
+    <li>Resend, which sends us the email about each request</li>
+    <li>Google Analytics, which counts visits to the site</li>
+    <!-- FRONT DESK: keep the next line only for Front Desk -->
+    <li>Retell AI, Telnyx, ElevenLabs and OpenAI, which run the phone assistant</li>
+    <!-- /FRONT DESK -->
+  </ul>
+  <p>They handle your details only to provide those services to us. We don't sell your details, and we don't share them with anyone for their own marketing.</p>
+
+  <!-- ANALYTICS: delete this section only if the site has no Google Analytics -->
+  <h2>Website visits</h2>
+  <p>This site uses Google Analytics to count visits and see which pages people use. It sets cookies and records things like the pages you view, roughly where you are (city level) and the kind of device you use. It doesn't tell us who you are. Google keeps this data for 14 months. You can turn it off with your browser's privacy settings or <a href="https://tools.google.com/dlpage/gaoptout">Google's opt-out add-on</a>.</p>
+  <!-- /ANALYTICS -->
+
+  <h2>How long we keep it</h2>
+  <p>We keep your request for as long as we need it to do the job and keep our business records. Ask us and we'll delete it, unless we have to keep it by law (for example, an invoice).</p>
+
+  <h2>Your choices</h2>
+  <p>You can ask to see the details we have about you, correct them, or have them deleted. Email <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a> or call {{CONTACT_PHONE}}, and we'll answer within 30 days.</p>
+
+  <h2>Changes</h2>
+  <p>If we change this page, the date at the top changes too.</p>
+
+  <p>{{BUSINESS_NAME}}, {{CITY}}, {{STATE}}</p>
+</main>
+<footer>
+  <a href="https://sunsteadstudio.com">Site by Sunstead Studio</a>
+</footer>
+</body>
+</html>

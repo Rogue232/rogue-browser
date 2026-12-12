@@ -72,7 +72,7 @@
     var fid = nid('f');
     return '<form class="form" novalidate>' +
       '<div class="field"><label for="' + fid + '">' + esc(o.label) + '</label>' +
-      '<input id="' + fid + '" type="' + (o.type || 'text') + '" autocomplete="' + esc(o.autocomplete || 'off') + '"' + (o.extra || '') + ' spellcheck="false" required>' +
+      '<input id="' + fid + '" name="' + esc(o.name || 'value') + '" type="' + (o.type || 'text') + '" autocomplete="' + esc(o.autocomplete || 'off') + '"' + (o.extra || '') + ' spellcheck="false" required>' +
       (o.hint ? '<span class="hint">' + esc(o.hint) + '</span>' : '') + '</div>' +
       '<div class="notice warn" role="alert" hidden></div>' +
       '<button class="btn btn-block" type="submit">' + esc(o.button) + '</button></form>';
@@ -130,7 +130,7 @@
     function backupView() {
       el.innerHTML = '<' + h + ' class="auth-title" tabindex="-1">Use a backup code</' + h + '>' +
         '<p class="muted auth-lead">Type one of the ten codes you saved when you set up two-step sign-in. Each code works once. It also removes your old authenticator, so you set up a new one right after.</p>' +
-        textForm({ label: 'Backup code', button: 'Sign in with backup code', extra: ' autocapitalize="none" maxlength="16"' }) +
+        textForm({ label: 'Backup code', name: 'backup_code', button: 'Sign in with backup code', extra: ' autocapitalize="none" maxlength="16"' }) +
         '<div class="auth-alt"><button type="button" class="linkbtn" data-back>Back to the 6-digit code</button></div>' +
         '<p class="small muted auth-help">Lost your codes too? Email <a class="link" href="mailto:' + esc(SUPPORT) + '">' + esc(SUPPORT) + '</a> from your account\'s email address.</p>';
       wire(el.querySelector('form'), async function (code) {
@@ -232,6 +232,7 @@
       return;
     }
     var phone = phoneLike(), key = f.totp.secret, uri = f.totp.uri;
+    var sub = h === 'h1' ? 'h2' : 'h3';
     var connect = phone
       ? '<div class="actions enroll-actions"><a class="btn" href="' + esc(uri) + '">Open my authenticator app</a><button type="button" class="btn btn-ghost" data-copy-key>Copy setup key</button></div>' +
         '<p class="setup-key"><span class="small muted">If the button doesn\'t open your app, paste this setup key into it</span><code>' + esc(groups(key)) + '</code></p>'
@@ -241,8 +242,8 @@
     el.innerHTML = '<' + h + ' class="auth-title" tabindex="-1">Set up two-step sign-in</' + h + '>' +
       '<p class="muted auth-lead">Each time you sign in, you\'ll also type a 6-digit code from an app on your phone. A stolen password alone won\'t open your account.</p>' +
       '<ol class="enroll-steps">' +
-        '<li><h3>Add Sunstead to an authenticator app</h3><p class="small muted">Any authenticator app works, like Google Authenticator, Microsoft Authenticator or 1Password. No app yet? Install one first, then come back.</p>' + connect + '</li>' +
-        '<li><h3>Type the code the app shows</h3>' + codeForm({ button: 'Turn on two-step sign-in' }) + '</li>' +
+        '<li><' + sub + ' class="step-title">Add Sunstead to an authenticator app</' + sub + '><p class="small muted">Any authenticator app works, like Google Authenticator, Microsoft Authenticator or 1Password. No app yet? Install one first, then come back.</p>' + connect + '</li>' +
+        '<li><' + sub + ' class="step-title">Type the code the app shows</' + sub + '>' + codeForm({ button: 'Turn on two-step sign-in' }) + '</li>' +
       '</ol>' +
       (o.required ? '' : '<div class="auth-alt"><button type="button" class="linkbtn" data-cancel>Not now</button></div>');
     el.querySelectorAll('[data-copy-key]').forEach(function (b) { b.addEventListener('click', function () { copy(key, b); }); });
@@ -299,7 +300,7 @@
     return new Promise(function (resolve) {
       var done = false;
       var html = '<h2>Confirm it\'s you</h2><p class="muted dlg-lead">' + (totp ? 'Type the 6-digit code from your authenticator app.' : 'Type your password again.') + ' This covers changes for the next 10 minutes.</p>' +
-        (totp ? codeForm({ button: 'Confirm' }) : textForm({ label: 'Password', type: 'password', autocomplete: 'current-password', button: 'Confirm' }));
+        (totp ? codeForm({ button: 'Confirm' }) : textForm({ label: 'Password', name: 'password', type: 'password', autocomplete: 'current-password', button: 'Confirm' }));
       SS.openDialog(html, function (dialog, close) {
         var form = dialog.querySelector('form');
         var input = wire(form, async function (value) {
@@ -462,9 +463,10 @@
           dialog.querySelector('[data-no]').addEventListener('click', function () { close(); });
           dialog.querySelector('[data-yes]').addEventListener('click', async function () {
             this.disabled = true;
+            var yes = this;
             var r = await guarded(function () { return SS.api('account-security', { action: 'mfa_disable', factor_id: factor && factor.id }); });
-            if (r.cancelled) return;
-            if (!r.ok) { this.disabled = false; say(dialog.querySelector('.notice'), r.data.error === 'admin_requires_mfa' ? 'Owner accounts need two-step sign-in while the requirement is on.' : 'It didn\'t turn off. Try again in a moment.'); return; }
+            if (r.cancelled) { yes.disabled = false; return; }
+            if (!r.ok) { yes.disabled = false; say(dialog.querySelector('.notice'), r.data.error === 'admin_requires_mfa' ? 'Owner accounts need two-step sign-in while the requirement is on.' : 'It didn\'t turn off. Try again in a moment.'); return; }
             await SS.client.auth.refreshSession();
             close(); toast('Two-step sign-in is off. We emailed you to confirm.', 'ok'); changed();
           });
@@ -474,8 +476,8 @@
       if (what === 'password') {
         var a = nid('pw'), b2 = nid('pw');
         SS.openDialog('<h2>Change password</h2><form class="form dlg-form" novalidate>' +
-          '<div class="field"><label for="' + a + '">New password</label><input id="' + a + '" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>' +
-          '<div class="field"><label for="' + b2 + '">Type it again</label><input id="' + b2 + '" type="password" autocomplete="new-password" minlength="8" required></div>' +
+          '<div class="field"><label for="' + a + '">New password</label><input id="' + a + '" name="new_password" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>' +
+          '<div class="field"><label for="' + b2 + '">Type it again</label><input id="' + b2 + '" name="new_password_again" type="password" autocomplete="new-password" minlength="8" required></div>' +
           '<div class="notice warn" role="alert" hidden></div><button class="btn btn-block" type="submit">Save password</button></form>', function (dialog, close) {
           var form = dialog.querySelector('form'), msg = form.querySelector('.notice'), btn = form.querySelector('button');
           dialog.querySelector('#' + a).focus();
@@ -499,7 +501,7 @@
       if (what === 'email') {
         var e1 = nid('em');
         SS.openDialog('<h2>Change sign-in email</h2><p class="muted dlg-lead">We send a confirmation link to the new address. Your sign-in email changes once you open it.</p><form class="form dlg-form" novalidate>' +
-          '<div class="field"><label for="' + e1 + '">New email</label><input id="' + e1 + '" type="email" autocomplete="email" spellcheck="false" required></div>' +
+          '<div class="field"><label for="' + e1 + '">New email</label><input id="' + e1 + '" name="email" type="email" autocomplete="email" spellcheck="false" required></div>' +
           '<div class="notice warn" role="alert" hidden></div><button class="btn btn-block" type="submit">Send confirmation link</button></form>', function (dialog, close) {
           var form = dialog.querySelector('form'), msg = form.querySelector('.notice'), btn = form.querySelector('button'), input = dialog.querySelector('#' + e1);
           input.focus();
@@ -514,7 +516,9 @@
             if (r.cancelled) return;
             if (!r.ok) { say(msg, r.data.error === 'email_taken' ? 'That email already has a Sunstead account.' : r.data.error === 'bad_email' ? 'Type a different address from the one you use now.' : 'That didn\'t send. Try again in a moment.'); return; }
             form.outerHTML = '<div class="notice ok" role="status">Check <b>' + esc(v) + '</b> for the confirmation link. If a link also comes to your current address, open both.</div><div class="actions" style="margin-top:16px"><button type="button" class="btn" data-ok>Done</button></div>';
-            dialog.querySelector('[data-ok]').addEventListener('click', function () { close(); });
+            var ok = dialog.querySelector('[data-ok]');
+            ok.addEventListener('click', function () { close(); });
+            ok.focus();
           });
         });
       }
