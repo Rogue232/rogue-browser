@@ -188,7 +188,7 @@ export const pressureWashing = () => landing({
     ['Tap-to-call', 'for the customers who still want to talk, one thumb from the search result'],
   ],
   sections: [
-    { title: 'A client site, live now', html: `<div class="shot" style="aspect-ratio:16/11">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page')}</div><p><strong>Carone Care Maintenance</strong> is a client site, not a concept: pressure washing and home services in Fort Myers. The site lists the services and takes quote requests through a form, so the first message from a customer already has the job details in it.</p><p><a class="text-link" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener">See the Carone Care site</a></p>` },
+    { title: 'A client site, live now', html: `<a class="shot" href="https://caronecarellc.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="aspect-ratio:16/11">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page')}</a><p><strong>Carone Care Maintenance</strong> is a client site, not a concept: pressure washing and home services in Fort Myers. The site lists the services and takes quote requests through a form, so the first message from a customer already has the job details in it.</p><p><a class="text-link" href="https://caronecarellc.com" target="_blank" rel="noopener">See the Carone Care site<span class="visually-hidden"> (opens in a new tab)</span></a></p>` },
     { title: 'Service areas, done the way Google likes', paras: [
       'Exterior cleaning is a service-area business: you go to the customer, so your Google Business Profile should be set up that way too, with your home address hidden and the cities you serve listed instead. For most Tampa Bay crews that’s one list: Tampa, Brandon, Riverview, Wesley Chapel, St. Petersburg, Clearwater, Largo and the neighborhoods in between.',
       'One page that names the towns you serve beats a dozen thin pages with the city swapped out. Your site names the areas once, properly, and your profile matches it.',
@@ -295,9 +295,9 @@ export function ig() {
       <div class="stack-4">
         <h3>Carone Care Maintenance</h3>
         <p>Pressure washing and home services in Fort Myers, Florida. Live and looked after by Sunstead.</p>
-        <p><a class="text-link" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener">See the Carone Care site</a></p>
+        <p><a class="text-link" href="https://caronecarellc.com" target="_blank" rel="noopener">See the Carone Care site<span class="visually-hidden"> (opens in a new tab)</span></a></p>
       </div>
-      <div class="shot">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page', { sizes: '(min-width: 960px) 55vw, 100vw' })}</div>
+      <a class="shot" href="https://caronecarellc.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page', { sizes: '(min-width: 960px) 55vw, 100vw' })}</a>
     </div>
   </div>
 </section>

@@ -126,18 +126,18 @@ function workItems() {
       <h3 id="w-lincoln">Lincoln Welding &amp; Fabrication</h3>
       <p>A Tampa Bay crew that builds and erects metal buildings and does reroofs, metal roofs, gutters and trim. The rebuild puts their project photos up front with a quote request a tap away.</p>
       <ul class="tags"><li>Full redesign, Nov 2026</li><li>Services pages</li><li>Project gallery</li><li>Quote form</li><li>Job and subcontractor forms</li></ul>
-      <p><a class="text-link" href="https://sunstead-portfolio.netlify.app/lincoln/" rel="noopener">See the Lincoln Welding site</a></p>
+      <p><a class="text-link" href="https://lincolnfabfl.com" target="_blank" rel="noopener">See the Lincoln Welding site<span class="visually-hidden"> (opens in a new tab)</span></a></p>
     </div>
-    <a class="shot" href="https://sunstead-portfolio.netlify.app/lincoln/" rel="noopener" tabindex="-1" aria-hidden="true">${img('lincoln-welding-fabrication-website', 'The Lincoln Welding & Fabrication website home page', { sizes: '(min-width: 960px) 55vw, 100vw' })}</a>
+    <a class="shot" href="https://lincolnfabfl.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('lincoln-welding-fabrication-website', 'The Lincoln Welding & Fabrication website home page', { sizes: '(min-width: 960px) 55vw, 100vw' })}</a>
   </article>
   <article class="work-item work-item--flip" aria-labelledby="w-carone">
     <div class="stack-4">
       <h3 id="w-carone">Carone Care Maintenance</h3>
       <p>One maintenance company in Fort Myers for pressure washing, painting, concrete, drywall, plumbing, handyman work and junk removal, with a before-and-after gallery and a form that takes quote requests.</p>
       <ul class="tags"><li>Five services</li><li>Results gallery</li><li>Quote form</li></ul>
-      <p><a class="text-link" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener">See the Carone Care site</a></p>
+      <p><a class="text-link" href="https://caronecarellc.com" target="_blank" rel="noopener">See the Carone Care site<span class="visually-hidden"> (opens in a new tab)</span></a></p>
     </div>
-    <a class="shot" href="https://sunstead-portfolio.netlify.app/carone/" rel="noopener" tabindex="-1" aria-hidden="true">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page', { sizes: '(min-width: 960px) 55vw, 100vw' })}</a>
+    <a class="shot" href="https://caronecarellc.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page', { sizes: '(min-width: 960px) 55vw, 100vw' })}</a>
   </article>`;
 }
 
@@ -216,7 +216,7 @@ export function plans() {
     </div>
     <figure class="browser">
       <div class="browser__bar" aria-hidden="true"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">lincolnfabfl.com</span></div>
-      ${img('lincoln-welding-live-website', 'The live Lincoln Welding & Fabrication website at lincolnfabfl.com, built and run by Sunstead', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}
+      <a class="browser__link" href="https://lincolnfabfl.com" target="_blank" rel="noopener">${img('lincoln-welding-live-website', 'The live Lincoln Welding & Fabrication website at lincolnfabfl.com, built and run by Sunstead', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}<span class="visually-hidden"> (opens in a new tab)</span></a>
     </figure>
   </div>
 </section>
