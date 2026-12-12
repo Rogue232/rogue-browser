@@ -458,3 +458,18 @@ a.row, .row-link { padding-block: 0.45rem; margin-block: -0.45rem; }
 .row-link { display: inline-block; }
 .aside .call { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .sheet nav a.minor { display: flex; align-items: center; min-height: 2.75rem; }
+
+/* ===== Wide screens (Dec 12): containers follow the viewport, edges stay aligned ===== */
+/* --pad is unchanged up to ~1440px (58px) and on phones (20px); it keeps growing on wide screens, capped at 128px.
+   No container cap: header, hero copy and sections share the same left and right edge at every width. */
+:root { --pad: clamp(1.25rem, 0.4rem + 3.6vw, 8rem); --max: none; }
+/* things that should never stretch edge to edge on an ultrawide screen */
+.row:not(.solo) { max-width: 110rem; }
+.form-layout > :not(.aside) { max-width: 72rem; }
+@media (min-width: 120rem) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.25rem, 1.75rem + 1.5vw, 3.5rem) clamp(3rem, 4vw, 7rem); align-items: start; }
+  .faq > div + div { margin-top: 0; }
+  .steps { column-gap: clamp(3.5rem, 4vw, 8rem); }
+}
+.wrap.form-layout, .wrap.faq-layout { margin-inline: 0; }
