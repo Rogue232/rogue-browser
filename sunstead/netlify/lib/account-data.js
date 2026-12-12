@@ -69,6 +69,11 @@ async function deleteFiles(businessId, { fetchImpl = fetch } = {}) {
   return removed;
 }
 
+function missingTable(e) {
+  const text = String((e && (e.message || e.body || '')) || '') + ' ' + JSON.stringify((e && e.data) || '');
+  return e && (e.status === 404 || /PGRST205|42P01|does not exist|Could not find the table/i.test(text));
+}
+
 async function deleteBusiness(businessId, { db = sb.db, G = gotrue, fetchImpl } = {}) {
   const profile = (await db('GET', `profiles?select=id,email,is_admin&id=eq.${enc(businessId)}&limit=1`) || [])[0];
   if (profile && profile.is_admin) throw new Error('refusing to delete an admin account');
@@ -78,7 +83,8 @@ async function deleteBusiness(businessId, { db = sb.db, G = gotrue, fetchImpl } 
   const leadKeys = await db('GET', `leads?select=business_key&business_id=eq.${enc(businessId)}&business_key=not.is.null`).catch(() => []);
   const keys = [...new Set([].concat((routes || []).map((r) => r.form_name), (leadKeys || []).map((r) => r.business_key)).filter(Boolean))];
   for (const t of ['autopilot_events', 'autopilot_sends', 'autopilot_leads']) {
-    if (keys.length) await db('DELETE', `${t}?business_key=in.(${keys.map(enc).join(',')})`).catch((e) => { if (e.status !== 404) throw e; });
+    // A database without the Autopilot migration has no such table: nothing to delete there.
+    if (keys.length) await db('DELETE', `${t}?business_key=in.(${keys.map(enc).join(',')})`).catch((e) => { if (!missingTable(e)) throw e; });
   }
   await db('DELETE', `leads?business_id=eq.${enc(businessId)}`);
   await db('DELETE', `calls?business_id=eq.${enc(businessId)}`);

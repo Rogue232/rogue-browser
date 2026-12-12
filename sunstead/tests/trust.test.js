@@ -456,6 +456,25 @@ test('account-data: deleteBusiness removes files, leads, calls and the account; 
   await assert.rejects(accountData.deleteBusiness(ADM, { db: fake.db, fetchImpl, G: { adminDeleteUser: async () => ({}) } }), /admin/);
 });
 
+test('account-data: deleteBusiness carries on when the Autopilot tables were never created', async () => {
+  seed();
+  fake.rows('leads').push({ business_id: B, business_key: 'bravo-quote' });
+  fake.rows('form_routes').push({ form_name: 'bravo-quote', business_id: B });
+  const db = async (method, path, opts) => {
+    if (/^autopilot_/.test(path)) { const e = new Error("Could not find the table 'public." + path.split('?')[0] + "' in the schema cache"); e.status = 400; throw e; }
+    return fake.db(method, path, opts);
+  };
+  const fetchImpl = async (url) => ({ ok: true, json: async () => (url.includes('/list/') ? [] : {}) });
+  const deleted = [];
+  await accountData.deleteBusiness(B, { db, fetchImpl, G: { adminDeleteUser: async (id) => { deleted.push(id); return { data: {} }; } } });
+  assert.equal(fake.rows('leads').length, 0);
+  assert.deepEqual(deleted, [B]);
+  const other = async (method, path, opts) => { if (/^autopilot_/.test(path)) { const e = new Error('permission denied'); e.status = 403; throw e; } return fake.db(method, path, opts); };
+  seed();
+  fake.rows('form_routes').push({ form_name: 'bravo-quote', business_id: B });
+  await assert.rejects(accountData.deleteBusiness(B, { db: other, fetchImpl, G: { adminDeleteUser: async () => ({ data: {} }) } }), /permission denied/);
+});
+
 // ---------------------------------------------------------------- the admin requirement
 test('admin requirement: off by default; when on, an admin without the code is sent to two-step setup', async () => {
   seed();

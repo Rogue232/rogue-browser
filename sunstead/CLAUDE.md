@@ -214,6 +214,9 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
 - **Database changes:** `supabase/migration-*.sql` (run in the Supabase SQL editor) and `supabase/schema.sql`.
   The Dec 7 portal build needs `supabase/migration-orchestra-portal-dec7.sql` run once before its deploy;
   the Dec 12 trust build needs `supabase/migration-trust-dec12.sql` run once before its deploy.
+  As of Dec 12, 2026 production has never run `migration-fleet-dec6.sql`, `migration-autopilot-dec6.sql`
+  or `migration-vendors-dec6.sql` (no Fleet, outbox, Autopilot or vendor tables). Code that touches them
+  must carry on without them; after running any of them, run `select public.enforce_mfa_policies();`.
 - **Orchestra (the automation map):** `ORCHESTRA.md` lists every process in the business as a station
   (trigger, inputs, task, self-check, output, gate, next), the seven owner exceptions, the deploy rails
   and the open decisions. The stations built so far are listed in `netlify/lib/orchestra/registry.js`
