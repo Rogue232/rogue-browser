@@ -44,7 +44,7 @@ exports.handler = async (event) => {
 
     let businessId, prefix, rows;
     if (body.action === 'deliver') {
-      if (!me.is_admin) return json(403, { error: 'Not allowed.' });
+      if (!me.is_admin || !(await require('../lib/mfa').adminSessionOk(user))) return json(403, { error: 'Not allowed.' });
       if (!UUID.test(String(body.business_id || ''))) return json(422, { error: 'Pick a client first.' });
       businessId = body.business_id;
       prefix = `${businessId}/sunstead/`;

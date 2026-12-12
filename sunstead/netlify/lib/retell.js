@@ -54,6 +54,19 @@ async function release(kind, id) {
   }
 }
 
+/* ---------------- deleting a call's recording and transcript ---------------- */
+// Privacy: recordings and full transcripts are deleted after 90 days (privacy-run). Retell's
+// delete-call removes the call with its recording and transcript; a 404 means it is already gone.
+async function deleteCall(callId) {
+  try {
+    await request('DELETE', `/v2/delete-call/${encodeURIComponent(callId)}`);
+    return { ok: true, result: 'deleted' };
+  } catch (e) {
+    if (e.status === 404) return { ok: true, result: 'already gone (404)' };
+    throw e;
+  }
+}
+
 /* ---------------- listings (cost audit) ---------------- */
 async function listPhoneNumbers() {
   const out = [];
@@ -116,4 +129,4 @@ function verify(rawBody, header, key = apiKey(), nowMs = Date.now(), toleranceMs
 // fixed overhead, not a per-client cost, so the audit leaves them alone.
 const isHouse = (label) => /\[house\]/i.test(String(label || ''));
 
-module.exports = { configured, request, release, listPhoneNumbers, listAgents, listRecentCalls, getCall, sign, verify, isHouse };
+module.exports = { configured, request, release, deleteCall, listPhoneNumbers, listAgents, listRecentCalls, getCall, sign, verify, isHouse };

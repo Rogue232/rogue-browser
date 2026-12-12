@@ -6,11 +6,21 @@ const core = require('../../portal/lib/admin-core.js');
 const PROFILE_FIELDS = 'id,email,business_name,plan,plan_status,account_type,locked_rate_cents,is_admin,trial_ends_at,portal_addon_status,portal_addon_rate_cents,created_at';
 
 // Returns the admin's profile, or null when the caller isn't an admin.
-async function requireAdmin(token) {
-  const user = await sb.userFromToken(token);
-  if (!user) return null;
+// Who may open the owner view. reason: signed_out | mfa_challenge (the account has two-step sign-in and
+// this session hasn't entered the code) | not_admin | mfa_enroll (the admin requirement is on and this
+// admin hasn't set up two-step sign-in yet). The requirement is app_settings.admin_mfa_required.
+async function adminGate(token) {
+  const user = await sb.userFromToken(token, { allowAal1: true });
+  if (!user) return { admin: null, reason: 'signed_out' };
+  if (user.mfa_enrolled && user.aal !== 'aal2') return { admin: null, reason: 'mfa_challenge', user };
   const me = await sb.getProfile(user.id);
-  return me && me.is_admin ? me : null;
+  if (!me || !me.is_admin) return { admin: null, reason: 'not_admin', user };
+  if (user.aal !== 'aal2' && await require('./mfa').adminMfaRequired()) return { admin: null, reason: 'mfa_enroll', user };
+  return { admin: me, user, reason: null };
+}
+
+async function requireAdmin(token) {
+  return (await adminGate(token)).admin;
 }
 
 async function loadNumbers() {
@@ -38,4 +48,4 @@ async function takeSnapshot(data, now) {
   return row;
 }
 
-module.exports = { requireAdmin, loadNumbers, takeSnapshot, PROFILE_FIELDS };
+module.exports = { requireAdmin, adminGate, loadNumbers, takeSnapshot, PROFILE_FIELDS };

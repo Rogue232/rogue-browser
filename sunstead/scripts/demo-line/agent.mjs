@@ -225,6 +225,8 @@ export function agentSettings({ webhookUrl }) {
     max_call_duration_ms: 300000,   // hard cap: five minutes (cost guardrail); the prompt tells her to wrap up before it
     begin_message_delay_ms: 400,
     data_storage_setting: 'everything',
+    // Privacy Policy: recordings and full transcripts are deleted after 90 days. Retell deletes them itself.
+    data_storage_retention_days: 90,
     post_call_analysis_data: ANALYSIS_FIELDS,
     webhook_url: webhookUrl,
     webhook_events: ['call_analyzed'],

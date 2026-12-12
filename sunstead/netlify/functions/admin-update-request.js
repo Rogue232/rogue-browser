@@ -17,7 +17,7 @@ exports.handler = async (event) => {
   const user = await sb.userFromToken(bearer(event));
   if (!user) return json(401, { error: 'Please sign in again.' });
   const admin = await sb.getProfile(user.id);
-  if (!admin || !admin.is_admin) return json(403, { error: 'Not allowed.' });
+  if (!admin || !admin.is_admin || !(await require('../lib/mfa').adminSessionOk(user))) return json(403, { error: 'Not allowed.' });
 
   const body = parseBody(event) || {};
   const wantsStatus = body.status !== undefined;

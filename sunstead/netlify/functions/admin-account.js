@@ -2,6 +2,11 @@
 //  comp   — create and activate a complimentary (friends & family) account with no payment
 //  set    — set plan, plan status, account type, or locked rate by hand
 //  link   — attach an unmatched Stripe payment to an account, then apply it
+//  clear_lock — end a sign-in pause now (Admin -> Security)
+//  reset_mfa  — remove a client's authenticator and backup codes, for an owner who lost both phone and
+//               codes; they sign in with their password and set two-step up again. Emails the owner.
+//  admin_mfa  — the admin two-step requirement, on or off. Turning it on needs this admin's own two-step
+//               on, this session to have the code, and saved backup codes, so nobody is locked out.
 const sb = require('../lib/supabase');
 const { PLANS, identify } = require('../lib/catalog');
 const { applyPaidCheckout } = require('../lib/apply');
@@ -10,17 +15,14 @@ const { audit } = require('../lib/audit');
 
 const site = () => (process.env.SITE_URL || 'https://sunsteadstudio.com').replace(/\/$/, '');
 
-async function requireAdmin(event) {
-  const user = await sb.userFromToken(bearer(event));
-  if (!user) return null;
-  const p = await sb.getProfile(user.id);
-  return p && p.is_admin ? p : null;
-}
+// Admins only (and, once the owner turns the requirement on, only with the two-step code entered):
+// admin-data.adminGate, below.
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  const admin = await requireAdmin(event);
-  if (!admin) return json(403, { error: 'Not allowed.' });
+  const gate = await require('../lib/admin-data').adminGate(bearer(event));
+  const admin = gate.admin;
+  if (!admin) return json(403, { error: 'Not allowed.', reason: gate.reason });
   const body = parseBody(event) || {};
 
   if (body.action === 'comp') {
@@ -88,6 +90,47 @@ exports.handler = async (event) => {
     });
     await audit({ station: 'ADMIN', kind: 'payment.linked', actor: admin.email, businessId: body.account_id, item: pay.id, outcome: 'done', payload: { mode: pay.mode, amount_cents: pay.amount_cents }, detail: `Unmatched ${pay.mode} payment linked and applied` });
     return json(200, { ok: true });
+  }
+
+  if (body.action === 'clear_lock') {
+    const key = String(body.lock_key || '');
+    if (!/^(acct:[0-9a-f]{64}|ip:[0-9a-fA-F:.]{3,64})$/.test(key)) return json(422, { error: 'Pick a pause to clear.' });
+    await require('../lib/auth-guard').clear(sb.db, key, admin.email);
+    await audit({ station: 'ADMIN', kind: 'auth.unlocked', actor: admin.email, target: key.startsWith('ip:') ? key.slice(3) : 'an account', outcome: 'done', detail: 'sign-in pause cleared by an admin' });
+    return json(200, { ok: true });
+  }
+
+  if (body.action === 'reset_mfa') {
+    const gotrue = require('../lib/gotrue');
+    const mfa = require('../lib/mfa');
+    const id = String(body.account_id || '');
+    const target = await sb.getProfile(id);
+    if (!target) return json(404, { error: 'That account no longer exists.' });
+    if (target.is_admin) return json(422, { error: 'Admin accounts reset their own two-step sign-in.' });
+    const listed = await gotrue.adminListFactors(id);
+    const factors = (listed.data && (listed.data.factors || listed.data)) || [];
+    for (const f of [].concat(factors)) {
+      const d = await gotrue.adminDeleteFactor(id, f.id);
+      if (d.error && d.status !== 404) return json(502, { error: 'Supabase didn\'t remove the authenticator. Try again in a minute.' });
+    }
+    await mfa.deleteBackupCodes(id);
+    await audit({ station: 'ADMIN', kind: 'mfa.reset_by_admin', actor: admin.email, businessId: id, target: target.email, outcome: 'done', detail: `${[].concat(factors).length} authenticator(s) removed; backup codes cleared` });
+    await require('../lib/security-email').notify(target.email, 'mfaOff');
+    return json(200, { ok: true });
+  }
+
+  if (body.action === 'admin_mfa') {
+    const mfa = require('../lib/mfa');
+    const on = body.value === 'on';
+    if (on) {
+      const left = gate.user && gate.user.mfa_enrolled ? await mfa.backupCodesLeft(gate.user.id) : 0;
+      if (!gate.user || !gate.user.mfa_enrolled || gate.user.aal !== 'aal2' || left < 1) {
+        return json(409, { error: 'Turn on two-step sign-in for your own account first, sign in with the code, and save your backup codes. Then turn this on.' });
+      }
+    }
+    await sb.db('POST', 'app_settings?on_conflict=key', { body: { key: 'admin_mfa_required', value: on ? 'on' : 'off', updated_at: new Date().toISOString(), updated_by: admin.email }, prefer: 'resolution=merge-duplicates,return=minimal' });
+    await audit({ station: 'ADMIN', kind: 'settings.admin_mfa', actor: admin.email, outcome: 'done', detail: `admin two-step requirement turned ${on ? 'on' : 'off'}` });
+    return json(200, { ok: true, value: on ? 'on' : 'off' });
   }
 
   return json(422, { error: 'Unknown action.' });

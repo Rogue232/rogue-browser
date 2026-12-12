@@ -14,6 +14,8 @@ const { sendEmail, templates, OWNER } = require('../lib/email');
 const { json } = require('../lib/http');
 const { teardownFrontDesk } = require('../lib/vendors');
 const billingEvents = require('../lib/stations/billing/billing-events');
+const consent = require('../lib/consent');
+const { LEGAL, CONSENT_TEXT } = require('../lib/legal');
 
 const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', ...billingEvents.TYPES];
 
@@ -89,6 +91,25 @@ async function afterPlanActivated(account, result) {
   }
 }
 
+// Stripe's own "I agree to the Terms of Service" checkbox on the Payment Links (consent_collection:
+// terms_of_service = required). When the buyer ticked it, a consent record (surface 'checkout') is
+// written with the Terms version in force. Never throws: the purchase is applied either way.
+async function recordCheckoutConsent(s, account) {
+  if (!s || !s.consent || s.consent.terms_of_service !== 'accepted') return false;
+  try {
+    const email = (s.customer_details && s.customer_details.email) || s.customer_email || (account && account.email) || null;
+    await consent.record({
+      surface: 'checkout', businessId: account ? account.id : null, userId: account ? account.id : null, email,
+      text: CONSENT_TEXT.checkout, versions: { terms: LEGAL.terms.version, privacy: null },
+      sourceRef: s.id, at: s.created ? new Date(s.created * 1000).toISOString() : undefined,
+    });
+    return true;
+  } catch (e) {
+    console.error('checkout consent', e.message);
+    return false;
+  }
+}
+
 async function onCheckoutCompleted(s) {
   if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') return;
   let sub = null;
@@ -99,6 +120,7 @@ async function onCheckoutCompleted(s) {
   const amount = subscriptionAmount(sub) ?? s.amount_subtotal ?? s.amount_total;
   const { product, paymentLinkId, priceId } = await identifySession(s, sub);
   const account = await findAccount(s);
+  await recordCheckoutConsent(s, account);
 
   if (!account || !product) {
     const email = (s.customer_details && s.customer_details.email) || s.customer_email || null;

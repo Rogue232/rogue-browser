@@ -118,6 +118,14 @@ async function record({ payload, formName, owner, isTestTag, autopilotLeadId = n
     };
     const rows = await withLimit(sb.db('POST', 'leads', { body: row, prefer: 'resolution=ignore-duplicates,return=representation' }), left());
     const id = rows && rows[0] ? rows[0].id : null;
+    // The form's consent line ("By submitting, you agree <business> may contact you…"), once the admin
+    // view marks it live on this form: one consent record per lead, the line word for word. The
+    // sender's IP and browser are not stored here, as for the lead itself.
+    if (id && route && route.consent_line && classification !== 'spam') {
+      await withLimit(require('../../consent').record({
+        surface: 'form', businessId, email: d.email, text: route.consent_line, versions: {}, sourceRef: `lead:${id}`, at: row.received_at,
+      }), left()).catch((e) => console.error('[lead-record] consent', e.message));
+    }
     await audit({ station: STATION, kind: 'lead.recorded', item: id, businessId, target: formName || hostOf(payload.site_url), outcome: 'done', payload: row, detail: `${classification}${reason ? `: ${reason}` : ''}${businessId ? '' : ' (no business route yet)'}` }, { timeoutMs: 1500 });
     return { stored: true, id, classification, businessId };
   } catch (e) {

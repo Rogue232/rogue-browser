@@ -57,6 +57,11 @@
 [functions."report-run"]
   schedule = "13 10 1 * *"
 
+# Retention (trust build, Dec 12, 2026): sign-in records after 30 days, call recordings and transcripts
+# after 90 days, and account deletions that are due. Daily, 08:29 UTC.
+[functions."privacy-run"]
+  schedule = "29 8 * * *"
+
 # Site down (D11.4): opens one incident per outage after two failed checks in a row, closes it on recovery.
 [functions."incident-run"]
   schedule = "53 */6 * * *"

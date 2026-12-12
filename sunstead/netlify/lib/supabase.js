@@ -23,13 +23,28 @@ async function db(method, path, { body, prefer } = {}) {
   return json;
 }
 
-// Returns the Supabase user for a bearer token, or null.
-async function userFromToken(token) {
+// The claims of an access token GoTrue has just accepted (it checks the signature; this only reads).
+function tokenClaims(token) {
+  try { return JSON.parse(Buffer.from(String(token).split('.')[1], 'base64url').toString('utf8')) || {}; } catch { return {}; }
+}
+
+// Returns the Supabase user for a bearer token, or null. The user carries aal ('aal1' after a password,
+// 'aal2' after the two-step code) and mfa_enrolled. An account with two-step sign-in is refused until its
+// session has the code (aal2): every server function gets this by default. Only the two-step functions
+// themselves pass { allowAal1: true }, to accept the code that upgrades the session.
+async function userFromToken(token, { allowAal1 = false } = {}) {
   if (!token) return null;
   const { url, anon } = cfg();
   const res = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } });
   if (!res.ok) return null;
-  return res.json();
+  const user = await res.json();
+  if (!user || !user.id) return null;
+  const c = tokenClaims(token);
+  user.aal = c.aal === 'aal2' ? 'aal2' : 'aal1';
+  user.session_id = c.session_id || null;
+  user.mfa_enrolled = (user.factors || []).some((f) => f.status === 'verified');
+  if (user.mfa_enrolled && user.aal !== 'aal2' && !allowAal1) return null;
+  return user;
 }
 
 async function getProfile(id) {
@@ -59,4 +74,4 @@ async function inviteUser(email, data, redirectTo) {
   return json;
 }
 
-module.exports = { db, userFromToken, getProfile, updateProfile, inviteUser };
+module.exports = { db, userFromToken, tokenClaims, getProfile, updateProfile, inviteUser };

@@ -10,7 +10,8 @@ async function resolveBusiness(user, requestedId) {
   if (!profile) return null;
   const businessId = requestedId || user.id;
   if (businessId === user.id) return { businessId, role: 'owner', user, profile };
-  if (profile.is_admin) return { businessId, role: 'admin', user, profile };
+  // An admin acts as admin only with the code entered when the owner has turned the admin requirement on.
+  if (profile.is_admin && (user.aal === 'aal2' || !(await require('./mfa').adminMfaRequired()))) return { businessId, role: 'admin', user, profile };
   const rows = await sb.db('GET', `team_members?select=role&business_id=eq.${encodeURIComponent(businessId)}&user_id=eq.${encodeURIComponent(user.id)}`);
   if (rows && rows[0]) return { businessId, role: rows[0].role === 'owner' ? 'owner' : 'staff', user, profile };
   return null;
