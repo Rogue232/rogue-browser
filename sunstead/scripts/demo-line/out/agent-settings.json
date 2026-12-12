@@ -22,6 +22,7 @@
   "max_call_duration_ms": 300000,
   "begin_message_delay_ms": 400,
   "data_storage_setting": "everything",
+  "data_storage_retention_days": 90,
   "post_call_analysis_data": [
     {
       "type": "string",
