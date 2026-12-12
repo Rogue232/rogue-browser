@@ -95,7 +95,34 @@ const ADDONS = {
   portal_management: withStripe({ key: 'portal_management', kind: 'addon', mode: 'subscription', name: 'Portal Management', cents: 19900 }),
 };
 
-const ALL = [...Object.values(PLANS), ...Object.values(BUILDS), ...Object.values(EXTRAS), ...Object.values(ADDONS)];
+// What the public checkout sells (Dec 12, 2026): one Payment Link per build and plan, plus the two
+// build-only links. Payment happens when the client approves their preview, and the site goes live (DNS)
+// within the hour, so Core and Autopilot's free month runs from checkout (trial_period_days 30 on the
+// link). Front Desk has no free month: its link holds the $550 on a trial until the owner marks the
+// phone line live in Owner view (admin-client front_desk), which ends the trial so billing starts that
+// day. The $350 phone setup and the build fee are one-time items charged at checkout. Build-only links
+// (design and files only) have no plan: no hosting, no updates, no lead alerts, no phone answering.
+// A plan is never sold on its own link.
+// cents: what checkout charges today (the build fee, plus the phone setup on Front Desk; the build-only
+// price for a files-only link). The plan's own rate is on PLANS.
+const bundle = (key, build, plan, extra = {}) => withStripe({
+  key, kind: 'bundle', mode: plan ? 'subscription' : 'payment', build, plan, setup: plan === 'front_desk' ? 'phone_setup' : null,
+  ...extra,
+  cents: extra.filesOnly ? extra.cents : BUILDS[build].cents + (plan === 'front_desk' ? 35000 : 0),
+});
+const BUNDLES = {
+  one_pager_core: bundle('one_pager_core', 'one_pager_launch', 'core'),
+  one_pager_autopilot: bundle('one_pager_autopilot', 'one_pager_launch', 'autopilot'),
+  one_pager_front_desk: bundle('one_pager_front_desk', 'one_pager_launch', 'front_desk'),
+  website_core: bundle('website_core', 'website_launch', 'core'),
+  website_autopilot: bundle('website_autopilot', 'website_launch', 'autopilot'),
+  website_front_desk: bundle('website_front_desk', 'website_launch', 'front_desk'),
+  one_pager_files: bundle('one_pager_files', 'one_pager_launch', null, { filesOnly: true, cents: 195000, name: 'One-pager, design and files only' }),
+  website_files: bundle('website_files', 'website_launch', null, { filesOnly: true, cents: 335000, name: 'Website, design and files only' }),
+};
+for (const b of Object.values(BUNDLES)) if (!b.name) b.name = `${BUILDS[b.build].name} + ${PLANS[b.plan].name}`;
+
+const ALL = [...Object.values(BUNDLES), ...Object.values(PLANS), ...Object.values(BUILDS), ...Object.values(EXTRAS), ...Object.values(ADDONS)];
 
 // Recognises a Stripe purchase. Tries the Payment Link first, then the Price. The product found must
 // also match the checkout's mode (a subscription link can never activate a one-time build, or the
@@ -105,7 +132,10 @@ function identify({ mode, paymentLinkId, priceId } = {}) {
   const fits = (p) => !mode || p.mode === mode;
   let found = paymentLinkId ? ALL.find((p) => p.linkIds.includes(paymentLinkId) && fits(p)) : null;
   if (!found && priceId) found = ALL.find((p) => p.priceIds.includes(priceId) && fits(p));
-  return found ? { kind: found.kind, key: found.key } : null;
+  if (!found) return null;
+  return found.kind === 'bundle'
+    ? { kind: 'bundle', key: found.key, build: found.build, plan: found.plan, setup: found.setup, filesOnly: !!found.filesOnly }
+    : { kind: found.kind, key: found.key };
 }
 
 // Builds a payment-link URL that carries the account id and email, so the webhook can match the payment.
@@ -124,4 +154,4 @@ function upgradeTargets(currentPlanKey) {
   return PLAN_ORDER.slice(i + 1).filter((k) => OFFERED_PLANS.includes(k)).map((k) => PLANS[k]);
 }
 
-module.exports = { PLANS, BUILDS, QUOTED_BUILDS, EXTRAS, ADDONS, PLAN_ORDER, OFFERED_PLANS, OFFERED_BUILDS, identify, checkoutUrl, upgradeTargets };
+module.exports = { BUNDLES, PLANS, BUILDS, QUOTED_BUILDS, EXTRAS, ADDONS, PLAN_ORDER, OFFERED_PLANS, OFFERED_BUILDS, identify, checkoutUrl, upgradeTargets };

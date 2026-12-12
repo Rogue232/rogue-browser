@@ -38,6 +38,19 @@ module.exports = {
   extra_page:       { url: '', linkId: '', priceId: '', // Extra page beyond the six, $200 one-time each, adjustable quantity, tax on top
     retired: [{ url: 'https://buy.stripe.com/3cI6oAgaD81Mfjd4LV9Zm0g', linkId: 'plink_1UiNil2OAFCAfHDMFMHH4ECO', priceId: 'price_1UiNi92OAFCAfHDMPWEY9bIJ', note: '$100 one-time each, Dec 2 to Dec 7 2026' }] },
 
+  // ---- The public checkout (Dec 12, 2026): one link per build and plan, plus the build-only links ----
+  // Each link carries every line item it charges (catalog.js BUNDLES): the build fee, the plan (a
+  // subscription), and on Front Desk the $350 phone setup. priceId lists the link's prices; the link
+  // ID is what the webhook matches on. Filled by scripts/stripe-checkout.mjs.
+  one_pager_core:       { url: '', linkId: '', priceId: '' }, // $950 now, then Core $150/mo after a 30-day free month
+  one_pager_autopilot:  { url: '', linkId: '', priceId: '' }, // $950 now, then Autopilot $250/mo after a 30-day free month
+  one_pager_front_desk: { url: '', linkId: '', priceId: '' }, // $950 + $350 setup now, then Front Desk $550/mo from the day the line goes live
+  website_core:         { url: '', linkId: '', priceId: '' }, // $1,950 now, then Core $150/mo after a 30-day free month
+  website_autopilot:    { url: '', linkId: '', priceId: '' }, // $1,950 now, then Autopilot $250/mo after a 30-day free month
+  website_front_desk:   { url: '', linkId: '', priceId: '' }, // $1,950 + $350 setup now, then Front Desk $550/mo from the day the line goes live
+  one_pager_files:      { url: '', linkId: '', priceId: '' }, // $1,950 one-time, design and files only, no plan
+  website_files:        { url: '', linkId: '', priceId: '' }, // $3,350 one-time, design and files only, no plan
+
   // ---- Legacy: grandfathered clients only, never shown publicly ----
   // The Dec 1 cohort pays $150 on preview_build + $75/mo on upkeep.
   // Note: upkeep_large ('Priority', $150/mo) is legacy and shares the $150 amount with today's Core.

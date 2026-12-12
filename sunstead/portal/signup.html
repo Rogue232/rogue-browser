@@ -1131,45 +1131,14 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 <main class="auth"><div class="wrap">
   <div id="setup"></div>
   <section class="card wide" aria-labelledby="h">
-    <div id="formPanel">
-      <span class="eyebrow">Create your account</span>
-      <h1 id="h" style="margin:10px 0 8px">Sign up free.</h1>
-      <p class="muted" style="margin-bottom:16px">No card needed. You can look around your dashboard right away, and choose a plan whenever you're ready.</p>
-      <ul class="trust">
-        <li>No card required</li>
-        <li>First month free on Core (first charge 30 days after your site goes live)</li>
-        <li>Cancel anytime</li>
-      </ul>
-      <div class="notice" id="planBanner" role="status" hidden></div>
-      <form class="form" id="signupForm" novalidate>
-        <div class="row two">
-          <div class="field" id="fBiz"><label for="biz">Business name *</label><input id="biz" name="business" autocomplete="organization" required></div>
-          <div class="field" id="fFirst"><label for="first">Your first name *</label><input id="first" name="first" autocomplete="given-name" required></div>
-        </div>
-        <div class="row two">
-          <div class="field" id="fEmail"><label for="email">Email *</label><input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required><span class="hint">This is how you'll sign in.</span></div>
-          <div class="field" id="fPass"><label for="password">Password *</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>
-        </div>
-        <div class="row two">
-          <div class="field"><label for="phone">Phone <span class="muted">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
-          <div class="field"><label for="domain">Current website or domain <span class="muted">(optional)</span></label><input id="domain" name="domain" placeholder="yourbusiness.com, or “none yet”" autocomplete="url"></div>
-        </div>
-        <fieldset class="consent" id="fTerms">
-          <legend class="sr-only">Agreements</legend>
-          <label for="agreeTerms"><input id="agreeTerms" name="terms" type="checkbox" required aria-describedby="termsReq"><span>I agree to the <a class="link" href="/terms.html" target="_blank" rel="noopener">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a> and <a class="link" href="/privacy.html" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a> <span class="req" id="termsReq">(required)</span></span></label>
-          <label for="portfolioOk"><input id="portfolioOk" name="portfolio" type="checkbox"><span>You can show my website in your portfolio and marketing <span class="muted">(optional)</span></span></label>
-        </fieldset>
-        <div class="notice warn" id="signupErr" role="alert" hidden></div>
-        <button class="btn btn-block" id="signupBtn" type="submit">Create my account</button>
-      </form>
-    </div>
-    <div id="donePanel" hidden>
-      <span class="eyebrow">One more step</span>
-      <h1 style="margin:10px 0 12px">Thanks for signing up.</h1>
-      <p class="muted">We sent a verification link to <b id="sentTo"></b>. Open it to finish setting up your account. Nothing's wrong if it takes a minute.</p>
-      <p class="small muted" style="margin-top:14px">If it doesn't appear in your inbox, check your spam or junk folder — that's where it sometimes lands. Mark it "Not spam" so our next emails come straight to you. Still nothing? <a class="link" href="mailto:hello@sunsteadstudio.com">Email us</a>.</p>
-      <div class="actions" style="margin-top:18px"><a class="btn" href="/portal/index.html">Go to sign-in</a></div>
-    </div>
+    <span class="eyebrow">New to Sunstead</span>
+    <h1 id="h" style="margin:10px 0 8px">Your account starts at checkout.</h1>
+    <p class="muted" style="margin-bottom:16px">There’s no separate signup. When you approve your preview and pay for your build, your dashboard account is created and we email you a one-time sign-in link.</p>
+    <ul class="trust">
+      <li>Paid already? Check your email for the sign-in link, or use “Forgot your password?” on the sign-in page.</li>
+      <li>Not a client yet? Start with a free site check or a free preview.</li>
+    </ul>
+    <div class="actions" style="margin-top:18px"><a class="btn" href="/portal/index.html">Go to sign-in</a><a class="btn btn-ghost" href="/contact/">Get your free site check</a></div>
   </section>
   <p class="foot-note">Already have an account? <a class="link" href="/portal/index.html">Sign in</a></p>
   <p class="foot-note site-credit"><a class="link" href="https://sunsteadstudio.com">Site by Sunstead Studio</a></p>
@@ -1440,58 +1409,8 @@ window.SUNSTEAD_CONFIG = {
 </script>
 <script>
 (function(){
-  var SS = window.SS;
   var setup = document.getElementById('setup');
-  if(!SS.setup(setup)) return;
-  function show(el, text){ el.className = 'notice warn'; el.textContent = text; el.hidden = false; }
-  function mark(id, bad){ document.getElementById(id).classList.toggle('bad', bad); }
-  function valid(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
-
-  var planKey = new URLSearchParams(location.search).get('plan');
-  var plan = planKey && SS.PLANS[planKey] && SS.OFFERED_PLANS.indexOf(planKey) !== -1 ? SS.PLANS[planKey] : null;
-  if(plan){
-    var banner = document.getElementById('planBanner');
-    banner.textContent = 'You\'re starting ' + plan.name + ': first month free, then ' + SS.money(plan.cents) + '/mo. Your first charge is 30 days after your site goes live. Create your account to continue.';
-    banner.hidden = false;
-  }
-  // The form goes to the portal-signup function: it creates the account and writes the consent record
-  // (document versions, the checkbox wording, time, IP and browser) on the server. No Terms box, no account.
-  document.getElementById('signupForm').addEventListener('submit', async function(e){
-    e.preventDefault();
-    var f = { business: document.getElementById('biz').value.trim(), first: document.getElementById('first').value.trim(),
-      email: document.getElementById('email').value.trim().toLowerCase(), password: document.getElementById('password').value,
-      phone: document.getElementById('phone').value.trim(), domain: document.getElementById('domain').value.trim() || 'none yet' };
-    var err = document.getElementById('signupErr');
-    var agreed = document.getElementById('agreeTerms').checked;
-    mark('fBiz', !f.business); mark('fFirst', !f.first); mark('fEmail', !valid(f.email)); mark('fPass', f.password.length < 8); mark('fTerms', !agreed);
-    var problems = [];
-    if(!f.business) problems.push('your business name');
-    if(!f.first) problems.push('your first name');
-    if(!valid(f.email)) problems.push('a valid email');
-    if(f.password.length < 8) problems.push('a password of at least 8 characters');
-    if(problems.length){ show(err, 'Almost there. We still need ' + problems.join(', ') + '.'); return; }
-    if(!agreed){ show(err, 'Please agree to the Terms of Service and Privacy Policy to create your account.'); document.getElementById('agreeTerms').focus(); return; }
-
-    var btn = document.getElementById('signupBtn'); btn.disabled = true; btn.textContent = 'Creating your account…'; err.hidden = true;
-    var r = await SS.api('portal-signup', { business_name: f.business, owner_first_name: f.first, email: f.email, password: f.password, phone: f.phone, domain: f.domain,
-      plan: plan ? plan.key : '', agree_terms: true, portfolio_ok: document.getElementById('portfolioOk').checked });
-    btn.disabled = false; btn.textContent = 'Create my account';
-    var d = r.data || {};
-    if(!r.ok){
-      if(d.error === 'exists') show(err, 'There\'s already an account with this email. Sign in, or reset your password.');
-      else if(d.error === 'weak_password') show(err, 'That password is too easy to guess. Try a longer one.');
-      else if(d.error === 'terms_required') show(err, 'Please agree to the Terms of Service and Privacy Policy to create your account.');
-      else if(d.error === 'rate_limited') show(err, 'Too many signups from this connection just now. Wait a few minutes, then try again.');
-      else show(err, 'We couldn\'t create your account just now. Please try again in a moment.');
-      return;
-    }
-    if(d.session){
-      try { await SS.client.auth.setSession({ access_token: d.session.access_token, refresh_token: d.session.refresh_token }); location.href = '/portal/dashboard.html'; return; } catch(x){ /* fall through to the email step */ }
-    }
-    document.getElementById('sentTo').textContent = f.email;
-    document.getElementById('formPanel').hidden = true;
-    document.getElementById('donePanel').hidden = false;
-  });
+  if (window.SS && setup) window.SS.setup(setup);
 })();
 </script>
 </body>

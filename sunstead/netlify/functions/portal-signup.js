@@ -1,4 +1,4 @@
-// Portal signup. The browser sends the form here instead of straight to Supabase Auth so that the
+// Portal signup (closed by default since Dec 12, 2026; see the handler). The browser sends the form here instead of straight to Supabase Auth so that the
 // consent record is written by the server: which Terms and Privacy versions, the checkbox wording word
 // for word, the time, the IP address and the browser. Signup is refused without the Terms checkbox.
 // The optional portfolio checkbox is recorded the same way.
@@ -19,6 +19,9 @@ function siteUrl() { return String(process.env.SITE_URL || 'https://sunsteadstud
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+  // Payment is the signup (Dec 12, 2026): accounts are made by the Stripe webhook after a checkout.
+  // Public password signup is closed unless PORTAL_SIGNUP=open is set in Netlify.
+  if (process.env.PORTAL_SIGNUP !== 'open') return json(410, { error: 'signup_closed', message: 'Your account is created when you pay for your build.' });
   const b = parseBody(event);
   if (!b) return json(400, { error: 'Bad request' });
 

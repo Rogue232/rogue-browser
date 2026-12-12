@@ -304,6 +304,13 @@ test('portal-signup: refused without the Terms box; the consent record is writte
   try {
     const handler = require('../netlify/functions/portal-signup').handler;
     const form = { email: 'New@Example.test', password: 'long enough', business_name: 'Delta Detailing', owner_first_name: 'Dee', phone: '', domain: '' };
+    // Closed by default: payment is the signup.
+    delete process.env.PORTAL_SIGNUP;
+    const closed = await handler(ev({ ...form, agree_terms: true }));
+    assert.equal(closed.statusCode, 410);
+    assert.equal(parse(closed).error, 'signup_closed');
+    assert.equal(fake.rows('consent_records').length, 0);
+    process.env.PORTAL_SIGNUP = 'open';
     const no = await handler(ev({ ...form, agree_terms: false }));
     assert.equal(no.statusCode, 400);
     assert.equal(parse(no).error, 'terms_required');
@@ -327,7 +334,7 @@ test('portal-signup: refused without the Terms box; the consent record is writte
     const taken = await handler(ev({ ...form, email: 'taken@example.test', agree_terms: true }));
     assert.equal(taken.statusCode, 409);
     assert.equal(fake.rows('consent_records').length, 2);
-  } finally { gotrue.signUp = realSignUp; }
+  } finally { gotrue.signUp = realSignUp; delete process.env.PORTAL_SIGNUP; }
 });
 
 // ---------------------------------------------------------------- export
@@ -395,15 +402,14 @@ test('account-delete: keeping the account needs no step-up and undoes the Stripe
   assert.ok(fake.rows('audit_log').some((x) => x.kind === 'deletion.cancelled'));
 });
 
-test('portal pages: signup posts the Terms box to the server; dashboard and admin load the trust script', () => {
+test('portal pages: payment is the signup (no password signup form); dashboard and admin load the trust script', () => {
   const fs = require('node:fs'), path = require('node:path');
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'portal', f), 'utf8');
-  const signup = read('signup.html');
-  assert.match(signup, /id="agreeTerms"[^>]*required/);
-  assert.doesNotMatch(signup, /id="agreeTerms"[^>]*checked/);
-  assert.doesNotMatch(signup, /id="portfolioOk"[^>]*checked/);
-  assert.match(signup, /portal-signup/);
-  assert.doesNotMatch(signup, /auth\.signUp\(/, 'signup goes through the server so the consent record is written there');
+  const signup = read('signup.html').split('</body>')[0].replace(/<script[^>]*data-src[^>]*>[\s\S]*?<\/script>/g, '');
+  assert.match(signup, /Your account starts at checkout/);
+  assert.doesNotMatch(signup, /type="password"/, 'no password signup before payment');
+  assert.doesNotMatch(signup, /portal-signup|auth\.signUp\(/);
+  assert.doesNotMatch(read('index.html'), /Sign up free/);
   for (const f of ['dashboard.html', 'admin.html', 'index.html', 'reset.html']) assert.match(read(f), /SSTrust/, f);
   const page = read('index.html').split('</body>')[0].split(/<script[^>]*data-src="\/portal\/supabase[^"]*"[^>]*>/).pop();
   assert.match(read('index.html'), /api\('auth-login'|auth-login/, 'sign-in goes through auth-login so cooldowns apply');

@@ -669,6 +669,61 @@ export function thanks() {
   });
 }
 
+// After a Stripe checkout (each Payment Link redirects to its page). Payment happens when the client
+// approves their preview, so the site goes live (DNS) within the hour. Payment is the signup: the
+// account and its one-time sign-in link are emailed by the Stripe webhook.
+function welcomePage({ path, h1, lead, steps, title }) {
+  const body = html`
+<section class="page-hero page-hero--text" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="page-hero__text">
+      <h1 id="h1">${h1}</h1>
+      <p class="lead">${lead}</p>
+    </div>
+    <h2 class="visually-hidden">What happens next</h2>
+    <ol class="steps" style="margin-top:48px;max-width:760px">
+      ${steps.map(([h, p]) => `<li><div><h3>${h}</h3><p>${p}</p></div></li>`).join('\n      ')}
+    </ol>
+    <div class="btn-row">${btn('/portal/', 'Go to sign-in')}${btn('/', 'Back to the home page', 'secondary')}</div>
+  </div>
+</section>`;
+  return page({ path, current: '', title, description: 'Payment received. What happens next, and how to sign in to your Sunstead dashboard.', body, noindex: true });
+}
+const SIGN_IN_STEP = ['Check your email for your sign-in link', `We’ve emailed you a one-time link to your Sunstead dashboard. Not there in a few minutes? Check spam for a message from ${EMAIL}, or open the sign-in page and choose “Forgot your password?”.`];
+const LEAD = 'Payment received. Stripe emails your receipt separately.';
+export function welcome() {
+  return welcomePage({
+    path: '/welcome/', title: 'You’re in | Sunstead Studio',
+    h1: 'You’re in. Your site is being launched — live within 1 hour.', lead: LEAD,
+    steps: [
+      ['Your site goes live', 'We point your domain at the site you approved. It’s live within 1 hour.'],
+      SIGN_IN_STEP,
+      ['Your plan starts with a free month', 'Your first charge is 30 days from today. Your dashboard shows your leads, your monthly report and your change requests.'],
+    ],
+  });
+}
+export function welcomeFrontDesk() {
+  return welcomePage({
+    path: '/welcome/front-desk/', title: 'You’re in | Sunstead Studio',
+    h1: 'You’re in. Your site is being launched — live within 1 hour.', lead: LEAD,
+    steps: [
+      ['Your site goes live', 'We point your domain at the site you approved. It’s live within 1 hour.'],
+      SIGN_IN_STEP,
+      ['Your phone line is set up next', 'Nick sets up call forwarding with your carrier and runs live test calls before the line answers real calls. Front Desk has no free month: $550 a month starts the day your line goes live.'],
+    ],
+  });
+}
+export function welcomeFiles() {
+  return welcomePage({
+    path: '/welcome/files/', title: 'You’re in | Sunstead Studio',
+    h1: 'You’re in. Your design and files are on the way.', lead: LEAD,
+    steps: [
+      ['Nick sends your files', 'You bought the design-and-files-only build: Nick emails you your design and site files. There’s no plan, so no hosting, updates, lead alerts or phone answering.'],
+      SIGN_IN_STEP,
+    ],
+  });
+}
+
 export function notFound() {
   const body = html`
 <section class="page-hero page-hero--text" aria-labelledby="h1">

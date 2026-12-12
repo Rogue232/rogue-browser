@@ -60,6 +60,9 @@ const logout = (token, o = {}) => call('logout?scope=global', { method: 'POST', 
 
 // Admin (service role)
 const adminGetUser = (id, o = {}) => call(`admin/users/${encodeURIComponent(id)}`, { admin: true, ...o });
+// Admin: an invite (creates the user) or a magic link for an existing user, without Supabase sending
+// any email: the caller emails the returned action_link itself. body: { type, email, data, redirect_to }.
+const adminGenerateLink = (body, o = {}) => call('admin/generate_link', { method: 'POST', admin: true, body, ...o });
 const adminUpdateUser = (id, body, o = {}) => call(`admin/users/${encodeURIComponent(id)}`, { method: 'PUT', admin: true, body, ...o });
 const adminDeleteUser = (id, o = {}) => call(`admin/users/${encodeURIComponent(id)}`, { method: 'DELETE', admin: true, ...o });
 const adminListFactors = (id, o = {}) => call(`admin/users/${encodeURIComponent(id)}/factors`, { admin: true, ...o });
@@ -79,5 +82,5 @@ const verifiedFactors = (user) => ((user && user.factors) || []).filter((f) => f
 module.exports = {
   cfg, call, claims, isBadCredentials, isUnconfirmed,
   passwordGrant, signUp, getUser, updateUser, challenge, verify, challengeAndVerify, logout,
-  adminGetUser, adminUpdateUser, adminDeleteUser, adminListFactors, adminDeleteFactor, verifiedFactors,
+  adminGetUser, adminUpdateUser, adminGenerateLink, adminDeleteUser, adminListFactors, adminDeleteFactor, verifiedFactors,
 };

@@ -17,6 +17,7 @@
 //   flag_resolve      close an item in the exception queue
 //   incident_close    close a site-down incident
 const sb = require('../lib/supabase');
+const stripe = require('../lib/stripe');
 const { json, bearer, parseBody } = require('../lib/http');
 const { requireAdmin } = require('../lib/admin-data');
 const { audit } = require('../lib/audit');
@@ -86,7 +87,24 @@ const ACTIONS = {
     if (b.status === 'live' && P.tier(p) !== 'front_desk') return { status: 422, body: { error: 'Only a Front Desk client has a phone line.' } };
     const row = { business_id: p.id, front_desk_status: b.status, front_desk_live_at: b.status === 'live' ? new Date().toISOString() : null, updated_at: new Date().toISOString(), updated_by: admin.email };
     const saved = await upsert('client_setup', 'business_id', row);
-    return { status: 200, body: { setup: saved }, log: { kind: 'frontdesk.status', detail: `Front Desk line: ${b.status.replace('_', ' ')}` } };
+    // Front Desk has no free month: its checkout holds the $550 on a trial until the line goes live.
+    // Marking the line live ends that trial, so billing starts today. A failure is shown, never hidden.
+    let billing = null;
+    if (b.status === 'live' && p.stripe_subscription_id) {
+      try {
+        const key = process.env.STRIPE_SECRET_KEY;
+        const sub = await stripe.stripeRequest('GET', `subscriptions/${encodeURIComponent(p.stripe_subscription_id)}`, null, key);
+        if (sub && sub.status === 'trialing') {
+          await stripe.stripeRequest('POST', `subscriptions/${encodeURIComponent(p.stripe_subscription_id)}`, { trial_end: 'now', proration_behavior: 'none' }, key);
+          billing = 'started';
+        } else billing = 'already';
+      } catch (e) {
+        console.error('front desk billing start', e.message);
+        billing = 'failed';
+      }
+    }
+    const note = billing === 'started' ? '; $550 billing started today' : billing === 'failed' ? '; billing could NOT be started in Stripe: end the trial by hand' : '';
+    return { status: 200, body: { setup: saved, billing }, log: { kind: 'frontdesk.status', detail: `Front Desk line: ${b.status.replace('_', ' ')}${note}` } };
   },
 
   async google(b) {

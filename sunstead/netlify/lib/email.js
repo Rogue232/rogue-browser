@@ -66,6 +66,42 @@ Questions? Reply to this email or write to ${OWNER}.
 — Sunstead Studio`,
     };
   },
+  // After a public checkout (payment is the signup). link: a one-time sign-in link, or null when it
+  // could not be made (then they use "Forgot your password?" on the sign-in page).
+  checkoutWelcome({ first, name, plan, filesOnly, frontDesk, link }) {
+    const signIn = link
+      ? `Sign in to your dashboard with this link (it works once):\n${link}\n\nIf it has expired, open ${siteUrl()}/portal/ and choose "Forgot your password?" to get a new one.`
+      : `Open ${siteUrl()}/portal/ and choose "Forgot your password?" to set your password and sign in.`;
+    const next = filesOnly
+      ? 'This is the design-and-files-only build: Nick will email you your design and site files. There is no plan, so no hosting, updates, lead alerts or phone answering.'
+      : `Your site is being launched: it goes live within 1 hour. ${frontDesk
+        ? 'Your Front Desk phone line is set up next: Nick sets up call forwarding with your carrier and runs live test calls first. Front Desk has no free month: $550 a month starts the day your line goes live.'
+        : `Your first month of ${plan} is free: your first charge is 30 days from today.`}`;
+    return {
+      subject: "You're in: your Sunstead sign-in link",
+      text: `Hi ${first},
+
+Thanks: your payment for ${name} went through.
+
+${next}
+
+${signIn}
+
+Your receipt comes from Stripe in a separate email. Questions? Reply to this email or write to ${OWNER}.
+
+— Sunstead Studio`,
+    };
+  },
+  ownerCheckout({ email, business, name, created }) {
+    return {
+      subject: `New checkout: ${name}${business ? ` for ${business}` : ''}`,
+      text: `${business || 'A client'} (${email}) paid for ${name}.
+
+${created ? 'Their dashboard account was created from the checkout and the sign-in link emailed to them.' : 'This email already had a dashboard account; the purchase was added to it.'}
+
+Owner view: ${siteUrl()}/portal/admin.html`,
+    };
+  },
   welcomePaid(first, plan) {
     return {
       subject: `You're on ${plan}: welcome to Sunstead`,

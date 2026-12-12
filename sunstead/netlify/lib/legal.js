@@ -19,7 +19,7 @@ const CONSENT_TEXT = {
   signup: 'I agree to the Terms of Service and Privacy Policy',
   portfolio: 'You can show my website in your portfolio and marketing',
   reaccept: 'I agree to the updated Terms of Service and Privacy Policy',
-  checkout: 'I agree to the Terms of Service (Stripe checkout)',
+  checkout: 'I agree to the Terms of Service and Privacy Policy (Stripe checkout)',
 };
 
 const SURFACES = ['signup', 'checkout', 'form', 'reaccept'];

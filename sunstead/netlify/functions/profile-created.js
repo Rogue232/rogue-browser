@@ -4,6 +4,7 @@
 // after Carlo's signup landed with no notification at all.
 const crypto = require('crypto');
 const { sendEmail, templates, OWNER } = require('../lib/email');
+const gotrue = require('../lib/gotrue');
 const { json } = require('../lib/http');
 
 function secretMatches(given, secret) {
@@ -21,6 +22,10 @@ exports.handler = async (event) => {
   try { payload = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Bad payload' }); }
   const r = payload.record || {};
   if (payload.type !== 'INSERT' || !r.email) return json(200, { skipped: true });
+  // An account made by a paid checkout: stripe-webhook sends the client their sign-in email and the
+  // owner a "new checkout" note, so nothing goes from here.
+  const u = await gotrue.adminGetUser(r.id).catch(() => null);
+  if (u && u.data && u.data.user_metadata && u.data.user_metadata.source === 'checkout') return json(200, { sent: false, checkout: true });
   await sendEmail({ to: OWNER, ...templates.ownerNewSignup(r) });
   if (r.account_type !== 'free') return json(200, { sent: false, notified: true });
   await sendEmail({ to: r.email, ...templates.welcomeFree(r.owner_first_name || 'there', r.business_name) });

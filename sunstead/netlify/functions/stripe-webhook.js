@@ -16,6 +16,8 @@ const { teardownFrontDesk } = require('../lib/vendors');
 const billingEvents = require('../lib/stations/billing/billing-events');
 const consent = require('../lib/consent');
 const { LEGAL, CONSENT_TEXT } = require('../lib/legal');
+const gotrue = require('../lib/gotrue');
+const { BUNDLES } = require('../lib/catalog');
 
 const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', ...billingEvents.TYPES];
 
@@ -100,7 +102,7 @@ async function recordCheckoutConsent(s, account) {
     const email = (s.customer_details && s.customer_details.email) || s.customer_email || (account && account.email) || null;
     await consent.record({
       surface: 'checkout', businessId: account ? account.id : null, userId: account ? account.id : null, email,
-      text: CONSENT_TEXT.checkout, versions: { terms: LEGAL.terms.version, privacy: null },
+      text: CONSENT_TEXT.checkout, versions: { terms: LEGAL.terms.version, privacy: LEGAL.privacy.version },
       sourceRef: s.id, at: s.created ? new Date(s.created * 1000).toISOString() : undefined,
     });
     return true;
@@ -108,6 +110,61 @@ async function recordCheckoutConsent(s, account) {
     console.error('checkout consent', e.message);
     return false;
   }
+}
+
+const SITE = () => (process.env.SITE_URL || 'https://sunsteadstudio.com').replace(/\/$/, '');
+const buyerEmail = (s) => ((s.customer_details && s.customer_details.email) || s.customer_email || '').trim().toLowerCase() || null;
+function customField(s, key) {
+  const f = (s.custom_fields || []).find((x) => x.key === key);
+  return f && f.text && f.text.value ? String(f.text.value).trim().slice(0, 200) : '';
+}
+
+// Payment is the signup (Dec 12, 2026): a public checkout from an email with no account creates the
+// dashboard account. Supabase makes the user (invite, no email from Supabase) and the database trigger
+// makes the profile; the one-time sign-in link comes back to us and goes out in our own email.
+// Returns { account, link } or null when there is no email to create it from.
+async function accountFromCheckout(s) {
+  const email = buyerEmail(s);
+  if (!email) return null;
+  const name = ((s.customer_details && s.customer_details.name) || '').trim();
+  const data = {
+    business_name: customField(s, 'business_name') || name,
+    owner_first_name: name.split(/\s+/)[0] || '',
+    phone: (s.customer_details && s.customer_details.phone) || '',
+    source: 'checkout',
+  };
+  const redirect = `${SITE()}/portal/dashboard.html`;
+  let r = await gotrue.adminGenerateLink({ type: 'invite', email, data, redirect_to: redirect });
+  // Already a sign-in user (no profile matched by email, or a race with a retry): a magic link instead.
+  if (r.error && (r.status === 422 || /already|registered|exists/i.test(r.error))) {
+    r = await gotrue.adminGenerateLink({ type: 'magiclink', email, redirect_to: redirect });
+  }
+  if (r.error) throw new Error(`creating the account failed: ${r.error}`);
+  const d = r.data || {};
+  const id = d.id || (d.user && d.user.id);
+  const link = d.action_link || (d.properties && d.properties.action_link) || null;
+  if (!id) throw new Error('creating the account returned no user');
+  const account = await sb.getProfile(id);
+  if (!account) throw new Error('the new account has no profile yet');
+  return { account, link, created: true };
+}
+
+// A one-time sign-in link for an existing account (never throws: the email says how to get one).
+async function signInLink(email) {
+  const r = await gotrue.adminGenerateLink({ type: 'magiclink', email, redirect_to: `${SITE()}/portal/dashboard.html` }).catch(() => ({ error: 'unreachable' }));
+  const d = (r && r.data) || {};
+  return d.action_link || (d.properties && d.properties.action_link) || null;
+}
+
+async function afterBundle(s, account, product, made) {
+  const bundle = BUNDLES[product.key];
+  const email = account.email || buyerEmail(s);
+  const link = made && made.link ? made.link : await signInLink(email);
+  await sendEmail({ to: email, ...templates.checkoutWelcome({
+    first: account.owner_first_name || 'there', name: bundle.name, plan: product.plan ? PLANS[product.plan].name : null,
+    filesOnly: !!product.filesOnly, frontDesk: product.plan === 'front_desk', link,
+  }) }).catch((e) => console.error('checkout welcome', e.message));
+  await sendEmail({ to: OWNER, ...templates.ownerCheckout({ email, business: account.business_name, name: bundle.name, created: !!(made && made.created) }) }).catch(() => {});
 }
 
 async function onCheckoutCompleted(s) {
@@ -119,8 +176,16 @@ async function onCheckoutCompleted(s) {
   // The amount is recorded (it becomes the locked rate for a plan) but never used to identify anything.
   const amount = subscriptionAmount(sub) ?? s.amount_subtotal ?? s.amount_total;
   const { product, paymentLinkId, priceId } = await identifySession(s, sub);
-  const account = await findAccount(s);
-  await recordCheckoutConsent(s, account);
+  let account = await findAccount(s);
+  let made = null;
+  if (!account && product && product.kind === 'bundle') {
+    made = await accountFromCheckout(s);
+    account = made && made.account;
+  }
+  const agreed = await recordCheckoutConsent(s, account);
+  if (agreed && account && product && product.kind === 'bundle') {
+    await sb.updateProfile(account.id, { terms_version_accepted: LEGAL.terms.version, privacy_version_accepted: LEGAL.privacy.version, legal_accepted_at: new Date().toISOString() }).catch((e) => console.error('checkout legal versions', e.message));
+  }
 
   if (!account || !product) {
     const email = (s.customer_details && s.customer_details.email) || s.customer_email || null;
@@ -138,6 +203,7 @@ async function onCheckoutCompleted(s) {
     return;
   }
 
+  const hasPlan = product.kind === 'plan' || (product.kind === 'bundle' && !!product.plan);
   const result = await applyPaidCheckout({
     accountId: account.id,
     product,
@@ -145,11 +211,12 @@ async function onCheckoutCompleted(s) {
     mode: s.mode,
     customerId: s.customer,
     subscriptionId: s.subscription,
-    nextBillingDate: product.kind === 'plan' && sub ? periodEnd(sub) : null,
-    trialEndsAt: product.kind === 'plan' && sub ? toIso(sub.trial_end) : undefined,
+    nextBillingDate: hasPlan && sub ? periodEnd(sub) : null,
+    trialEndsAt: hasPlan && sub ? toIso(sub.trial_end) : undefined,
   });
 
   if (result.kind === 'plan') await afterPlanActivated(account, result);
+  if (result.kind === 'bundle') await afterBundle(s, account, product, made);
   if (result.kind === 'addon' && result.firstActivation) {
     await sendEmail({ to: account.email, ...templates.addonActive(account.owner_first_name || 'there') }).catch(() => {});
   }

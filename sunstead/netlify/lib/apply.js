@@ -23,6 +23,17 @@ async function applyPaidCheckout({ accountId, product, amountCents, mode, custom
 
   const accountType = account.account_type === 'comp' ? 'comp' : 'paid';
 
+  // A checkout link that sells a build and its plan together (catalog.js BUNDLES): the build is applied,
+  // then the plan from the same checkout's subscription. A build-only link applies the build alone.
+  if (product.kind === 'bundle') {
+    await applyPaidCheckout({ accountId, product: { kind: 'build', key: product.build }, customerId });
+    if (!product.plan) return { kind: 'bundle', firstActivation: false, build: product.build, plan: null, filesOnly: true };
+    const planResult = await applyPaidCheckout({
+      accountId, product: { kind: 'plan', key: product.plan }, amountCents: PLANS[product.plan].cents, mode, customerId, subscriptionId, nextBillingDate, trialEndsAt,
+    });
+    return { ...planResult, kind: 'bundle', build: product.build, plan: product.plan, filesOnly: false };
+  }
+
   if (product.kind === 'build') {
     const patch = { build: product.key, account_type: accountType };
     if (product.key === 'founding_five') patch.founding_five = true;

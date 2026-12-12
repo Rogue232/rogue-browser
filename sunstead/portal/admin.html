@@ -4123,8 +4123,10 @@ window.SUNSTEAD_CONFIG = {
         await act({ action: 'google_pull' }, b, 'Pulled from Google', $('gMsg'));
       } else if (a === 'line') {
         var v = $('lineState').value;
-        if (v === 'live' && !(await U.ask('Mark the line live?', 'Only after the live test calls pass. Their $550 a month starts the day the line goes live, and the client sees the line as answering.', 'Mark live'))) return;
-        await act({ action: 'front_desk', status: v }, b, 'Line status saved');
+        if (v === 'live' && !(await U.ask('Mark the line live?', 'Only after the live test calls pass. This starts their $550 a month in Stripe today, and the client sees the line as answering.', 'Mark live'))) return;
+        var fdr = await act({ action: 'front_desk', status: v }, b, 'Line status saved');
+        if (fdr && fdr.billing === 'started') U.toast('Line live. Their $550 a month started in Stripe today.', 'ok');
+        if (fdr && fdr.billing === 'failed') U.toast('Line saved, but Stripe didn\'t start the billing. End their trial in Stripe by hand.', 'warn');
       } else if (a === 'reset_mfa') {
         if (!(await U.ask('Reset their two-step sign-in?', 'Their authenticator and backup codes are removed. Until they set up a new one, their password alone signs in. Do this only after confirming it\'s them.', 'Reset it'))) return;
         U.busy(b, true, 'Resetting…');
