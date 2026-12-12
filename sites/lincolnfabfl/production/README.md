@@ -1,0 +1,7 @@
+# lincolnfabfl.com — production files
+
+The live site (from deploy 6b19b7cc, Dec 9) was built outside this repo. These are its served files with the
+Dec 12 inner-page cleanup applied, as deployed in 6b1cabee6741b44c6ef9dd95.
+
+- `_redirects` and `_headers` are not here: Netlify doesn't serve them, so the deploy reused the stored copies by hash.
+- The contact forms carry `data-netlify="true"` (Netlify strips it from the HTML it serves).
