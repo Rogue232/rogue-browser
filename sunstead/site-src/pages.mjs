@@ -16,18 +16,19 @@ const LEADS_RULE = 'Form submissions count as leads. On Front Desk, answered cal
 
 // ====================================================================== HOME
 export function home() {
-  // Trades grid photos: Pexels License (free for commercial use), cropped 4:5. Dec 12, 2026.
-  // Pavel Danilyuk (barbershop, tattoo), Antonio Lorenzana Bermejo, José Andrés Pacheco Cortes,
-  // Rodolfo Gaion, Fabio Teixeira, Anıl Karakaya, Dextar Studio.
+  // trade-* photos: Pexels License (free for commercial use), cropped 4:5, Dec 12, 2026. Pavel Danilyuk
+  // (barbershop), Antonio Lorenzana Bermejo, José Andrés Pacheco Cortes, Fabio Teixeira, Anıl Karakaya.
+  // Lawn care: the owner's free-license Pexels photo, mower and shirt marks softened.
+  // Tattoo and auto detailing keep their earlier photos (owner, Dec 12).
   const trades = [
     { photo: 'trade-barbershop', alt: 'A barber trimming a client’s beard in a barbershop chair', name: 'Barbershops', href: '/barbershop-websites-tampa/' },
-    { photo: 'trade-tattoo', alt: 'A tattoo artist in blue gloves tattooing a client’s arm under a ring light', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/' },
+    { photo: 'tattoo-artist-tattoo-shop-website', alt: 'A tattoo artist in blue gloves working on an arm', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/' },
     { photo: 'trade-pressure-washing', alt: 'A worker in high-visibility gear pressure washing stone steps', name: 'Pressure washing and home services', href: '/pressure-washing-websites-tampa/' },
     { photo: 'trade-hvac', alt: 'An HVAC technician working on an open outdoor air conditioning unit', name: 'HVAC' },
-    { photo: 'trade-lawn-care', alt: 'A groundskeeper in protective gear trimming grass with a string trimmer', name: 'Lawn care' },
+    { photo: 'trade-lawn-care', alt: 'A lawn care worker on a riding mower striping a backyard lawn', name: 'Lawn care' },
     { photo: 'trade-welding', alt: 'A fabricator cutting steel with sparks flying across the shop', name: 'Welding and fabrication' },
     { photo: 'trade-plumbing', alt: 'A plumber’s hands tightening a brass pipe fitting', name: 'Plumbing' },
-    { photo: 'trade-auto-detailing', alt: 'A detailer in gloves machine-polishing the side of a car', name: 'Auto detailing' },
+    { photo: 'auto-detailing-machine-polish-website', alt: 'A detailer machine-polishing the door of a red sports car', name: 'Auto detailing' },
   ];
   const body = html`
 <section class="hero" aria-labelledby="hero-h">
