@@ -1003,6 +1003,68 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 
 /* ============================== motion + print ============================== */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* ============================== sign-in codes, agreements, security ============================== */
+/* Phones and touch screens: every small button and arrow link is a 44px target. */
+@media (pointer:coarse),(max-width:899px){.btn-sm,.link-arrow{min-height:44px}}
+.auth-title{font-size:clamp(1.5rem,3.6vw,1.875rem);margin:0 0 8px}
+.auth-title:focus{outline:none}
+.dialog .auth-title{font-size:1.25rem;padding-right:44px}
+.auth-lead{margin-bottom:20px;max-width:56ch}
+.auth-alt{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+.auth-help{margin-top:4px}
+.field .code-input{font-size:1.5rem;letter-spacing:.24em;font-variant-numeric:tabular-nums;min-height:56px;padding:10px 14px}
+.dlg-lead{margin:8px 0 20px;max-width:56ch}
+.dlg-form{margin-top:16px}
+.dialog .actions{margin-top:4px}
+
+.enroll-steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:24px}
+.enroll-steps>li{counter-increment:step;position:relative;display:grid;gap:12px;padding-left:40px;min-width:0}
+.enroll-steps>li::before{content:counter(step);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font:500 .875rem/1 var(--f-body);font-variant-numeric:tabular-nums}
+.enroll-steps h3{font-size:1rem}
+.enroll-actions .btn{flex:1 1 auto}
+.enroll-qr{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-start}
+.enroll-qr img{width:176px;height:176px;flex:none;padding:8px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm)}
+.enroll-qr>div{flex:1 1 200px;display:grid;gap:8px;justify-items:start;min-width:0}
+.setup-key{display:grid;gap:4px;min-width:0}
+.setup-key code{font:500 1rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xs);padding:8px 10px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.backup-codes{list-style:none;margin:0 0 12px;padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);font:500 1rem/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.codes-actions{margin-bottom:8px}
+.saved-line{min-height:44px;margin-bottom:12px;cursor:pointer}
+
+.trust-bar{display:grid;gap:12px;margin-bottom:24px}
+.tbanner{display:grid;gap:14px;padding:20px 24px;border-radius:var(--r-lg);background:var(--sun-wash);border:1px solid rgba(232,106,44,.32);min-width:0}
+.tbanner.is-quiet{background:var(--paper);border-color:var(--line)}
+@media (min-width:900px){.tbanner.is-quiet{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 32px}}
+.tbanner h2{font-size:1.0625rem}
+.tbanner-text{display:grid;gap:8px;min-width:0}
+.tbanner-lead{color:var(--ink-2);max-width:72ch}
+.tbanner-links{display:flex;flex-wrap:wrap;gap:0 24px}
+.tbanner-links a{min-height:44px;display:inline-flex;align-items:center}
+.tbanner-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.tbanner-form .checkline{flex:1 1 300px;min-height:44px;cursor:pointer;color:var(--ink)}
+.tbanner-form .notice{flex-basis:100%}
+.tbanner-actions{flex-wrap:nowrap}
+.tblock{max-width:640px;margin:0 auto;display:grid;gap:14px}
+.tblock .tbanner-form{margin-top:4px}
+.tblock-brand{display:flex;align-items:center;gap:8px;max-width:640px;margin:clamp(8px,4vh,40px) auto 16px;font-weight:600;color:var(--ink)}
+.tblock-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}
+.trust-blocked .side,.trust-blocked .side-scrim,.trust-blocked .topbar,.trust-blocked .bottom-nav{display:none!important}
+.trust-blocked .shell{grid-template-columns:minmax(0,1fr);background:var(--cream)}
+
+.sec-rows{list-style:none;margin:0;padding:0}
+.sec-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 0;border-top:1px solid var(--line)}
+.sec-row:first-child{border-top:0;padding-top:0}
+.sec-row:last-child{padding-bottom:0}
+.sec-main{display:grid;gap:4px;flex:1 1 240px;min-width:0}
+.sec-meta{color:var(--ink-3);font-size:.9375rem}
+.sec-email{color:var(--ink-2);overflow-wrap:anywhere}
+.sec-act{display:flex;flex-wrap:wrap;gap:8px}
+.sec-row.is-due .sec-main b{color:var(--sun-ink)}
+.dlg-list{margin:12px 0 20px;padding-left:20px;display:grid;gap:8px;color:var(--ink-2)}
+.req-state{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:500}
+#reqPanel .actions{margin-top:16px}
+.adm-mfa{max-width:640px;margin:clamp(16px,6vh,64px) auto 0}
+
 @media print{
   .side,.topbar,.bottom-nav,.toasts,.viewas,.sheet-bar,.foot-note,.chat-form,.thread-form,.pv-decide{display:none!important}
   .shell{display:block}

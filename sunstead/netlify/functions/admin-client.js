@@ -132,9 +132,12 @@ const ACTIONS = {
     const alert = clip(b.alert_email, 200).toLowerCase();
     if (alert && !EMAIL.test(alert)) return { status: 422, body: { error: 'Enter the email address the lead alerts go to.', fields: { alert_email: 'Enter a valid email' } } };
     const site = clip(b.site_url, 200);
-    const row = { form_name: formName, business_id: p.id, business_name: p.business_name || null, site_url: site || null, alert_email: alert || null, is_test: !!b.is_test, active: b.active !== false, updated_at: new Date().toISOString() };
+    // The consent line printed under the form's submit button, word for word: lead-record stores it with
+    // every real lead from this form as that person's consent record (surface 'form').
+    const consentLine = clip(b.consent_line, 300).replace(/\s+/g, ' ');
+    const row = { form_name: formName, business_id: p.id, business_name: p.business_name || null, site_url: site || null, alert_email: alert || null, is_test: !!b.is_test, active: b.active !== false, consent_line: consentLine || null, updated_at: new Date().toISOString() };
     const saved = await upsert('form_routes', 'form_name', row);
-    return { status: 200, body: { route: saved }, log: { kind: 'form_route.saved', target: formName, detail: `${formName}${row.is_test ? ' (test)' : ''} → ${alert || 'no alert address'}` } };
+    return { status: 200, body: { route: saved }, log: { kind: 'form_route.saved', target: formName, detail: `${formName}${row.is_test ? ' (test)' : ''} → ${alert || 'no alert address'}${consentLine ? ' · consent line set' : ''}` } };
   },
 
   async form_route_delete(b) {

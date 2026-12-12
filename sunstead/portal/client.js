@@ -14,7 +14,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  var state = { session: null, me: null, profile: null, ent: null, viewAs: null, readOnly: false, history: null, cache: {} };
+  var state = { session: null, me: null, profile: null, ent: null, viewAs: null, readOnly: false, history: null, cache: {}, security: null };
 
   /* ---------------- small helpers ---------------- */
   function isActive(p) { return P.isActive(p); }
@@ -226,7 +226,13 @@
     if (!SS.setup($('setup'))) { $('loading').hidden = true; return; }
     var session = await SS.requireSession();
     if (!session) return;
+    // Password in, code not yet: every table refuses this session, so finish signing in first.
+    var T = window.SSTrust;
+    if (T && await T.needsCode()) { location.replace('/portal/index.html?next=' + encodeURIComponent(location.pathname + location.search + location.hash)); return; }
     state.session = session;
+    // Agreements and the two-step offer, read alongside the profile (not in an admin's "view as").
+    var asParam = new URLSearchParams(location.search).get('as');
+    var trustRead = T && !asParam ? T.status().catch(function () { return null; }) : Promise.resolve(null);
     try {
       state.me = await SS.loadProfile(session.user.id);
       var as = new URLSearchParams(location.search).get('as');
@@ -240,10 +246,18 @@
       $('setup').innerHTML = '<div class="notice warn"><b>We couldn\'t load your account.</b> Refresh the page, or email <a class="link" href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>.</div>';
       return;
     }
+    var sec = state.viewAs ? null : await trustRead;
+    state.security = sec;
+    // 30 days after a material change, the updated agreement is all the dashboard shows until accepted.
+    if (sec && sec.legal && sec.legal.blocking) {
+      T.legalBlock($('setup'), sec, function () { location.reload(); });
+      return;
+    }
     state.ent = P.entitlements(state.profile);
     chooseSections();
     renderChrome();
     $('app').hidden = false;
+    if (sec && !state.readOnly) T.banners($('trustBar'), sec);
     loadHistory().catch(function () { state.history = []; });
     window.SSShell.start();
     document.dispatchEvent(new CustomEvent('ss:ready'));

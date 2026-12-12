@@ -20,6 +20,7 @@ function compactForm({ source, nameLabel, button, website = false }) {
         <button class="btn btn--primary btn--full" type="submit" data-label="${button}"><span class="btn__label">${button}</span>${CHEVRON}</button>
         <p class="field__error" data-send-error role="alert" hidden></p>
         <p class="small">Nick replies within one business day. ${website ? 'You get the findings either way, with no obligation to switch.' : 'The preview costs nothing, and there’s no obligation to launch it.'}</p>
+        <p class="small">By submitting, you agree Sunstead Studio may contact you about your request. <a href="/privacy.html">Privacy policy</a></p>
       </div>
     </form>`;
 }

@@ -202,6 +202,7 @@ test('auth-mfa: a backup code removes the lost authenticator and asks for a new 
   seed();
   const handler = require('../netlify/functions/auth-mfa').handler;
   const codes = await mfa.createBackupCodes(A, { db: fake.db });
+  fake.rows('profiles').find((p) => p.id === A).mfa_nudged_at = new Date(T0 - 86400000).toISOString();
   const deleted = [];
   const deps = { now: T0, notify: async () => {}, userFromToken: async () => enrolledA('aal1'), gotrue: { adminListFactors: async () => ({ data: { factors: [{ id: 'f1', factor_type: 'totp' }] } }), adminDeleteFactor: async (u, f) => { deleted.push(f); return { data: {} }; } } };
   assert.equal((await handler(ev({ action: 'backup', code: 'aaaaa-aaaaa' }), null, deps)).statusCode, 401);
@@ -211,6 +212,7 @@ test('auth-mfa: a backup code removes the lost authenticator and asks for a new 
   assert.deepEqual(deleted, ['f1']);
   assert.equal(fake.rows('mfa_backup_codes').length, 0);
   assert.ok(fake.rows('audit_log').some((x) => x.kind === 'mfa.recovered' && x.outcome === 'done'));
+  assert.equal(fake.rows('profiles').find((p) => p.id === A).mfa_nudged_at, null, 'the two-step offer comes back at the next sign-in');
 });
 
 // ---------------------------------------------------------------- the session check every function uses
@@ -378,6 +380,34 @@ test('account-delete: schedules deletion 60 days after the paid period; export o
   assert.equal(fake.rows('profiles').length, 3, 'nothing is deleted today');
   const admin = await handler(ev({ action: 'request', confirm: 'DELETE' }), null, { ...deps, userFromToken: async () => ({ id: ADM, email: 'admin@example.test', aal: 'aal2' }) });
   assert.equal(admin.statusCode, 409);
+});
+
+test('account-delete: keeping the account needs no step-up and undoes the Stripe cancel', async () => {
+  seed();
+  const handler = require('../netlify/functions/account-delete').handler;
+  fake.rows('deletion_requests').push({ id: 'd1', business_id: A, status: 'scheduled', requested_at: new Date(T0).toISOString(), plan_ends_at: new Date(T0 + 10 * 86400000).toISOString(), delete_after: new Date(T0 + 70 * 86400000).toISOString() });
+  const stripeCalls = [];
+  const deps = { now: T0, userFromToken: async () => userA(), notify: async () => {}, stripeRequest: async (m, path, params) => { stripeCalls.push([path, params]); return { status: 'active' }; } };
+  const r = await handler(ev({ action: 'cancel' }), null, deps);
+  assert.equal(r.statusCode, 200);
+  assert.equal(fake.rows('deletion_requests')[0].status, 'cancelled');
+  assert.deepEqual(stripeCalls[0], ['subscriptions/sub_a', { cancel_at_period_end: 'false' }]);
+  assert.ok(fake.rows('audit_log').some((x) => x.kind === 'deletion.cancelled'));
+});
+
+test('portal pages: signup posts the Terms box to the server; dashboard and admin load the trust script', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'portal', f), 'utf8');
+  const signup = read('signup.html');
+  assert.match(signup, /id="agreeTerms"[^>]*required/);
+  assert.doesNotMatch(signup, /id="agreeTerms"[^>]*checked/);
+  assert.doesNotMatch(signup, /id="portfolioOk"[^>]*checked/);
+  assert.match(signup, /portal-signup/);
+  assert.doesNotMatch(signup, /auth\.signUp\(/, 'signup goes through the server so the consent record is written there');
+  for (const f of ['dashboard.html', 'admin.html', 'index.html', 'reset.html']) assert.match(read(f), /SSTrust/, f);
+  const page = read('index.html').split('</body>')[0].split(/<script[^>]*data-src="\/portal\/supabase[^"]*"[^>]*>/).pop();
+  assert.match(read('index.html'), /api\('auth-login'|auth-login/, 'sign-in goes through auth-login so cooldowns apply');
+  assert.doesNotMatch(page.replace(/<script[^>]*data-src[^>]*>[\s\S]*?<\/script>/g, ''), /\.signInWithPassword\(/, 'the page script never signs in around the cooldown');
 });
 
 test('privacy-run: deletes recordings after 90 days and runs due deletions', async () => {

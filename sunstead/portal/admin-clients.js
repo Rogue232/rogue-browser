@@ -128,7 +128,7 @@
       statusLedger(d, month, fd) +
       '<div class="grid-main">' +
         '<div class="col">' + setupPanel(d) + changesPanel(d, month) + leadsPanel(d, month) + (e.calls ? callsPanel(d) : '') + reportsPanel(d) + '</div>' +
-        '<div class="col">' + planPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + googlePanel(d) + routesPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
+        '<div class="col">' + planPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + googlePanel(d) + routesPanel(d) + signinPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
       '</div>';
     loadFiles(id);
   }
@@ -303,15 +303,25 @@
     var rows = d.routes || [];
     return U.panel({ id: 'routePanel', title: 'Lead forms', sub: 'Which forms on their site file leads here, and where the instant alert goes. Test forms store submissions as tests, never as leads.',
       body: (rows.length ? '<ul class="items compact">' + rows.map(function (r) {
-        return '<li class="item"><div class="item-main"><span class="name-line"><b>' + esc(r.form_name) + '</b>' + (r.is_test ? U.pill('Test form', 'none') : '') + (r.active === false ? U.pill('Off', 'none') : '') + '</span><span class="item-meta">' + esc('Alerts to ' + (r.alert_email || 'no address') + (r.site_url ? ' · ' + r.site_url : '')) + '</span></div>' +
+        return '<li class="item"><div class="item-main"><span class="name-line"><b>' + esc(r.form_name) + '</b>' + (r.is_test ? U.pill('Test form', 'none') : '') + (r.active === false ? U.pill('Off', 'none') : '') + '</span><span class="item-meta">' + esc('Alerts to ' + (r.alert_email || 'no address') + (r.site_url ? ' · ' + r.site_url : '')) + '</span>' +
+          '<span class="item-meta">' + (r.consent_line ? 'Consent line: “' + esc(r.consent_line) + '”' : 'No consent line recorded. Add the snippet to their form, then save the line here.') + '</span></div>' +
           '<span class="item-side"><button type="button" class="btn btn-ghost btn-sm" data-route-del="' + esc(r.form_name) + '" aria-label="Remove ' + esc(r.form_name) + '">Remove</button></span></li>';
       }).join('') + '</ul>' : '<p class="muted small">No forms routed here yet. Until one is, their submissions can\'t be stored or counted.</p>') +
         '<details class="fix-hand"' + (rows.length ? '' : ' open') + '><summary>Add a form</summary><form class="form" id="routeForm" novalidate>' +
         '<div class="row two"><div class="field"><label for="rfName">Netlify form name</label><input id="rfName" placeholder="business-quote" autocomplete="off" spellcheck="false"></div>' +
         '<div class="field"><label for="rfAlert">Alert email</label><input id="rfAlert" type="email" autocomplete="off" spellcheck="false" value="' + esc(d.profile.email || '') + '"></div></div>' +
         '<div class="field"><label for="rfSite">Website <span class="muted">(optional)</span></label><input id="rfSite" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></div>' +
+        '<div class="field"><label for="rfConsent">Consent line on the form</label><input id="rfConsent" autocomplete="off" value="' + esc('By submitting, you agree ' + (d.profile.business_name || 'the business') + ' may contact you about your request.') + '"><span class="hint">Word for word as it shows under their submit button. It\'s stored with every lead as that person\'s consent record. Leave it empty if the form doesn\'t show one yet.</span></div>' +
         '<label class="check"><input type="checkbox" id="rfTest"> This is a test form</label>' +
         '<div class="notice" id="routeMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Save form</button></div></form></details>' });
+  }
+
+  // For an owner who lost both their phone and their backup codes. Confirm it's them first (call the
+  // number on file), because this lets the password alone sign in until they set up a new authenticator.
+  function signinPanel(d) {
+    if (d.profile.is_admin) return '';
+    return U.panel({ id: 'signinPanel', title: 'Two-step sign-in', sub: 'If they lost their phone and their backup codes, remove their authenticator so they can sign in with their password and set up a new one. Call them on the number on file first. They get an email, and it\'s logged.',
+      body: '<div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="reset_mfa">Reset two-step sign-in</button></div>' });
   }
 
   function flagsPanel(d) {
@@ -429,6 +439,13 @@
         var v = $('lineState').value;
         if (v === 'live' && !(await U.ask('Mark the line live?', 'Only after the live test calls pass. Their $550 a month starts the day the line goes live, and the client sees the line as answering.', 'Mark live'))) return;
         await act({ action: 'front_desk', status: v }, b, 'Line status saved');
+      } else if (a === 'reset_mfa') {
+        if (!(await U.ask('Reset their two-step sign-in?', 'Their authenticator and backup codes are removed. Until they set up a new one, their password alone signs in. Do this only after confirming it\'s them.', 'Reset it'))) return;
+        U.busy(b, true, 'Resetting…');
+        var m = await SS.api('admin-account', { action: 'reset_mfa', account_id: detail.id });
+        U.busy(b, false);
+        if (!m.ok) { U.toast((m.data && m.data.error) || 'That didn\'t reset. Try again in a minute.', 'warn'); return; }
+        U.toast('Reset. They can sign in with their password and set up a new authenticator.', 'ok');
       } else if (a === 'report_generate') {
         await act({ action: 'report_generate', month: b.getAttribute('data-month') }, b, 'Report built from stored numbers');
       }
@@ -441,7 +458,7 @@
     if (form.id === 'gForm') { await act({ action: 'google', ga4_property_id: $('gGa4').value.trim(), gbp_location_id: $('gLoc').value.trim(), gbp_account_id: $('gAcct').value.trim() }, btn, 'Google IDs saved. They count as connected after the first successful pull.', $('gMsg')); return; }
     if (form.id === 'routeForm') {
       if (!$('rfName').value.trim()) { U.showMsg($('routeMsg'), 'Enter the form name Netlify shows for it.', 'warn'); $('rfName').focus(); return; }
-      await act({ action: 'form_route', form_name: $('rfName').value.trim(), alert_email: $('rfAlert').value.trim(), site_url: $('rfSite').value.trim(), is_test: $('rfTest').checked }, btn, 'Form saved', $('routeMsg'));
+      await act({ action: 'form_route', form_name: $('rfName').value.trim(), alert_email: $('rfAlert').value.trim(), site_url: $('rfSite').value.trim(), consent_line: $('rfConsent').value.trim(), is_test: $('rfTest').checked }, btn, 'Form saved', $('routeMsg'));
       return;
     }
     if (form.hasAttribute('data-note-form')) {

@@ -122,6 +122,8 @@
     state.clients = q[0].data; state.requests = q[1].data; state.payments = q[2].data; state.conversations = q[3].data; state.clientMsgs = q[4].data;
     state.vendorRun = (!q[5].error && q[5].data && q[5].data[0]) || null; state.teardowns = (!q[6].error && q[6].data) || [];
     var con = q[7];
+    // The server's gate: a session without the code, or an owner account that must set two-step up first.
+    if (!con.ok && con.data && (con.data.reason === 'mfa_challenge' || con.data.reason === 'mfa_enroll')) { var g = new Error('gate'); g.reason = con.data.reason; throw g; }
     if (con.ok) { state.console = con.data; state.consoleError = null; }
     else state.consoleError = (con.data && con.data.error) || 'The client list didn\'t load.';
     state.names = {}; state.clients.forEach(function (c) { state.names[c.id] = c; });
@@ -229,10 +231,20 @@
     ic: ic, day: day, when: when, ago: ago, ask: ask, busy: busy, toast: toast, showMsg: showMsg, refresh: refresh, BILL_TONE: BILL_TONE, SITE_TONE: SITE_TONE
   };
 
+  // The requirement is on and this owner account hasn't set two-step sign-in up: nothing else loads.
+  function mfaGate() {
+    var el = $('mfaGate');
+    el.hidden = false;
+    el.innerHTML = '<div class="enroll-gate"></div>';
+    window.SSTrust.enroll(el.querySelector('.enroll-gate'), { h: 'h1', required: true, done: function () { location.reload(); } });
+  }
+
   /* ======================= start ======================= */
   async function init() {
     if (!SS.setup($('setup'))) { $('loading').hidden = true; return; }
     var s = await SS.requireSession(); if (!s) return;
+    // Password in, code not yet: finish signing in on the sign-in page, then come back here.
+    if (window.SSTrust && await window.SSTrust.needsCode()) { location.replace('/portal/index.html?next=' + encodeURIComponent('/portal/admin.html' + location.hash)); return; }
     var me = await SS.loadProfile(s.user.id);
     if (!me || !me.is_admin) { $('loading').hidden = true; $('gate').hidden = false; return; }
     state.me = me;
@@ -241,6 +253,8 @@
     if (m) history.replaceState(null, '', location.pathname + '#/requests/' + m[1]);
     try { await load(); } catch (e) {
       $('loading').hidden = true;
+      if (e.reason === 'mfa_challenge') { location.replace('/portal/index.html?next=' + encodeURIComponent('/portal/admin.html' + location.hash)); return; }
+      if (e.reason === 'mfa_enroll') { mfaGate(); return; }
       $('setup').innerHTML = '<div class="notice warn" role="alert">Some data didn\'t load. Refresh the page to try again.</div>';
       return;
     }

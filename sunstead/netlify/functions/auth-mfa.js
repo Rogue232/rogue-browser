@@ -88,6 +88,9 @@ exports.handler = async (event, context, deps = {}) => {
       }
     }
     await mfa.deleteBackupCodes(user.id, { db });
+    // The portal walks them through a new authenticator now; if they leave first, the offer comes back
+    // at the next sign-in instead of in a month.
+    await db('PATCH', `profiles?id=eq.${encodeURIComponent(user.id)}`, { body: { mfa_nudged_at: null }, prefer: 'return=minimal' }).catch(() => null);
     await audit({ station: 'ACCOUNT', kind: 'mfa.recovered', outcome: 'done', actor: user.id, businessId: user.id, target: user.email, detail: 'backup code used; authenticator removed; new setup required' });
     await ctx.notify(user.email, 'backupUsed', { left: 0 });
     return json(200, { reenroll: true });

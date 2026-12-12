@@ -72,9 +72,12 @@
   async function openBilling(btn) {
     if (C.state.readOnly) return;
     btn.disabled = true; var label = btn.textContent; btn.textContent = 'Opening Stripe…';
-    var r = await SS.api('billing-portal');
+    // Billing asks "Confirm it's you" first (a code, or the password); SSTrust asks once and tries again.
+    var call = function () { return SS.api('billing-portal'); };
+    var r = window.SSTrust ? await window.SSTrust.guarded(call) : await call();
     if (r.ok && r.data.url) { location.href = r.data.url; return; }
     btn.disabled = false; btn.textContent = label;
+    if (r.cancelled) return;
     window.SSShell.toast((r.data && r.data.error) || 'Billing is unavailable right now. Please try again in a minute.', 'warn');
   }
   document.addEventListener('click', function (e) {

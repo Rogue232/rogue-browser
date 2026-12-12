@@ -118,10 +118,10 @@
     return { ok: res.ok, status: res.status, data: data };
   }
 
-  // Simple modal. Returns { close }. Escape and the × both close it.
-  // The open dialog's close function (Escape and a click outside always close the current one).
+  // Simple modal. Returns { close }. Escape, a click outside and the × all close it; onClose (optional)
+  // runs once it has closed, however that happened. A field the mount focuses keeps the focus.
   var closeCurrent = null;
-  function openDialog(html, onMount) {
+  function openDialog(html, onMount, onClose) {
     var scrim = document.getElementById('scrim');
     if (!scrim) {
       scrim = document.createElement('div');
@@ -134,21 +134,30 @@
       scrim.addEventListener('click', function (e) { if (e.target === scrim && closeCurrent) closeCurrent(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeCurrent && scrim.classList.contains('open')) closeCurrent(); });
     }
+    // Opening a dialog over another one closes the first (its onClose runs).
+    if (closeCurrent) closeCurrent(true);
     var last = document.activeElement;
     scrim.innerHTML = '<div class="dialog" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="Close">×</button>' + html + '</div>';
     scrim.classList.add('open');
-    scrim.querySelector('.x').addEventListener('click', close);
-    if (onMount) onMount(scrim.querySelector('.dialog'), close);
-    var first = scrim.querySelector('.dialog a, .dialog button:not(.x)');
-    if (first) first.focus();
-    function close() {
+    var dialog = scrim.querySelector('.dialog'), title = dialog.querySelector('h2');
+    if (title) { title.id = title.id || 'dlgTitle'; dialog.setAttribute('aria-labelledby', title.id); }
+    scrim.querySelector('.x').addEventListener('click', function () { close(); });
+    closeCurrent = close;
+    if (onMount) onMount(dialog, close);
+    if (!dialog.contains(document.activeElement)) {
+      var first = dialog.querySelector('a, button:not(.x), input, select, textarea');
+      if (first) first.focus();
+    }
+    function close(replaced) {
       if (closeCurrent !== close) return;
       closeCurrent = null;
-      scrim.classList.remove('open');
-      scrim.innerHTML = '';
-      if (last && last.focus) last.focus();
+      if (replaced !== true) {
+        scrim.classList.remove('open');
+        scrim.innerHTML = '';
+        if (last && last.focus && document.contains(last)) last.focus();
+      }
+      if (onClose) onClose();
     }
-    closeCurrent = close;
     return { close: close };
   }
 

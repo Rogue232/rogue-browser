@@ -1,4 +1,5 @@
-// Delete my account (portal Account -> Your data). Owner only, after a fresh step-up.
+// Delete my account (portal Account -> Your data). Owner only. A request needs a fresh step-up; a
+// cancel doesn't.
 //
 // POST { action: 'request', confirm: 'DELETE' }
 //   The plan is cancelled at the end of the period already paid (Stripe cancel_at_period_end, so the
@@ -39,10 +40,10 @@ exports.handler = async (event, context, deps = {}) => {
   const send = deps.notify || notify;
   const b = parseBody(event) || {};
 
-  const gate = await mfa.stepUpGate(user, { db, now });
-  if (gate) return json(403, gate);
-
   if (b.action === 'request') {
+    // Stopping a deletion is always safe; asking for one needs a fresh step-up.
+    const gate = await mfa.stepUpGate(user, { db, now });
+    if (gate) return json(403, gate);
     if (b.confirm !== 'DELETE') return json(400, { error: 'confirm_required' });
     const existing = await openRequest(db, user.id);
     if (existing) return json(200, { request: existing });

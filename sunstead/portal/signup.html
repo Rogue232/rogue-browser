@@ -1016,6 +1016,66 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 
 /* ============================== motion + print ============================== */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* ============================== sign-in codes, agreements, security ============================== */
+/* Phones and touch screens: every small button and arrow link is a 44px target. */
+@media (pointer:coarse),(max-width:899px){.btn-sm,.link-arrow{min-height:44px}}
+.auth-title{font-size:clamp(1.5rem,3.6vw,1.875rem);margin:0 0 8px}
+.auth-title:focus{outline:none}
+.dialog .auth-title{font-size:1.25rem;padding-right:44px}
+.auth-lead{margin-bottom:20px;max-width:56ch}
+.auth-alt{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+.auth-help{margin-top:4px}
+.field .code-input{font-size:1.5rem;letter-spacing:.24em;font-variant-numeric:tabular-nums;min-height:56px;padding:10px 14px}
+.dlg-lead{margin:8px 0 20px;max-width:56ch}
+.dlg-form{margin-top:16px}
+.dialog .actions{margin-top:4px}
+
+.enroll-steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:24px}
+.enroll-steps>li{counter-increment:step;position:relative;display:grid;gap:12px;padding-left:40px;min-width:0}
+.enroll-steps>li::before{content:counter(step);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font:500 .875rem/1 var(--f-body);font-variant-numeric:tabular-nums}
+.enroll-steps h3{font-size:1rem}
+.enroll-actions .btn{flex:1 1 auto}
+.enroll-qr{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-start}
+.enroll-qr img{width:176px;height:176px;flex:none;padding:8px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm)}
+.enroll-qr>div{flex:1 1 200px;display:grid;gap:8px;justify-items:start;min-width:0}
+.setup-key{display:grid;gap:4px;min-width:0}
+.setup-key code{font:500 1rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xs);padding:8px 10px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.backup-codes{list-style:none;margin:0 0 12px;padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);font:500 1rem/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.codes-actions{margin-bottom:8px}
+.saved-line{min-height:44px;margin-bottom:12px;cursor:pointer}
+
+.trust-bar{display:grid;gap:12px;margin-bottom:24px}
+.tbanner{display:grid;gap:14px;padding:20px 24px;border-radius:var(--r-lg);background:var(--sun-wash);border:1px solid rgba(232,106,44,.32);min-width:0}
+.tbanner.is-quiet{background:var(--paper);border-color:var(--line)}
+@media (min-width:900px){.tbanner.is-quiet{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 32px}}
+.tbanner h2{font-size:1.0625rem}
+.tbanner-text{display:grid;gap:8px;min-width:0}
+.tbanner-lead{color:var(--ink-2);max-width:72ch}
+.tbanner-links{display:flex;flex-wrap:wrap;gap:0 24px}
+.tbanner-links a{min-height:44px;display:inline-flex;align-items:center}
+.tbanner-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.tbanner-form .checkline{flex:1 1 300px;min-height:44px;cursor:pointer;color:var(--ink)}
+.tbanner-form .notice{flex-basis:100%}
+.tbanner-actions{flex-wrap:nowrap}
+.tblock{max-width:640px;margin:0 auto;display:grid;gap:14px}
+.tblock .tbanner-form{margin-top:4px}
+.tblock-brand{display:flex;align-items:center;gap:8px;max-width:640px;margin:clamp(8px,4vh,40px) auto 16px;font-weight:600;color:var(--ink)}
+.tblock-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}
+.trust-blocked .side,.trust-blocked .side-scrim,.trust-blocked .topbar,.trust-blocked .bottom-nav{display:none!important}
+.trust-blocked .shell{grid-template-columns:minmax(0,1fr);background:var(--cream)}
+
+.sec-rows{list-style:none;margin:0;padding:0}
+.sec-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 0;border-top:1px solid var(--line)}
+.sec-row:first-child{border-top:0;padding-top:0}
+.sec-row:last-child{padding-bottom:0}
+.sec-main{display:grid;gap:4px;flex:1 1 240px;min-width:0}
+.sec-meta{color:var(--ink-3);font-size:.9375rem}
+.sec-email{color:var(--ink-2);overflow-wrap:anywhere}
+.sec-act{display:flex;flex-wrap:wrap;gap:8px}
+.sec-row.is-due .sec-main b{color:var(--sun-ink)}
+.dlg-list{margin:12px 0 20px;padding-left:20px;display:grid;gap:8px;color:var(--ink-2)}
+.adm-mfa{max-width:640px;margin:clamp(16px,6vh,64px) auto 0}
+
 @media print{
   .side,.topbar,.bottom-nav,.toasts,.viewas,.sheet-bar,.foot-note,.chat-form,.thread-form,.pv-decide{display:none!important}
   .shell{display:block}
@@ -1035,8 +1095,11 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
   .form{gap:18px}
   .field input{min-height:48px;padding:12px 14px;transition:border-color .15s ease,box-shadow .15s ease}
 
-  .consent{background:var(--cream-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:16px 18px;display:grid;gap:12px}
-  .consent label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:.96rem;line-height:1.45;color:var(--ink-2)}
+  .consent{background:var(--cream-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 18px;display:grid;gap:0;margin:0;min-width:0}
+  .consent label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:.96rem;line-height:1.45;color:var(--ink-2);padding:10px 0;min-height:44px}
+  .consent label + label{border-top:1px solid var(--line)}
+  .consent .req{color:var(--ink-3)}
+  .consent.bad{border-color:var(--danger);box-shadow:0 0 0 3px rgba(180,80,28,.12)}
   .consent input{width:20px;height:20px;min-width:20px;margin:1px 0 0;padding:0;accent-color:var(--action);cursor:pointer}
   #signupBtn{min-height:48px;font-size:1rem}
   @media (max-width:480px){ .trust{gap:6px 14px} }
@@ -1088,10 +1151,11 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
           <div class="field"><label for="phone">Phone <span class="muted">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
           <div class="field"><label for="domain">Current website or domain <span class="muted">(optional)</span></label><input id="domain" name="domain" placeholder="yourbusiness.com, or “none yet”" autocomplete="url"></div>
         </div>
-        <div class="consent">
-          <label for="agreeTerms"><input id="agreeTerms" name="terms" type="checkbox" required><span>I agree to the <a class="link" href="/terms.html" target="_blank" rel="noopener">Terms of Service</a></span></label>
-          <label for="marketingOk"><input id="marketingOk" name="marketing" type="checkbox"><span>You can show my website in your portfolio and marketing.</span></label>
-        </div>
+        <fieldset class="consent" id="fTerms">
+          <legend class="sr-only">Agreements</legend>
+          <label for="agreeTerms"><input id="agreeTerms" name="terms" type="checkbox" required aria-describedby="termsReq"><span>I agree to the <a class="link" href="/terms.html" target="_blank" rel="noopener">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a> and <a class="link" href="/privacy.html" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a> <span class="req" id="termsReq">(required)</span></span></label>
+          <label for="portfolioOk"><input id="portfolioOk" name="portfolio" type="checkbox"><span>You can show my website in your portfolio and marketing <span class="muted">(optional)</span></span></label>
+        </fieldset>
         <div class="notice warn" id="signupErr" role="alert" hidden></div>
         <button class="btn btn-block" id="signupBtn" type="submit">Create my account</button>
       </form>
@@ -1274,10 +1338,10 @@ window.SUNSTEAD_CONFIG = {
     return { ok: res.ok, status: res.status, data: data };
   }
 
-  // Simple modal. Returns { close }. Escape and the × both close it.
-  // The open dialog's close function (Escape and a click outside always close the current one).
+  // Simple modal. Returns { close }. Escape, a click outside and the × all close it; onClose (optional)
+  // runs once it has closed, however that happened. A field the mount focuses keeps the focus.
   var closeCurrent = null;
-  function openDialog(html, onMount) {
+  function openDialog(html, onMount, onClose) {
     var scrim = document.getElementById('scrim');
     if (!scrim) {
       scrim = document.createElement('div');
@@ -1290,21 +1354,30 @@ window.SUNSTEAD_CONFIG = {
       scrim.addEventListener('click', function (e) { if (e.target === scrim && closeCurrent) closeCurrent(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeCurrent && scrim.classList.contains('open')) closeCurrent(); });
     }
+    // Opening a dialog over another one closes the first (its onClose runs).
+    if (closeCurrent) closeCurrent(true);
     var last = document.activeElement;
     scrim.innerHTML = '<div class="dialog" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="Close">×</button>' + html + '</div>';
     scrim.classList.add('open');
-    scrim.querySelector('.x').addEventListener('click', close);
-    if (onMount) onMount(scrim.querySelector('.dialog'), close);
-    var first = scrim.querySelector('.dialog a, .dialog button:not(.x)');
-    if (first) first.focus();
-    function close() {
+    var dialog = scrim.querySelector('.dialog'), title = dialog.querySelector('h2');
+    if (title) { title.id = title.id || 'dlgTitle'; dialog.setAttribute('aria-labelledby', title.id); }
+    scrim.querySelector('.x').addEventListener('click', function () { close(); });
+    closeCurrent = close;
+    if (onMount) onMount(dialog, close);
+    if (!dialog.contains(document.activeElement)) {
+      var first = dialog.querySelector('a, button:not(.x), input, select, textarea');
+      if (first) first.focus();
+    }
+    function close(replaced) {
       if (closeCurrent !== close) return;
       closeCurrent = null;
-      scrim.classList.remove('open');
-      scrim.innerHTML = '';
-      if (last && last.focus) last.focus();
+      if (replaced !== true) {
+        scrim.classList.remove('open');
+        scrim.innerHTML = '';
+        if (last && last.focus && document.contains(last)) last.focus();
+      }
+      if (onClose) onClose();
     }
-    closeCurrent = close;
     return { close: close };
   }
 
@@ -1378,38 +1451,40 @@ window.SUNSTEAD_CONFIG = {
     banner.textContent = 'You\'re starting ' + plan.name + ': first month free, then ' + SS.money(plan.cents) + '/mo. Your first charge is 30 days after your site goes live. Create your account to continue.';
     banner.hidden = false;
   }
+  // The form goes to the portal-signup function: it creates the account and writes the consent record
+  // (document versions, the checkbox wording, time, IP and browser) on the server. No Terms box, no account.
   document.getElementById('signupForm').addEventListener('submit', async function(e){
     e.preventDefault();
     var f = { business: document.getElementById('biz').value.trim(), first: document.getElementById('first').value.trim(),
       email: document.getElementById('email').value.trim().toLowerCase(), password: document.getElementById('password').value,
       phone: document.getElementById('phone').value.trim(), domain: document.getElementById('domain').value.trim() || 'none yet' };
     var err = document.getElementById('signupErr');
-    mark('fBiz', !f.business); mark('fFirst', !f.first); mark('fEmail', !valid(f.email)); mark('fPass', f.password.length < 8);
+    var agreed = document.getElementById('agreeTerms').checked;
+    mark('fBiz', !f.business); mark('fFirst', !f.first); mark('fEmail', !valid(f.email)); mark('fPass', f.password.length < 8); mark('fTerms', !agreed);
     var problems = [];
     if(!f.business) problems.push('your business name');
     if(!f.first) problems.push('your first name');
     if(!valid(f.email)) problems.push('a valid email');
     if(f.password.length < 8) problems.push('a password of at least 8 characters');
-    if(problems.length){ show(err, 'Almost there — we still need ' + problems.join(', ') + '.'); return; }
-    if(!document.getElementById('agreeTerms').checked){ show(err, 'Please agree to the Terms of Service to continue.'); return; }
-    var marketingOk = document.getElementById('marketingOk').checked;
+    if(problems.length){ show(err, 'Almost there. We still need ' + problems.join(', ') + '.'); return; }
+    if(!agreed){ show(err, 'Please agree to the Terms of Service and Privacy Policy to create your account.'); document.getElementById('agreeTerms').focus(); return; }
 
-    var btn = document.getElementById('signupBtn'); btn.disabled = true; btn.textContent = 'Creating your account…';
-    var r = await SS.client.auth.signUp({ email: f.email, password: f.password, options: {
-      emailRedirectTo: location.origin + '/portal/dashboard.html',
-      data: { business_name: f.business, owner_first_name: f.first, phone: f.phone, domain: f.domain, plan: plan ? plan.key : '', terms_agreed: true, marketing_ok: marketingOk } } });
+    var btn = document.getElementById('signupBtn'); btn.disabled = true; btn.textContent = 'Creating your account…'; err.hidden = true;
+    var r = await SS.api('portal-signup', { business_name: f.business, owner_first_name: f.first, email: f.email, password: f.password, phone: f.phone, domain: f.domain,
+      plan: plan ? plan.key : '', agree_terms: true, portfolio_ok: document.getElementById('portfolioOk').checked });
     btn.disabled = false; btn.textContent = 'Create my account';
-    if(r.error){
-      if(/already/i.test(r.error.message || '')) show(err, 'There\'s already an account with this email. Sign in, or reset your password.');
-      else if(/password/i.test(r.error.message || '')) show(err, 'That password is too weak. Try a longer one.');
+    var d = r.data || {};
+    if(!r.ok){
+      if(d.error === 'exists') show(err, 'There\'s already an account with this email. Sign in, or reset your password.');
+      else if(d.error === 'weak_password') show(err, 'That password is too easy to guess. Try a longer one.');
+      else if(d.error === 'terms_required') show(err, 'Please agree to the Terms of Service and Privacy Policy to create your account.');
+      else if(d.error === 'rate_limited') show(err, 'Too many signups from this connection just now. Wait a few minutes, then try again.');
       else show(err, 'We couldn\'t create your account just now. Please try again in a moment.');
       return;
     }
-    // Supabase returns an empty identities list when the email is already registered.
-    if(r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0){
-      show(err, 'There\'s already an account with this email. Sign in, or reset your password.'); return;
+    if(d.session){
+      try { await SS.client.auth.setSession({ access_token: d.session.access_token, refresh_token: d.session.refresh_token }); location.href = '/portal/dashboard.html'; return; } catch(x){ /* fall through to the email step */ }
     }
-    if(r.data.session){ location.href = '/portal/dashboard.html'; return; }
     document.getElementById('sentTo').textContent = f.email;
     document.getElementById('formPanel').hidden = true;
     document.getElementById('donePanel').hidden = false;

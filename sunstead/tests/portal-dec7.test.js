@@ -220,8 +220,9 @@ test('admin: setup, Google IDs and form routes are tools, each audit-logged', as
   assert.equal(g.gbp_status, 'not_connected');
   r = await adminClient.run(post('tok_adm', { action: 'google', business_id: OWN, ga4_property_id: 'abc' }), deps);
   assert.equal(r.statusCode, 422);
-  r = await adminClient.run(post('tok_adm', { action: 'form_route', business_id: OWN, form_name: 'bayside-quote', alert_email: 'owner@example.com', site_url: 'https://bayside.example' }), deps);
+  r = await adminClient.run(post('tok_adm', { action: 'form_route', business_id: OWN, form_name: 'bayside-quote', alert_email: 'owner@example.com', site_url: 'https://bayside.example', consent_line: '  By submitting, you agree\n Bayside Barber may contact you about your request. ' }), deps);
   assert.equal(r.statusCode, 200);
+  assert.equal(fake.rows('form_routes').find((x) => x.form_name === 'bayside-quote').consent_line, 'By submitting, you agree Bayside Barber may contact you about your request.', 'the consent line the form shows is recorded with the route');
   r = await adminClient.run(post('tok_adm', { action: 'google_pull', business_id: OWN }), deps);
   assert.equal(r.statusCode, 409, 'no Google credentials: nothing is pulled, and it says so');
   const kinds = fake.rows('audit_log').map((a) => a.kind);
