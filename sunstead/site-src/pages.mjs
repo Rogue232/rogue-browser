@@ -470,12 +470,12 @@ export function about() {
 <section class="section section--alt" aria-labelledby="nick-h">
   <div class="wrap split split--top">
     <div class="stack-4">
-      <h2 id="nick-h">Hi, I’m Nick</h2>
+      <h2 id="nick-h">Built by someone who knows both sides of the job.</h2>
     </div>
     <div class="prose lead">
-      <p>I run Sunstead Studio from Tampa Bay. I build every site myself, and when you send a change from your dashboard, I make it myself.</p>
-      <p>Everything on a Sunstead plan is software I set up once for your business: the daily check, the alerts, the replies and follow-ups, the phone line. After that it runs on its own, and my time goes to your updates and to anything that needs fixing.</p>
-      <p>You can reach me at <a href="mailto:${EMAIL}">${EMAIL}</a> or on <a href="${INSTAGRAM}" rel="noopener">Instagram</a>. I reply within one business day.</p>
+      <p>I’m Nick. During the day I build commercial metal roofs and do fabrication. When I clock out, I build websites for small businesses, putting my advertising degree from the University of Florida to work.</p>
+      <p>Three years on jobsites taught me how contractors and small crews actually run: the phone ringing while your hands are full, the quote that never gets followed up, the good work nobody online ever sees. I’ve heard the same stories from crew after crew, and it’s almost never the work that’s the problem. It’s being found, and being reachable.</p>
+      <p>That’s what Sunstead fixes. No agency bloat, no account managers, no fluff. You deal directly with me, from your free preview to every update down the road.</p>
     </div>
   </div>
 </section>

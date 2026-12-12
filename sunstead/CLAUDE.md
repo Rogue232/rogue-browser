@@ -94,7 +94,7 @@ answering at the end of the paid period.
 - Never promise lead volume, rankings or "more calls".
 - Never invent testimonials, results, review scores or client counts. Real clients may be named only for
   facts: Lincoln Welding & Fabrication, Carone Care Maintenance.
-- Never use the word "agency" anywhere (copy, code comments, alt text).
+- Never use the word "agency" anywhere (copy, code comments, alt text). One owner-approved exception: the About page "Built by someone who knows both sides of the job." section says "No agency bloat" — keep it verbatim.
 - Never print "ADA compliant". Build to WCAG AA and don't claim it.
 - No hype, urgency, countdowns or discounts. No talking down a visitor's current site.
 - Secrets and API keys live in environment variables only: never in code, commits, logs or reports.
