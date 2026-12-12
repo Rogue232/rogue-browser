@@ -205,7 +205,7 @@ export function plans() {
   <div class="wrap page-hero__grid page-hero__grid--media">
     <div class="page-hero__text">
       <h1 id="h1" class="h1--long">Three plans. Each one includes everything in the plan before it.</h1>
-      <p class="lead">Every Sunstead build goes live on a plan. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Bigger or custom builds are quoted free. Plans come with a build and aren’t sold on their own.</p>
+      <p class="lead">A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Bigger or custom builds are quoted free. Don’t want a plan? Either build is available design-and-files-only at the price on its card. Plans aren’t sold on their own.</p>
       <dl class="facts facts--links">
         <div><dt><a href="#core">Core</a></dt><dd>${P.core}/mo</dd></div>
         <div><dt><a href="#autopilot">Autopilot</a></dt><dd>${P.autopilot}/mo</dd></div>
