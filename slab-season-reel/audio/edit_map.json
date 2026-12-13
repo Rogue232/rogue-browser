@@ -1,0 +1,57 @@
+{
+ "lead_in_s": 0.1,
+ "speech_onset_raw_s": 0.11,
+ "segments": [
+  {
+   "raw_start": 0.09,
+   "raw_end": 7.17,
+   "edit_start": 0.1
+  },
+  {
+   "raw_start": 7.33,
+   "raw_end": 14.91,
+   "edit_start": 7.18
+  },
+  {
+   "raw_start": 14.91,
+   "raw_end": 21.105,
+   "edit_start": 14.76
+  },
+  {
+   "raw_start": 21.105,
+   "raw_end": 28.24,
+   "edit_start": 20.955
+  },
+  {
+   "raw_start": 28.24,
+   "raw_end": 32.065,
+   "edit_start": 28.09
+  },
+  {
+   "raw_start": 32.205,
+   "raw_end": 36.585,
+   "edit_start": 31.915
+  },
+  {
+   "raw_start": 36.585,
+   "raw_end": 40.755,
+   "edit_start": 36.295
+  },
+  {
+   "raw_start": 40.755,
+   "raw_end": 42.815,
+   "edit_start": 40.465
+  },
+  {
+   "raw_start": 42.815,
+   "raw_end": 47.79,
+   "edit_start": 42.525
+  },
+  {
+   "raw_start": 47.79,
+   "raw_end": 53.717,
+   "edit_start": 47.5
+  }
+ ],
+ "duration_s": 53.427
+}
