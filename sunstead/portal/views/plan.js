@@ -141,7 +141,7 @@
         }
         yes.disabled = false; yes.textContent = label;
         if (c.cancelled) return;
-        msg.textContent = (c.data && c.data.error) || 'That didn\'t go through, so nothing changed. Please try again in a minute.';
+        msg.textContent = (c.data && (c.data.message || c.data.error)) || 'That didn\'t go through, so nothing changed. Please try again in a minute.';
         msg.hidden = false;
       });
     });
@@ -159,7 +159,7 @@
     }
     btn.disabled = false; btn.textContent = label;
     if (r.cancelled) return;
-    window.SSShell.toast((r.data && r.data.error) || 'That didn\'t go through. Please try again in a minute.', 'warn');
+    window.SSShell.toast((r.data && (r.data.message || r.data.error)) || 'That didn\'t go through. Please try again in a minute.', 'warn');
   }
 
   document.addEventListener('click', function (e) {

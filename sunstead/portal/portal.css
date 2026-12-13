@@ -926,6 +926,12 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .link-form select{min-height:2.75rem;border:1px solid var(--line-2);border-radius:var(--r-btn);background:var(--paper);padding:0 0.75rem;font:inherit;min-width:0}
 .link-form .notice{grid-column:1/-1}
 @media (max-width:520px){.link-form{grid-template-columns:minmax(0,1fr)}}
+.mono-ip{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#suspPanel .item-main{flex:1 1 16rem}
+#suspPanel .item-acts{justify-content:flex-start}
+#blockPanel .inline-form{border-top:1px solid var(--line);padding-top:1rem}
+#blockPanel .inline-form .btn{min-height:2.75rem}
+@media (max-width:520px){#blockPanel .inline-form .btn{width:100%}}
 .fix-hand{margin-top:1rem;border-top:1px solid var(--line);padding-top:0.75rem}
 .fix-hand summary{cursor:pointer;font-weight:500;color:var(--action-ink);min-height:2.75rem;display:flex;align-items:center;gap:0.5rem;list-style:none}
 .fix-hand summary::-webkit-details-marker{display:none}

@@ -21,6 +21,7 @@ const triggers = require('../lib/email-triggers');
 const pack = require('../lib/email-pack');
 const mail = require('../lib/email');
 const { json, bearer, parseBody } = require('../lib/http');
+const abuse = require('../lib/abuse');
 const P = require('../../portal/lib/plan-core.js');
 
 const enc = encodeURIComponent;
@@ -99,11 +100,17 @@ exports.handler = async (event, context, deps = {}) => {
 
   if (b.action === 'look') return json(200, what);
 
+  // Cancelling and taking it back each change Stripe and send email: five a day per account, counted
+  // only once the request is one that would really go through.
+  const limit = () => (deps.abuse || abuse).gate(event, 'plan.cancel', { account: profile.id }, { db: deps.db || sb.db, now, failOpen: true, actor: user.id });
+
   if (b.action === 'cancel') {
     const gate = await mfa.stepUpGate(user, deps.stepUp);
     if (gate) return json(403, gate);
     if (b.confirm !== 'CANCEL') return json(400, { error: 'Confirm that you want to cancel.' });
     if (!what.can) return json(409, { error: what.why === 'already' ? `Your plan is already cancelled. It runs to ${what.endsOn}.` : `There is no running plan to cancel. ${mailTo}`, ...what });
+    const stop = await limit();
+    if (stop) return stop;
     let after;
     try {
       after = what.mode === 'now'
@@ -124,6 +131,8 @@ exports.handler = async (event, context, deps = {}) => {
 
   if (b.action === 'keep') {
     if (what.why !== 'already' || !what.canKeep) return json(409, { error: 'There is no pending cancellation to take back.' });
+    const stop = await limit();
+    if (stop) return stop;
     try {
       await stripe('POST', `subscriptions/${enc(sub.id)}`, { cancel_at_period_end: 'false' }, key);
     } catch (e) {

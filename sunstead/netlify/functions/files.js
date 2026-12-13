@@ -11,6 +11,7 @@ const { sendEmail, templates } = require('../lib/email');
 const mailer = require('../lib/mailer');
 const { folderFor } = require('../../portal/lib/request-core.js');
 const { json, bearer, parseBody } = require('../lib/http');
+const abuse = require('../lib/abuse');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_ITEMS = 10;
@@ -43,6 +44,10 @@ exports.handler = async (event) => {
     const me = await sb.getProfile(user.id);
     if (!me) return json(404, { error: 'We couldn\'t find your account.' });
 
+    if (body.action === 'register' && !me.is_admin) {
+      const stop = await abuse.gate(event, 'client.files', { account: me.id }, { db: sb.db, failOpen: true, actor: user.id });
+      if (stop) return json(stop.statusCode, { error: JSON.parse(stop.body).message });
+    }
     let businessId, prefix, rows;
     if (body.action === 'deliver') {
       if (!me.is_admin || !(await require('../lib/mfa').adminSessionOk(user))) return json(403, { error: 'Not allowed.' });

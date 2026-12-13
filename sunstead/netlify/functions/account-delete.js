@@ -17,6 +17,7 @@ const { audit } = require('../lib/audit');
 const { notify, day } = require('../lib/security-email');
 const { sendEmail, OWNER } = require('../lib/email');
 const { json, bearer, parseBody } = require('../lib/http');
+const abuse = require('../lib/abuse');
 
 const DAY = 86400000;
 const enc = encodeURIComponent;
@@ -40,6 +41,10 @@ exports.handler = async (event, context, deps = {}) => {
   const send = deps.notify || notify;
   const b = parseBody(event) || {};
 
+  // Scheduling a deletion and taking it back each send email and touch Stripe: limited per account and
+  // per connection (netlify/lib/abuse.js), counted only when the request is one that would go through.
+  const limit = () => abuse.gate(event, 'account.delete', { account: user.id }, { db, now, failOpen: true, actor: user.id });
+
   if (b.action === 'request') {
     // Stopping a deletion is always safe; asking for one needs a fresh step-up.
     const gate = await mfa.stepUpGate(user, { db, now });
@@ -47,6 +52,8 @@ exports.handler = async (event, context, deps = {}) => {
     if (b.confirm !== 'DELETE') return json(400, { error: 'confirm_required' });
     const existing = await openRequest(db, user.id);
     if (existing) return json(200, { request: existing });
+    const stop = await limit();
+    if (stop) return stop;
     let planEnds = now;
     let hadPlan = false;
     if (profile.stripe_subscription_id) {
@@ -76,6 +83,8 @@ exports.handler = async (event, context, deps = {}) => {
   if (b.action === 'cancel') {
     const existing = await openRequest(db, user.id);
     if (!existing) return json(404, { error: 'no_request' });
+    const stop = await limit();
+    if (stop) return stop;
     if (Date.parse(existing.plan_ends_at) > now && profile.stripe_subscription_id) {
       await stripe('POST', `subscriptions/${enc(profile.stripe_subscription_id)}`, { cancel_at_period_end: 'false' }, process.env.STRIPE_SECRET_KEY).catch(() => null);
     }

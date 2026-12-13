@@ -21,6 +21,7 @@ const { acceptance, current, CONSENT_TEXT } = require('../lib/legal');
 const { audit } = require('../lib/audit');
 const { notify } = require('../lib/security-email');
 const { json, bearer, parseBody } = require('../lib/http');
+const abuse = require('../lib/abuse');
 
 const NUDGE_MS = 30 * 86400000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -131,6 +132,14 @@ exports.handler = async (event, context, deps = {}) => {
   // Everything below changes how the account signs in: a fresh step-up first.
   const gate = await mfa.stepUpGate(user, { db, now });
   if (gate) return json(403, gate);
+
+  // Each of these sends an email (a confirmation to a new address, or a notice): a signed-in account
+  // can't be used to fire them without end. Thresholds: netlify/lib/abuse.js.
+  const limited = { password: 'account.password', email: 'account.email', mfa_disable: 'account.mfa', backup_regenerate: 'account.mfa' }[b.action];
+  if (limited) {
+    const stop = await (deps.abuse || abuse).gate(event, limited, { account: user.id, ip }, { db, now, failOpen: true, actor: user.id });
+    if (stop) return stop;
+  }
 
   if (b.action === 'password') {
     const password = String(b.password || '');

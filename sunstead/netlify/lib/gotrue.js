@@ -51,6 +51,9 @@ function isUnconfirmed(r) {
 const passwordGrant = (email, password, o = {}) => call('token?grant_type=password', { method: 'POST', body: { email, password }, ...o });
 const signUp = ({ email, password, data, redirectTo }, o = {}) =>
   call(`signup${redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ''}`, { method: 'POST', body: { email, password, data }, ...o });
+// The reset email, sent by Supabase with its own template. Called only from auth-recover, behind its limits.
+const recover = (email, redirectTo, o = {}) =>
+  call(`recover${redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ''}`, { method: 'POST', body: { email }, ...o });
 const getUser = (token, o = {}) => call('user', { token, ...o });
 const updateUser = (token, body, o = {}) => call('user', { method: 'PUT', token, body, ...o });
 const challenge = (token, factorId, o = {}) => call(`factors/${encodeURIComponent(factorId)}/challenge`, { method: 'POST', token, body: {}, ...o });
@@ -81,6 +84,6 @@ const verifiedFactors = (user) => ((user && user.factors) || []).filter((f) => f
 
 module.exports = {
   cfg, call, claims, isBadCredentials, isUnconfirmed,
-  passwordGrant, signUp, getUser, updateUser, challenge, verify, challengeAndVerify, logout,
+  passwordGrant, signUp, recover, getUser, updateUser, challenge, verify, challengeAndVerify, logout,
   adminGetUser, adminUpdateUser, adminGenerateLink, adminDeleteUser, adminListFactors, adminDeleteFactor, verifiedFactors,
 };

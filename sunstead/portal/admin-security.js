@@ -5,6 +5,9 @@
    - Sign-in pauses running now, each with Clear (written to the audit log).
    - Clients who haven't accepted the current Terms and Privacy Policy, and when their portal blocks.
    - Accounts scheduled for deletion, with their dates.
+   - New accounts to check: ones that appeared without a payment or an invite and don't look real.
+   - Blocked connections: the block list, with a form to add one and Lift on each.
+   - Limits: how often each email-sending action may run, and the limits hit in the last 24 hours.
    Reads come from admin-console (security) and account-security; every change goes through admin-account. */
 (function () {
   'use strict';
@@ -65,18 +68,69 @@
       body: rows.length ? '<ul class="items compact">' + rows.join('') + '</ul>' : U.emptyState('No deletions scheduled', 'A client who asks to delete their account shows up here with the dates.') });
   }
 
+  var NEEDS_UPDATE = '<div class="notice warn" role="status"><b>Not on yet.</b> Run <code>supabase/migration-finish-dec13.sql</code> in the Supabase SQL editor, then reload.</div>';
+
+  function suspectPanel(a) {
+    var rows = a.suspects.map(function (p) {
+      var name = p.email || 'Account already removed';
+      return '<li class="item item-stack"><div class="item-main"><b>' + esc(name) + '</b>' +
+        '<span class="item-meta">' + esc((p.business ? p.business + ' · ' : '') + 'Appeared ' + U.when(p.created_at)) + '</span>' +
+        (p.why ? '<span class="item-meta">' + esc(p.why) + '</span>' : '') + '</div>' +
+        '<span class="item-acts">' + (p.gone ? '' : '<button type="button" class="btn btn-ghost btn-sm" data-real="' + esc(p.id) + '" data-email="' + esc(p.email) + '">It\'s real</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-remove="' + esc(p.id) + '" data-email="' + esc(p.email) + '">Remove</button>') + '</span></li>';
+    });
+    return U.panel({ id: 'suspPanel', title: 'New accounts to check', sub: 'An account that appeared without a payment or an invite from you, and doesn\'t look like a real signup. It got no welcome email.',
+      body: rows.length ? '<ul class="items compact">' + rows.join('') + '</ul>' : U.emptyState('Nothing to check', 'An account that appears without a payment or an invite from you shows up here.') });
+  }
+
+  function blockPanel(a) {
+    var rows = a.blocks.map(function (b) {
+      return '<li class="item"><div class="item-main"><b class="mono-ip">' + esc(b.ip) + '</b><span class="item-meta">' + esc('Blocked ' + U.when(b.blocked_at) + (b.blocked_by ? ' by ' + b.blocked_by : '')) + '</span>' +
+        (b.reason ? '<span class="item-meta">' + esc(b.reason) + '</span>' : '') + '</div>' +
+        '<span class="item-side"><button type="button" class="btn btn-ghost btn-sm" data-lift="' + esc(b.ip) + '">Lift</button></span></li>';
+    });
+    var form = '<form class="inline-form" id="blockForm" novalidate>' +
+      '<div class="field" data-f="blkIp"><label for="blkIp">Address to block</label><input id="blkIp" name="ip" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="203.0.113.7" aria-describedby="blkIpErr"><span class="err" id="blkIpErr" role="alert" hidden></span></div>' +
+      '<div class="field"><label for="blkWhy">Reason <span class="muted">(optional)</span></label><input id="blkWhy" name="reason" autocomplete="off" maxlength="300"></div>' +
+      '<button type="submit" class="btn btn-sm">Block</button></form>';
+    return U.panel({ id: 'blockPanel', title: 'Blocked connections', sub: 'A blocked connection can\'t sign in, ask for a password reset or use a preview link. Quote forms on client sites aren\'t affected.',
+      body: !a.available ? NEEDS_UPDATE : (rows.length ? '<ul class="items compact">' + rows.join('') + '</ul>' : U.emptyState('Nothing is blocked', 'Block a connection that keeps hitting a limit. You can lift a block at any time.')) + form });
+  }
+
+  function limitPanel(a) {
+    var labels = {}, blockedNow = {};
+    a.limits.forEach(function (l) { labels[l.bucket] = l.label; });
+    a.blocks.forEach(function (b) { blockedNow[b.ip] = true; });
+    var hits = a.limited.map(function (h) {
+      var cut = String(h.detail || '').indexOf(': ');
+      var bucket = cut > 0 ? h.detail.slice(0, cut) : '', what = cut > 0 ? h.detail.slice(cut + 2) : String(h.detail || '');
+      what = what.charAt(0).toUpperCase() + what.slice(1);
+      return '<li class="item"><div class="item-main"><b>' + esc(labels[bucket] || bucket || 'A limit') + '</b>' +
+        '<span class="item-meta">' + esc(what + ' · ' + U.when(h.at)) + '</span>' + (h.ip ? '<span class="item-meta mono-ip">' + esc(h.ip) + '</span>' : '') + '</div>' +
+        '<span class="item-side">' + (h.ip && !blockedNow[h.ip] && a.available ? '<button type="button" class="btn btn-ghost btn-sm" data-block="' + esc(h.ip) + '" data-why="' + esc((labels[bucket] || bucket) + ': ' + what.toLowerCase()) + '">Block</button>' : h.ip && blockedNow[h.ip] ? U.pill('Blocked', 'none') : '') + '</span></li>';
+    });
+    var all = a.limits.map(function (l) {
+      return '<li class="item"><div class="item-main"><b>' + esc(l.label) + '</b><span class="item-meta">' + esc(l.rules.join(' · ')) + '</span></div></li>';
+    });
+    return U.panel({ id: 'limitPanel', title: 'Limits', sub: 'How often each action that sends email may run. Past a limit, the request is refused with a wait time and written here once an hour.',
+      body: (!a.available ? NEEDS_UPDATE : '') +
+        '<h3 class="group-head">Hit in the last 24 hours<span>' + hits.length + '</span></h3>' +
+        (hits.length ? '<ul class="items compact">' + hits.join('') + '</ul>' : '<p class="small muted">No limit has been hit.</p>') +
+        '<details class="fix-hand"><summary>Every limit</summary><ul class="items compact">' + all.join('') + '</ul></details>' });
+  }
+
   async function render() {
     window.SSShell.setSub(null);
-    var root = $('securityRoot'), s = sec();
-    var head = U.head('Security', 'Security', 'Your sign-in, the owner two-step requirement, sign-in pauses, agreements and deletions.', null, 'secTitle');
+    var root = $('securityRoot'), s = sec(), ab = s && s.abuse;
+    var head = U.head('Security', 'Security', 'Your sign-in, sign-in pauses, blocked connections, limits, agreements and deletions.', null, 'secTitle');
     if (!s || !s.available) {
       root.innerHTML = head + '<div class="notice warn" role="alert"><b>This section isn\'t on yet.</b> Run <code>supabase/migration-trust-dec12.sql</code> in the Supabase SQL editor, then reload.</div>';
       return;
     }
     root.innerHTML = head +
       '<div class="grid-main">' +
-        '<div class="col">' + U.panel({ id: 'mySecPanel', title: 'Your sign-in', body: '<div id="mySecBody">' + '<div class="skel-block" aria-hidden="true"><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:50%"></div></div>' + '</div>' }) + requirementPanel(s) + '</div>' +
-        '<div class="col">' + locksPanel(s) + legalPanel(s) + deletionPanel(s) + '</div>' +
+        '<div class="col">' + U.panel({ id: 'mySecPanel', title: 'Your sign-in', body: '<div id="mySecBody">' + '<div class="skel-block" aria-hidden="true"><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:50%"></div></div>' + '</div>' }) + requirementPanel(s) + (ab ? limitPanel(ab) : '') + '</div>' +
+        '<div class="col">' + (ab ? suspectPanel(ab) : '') + locksPanel(s) + (ab ? blockPanel(ab) : '') + legalPanel(s) + deletionPanel(s) + '</div>' +
       '</div>';
     mine = await T.status();
     var body = $('mySecBody');
@@ -107,8 +161,80 @@
     U.refresh();
   }
 
+  function fail(r, fallback) { U.toast((r.data && r.data.error) || fallback, 'warn'); }
+
+  async function blockIp(btn, ip, reason, field) {
+    var yes = await U.ask('Block ' + ip + '?', 'This connection won\'t be able to sign in, ask for a password reset or use a preview link until you lift the block. If a client shares it, they are blocked too.', 'Block it', true);
+    if (!yes) return false;
+    U.busy(btn, true, 'Blocking…');
+    var r = await SS.api('admin-account', { action: 'ip_block', ip: ip, reason: reason });
+    U.busy(btn, false);
+    if (!r.ok) {
+      var msg = (r.data && r.data.error) || 'That didn\'t save. Try again in a moment.';
+      if (field) { var err = field.querySelector('.err'); field.classList.add('bad'); err.textContent = msg; err.hidden = false; field.querySelector('input').setAttribute('aria-invalid', 'true'); field.querySelector('input').focus(); } else U.toast(msg, 'warn');
+      return false;
+    }
+    U.toast(ip + ' is blocked.', 'ok');
+    U.refresh();
+    return true;
+  }
+
+  async function liftIp(btn) {
+    var ip = btn.getAttribute('data-lift');
+    U.busy(btn, true, 'Lifting…');
+    var r = await SS.api('admin-account', { action: 'ip_unblock', ip: ip });
+    U.busy(btn, false);
+    if (!r.ok) { fail(r, 'That didn\'t lift. Try again in a moment.'); return; }
+    U.toast('Lifted. ' + ip + ' can reach the portal again.', 'ok');
+    U.refresh();
+  }
+
+  async function removeAccount(btn) {
+    var email = btn.getAttribute('data-email');
+    var yes = await U.ask('Remove the account for ' + email + '?', 'This deletes the sign-in for ' + email + ' and its empty profile. It has no plan and no payments. It can\'t be undone.', 'Remove ' + email, true);
+    if (!yes) return;
+    U.busy(btn, true, 'Removing…');
+    var r = await SS.api('admin-account', { action: 'suspect_remove', account_id: btn.getAttribute('data-remove'), confirm_email: email });
+    U.busy(btn, false);
+    if (!r.ok) { fail(r, 'The account wasn\'t removed. Try again in a moment.'); return; }
+    U.toast('Removed ' + email + '.', 'ok');
+    U.refresh();
+  }
+
+  async function markReal(btn) {
+    var email = btn.getAttribute('data-email');
+    var yes = await U.ask('Mark ' + email + ' as a real account?', 'The check is closed and ' + email + ' gets the welcome email that was held.', 'It\'s real');
+    if (!yes) return;
+    U.busy(btn, true, 'Saving…');
+    var r = await SS.api('admin-account', { action: 'suspect_real', account_id: btn.getAttribute('data-real') });
+    U.busy(btn, false);
+    if (!r.ok) { fail(r, 'That didn\'t save. Try again in a moment.'); return; }
+    U.toast(r.data && r.data.welcome === 'sent' ? 'Marked as real. The welcome email has gone.' : 'Marked as real.', 'ok');
+    U.refresh();
+  }
+
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'blockForm') return;
+    e.preventDefault();
+    var field = e.target.querySelector('[data-f="blkIp"]'), input = $('blkIp'), err = field.querySelector('.err');
+    var ip = input.value.trim();
+    field.classList.remove('bad'); err.hidden = true; input.removeAttribute('aria-invalid');
+    if (!/^(\d{1,3}(\.\d{1,3}){3}|[0-9a-fA-F:]{3,45})$/.test(ip)) {
+      field.classList.add('bad'); err.textContent = 'Enter one address, like 203.0.113.7.'; err.hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); return;
+    }
+    blockIp(e.target.querySelector('button[type="submit"]'), ip, $('blkWhy').value.trim(), field);
+  });
+
   document.addEventListener('click', function (e) {
     if (window.SSShell.current() !== 'security') return;
+    var l = e.target.closest('[data-lift]');
+    if (l) { liftIp(l); return; }
+    var k = e.target.closest('[data-block]');
+    if (k) { blockIp(k, k.getAttribute('data-block'), k.getAttribute('data-why')); return; }
+    var rm = e.target.closest('[data-remove]');
+    if (rm) { removeAccount(rm); return; }
+    var re = e.target.closest('[data-real]');
+    if (re) { markReal(re); return; }
     var b = e.target.closest('[data-req]');
     if (b) { setRequirement(b, b.getAttribute('data-req') === 'on'); return; }
     var u = e.target.closest('[data-unlock]');

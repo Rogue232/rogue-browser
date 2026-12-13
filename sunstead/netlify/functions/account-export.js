@@ -8,6 +8,7 @@ const { resolveBusiness, isOwnerOrAdmin } = require('../lib/access');
 const { exportCsv } = require('../lib/account-data');
 const { audit } = require('../lib/audit');
 const { json, bearer } = require('../lib/http');
+const abuse = require('../lib/abuse');
 
 exports.handler = async (event, context, deps = {}) => {
   if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
@@ -19,6 +20,11 @@ exports.handler = async (event, context, deps = {}) => {
   const db = deps.db || sb.db;
   const gate = await mfa.stepUpGate(user, { db, now: deps.now });
   if (gate) return json(403, gate);
+  // A client's own exports are limited (netlify/lib/abuse.js); the studio's are not.
+  if (access.role !== 'admin') {
+    const stop = await abuse.gate(event, 'account.export', { account: access.businessId }, { db, now: deps.now || Date.now(), failOpen: true, actor: user.id });
+    if (stop) return stop;
+  }
 
   const out = await exportCsv(access.businessId, { db });
   await audit({ station: 'ACCOUNT', kind: 'data.exported', outcome: 'done', actor: access.role === 'admin' ? access.profile.email : user.id, businessId: access.businessId, detail: `CSV: ${out.leads} form leads, ${out.calls} calls` });

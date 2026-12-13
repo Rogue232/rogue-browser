@@ -46,6 +46,9 @@ const { json, parseBody } = require('../lib/http');
 const { findOwner } = require('../lib/form-owners');
 const autopilot = require('../lib/autopilot');
 const leadRecord = require('../lib/stations/product/lead-record');
+const spam = require('../lib/spam-score');
+const abuse = require('../lib/abuse');
+const sb = require('../lib/supabase');
 
 const TEST_TAG = 'TEST-SWEEP';
 
@@ -156,12 +159,38 @@ exports.handler = async (event) => {
 
   const sends = [];
   let lead = null;
+  let heldKind = null;
   if (isTest) {
     console.log(`[form-forward] ${TEST_TAG} probe received — form "${formName}" (${business || 'unknown'}); routing to ${OWNER} only`);
     sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, test: true }) }));
   } else {
     const email = submitterEmail(payload);
-    if (to) {
+    // Two guards in front of the owner's inbox (Dec 13, 2026). Neither ever loses a submission: it is
+    // stored either way, and the studio inbox is told.
+    //   1. Certain spam (the hidden field filled in, three or more links, wording no customer uses, or
+    //      several softer signs together: netlify/lib/spam-score.js) is not sent to the owner.
+    //   2. A flood: more than 30 alerts an hour or 100 a day on one form, or 5 an hour from one sender,
+    //      pauses the alerts for that form or sender (the studio's copies too). If the counts can't
+    //      be read, alerts go.
+    const verdict = spam.score(payload.data);
+    const counted = (bucket, who) => Promise.race([
+      abuse.decide(null, bucket, { ip: null, key: formName || business || 'unknown', ...who }, { db: sb.db, failOpen: true, checkBlock: false }).catch(() => ({ ok: true })),
+      new Promise((resolve) => setTimeout(() => resolve({ ok: true }), 2000)),
+    ]);
+    let held = null;
+    if (verdict.spam) {
+      // The studio is told about held spam at most ten times an hour per form.
+      held = { kind: 'spam', why: verdict.reason, tell: (await counted('form.spam_note', {})).ok };
+    } else {
+      const sender = email || (typeof payload.data.ip === 'string' ? payload.data.ip : null);
+      const d = await counted('form.alert', { sender });
+      if (!d.ok) held = { kind: 'flood', why: `more than ${d.rule.max} in ${abuse.windowWords(d.rule.windowMs)} from ${d.rule.what}`, tell: d.firstRefusal };
+    }
+    if (held) {
+      heldKind = held.kind;
+      if (held.tell) sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, held: held.kind, why: held.why }) }));
+      console.log(`[form-forward] held (${held.kind}) on form "${formName}": ${held.why}`);
+    } else if (to) {
       const name = submitterField(payload, ['name', 'full_name', 'fullname', 'customer_name']);
       // Autopilot businesses only (off for every real client today): record the lead first so the
       // alert can carry its signed Won / Lost / Job done links. Returns null when off or on any problem,
@@ -177,7 +206,7 @@ exports.handler = async (event) => {
       }));
     }
     // Sunstead's own form: the alert above already went to this inbox, so there is no second copy.
-    if (!house) {
+    if (!house && !held) {
       const why = owner && !to ? `no alert address is on file for ${business}. Save one in Owner view → ${business} → Lead form routes` : null;
       sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, known: !!to, why, noReply: !email }), ...(email ? { replyTo: email } : {}) }));
     }
@@ -197,5 +226,5 @@ exports.handler = async (event) => {
     return json(500, { error: 'Forward failed', form: formName });
   }
   console.log(`[form-forward] forwarded form "${formName}" (${business || 'unknown'}) — ${sends.length} email(s) sent${isTest ? ' [TEST-SWEEP]' : ''}`);
-  return json(200, { forwarded: true, form: formName, test: isTest, ownerNotified: !!to && !isTest });
+  return json(200, { forwarded: true, form: formName, test: isTest, ownerNotified: !!to && !isTest && !heldKind, ...(heldKind ? { held: heldKind } : {}) });
 };

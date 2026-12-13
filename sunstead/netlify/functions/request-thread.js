@@ -13,6 +13,7 @@ const mailer = require('../lib/mailer');
 const triggers = require('../lib/email-triggers');
 const { audit } = require('../lib/audit');
 const { json, bearer, parseBody } = require('../lib/http');
+const abuse = require('../lib/abuse');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -57,6 +58,10 @@ exports.handler = async (event) => {
     if (!access) return json(404, { error: 'That request no longer exists.' });
     const business = access.role === 'owner' ? access.profile : await sb.getProfile(req.account_id);
     const fromSunstead = access.role === 'admin';
+    if (!fromSunstead) {
+      const stop = await abuse.gate(event, 'client.reply', { account: req.account_id }, { db: sb.db, failOpen: true, actor: user.id });
+      if (stop) return json(stop.statusCode, { error: JSON.parse(stop.body).message });
+    }
 
     if (body.action === 'post') {
       const msg = validateMessage(body.body);

@@ -176,10 +176,33 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   free text to a client about price, refunds or cancelling. Clients cancel in Plan & billing → Cancel plan
   (`plan-cancel`, needs "Confirm it's you"): inside the free month it stops today, after it at the end of
   the paid period. The owner sees each client's emails in Owner view → client → Emails.
-- **Limits on public actions:** `netlify/lib/rate-limit.js` (`rate_events`, `ip_blocks`). Preview link:
-  looking 300 an hour per connection; approving 10 an hour per link and 20 per connection; change
-  requests 5 an hour and 15 a day per link, 10 an hour per connection. Anything that sends email fails
-  closed if the limits table can't be read. A blocked connection gets 403.
+- **Limits (abuse protection, Dec 13, 2026):** every action that sends email or files a request is
+  limited, and the whole list is one object, `LIMITS` in `netlify/lib/abuse.js` (counted in `rate_events`
+  by `netlify/lib/rate-limit.js`; the owner's block list is `ip_blocks`). A function calls
+  `abuse.gate(event, bucket, {email|user|key}, {db})` and returns what it gives back: nothing, 429 with
+  the wait and `Retry-After`, 403 for a blocked connection, or 503. Change a number there and nowhere
+  else; `tests/abuse.test.js` generates a test for every threshold and fails if a function that can send
+  email is neither limited, admin-only, signed, secret-checked nor scheduled. The numbers are in
+  `FINISH-RUN-DEC13.md` (Phase 7) and on screen in Owner view → Security → Limits → "Every limit".
+  Preview link: looking 300 an hour per connection; approving 10 an hour per link and 20 per connection;
+  change requests 5 an hour and 15 a day per link, 10 an hour per connection.
+  **Fail modes, on purpose:** public senders (password reset, signup, preview) send nothing if the limits
+  can't be read; signed-in actions carry on; lead alerts carry on. Password reset alone still works
+  while the table doesn't exist yet (before the finish migration), so a pending update locks nobody out.
+  Supabase's own signup and reset addresses take the public key, so "Allow new users to sign up" must
+  stay off in the Supabase dashboard and its email rate limit low: our limits don't cover a direct call.
+- **Spam and floods on forms:** `netlify/lib/spam-score.js` scores every public form submission the same
+  way for the alert and for the stored row (60 or more is spam: hidden field, 3 or more links, spam
+  wording, throwaway address, noise). Spam is stored as `spam`, the owner is not emailed, and the studio
+  inbox gets a "Held as spam" note (10 an hour per form). Past 30 alerts an hour to one owner the alerts
+  pause and the studio is told once. **A submission is always stored**: a limit holds an email, never a lead.
+- **Accounts not made by checkout:** `netlify/lib/fake-account.js`. The Stripe webhook and the owner's
+  own tools leave a 15-minute marker when they make an account; `profile-created` scores any account
+  without one (50 or more is suspect: signup closed, throwaway domain, noise or links in the names, a
+  burst of new accounts). A suspect account gets no welcome email, one note to the studio inbox, and a
+  `risk_flags` row (`fake:<id>`) shown in Owner view → Security → "New accounts to check", where the
+  owner answers **It's real** (the held welcome goes once) or **Remove** (the address is retyped; an
+  account with a plan, a Stripe customer or admin rights is refused).
 - **Demo line number (header "Call the demo line" button + "Hear the line live" in the Front Desk section):**
   `netlify/lib/site-config.js` (`SALES_PHONE`). Never type a number there: it reads `DEMO_LINE_NUMBER`
   from the environment or the local, git-ignored `.env`, and it is used only while
@@ -258,12 +281,14 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   routes (`form_routes`), welcome and report emails all live there: nothing needed to run a client's plan
   needs code or a database console. Fleet is internal tooling and is never client-visible. Security
   (`portal/admin-security.js`) shows sign-in pauses (and clears them), who still has to accept the
-  Terms, and the admin two-step requirement.
+  Terms, the admin two-step requirement, new accounts to check, blocked connections (block, lift; it
+  refuses the owner's own connection) and the limits with what hit them in the last 24 hours.
 - **Trust (Dec 12, 2026):** sign-in goes through `auth-login`, never straight to Supabase from the page.
   Cooldowns (`netlify/lib/auth-guard.js`): 5 misses pause an account 15 minutes, then 1 hour, then 4 hours;
   30 misses from one IP pause that IP; the owner of the account is emailed; an admin can clear a pause.
-  Signup is `portal-signup` (the Terms box is required server-side; the optional box is portfolio
-  permission only). Every acceptance is a row in `consent_records` (versions, wording, time, surface, IP,
+  "Forgot your password?" goes through `auth-recover` (limited, same answer for any address), never
+  straight to Supabase. Signup is `portal-signup` (closed since payment became signup; the Terms box is
+  required server-side; the optional box is portfolio permission only). Every acceptance is a row in `consent_records` (versions, wording, time, surface, IP,
   user agent), written only by the server and append-only. Two-step sign-in is Supabase TOTP
   (`auth-mfa`, `netlify/lib/mfa.js`): 10 backup codes, hashed; using one removes the authenticator and asks
   for a new one. Email change, password change, billing, export and deletion need a step-up (10 minutes).
@@ -274,7 +299,7 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   greeting must say the call is recorded. The admin two-step requirement is `app_settings.admin_mfa_required`:
   it stays `off` until the owner says they have enrolled and saved their backup codes. Every public table
   sits behind `mfa_ok()`: after creating a table, run `select public.enforce_mfa_policies();`.
-  The two-account proof is in `supabase/proof-trust-dec12/` (README first); the snippet and privacy page
+  The two-account proof is in `supabase/proof-trust-dec12/` (README first; 58 isolation rows since Dec 13); the snippet and privacy page
   template for a client's own site are in `client-site-kit/` (never in the deploy zip).
 - **Monthly report:** `report-run` on the 1st builds every active client's report for the month that
   ended (`netlify/lib/stations/retention/value-report.js`); the portal shows it and offers the PDF
@@ -327,8 +352,8 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (45 after the Dec 13 finish run: `preview`, `billing-guard-run`,
-  `plan-cancel` and `email-run` are new), including `form-forward` and `retell-webhook`.
+  the deploy lists every function (46 after the Dec 13 finish run: `preview`, `billing-guard-run`,
+  `plan-cancel`, `email-run` and `auth-recover` are new), including `form-forward` and `retell-webhook`.
 - Never put `.env`, `scripts/`, `tests/`, `supabase/` or `client-site-kit/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,

@@ -72,6 +72,11 @@
         if (!j.step_up || !(await T.stepUp(j.step_up))) return;
         res = await get();
       }
+      if (res.status === 429 || res.status === 503) {
+        var lim = await res.json().catch(function () { return {}; });
+        window.SSShell.toast(lim.message || 'The download didn\'t start. Try again in a moment.', 'warn');
+        return;
+      }
       if (!res.ok) throw new Error('export');
       var name = ((res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'sunstead-leads.csv';
       var blob = await res.blob(), a = document.createElement('a');
@@ -111,7 +116,7 @@
         var r = await T.guarded(function () { return SS.api('account-delete', { action: 'request', confirm: 'DELETE' }); });
         btn.disabled = false; btn.textContent = 'Schedule deletion';
         if (r.cancelled) return;
-        if (!r.ok) { say(r.data.error === 'billing_unavailable' ? 'We couldn\'t reach billing to stop your plan, so nothing changed. Try again in a few minutes.' : 'That didn\'t go through, so nothing changed. Try again in a moment.'); return; }
+        if (!r.ok) { say(T.limited(r) ? T.limited(r) : r.data.error === 'billing_unavailable' ? 'We couldn\'t reach billing to stop your plan, so nothing changed. Try again in a few minutes.' : 'That didn\'t go through, so nothing changed. Try again in a moment.'); return; }
         close();
         window.SSShell.toast('Deletion scheduled. We emailed you the dates.', 'ok');
         reload();
@@ -122,7 +127,7 @@
   async function keepAccount(btn, reload) {
     btn.disabled = true; btn.textContent = 'Keeping it…';
     var r = await SS.api('account-delete', { action: 'cancel' });
-    if (!r.ok) { btn.disabled = false; btn.textContent = 'Keep my account'; window.SSShell.toast('That didn\'t go through. Try again in a moment.', 'warn'); return; }
+    if (!r.ok) { btn.disabled = false; btn.textContent = 'Keep my account'; window.SSShell.toast(window.SSTrust.limited(r) || 'That didn\'t go through. Try again in a moment.', 'warn'); return; }
     window.SSShell.toast('Your account stays. We emailed you to confirm.', 'ok');
     reload();
   }

@@ -45,8 +45,11 @@
   function clock(iso) { return iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'a little while'; }
   function day(iso) { return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''; }
   function triesLeft(n) { return n ? ' ' + n + (n === 1 ? ' try' : ' tries') + ' left before sign-in pauses for 15 minutes.' : ''; }
+  // The server's own sentence when a limit or the block list stopped the request ("Try again in 12 minutes.").
+  function limited(r) { var d = (r && r.data) || {}; return (d.error === 'rate_limited' || d.error === 'blocked' || d.error === 'try_later') && d.message ? String(d.message) : ''; }
   function errorText(r) {
     var d = (r && r.data) || {};
+    if (limited(r)) return limited(r);
     if (d.error === 'paused') return 'Too many wrong tries, so sign-in is paused for ' + (d.wait || '15 minutes') + ' to protect the account. Try again after ' + clock(d.until) + '.';
     if (d.error === 'rate_limited') return 'Too many tries from this connection. Wait a minute, then try again.';
     if (d.error === 'bad_code') return 'That code didn\'t match. Type the newest code your app shows.' + triesLeft(d.remaining);
@@ -451,7 +454,7 @@
       if (what === 'codes') {
         var r = await guarded(function () { return SS.api('account-security', { action: 'backup_regenerate' }); });
         if (r.cancelled) return;
-        if (!r.ok) { toast('New codes weren\'t made. Try again in a moment.', 'warn'); return; }
+        if (!r.ok) { toast(limited(r) || 'New codes weren\'t made. Try again in a moment.', 'warn'); return; }
         SS.openDialog('<div class="enroll"></div>', function (dialog, close) {
           codesView(dialog.querySelector('.enroll'), r.data.backup_codes || [], { h: 'h2', done: close });
         }, changed);
@@ -466,7 +469,7 @@
             var yes = this;
             var r = await guarded(function () { return SS.api('account-security', { action: 'mfa_disable', factor_id: factor && factor.id }); });
             if (r.cancelled) { yes.disabled = false; return; }
-            if (!r.ok) { yes.disabled = false; say(dialog.querySelector('.notice'), r.data.error === 'admin_requires_mfa' ? 'Owner accounts need two-step sign-in while the requirement is on.' : 'It didn\'t turn off. Try again in a moment.'); return; }
+            if (!r.ok) { yes.disabled = false; say(dialog.querySelector('.notice'), limited(r) ? limited(r) : r.data.error === 'admin_requires_mfa' ? 'Owner accounts need two-step sign-in while the requirement is on.' : 'It didn\'t turn off. Try again in a moment.'); return; }
             await SS.client.auth.refreshSession();
             close(); toast('Two-step sign-in is off. We emailed you to confirm.', 'ok'); changed();
           });
@@ -492,7 +495,7 @@
             var r = await guarded(function () { return SS.api('account-security', { action: 'password', password: p1 }); });
             btn.disabled = false; btn.textContent = 'Save password';
             if (r.cancelled) return;
-            if (!r.ok) { say(msg, r.data.error === 'weak_password' ? 'That password is too easy to guess. Try a longer one.' : 'That didn\'t save. Try again in a moment.'); return; }
+            if (!r.ok) { say(msg, limited(r) ? limited(r) : r.data.error === 'weak_password' ? 'That password is too easy to guess. Try a longer one.' : 'That didn\'t save. Try again in a moment.'); return; }
             close(); toast('Password changed. We emailed you to confirm.', 'ok');
           });
         });
@@ -514,7 +517,7 @@
             var r = await guarded(function () { return SS.api('account-security', { action: 'email', email: v }); });
             btn.disabled = false; btn.textContent = 'Send confirmation link';
             if (r.cancelled) return;
-            if (!r.ok) { say(msg, r.data.error === 'email_taken' ? 'That email already has a Sunstead account.' : r.data.error === 'bad_email' ? 'Type a different address from the one you use now.' : 'That didn\'t send. Try again in a moment.'); return; }
+            if (!r.ok) { say(msg, limited(r) ? limited(r) : r.data.error === 'email_taken' ? 'That email already has a Sunstead account.' : r.data.error === 'bad_email' ? 'Type a different address from the one you use now.' : 'That didn\'t send. Try again in a moment.'); return; }
             form.outerHTML = '<div class="notice ok" role="status">Check <b>' + esc(v) + '</b> for the confirmation link. If a link also comes to your current address, open both.</div><div class="actions" style="margin-top:1rem"><button type="button" class="btn" data-ok>Done</button></div>';
             var ok = dialog.querySelector('[data-ok]');
             ok.addEventListener('click', function () { close(); });
@@ -527,7 +530,7 @@
 
   window.SSTrust = {
     adopt: adopt, needsCode: needsCode, verifiedFactors: verifiedFactors, signinStep: signinStep, enroll: enroll, enrollDialog: enrollDialog,
-    codesView: codesView, stepUp: stepUp, fresh: fresh, guarded: guarded, status: status, banners: banners, legalBlock: legalBlock,
+    codesView: codesView, stepUp: stepUp, fresh: fresh, guarded: guarded, limited: limited, status: status, banners: banners, legalBlock: legalBlock,
     security: security, errorText: errorText, day: day, download: download
   };
 })();

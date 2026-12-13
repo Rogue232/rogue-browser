@@ -16,6 +16,7 @@ const mailer = require('../lib/mailer');
 const { logActivity } = require('../lib/activity');
 const { audit } = require('../lib/audit');
 const { json, bearer, parseBody } = require('../lib/http');
+const abuse = require('../lib/abuse');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -30,6 +31,10 @@ exports.handler = async (event) => {
 
   const body = parseBody(event);
   if (body === null) return json(400, { error: 'Something went wrong with the form. Please try again.' });
+  if (!profile.is_admin) {
+    const stop = await abuse.gate(event, 'client.request', { account: profile.id }, { db: sb.db, failOpen: true, actor: user.id });
+    if (stop) return json(stop.statusCode, { error: JSON.parse(stop.body).message });
+  }
 
   const files = validateAttachments(body.attachments, user.id, maxFilesFor(body.type));
   if (!files.ok) return json(422, { error: files.error });

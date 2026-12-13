@@ -254,7 +254,30 @@ Won, Lost or Job done stops the automatic follow-ups.` : '';
     if (opts && opts.noReply) text = text.replace(REPLY_LINE, NO_REPLY_LINE);
     return { from: ALERT_FROM, subject: r.subject, text };
   },
-  formLeadCopy({ business, formName, fieldLines, test = false, known = true, why = null, noReply = false }) {
+  // held: 'spam' (certain spam, kept from the owner) or 'flood' (too many alerts on one form in an hour).
+  formLeadCopy({ business, formName, fieldLines, test = false, known = true, why = null, noReply = false, held = null }) {
+    if (held === 'spam') {
+      return {
+        from: ALERT_FROM,
+        subject: `Held as spam: ${business || 'Unknown form'} (${formName || 'no form name'})`,
+        text: `A submission on the "${formName}" form${business ? ` for ${business}` : ''} looks like spam (${why || 'spam signs'}), so it was NOT sent to the owner. It is stored as spam and not counted as a lead.
+
+If it is a real customer after all, forward this email to the owner.
+
+${fieldLines}`,
+      };
+    }
+    if (held === 'flood') {
+      return {
+        from: ALERT_FROM,
+        subject: `Lead alerts paused for an hour: ${business || 'Unknown form'} (${formName || 'no form name'})`,
+        text: `The "${formName}" form${business ? ` for ${business}` : ''} is getting more submissions than the limit (${why || 'too many in an hour'}), so alerts to the owner are paused until it slows down. Nothing is lost: every submission is stored on the client's record. This note is sent once an hour while it lasts.
+
+The submission that tripped it:
+
+${fieldLines}`,
+      };
+    }
     if (test) {
       return {
         from: ALERT_FROM,

@@ -10,6 +10,10 @@
 -- a two-step code: aal1 = password only, aal2 = password + code), runs one query, and switches back.
 -- That is exactly what the database sees when that person's browser asks for data.
 --
+-- Dec 13, 2026: 21 more checks (a client can't move their own charge date, plan, rate or account type;
+-- the previews, request limits, block list and email log are closed to clients and to signed-out
+-- visitors). They need supabase/migration-finish-dec13.sql; without it they report "skipped".
+--
 -- The result has one row per check: who was signed in, the query, what should happen, what did, pass.
 -- Paste the whole result back. Every row should say pass = true.
 -- proof-4-cleanup.sql removes the sunstead_proof schema this creates.
@@ -115,6 +119,33 @@ declare
     jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'note', 'two-step on, password only', 'q', 'select count(*) from public.profiles', 'want', 'MFA0'),
     jsonb_build_object('who', 'Client A', 'aal', 'aal2', 'note', 'two-step on, with the code', 'q', 'select count(*) from public.leads where business_id = {A}', 'want', 'MFA2'),
     jsonb_build_object('who', 'Client A', 'aal', 'aal2', 'note', 'two-step on, with the code', 'q', 'select count(*) from public.leads where business_id = {B}', 'want', '0'));
+  -- Dec 13, 2026. A client can't move their own charge date, plan or rate (the profile guard is an
+  -- allowlist), can still edit the four fields that are theirs, and reads nothing from the tables behind
+  -- the previews, the request limits, the block list and the email log. Run only once
+  -- supabase/migration-finish-dec13.sql is in (until then these rows say "skipped").
+  dec13 jsonb := jsonb_build_array(
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set trial_ends_at = now() + interval ''10 years'' where id = {A} returning 1) select count(*) from u', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set go_live_at = now() where id = {A} returning 1) select count(*) from u', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set plan = case plan when ''front_desk'' then ''core'' else ''front_desk'' end where id = {A} returning 1) select count(*) from u', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set account_type = case account_type when ''comp'' then ''paid'' else ''comp'' end where id = {A} returning 1) select count(*) from u', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set locked_rate_cents = coalesce(locked_rate_cents, 0) + 100 where id = {A} returning 1) select count(*) from u', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set stripe_customer_id = ''cus_other'' where id = {A} returning 1) select count(*) from u', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.profiles set phone = ''555 0100'' where id = {A} returning 1) select count(*) from u', 'want', '1'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.previews', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.rate_events', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.ip_blocks', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.email_sends', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.previews set status = ''paid'' returning 1) select count(*) from u', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with d as (delete from public.ip_blocks returning 1) select count(*) from d', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with d as (delete from public.rate_events returning 1) select count(*) from d', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with i as (insert into public.ip_blocks (ip) values (''203.0.113.250'') returning 1) select count(*) from i', 'want', 'refused'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with i as (insert into public.email_sends (template, event_key) values (''F1'', ''forged'') returning 1) select count(*) from i', 'want', 'refused'),
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.previews', 'want', '0'),
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.rate_events', 'want', '0'),
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.ip_blocks', 'want', '0'),
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'with i as (insert into public.rate_events (bucket, key) values (''auth.recover'', ''forged'') returning 1) select count(*) from i', 'want', 'refused'));
+  has_dec13 boolean := to_regclass('public.previews') is not null and to_regclass('public.rate_events') is not null
+    and to_regclass('public.ip_blocks') is not null and to_regclass('public.email_sends') is not null;
 begin
   select id into a from auth.users where lower(email) = 'delivered+sunstead-proof-a@resend.dev';
   select id into b from auth.users where lower(email) = 'delivered+sunstead-proof-b@resend.dev';
@@ -139,6 +170,27 @@ begin
       (b, b, 'delivered+sunstead-proof-b@resend.dev', 'reaccept', 'proof', 'proof', 'PROOF: seeded for the isolation check', 'proof-consent-b');
 
     acc := sunstead_proof.check(a, b, main, 0, sim_files, false);
+
+    -- Dec 13: one row in each new table, so "0" below means "hidden", not "empty".
+    if has_dec13 then
+      insert into public.previews (token, business_name, email, preview_url, build, plan)
+        values ('0123456789abcdef0123456789abcdef', 'PROOF Client B', 'delivered+sunstead-proof-b@resend.dev', 'https://example.com/proof', 'one_pager_launch', 'core');
+      insert into public.rate_events (bucket, key) values ('auth.recover', 'ip:203.0.113.1');
+      insert into public.ip_blocks (ip, reason) values ('203.0.113.1', 'PROOF: seeded for the isolation check');
+      insert into public.email_sends (template, event_key, business_id, to_email, subject, status)
+        values ('F1', 'proof-isolation', a, 'delivered+sunstead-proof-a@resend.dev', 'PROOF', 'sent');
+      acc := acc || sunstead_proof.check(a, b, dec13, jsonb_array_length(acc), sim_files, false);
+      -- Nothing Client A tried changed their own money fields or the seeded rows (read as the database owner).
+      got := (select concat_ws(',', (trial_ends_at is null or trial_ends_at < now() + interval '5 years')::text, coalesce(account_type, ''), (select count(*) from public.ip_blocks where ip = '203.0.113.1')::text, (select status from public.previews where token = '0123456789abcdef0123456789abcdef'))
+                from public.profiles where id = a);
+      acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Database owner, after A''s attempts (Dec 13)',
+        'q', 'Client A''s charge date and account type, the seeded block and preview, read back',
+        'want', 'true,' || coalesce((select account_type from public.profiles where id = a), '') || ',1,open', 'got', got,
+        'ok', got = 'true,' || coalesce((select account_type from public.profiles where id = a), '') || ',1,open');
+    else
+      acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Dec 13 checks',
+        'q', '(the profile guard and the four new tables)', 'want', 'skipped: run supabase/migration-finish-dec13.sql first', 'got', 'skipped', 'ok', null);
+    end if;
 
     -- Client B's rows are untouched after everything Client A tried (read as the database owner).
     got := (select count(*)::text from public.leads where business_id = b and contact_name like 'Proof Lead B%');

@@ -7,6 +7,12 @@
 //               codes; they sign in with their password and set two-step up again. Emails the owner.
 //  admin_mfa  — the admin two-step requirement, on or off. Turning it on needs this admin's own two-step
 //               on, this session to have the code, and saved backup codes, so nobody is locked out.
+//  ip_block / ip_unblock — the block list (Admin -> Security). A blocked connection gets 403 from sign-in,
+//               password reset, signup and the preview link. An admin can't block the connection they
+//               are on. Both are written to the audit log.
+//  suspect_remove — delete an account the new-account check flagged. Only an account with an open flag,
+//               no plan, no payments and no admin rights; the caller must send the account's email back.
+//  suspect_real   — the flagged account is a real person: close the flag and send the welcome that was held.
 const sb = require('../lib/supabase');
 const { PLANS, identify } = require('../lib/catalog');
 const { applyPaidCheckout } = require('../lib/apply');
@@ -18,9 +24,16 @@ const site = () => (process.env.SITE_URL || 'https://sunsteadstudio.com').replac
 // Admins only (and, once the owner turns the requirement on, only with the two-step code entered):
 // admin-data.adminGate, below.
 
-exports.handler = async (event) => {
+// The open "new account to check" flag for one account, or null.
+async function suspectFlag(db, id) {
+  const rows = await db('GET', `risk_flags?select=id,source_id,detail&kind=eq.other&source_id=eq.${encodeURIComponent(`fake:${id}`)}&resolved_at=is.null&limit=1`);
+  return (rows && rows[0]) || null;
+}
+const closeFlag = (db, flag, by) => db('PATCH', `risk_flags?id=eq.${encodeURIComponent(flag.id)}`, { body: { resolved_at: new Date().toISOString(), resolved_by: by }, prefer: 'return=minimal' });
+
+exports.handler = async (event, context, deps = {}) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  const gate = await require('../lib/admin-data').adminGate(bearer(event));
+  const gate = await (deps.adminGate || require('../lib/admin-data').adminGate)(bearer(event));
   const admin = gate.admin;
   if (!admin) return json(403, { error: 'Not allowed.', reason: gate.reason });
   const body = parseBody(event) || {};
@@ -31,6 +44,8 @@ exports.handler = async (event) => {
     const plan = PLANS[body.plan];
     if (!plan) return json(422, { error: 'Pick a plan.' });
     const rate = Number.isFinite(Number(body.rate_dollars)) ? Math.round(Number(body.rate_dollars) * 100) : plan.cents;
+    // Tell the new-account webhook this one is ours (netlify/lib/fake-account.js).
+    await require('../lib/fake-account').mark(sb.db, email);
     try {
       await sb.inviteUser(email, {
         business_name: String(body.business || '').slice(0, 120),
@@ -131,6 +146,71 @@ exports.handler = async (event) => {
     await sb.db('POST', 'app_settings?on_conflict=key', { body: { key: 'admin_mfa_required', value: on ? 'on' : 'off', updated_at: new Date().toISOString(), updated_by: admin.email }, prefer: 'resolution=merge-duplicates,return=minimal' });
     await audit({ station: 'ADMIN', kind: 'settings.admin_mfa', actor: admin.email, outcome: 'done', detail: `admin two-step requirement turned ${on ? 'on' : 'off'}` });
     return json(200, { ok: true, value: on ? 'on' : 'off' });
+  }
+
+  if (body.action === 'ip_block' || body.action === 'ip_unblock') {
+    const abuse = require('../lib/abuse');
+    const db = deps.db || sb.db;
+    const ip = abuse.cleanIp(body.ip);
+    if (!ip) return json(422, { error: 'Enter one address, like 203.0.113.7.' });
+    try {
+      if (body.action === 'ip_block') {
+        const mine = abuse.cleanIp(require('../lib/auth-guard').clientIp(event));
+        if (mine && mine === ip) return json(409, { error: 'That is the connection you are on right now. Blocking it would lock you out.' });
+        const row = await abuse.block(db, ip, { by: admin.email, reason: body.reason });
+        await audit({ station: 'ADMIN', kind: 'ip.blocked', actor: admin.email, target: ip, outcome: 'done', detail: row.reason || 'no reason given' });
+        return json(200, { ok: true, ip });
+      }
+      const lifted = await abuse.unblock(db, ip, { by: admin.email });
+      if (!lifted) return json(404, { error: 'That address isn\'t blocked.' });
+      await audit({ station: 'ADMIN', kind: 'ip.unblocked', actor: admin.email, target: ip, outcome: 'done', detail: 'block lifted by an admin' });
+      return json(200, { ok: true, ip });
+    } catch (e) {
+      console.error('admin-account', body.action, e.message);
+      return json(502, { error: 'The block list didn\'t save. If the Dec 13 database update hasn\'t run yet, run it first.' });
+    }
+  }
+
+  if (body.action === 'suspect_remove' || body.action === 'suspect_real') {
+    const db = deps.db || sb.db;
+    const id = String(body.account_id || '');
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return json(422, { error: 'Pick an account first.' });
+    const target = await (deps.getProfile || sb.getProfile)(id);
+    if (!target) return json(404, { error: 'That account no longer exists.' });
+    const flag = await suspectFlag(db, id);
+    if (!flag) return json(409, { error: 'That account isn\'t waiting for a check any more.' });
+
+    if (body.action === 'suspect_real') {
+      await closeFlag(db, flag, admin.email);
+      let welcome = 'not needed';
+      if (target.account_type === 'free' && !target.stripe_customer_id) {
+        const pack = require('../lib/email-pack');
+        const sent = await (deps.mailer || require('../lib/mailer')).send('welcomeFree', { to: target.email, fields: { first: target.owner_first_name, business_suffix: pack.businessSuffix(target.business_name) }, eventKey: `welcome:${id}`, businessId: id });
+        welcome = sent.status;
+      }
+      await audit({ station: 'ADMIN', kind: 'account.suspect_cleared', actor: admin.email, businessId: id, target: target.email, outcome: 'done', detail: `marked as a real account; welcome email: ${welcome}` });
+      return json(200, { ok: true, welcome });
+    }
+
+    // Removal deletes a sign-in, so it is fenced: never an admin, never an account with a plan or a
+    // payment, and the caller repeats the account's email so a stale screen can't remove the wrong one.
+    if (target.is_admin) return json(422, { error: 'An owner account can\'t be removed here.' });
+    if (target.stripe_customer_id || target.account_type !== 'free' || target.plan || !['none', null, undefined, ''].includes(target.plan_status)) {
+      return json(409, { error: 'That account has a plan or a payment on it, so it isn\'t removed here. Open the client and decide there.' });
+    }
+    if (String(body.confirm_email || '').trim().toLowerCase() !== String(target.email || '').trim().toLowerCase()) {
+      return json(422, { error: 'The email didn\'t match the account. Reload and try again.' });
+    }
+    try {
+      await (deps.deleteBusiness || require('../lib/account-data').deleteBusiness)(id);
+    } catch (e) {
+      console.error('admin-account suspect_remove', e.message);
+      await audit({ station: 'ADMIN', kind: 'account.suspect_removed', actor: admin.email, businessId: id, target: target.email, outcome: 'failed', detail: String(e.message).slice(0, 200) });
+      return json(502, { error: 'The account wasn\'t removed. Try again in a minute.' });
+    }
+    await closeFlag(db, flag, admin.email).catch(() => {});
+    await audit({ station: 'ADMIN', kind: 'account.suspect_removed', actor: admin.email, target: target.email, outcome: 'done', detail: `flagged account removed (${String(flag.detail || '').slice(0, 200)})` });
+    return json(200, { ok: true });
   }
 
   return json(422, { error: 'Unknown action.' });

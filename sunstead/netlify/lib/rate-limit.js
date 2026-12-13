@@ -5,9 +5,11 @@
 //   const r = await rate.check(db, 'preview.changes', [rate.byIp(ip, 10, HOUR), rate.byKey('tok:' + id, 5, HOUR)]);
 //   if (!r.ok) return 429 with r.retryAfterSec
 //
-// A request is counted only when every rule allows it. With { failOpen: true } a missing table (the
-// Dec 13 migration not run yet) lets the request through and says so in the result; without it the
-// error is thrown, so an endpoint that must be limited refuses to run unlimited.
+// A request is counted only when every rule allows it. With { failOpen: true } an unreadable table lets
+// the request through and says so in the result; without it the error is thrown, so an endpoint that
+// must be limited refuses to run unlimited. { missingOk: true } is the narrow case in between: only a
+// table that doesn't exist yet (the Dec 13 migration not run) lets the request through, as it did
+// before the limits existed; any other failure still refuses. Nobody outside can make a table vanish.
 const crypto = require('node:crypto');
 
 const MINUTE = 60 * 1000;
@@ -29,7 +31,12 @@ function decide(times, { max, windowMs }, now) {
   return { ok: false, retryAfterSec: Math.max(1, Math.ceil((freeAt - now) / 1000)) };
 }
 
-async function check(db, bucket, rules, { now = Date.now(), failOpen = false, record = true } = {}) {
+function missingTable(e) {
+  const text = `${(e && (e.message || e.body)) || ''} ${JSON.stringify((e && e.data) || '')}`;
+  return !!e && (e.status === 404 || /PGRST205|42P01|does not exist|Could not find the table/i.test(text));
+}
+
+async function check(db, bucket, rules, { now = Date.now(), failOpen = false, missingOk = false, record = true } = {}) {
   const list = (rules || []).filter(Boolean);
   try {
     for (const rule of list) {
@@ -45,7 +52,7 @@ async function check(db, bucket, rules, { now = Date.now(), failOpen = false, re
     }
     return { ok: true };
   } catch (e) {
-    if (!failOpen) throw e;
+    if (!failOpen && !(missingOk && missingTable(e))) throw e;
     console.error('rate-limit unavailable', bucket, e.message);
     return { ok: true, unavailable: true };
   }
@@ -71,4 +78,4 @@ function waitText(sec) {
   return hours === 1 ? 'an hour' : `${hours} hours`;
 }
 
-module.exports = { MINUTE, HOUR, DAY, sha, byIp, byEmail, byKey, decide, check, blocked, waitText };
+module.exports = { MINUTE, HOUR, DAY, sha, byIp, byEmail, byKey, decide, check, blocked, waitText, missingTable };

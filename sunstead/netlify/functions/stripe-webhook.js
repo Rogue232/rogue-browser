@@ -192,6 +192,8 @@ async function accountFromCheckout(s, preview = null) {
     source: preview ? 'preview' : 'checkout',
   };
   const redirect = `${SITE()}/portal/dashboard.html`;
+  // Tell the new-account webhook this one is ours (netlify/lib/fake-account.js).
+  await require('../lib/fake-account').mark(sb.db, email);
   let r = await gotrue.adminGenerateLink({ type: 'invite', email, data, redirect_to: redirect });
   // Already a sign-in user (no profile matched by email, or a race with a retry): a magic link instead.
   if (r.error && (r.status === 422 || /already|registered|exists/i.test(r.error))) {

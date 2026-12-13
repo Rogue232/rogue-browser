@@ -428,3 +428,110 @@ stored as `other`, TEST-SWEEP on all three. Suite: 325 tests, 324 pass (the know
 - Lincoln's crew and subcontractor alerts use the same approved text ("New quote request from your
   website"), with the form named on the first line. Say if those two should have their own wording.
 - Migration: the finish migration now also allows the `other` class; its check row has `leads_allow_other` = true.
+
+## Phase 7: trust proof and abuse protection (built Dec 13, not deployed yet)
+
+**Pushback memo**
+
+- Where the plan is wrong: proof steps 1 to 6 are yours to run, by your own rule (no key leaves your
+  hands), so I can prepare and dry-run them but not complete them. Step 4a no longer exists: signup is
+  closed, payment makes the account. The largest abuse hole is not in this codebase: Supabase's own
+  signup, reset and one-time-code addresses accept the public key that sits in every page, so a limit in
+  our functions can be walked around until two settings change in the Supabase dashboard (below). And
+  "rate-limit form alerts" must never lose a lead, so a limit there can only hold the email, not the row.
+- Overbuilt for zero paying clients: fake-account detection while signup is closed, and a block list
+  with a screen when nothing is attacking. Both are small and built; neither will fire often.
+- Cut or reordered: no periodic sweep for accounts that forge "made by checkout" (the check at creation
+  already catches it; if Supabase's webhook misses one, the account still shows in the client list). No
+  hidden field on the preview's Request changes form (it is already limited per link and per connection).
+
+**What shipped**
+
+- One list of limits, `netlify/lib/abuse.js`, in front of every action that sends email or files a
+  request. A refused request gets 429 with the wait in words and in a `Retry-After` header, is not
+  counted, and writes one audit row an hour per limit per subject.
+- **Password reset goes through us now** (`auth-recover`, the 46th function). The sign-in page used to
+  ask Supabase directly. Same answer whether or not the address has an account.
+- **Block list**: Owner view → Security → Blocked connections. Block (asks first), Lift, reason and who.
+  A blocked connection gets 403 on sign-in, reset, signup, the preview link and the client actions. It
+  refuses to block your own connection. Limits that were hit in the last 24 hours list beside it with a
+  Block button each.
+- **Fake accounts**: an account not made by checkout, a preview or you is scored (throwaway email
+  domain, keyboard-mash names, links or spam wording in the business name, several new ones in an
+  hour). At 50 or more: no welcome email, one note to hello@ (5 an hour at most), and it waits in
+  Security → "New accounts to check" with **It's real** (sends the held welcome once) or **Remove**
+  (retypes the address; refuses anything with a plan, a Stripe customer or admin rights).
+- **Public forms**: one spam score for every form (hidden field, 3 or more links, spam wording,
+  throwaway address, noise). 60 or more: stored as spam, the owner is not emailed, hello@ gets a "Held
+  as spam" note (10 an hour per form at most). Flood guard: past 30 alerts an hour to one owner, alerts
+  pause, the studio is told once, every submission is still stored.
+- **Data requests**: export and deletion are limited per account and per connection, on top of the
+  sign-in and the fresh "Confirm it's you" they already need.
+- The portal shows the server's sentence when a limit is hit, not a raw code.
+
+**Thresholds** (per hour / per day; "connection" is the visitor's IP address)
+
+| Action | Limit |
+| --- | --- |
+| Password reset email | 5 / 20 per connection; 3 / 6 per email address |
+| Signup (only if reopened) | 3 / 10 per connection; 3 a day per email address |
+| Sign-in email change | 3 / 6 per account |
+| Password change | 5 / 10 per account |
+| Two-step off, new backup codes | 5 / 10 per account (shared) |
+| Data export | 5 / 20 per account; 30 an hour per connection |
+| Deletion request or take-back | 3 a day per account; 10 a day per connection |
+| Cancel plan or take-back | 5 a day per account |
+| Client message | 20 / 60 per account |
+| Change request | 10 / 30 per account |
+| Reply or approval on a request | 20 / 60 per account |
+| File upload | 30 / 100 per account |
+| Lead alert | 30 / 100 per form; 5 an hour per sender |
+| "Held as spam" note to the studio | 10 an hour per form |
+| "New account to check" note | 5 an hour |
+| Preview link (from Phase 3) | look 300 an hour per connection; approve 10 an hour per link, 20 per connection; changes 5 / 15 per link, 10 an hour per connection |
+| Sign-in (from Dec 12) | 5 misses pause the account 15 min, then 1 h, then 4 h; 30 misses pause the connection |
+
+The sign-in link email has no public "send me one" address: it goes once per payment, from the Stripe
+webhook, which checks Stripe's signature. Two-step codes come from an authenticator app, not email.
+
+**If the limits table can't be read:** public senders (reset, signup, preview) send nothing and answer
+"try again shortly". Signed-in actions carry on. Lead alerts carry on. Before the finish migration has
+run, password reset alone still works as it did, so nobody is locked out by a pending update.
+
+**Proven** (`tests/abuse.test.js`, 60 tests; suite 386 tests, 385 pass, the known snapshot test aside)
+
+- Every threshold in the list has a generated test: N go through, N+1 is refused with 429 and the exact
+  wait, the refused one isn't counted, one audit row, open again after the wait. A last test fails if
+  any limit in the list was never exercised.
+- A registry test reads every function: each one that can send email is limited, admin-only, signed,
+  secret-checked or scheduled. A new sender that is none of those fails the suite.
+- Block list, spam hold, flood guard (all rows stored), fake-account scoring, both owner answers and
+  their refusals, fail-closed and fail-open, the signup page and the sign-in page wiring.
+- Security view at 3440, 1920, 1440 and 390 over the real handlers: 81 of 81 checks. No sideways scroll,
+  44px targets and about 20px edges at 390, full width at 1920 and up, dialogs restate what they act on.
+- Trust proof dry run on a local Postgres 16 stand-in: both migrations; isolation 58 of 58 `true` on the
+  production path and on a fresh install; 0 of 52 public tables without row security; cleanup clean.
+  The isolation file gained 21 checks for today's tables and the charge-date guard.
+- Carone's live page (read only): the consent line and its GA4 tag are both there.
+
+**Not proven, and what unblocks it**
+
+- The proof on the real database and portal: `supabase/proof-trust-dec12/README.md`, steps 0 to 6, yours
+  to run after the deploy (step 0 before it). About ten minutes.
+- Nothing here is live until Checkpoint A deploys it.
+
+**Only you can do**
+
+- Supabase dashboard → Authentication → Sign In / Providers: turn off **Allow new users to sign up**
+  (accounts are made by the server after payment, which this does not affect). Then Authentication →
+  Rate Limits: keep the email limit low. Without these two, the limits above can be bypassed by calling
+  Supabase directly.
+- Run `supabase/migration-finish-dec13.sql` before the deploy (it makes the counter and block tables).
+- Admin two-step stays off (`admin_two_step_required` = off) until you say you've enrolled.
+
+**Judgment calls to confirm**
+
+- The numbers are mine, sized for a studio with a handful of clients: say if any should move.
+- Wording outside the email pack, to the studio or on screen only: the "Held as spam", "Lead alerts
+  paused" and "New account to check" notes, and the 429 / 403 sentences.
+- Remove uses the standard confirm button with the address typed in it, not a red one.

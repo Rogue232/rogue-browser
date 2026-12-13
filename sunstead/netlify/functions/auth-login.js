@@ -36,6 +36,10 @@ exports.handler = async (event, context, deps = {}) => {
   const account = guard.accountKey(email);
   const ip = guard.clientIp(event);
 
+  // A connection the owner has blocked (Owner view → Security) gets no sign-in at all.
+  const blocked = await require('../lib/abuse').blockedResponse(event, db);
+  if (blocked) return blocked;
+
   const lock = await guard.check(db, { account, ip }, now);
   if (lock.locked) return json(429, { error: 'paused', until: lock.until, wait: guard.waitText(lock.until, now) });
 

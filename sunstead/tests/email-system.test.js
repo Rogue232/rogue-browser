@@ -591,6 +591,29 @@ test('Cancel plan: only the account owner, only with a plan; a Stripe refusal ch
   assert.ok(fake.rows('audit_log').find((a) => a.kind === 'billing.cancel_requested' && a.outcome === 'failed'));
 });
 
+test('Cancel plan: 5 cancellations or take-backs a day per account; the sixth is refused and touches nothing', async () => {
+  const end = Math.floor((NOW + 12 * DAY) / 1000);
+  const p = seed({ go_live_at: iso(NOW - 80 * DAY), trial_ends_at: iso(NOW - 50 * DAY) });
+  const sub = { id: 'sub_1', status: 'active', current_period_end: end };
+  const cancelled = { ...sub, cancel_at_period_end: true };
+  const calls = [];
+  // Looking, and a cancel that would be refused anyway, are never counted.
+  await cancelCall({ action: 'look' }, calls, sub);
+  assert.equal((await cancelCall({ action: 'keep' }, calls, sub)).statusCode, 409);
+  assert.equal(fake.rows('rate_events').filter((r) => r.bucket === 'plan.cancel').length, 0);
+  for (let i = 0; i < 5; i++) {
+    const r = i % 2 === 0 ? await cancelCall({ action: 'cancel', confirm: 'CANCEL' }, calls, sub) : await cancelCall({ action: 'keep' }, calls, cancelled);
+    assert.equal(r.statusCode, 200, `change ${i + 1} of 5: ${r.body}`);
+  }
+  assert.equal(fake.rows('rate_events').filter((r) => r.bucket === 'plan.cancel').length, 5);
+  const before = { stripe: calls.filter((c) => c[0] !== 'GET').length, mail: sent.length, cancelled_at: p.cancelled_at };
+  const sixth = await cancelCall({ action: 'keep' }, calls, cancelled);
+  assert.equal(sixth.statusCode, 429, sixth.body);
+  assert.equal(body(sixth).error, 'rate_limited'); assert.match(body(sixth).message, /this account\. Try again in /);
+  assert.ok(Number(sixth.headers['Retry-After']) > 0);
+  assert.deepEqual({ stripe: calls.filter((c) => c[0] !== 'GET').length, mail: sent.length, cancelled_at: p.cancelled_at }, before);
+});
+
 /* ------------------------------------------------------------------ the owner's tools */
 const adm = (b) => adminClient.run({ httpMethod: 'POST', headers: { authorization: 'Bearer tok_adm' }, body: JSON.stringify(b) }, { sendEmail: email.sendEmail });
 

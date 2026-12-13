@@ -14,6 +14,7 @@ const mailer = require('../lib/mailer');
 const triggers = require('../lib/email-triggers');
 const { shouldNotify } = require('../../portal/lib/request-core.js');
 const { json, bearer, parseBody } = require('../lib/http');
+const abuse = require('../lib/abuse');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BURST_MINUTES = 10;
@@ -47,6 +48,10 @@ exports.handler = async (event) => {
       return json(200, { ok: true });
     }
 
+    if (!fromSunstead) {
+      const stop = await abuse.gate(event, 'client.message', { account: businessId }, { db: sb.db, failOpen: true, actor: user.id });
+      if (stop) return json(stop.statusCode, { error: JSON.parse(stop.body).message });
+    }
     const msg = validateMessage(body.body);
     if (!msg.ok) return json(422, { error: msg.error, fields: { body: msg.error } });
 

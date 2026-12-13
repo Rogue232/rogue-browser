@@ -10,12 +10,12 @@
 // code map in netlify/lib/form-owners.js stays the seed and fallback for alert routing.
 const sb = require('../../supabase');
 const { audit } = require('../../audit');
+const spam = require('../../spam-score');
 
 const STATION = 'D11.2';
 const DAY = 86400000;
 // Never stored: Netlify internals, the honeypot, and what identifies the sender's device.
 const DROP = new Set(['form-name', 'bot-field', 'ip', 'user_agent', 'referrer', 'g-recaptcha-response']);
-const SPAM_PHRASES = /\b(seo (services|expert|agency)|backlinks?|guest post|rank (your|you) (website|site)|first page of google|crypto|bitcoin|casino|viagra|cialis|loan offer|web ?traffic|increase your traffic|whatsapp me)\b/i;
 const TEST_WORDS = /^(test|testing|test lead|test submission)$/i;
 const TEST_PHRASES = /\b(this is (just )?a test|test submission|testing (the|your|our) form|ignore this test)\b/i;
 
@@ -61,11 +61,9 @@ function classify({ payload, d, isTestTag, route, owner, recent }) {
   const ownerEmail = String((owner && owner.ownerEmail) || (route && route.alert_email) || '').toLowerCase();
   if (email && ownerEmail && email === ownerEmail) return ['test', 'sent by the business owner (self-test)'];
   if (TEST_WORDS.test(String(d.name || '').trim()) || TEST_WORDS.test(String(d.message || '').trim()) || TEST_PHRASES.test(`${d.name || ''} ${d.message || ''}`)) return ['test', 'marked as a test'];
-  if (data['bot-field']) return ['spam', 'honeypot field filled'];
-  const all = Object.values(d.fields).join('\n');
-  const links = (all.match(/https?:\/\/|www\./gi) || []).length;
-  if (links >= 3) return ['spam', `${links} links in the message`];
-  if (SPAM_PHRASES.test(all)) return ['spam', 'known spam wording'];
+  // The same score form-forward used to decide whether the owner was alerted (netlify/lib/spam-score.js).
+  const verdict = spam.score({ ...d.fields, ...(data['bot-field'] ? { 'bot-field': data['bot-field'] } : {}) });
+  if (verdict.spam) return ['spam', verdict.reason];
   // A form that isn't the quote form (a job application, say): kept on the client's record, never a lead.
   if (owner && owner.lead === false) return ['other', `not a quote form${owner.label ? `: ${owner.label}` : ''}`];
   const p = digits(d.phone);

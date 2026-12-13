@@ -5,10 +5,13 @@
 //   legal        clients who haven't accepted the current Terms and Privacy Policy, and from when the
 //                portal shows them only the new terms
 //   deletions    accounts scheduled for deletion, with their dates
+//   abuse        the block list, the limits in words (netlify/lib/abuse.js), the limits hit in the last
+//                24 hours, and new accounts waiting for a check (netlify/lib/fake-account.js)
 // Every read is optional: before the trust migration runs, the section reports itself unavailable.
 const sb = require('./supabase');
 const mfa = require('./mfa');
 const { acceptance, current } = require('./legal');
+const abuse = require('./abuse');
 
 async function security(user, { db = sb.db, now = Date.now() } = {}) {
   const read = (path) => db('GET', path).then((r) => r || []).catch(() => null);
@@ -19,6 +22,17 @@ async function security(user, { db = sb.db, now = Date.now() } = {}) {
     mfa.adminMfaRequired({ db }),
     user && user.mfa_enrolled ? mfa.backupCodesLeft(user.id, { db }).catch(() => 0) : 0,
   ]);
+  const dayAgo = encodeURIComponent(new Date(now - 24 * 3600 * 1000).toISOString());
+  const [blocks, limited, flags] = await Promise.all([
+    read('ip_blocks?select=ip,reason,blocked_at,blocked_by&lifted_at=is.null&order=blocked_at.desc&limit=200'),
+    read(`audit_log?select=at,target,detail&kind=eq.abuse.limited&at=gt.${dayAgo}&order=at.desc&limit=50`),
+    read('risk_flags?select=id,source_id,business_id,detail,opened_at&kind=eq.other&resolved_at=is.null&source_id=ilike.fake:*&order=opened_at.asc&limit=100'),
+  ]);
+  const byId = new Map((profiles || []).map((p) => [p.id, p]));
+  const suspects = (flags || []).map((f) => {
+    const p = byId.get(f.business_id) || {};
+    return { id: f.business_id, email: p.email || '', business: p.business_name || '', created_at: p.created_at || f.opened_at, why: String(f.detail || '').replace(/\s*No welcome email was sent\..*$/, ''), gone: !p.email };
+  });
   const legal = profiles == null ? null : profiles
     .map((p) => ({ id: p.id, business: p.business_name || '', email: p.email, plan_status: p.plan_status, accepted: { terms: p.terms_version_accepted, privacy: p.privacy_version_accepted, at: p.legal_accepted_at }, state: acceptance({ terms: p.terms_version_accepted, privacy: p.privacy_version_accepted }, new Date(now)) }))
     .filter((p) => p.state.needed)
@@ -34,6 +48,14 @@ async function security(user, { db = sb.db, now = Date.now() } = {}) {
     locks: (locks || []).map((l) => ({ key: l.lock_key, who: l.label || (l.lock_key.startsWith('ip:') ? l.lock_key.slice(3) : 'unknown account'), kind: l.lock_key.startsWith('ip:') ? 'ip' : 'account', until: l.locked_until, level: l.level })),
     legal,
     deletions: deletions || [],
+    abuse: {
+      // false until the Dec 13 migration has run (no block list or counts to read yet)
+      available: blocks != null,
+      blocks: blocks || [],
+      limits: abuse.describe(),
+      limited: (limited || []).map((r) => ({ at: r.at, ip: abuse.cleanIp(r.target), detail: r.detail })),
+      suspects,
+    },
   };
 }
 

@@ -11,6 +11,8 @@ const guard = require('../lib/auth-guard');
 const { audit } = require('../lib/audit');
 const { CONSENT_TEXT, current } = require('../lib/legal');
 const { json, parseBody } = require('../lib/http');
+const abuse = require('../lib/abuse');
+const sb = require('../lib/supabase');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
@@ -43,9 +45,17 @@ exports.handler = async (event) => {
   if (b.agree_terms !== true) return json(400, { error: 'terms_required', message: 'Agree to the Terms of Service and Privacy Policy to create your account.' });
   const portfolioOk = b.portfolio_ok === true;
 
+  // Only reached while the owner has public signup open. The hidden field no person fills in: a bot
+  // gets the usual "check your email" answer and no account is made. Then the block list and the
+  // limits (netlify/lib/abuse.js: 3 an hour and 10 a day per connection, 3 a day per address). If the
+  // limits can't be read, no account is made.
+  if (b.website) return json(200, { ok: true, confirm: true, session: null, consent: true });
+  const stop = await abuse.gate(event, 'auth.signup', { email: f.email }, { db: sb.db });
+  if (stop) return stop;
+
   const r = await gotrue.signUp({
     email: f.email, password: f.password, redirectTo: `${siteUrl()}/portal/dashboard.html`,
-    data: { business_name: f.business, owner_first_name: f.first, phone: f.phone, domain: f.domain, plan: f.plan },
+    data: { business_name: f.business, owner_first_name: f.first, phone: f.phone, domain: f.domain, plan: f.plan, source: 'signup' },
   });
   if (r.error) {
     if (/already/i.test(r.error)) return json(409, { error: 'exists' });
