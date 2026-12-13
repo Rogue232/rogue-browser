@@ -5,7 +5,7 @@ import { P, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, SEO
 
 const PRICE_LINE = `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.core} a month.`;
 const OWN = { q: 'Do I own my website?', a: [OWN_WEBSITE] };
-const CANCEL = { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, plans are month-to-month with no cancellation fees: cancel from your dashboard or by emailing ${EMAIL}, and your site stays online through the end of the period you’ve paid for.`] };
+const CANCEL = { q: 'What if I cancel?', a: [`Cancel before your first monthly charge date, which is within 30 days of your site going live, and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal: cancel from your dashboard or by emailing ${EMAIL}, and your site stays online through the end of the period you’ve paid for.`] };
 
 function compactForm({ source, nameLabel, button, website = false }) {
   return html`<form class="form" name="sunstead-inquiry" method="POST" action="/ig/thanks/" data-netlify="true" netlify-honeypot="bot-field" id="form">
@@ -44,7 +44,7 @@ function landing(c) {
     <div class="stack-4">
       <h2 id="list-h">${c.listTitle}</h2>
       <p class="lead muted">${c.listIntro}</p>
-      ${c.photo2 ? `<div class="photo photo--43" style="margin-top:24px">${img(c.photo2, c.photo2Alt)}</div>` : ''}
+      ${c.photo2 ? `<div class="photo photo--43" style="margin-top:1.5rem">${img(c.photo2, c.photo2Alt)}</div>` : ''}
     </div>
     <ul class="checks lead">${c.list.map(([b, t]) => `<li><strong>${b}:</strong> ${t}</li>`)}</ul>
   </div>
@@ -229,7 +229,7 @@ export const stPete = () => landing({
     ] },
   ],
   faq: [
-    { q: 'How fast is all this?', a: ['Nick replies within one business day. Once you choose a build, your preview is ready within 5 business days for a one-pager or 10 for a website, counted from when we have your details.'] },
+    { q: 'How fast is all this?', a: ['Nick replies within one business day. Once you approve your free preview and pay, your finished site is ready for your review within 5 business days for a one-pager or 10 for a website, counted from when we have your details.'] },
     OWN, CANCEL,
   ],
 });
@@ -238,7 +238,7 @@ export const management = () => landing({
   path: '/website-management-tampa/', crumb: 'Website management in Tampa', serviceType: 'Website management',
   areas: ['Tampa', 'St. Petersburg', 'Clearwater', 'Brandon', 'Riverview'],
   title: 'Website Management in Tampa, Handled | Sunstead Studio',
-  description: `Website management for Tampa Bay small businesses: a daily site check, an email alert for every quote request and hosting, from ${P.core} a month.`,
+  description: `Website management for Tampa Bay small businesses: a daily site check, quote requests forwarded to your email and hosting, from ${P.core} a month.`,
   h1: 'Website management for Tampa small businesses',
   intro: [
     'A website keeps changing after it goes live. Security certificates expire, booking links move, a phone number changes. Every Sunstead plan checks your site every day, so changes like these get caught and fixed, and your updates are made from one dashboard.',
@@ -251,7 +251,7 @@ export const management = () => landing({
     ['A daily automatic check', 'that your site is up and its forms work'],
     ['Search basics built in', 'titles and descriptions for each service and town, LocalBusiness schema, and your sitemap submitted to Google'],
     ['Your Google Business Profile', 'set up correctly, matching the site'],
-    ['An instant email alert', 'for every quote request, plus your lead count every month'],
+    ['Quote requests forwarded to your email', 'as they come in, plus your lead count every month'],
     ['Up to 2 small updates a month', 'hours, prices, a new service, a seasonal special'],
     ['Hosting', 'included while your plan is active'],
   ],
@@ -345,7 +345,7 @@ export function igThanks() {
       <p class="lead">Thanks for sending that over. Nick replies within one business day at the phone or email you gave.</p>
     </div>
     <h2 class="visually-hidden">What happens next</h2>
-    <ol class="steps" style="margin-top:48px;max-width:760px">
+    <ol class="steps" style="margin-top:3rem;max-width:47.5rem">
       <li><div><h3>Nick looks at what you sent</h3><p>Your Instagram, your Google profile or your current site.</p></div></li>
       <li><div><h3>You get your preview or your findings</h3><p>A link to see your site on your phone, or what’s working and what needs fixing on the one you have.</p></div></li>
       <li><div><h3>You decide</h3><p>${PRICE_LINE} If it’s not for you, there’s no charge and no follow-up pitch.</p></div></li>

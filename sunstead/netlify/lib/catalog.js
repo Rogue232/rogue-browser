@@ -36,7 +36,7 @@ const PLANS = {
   core: withStripe({
     key: 'core', kind: 'plan', mode: 'subscription', name: 'Core', cents: 15000, offered: true, freeMonth: true,
     tagline: 'Built to be found.',
-    perks: ['A daily automatic check of your site', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, sitemap submitted', 'Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'],
+    perks: ['A daily automatic check of your site', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, sitemap submitted', 'Google Business Profile set up correctly', 'Quote requests forwarded to your email as they come in', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'],
   }),
   autopilot: withStripe({
     key: 'autopilot', kind: 'plan', mode: 'subscription', name: 'Autopilot', cents: 25000, offered: true, freeMonth: true,

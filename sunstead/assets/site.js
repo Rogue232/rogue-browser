@@ -33,6 +33,13 @@
     window.matchMedia('(min-width: 1200px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   }
 
+  // ---- Terms and Privacy: the "On this page" list is open in the side rail on a wide screen
+  var wide = window.matchMedia('(min-width: 1024px)');
+  Array.prototype.forEach.call(document.querySelectorAll('details[data-open-wide]'), function (d) {
+    d.open = wide.matches;
+    wide.addEventListener('change', function (m) { d.open = m.matches; });
+  });
+
   // ---- sending any quote form
   // A plain POST here gets Netlify's generic "Thank you!" page, so the script sends the form the way
   // Netlify documents for scripts (a POST to "/") and then opens the form's own thanks page (its

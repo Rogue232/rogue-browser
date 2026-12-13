@@ -8,8 +8,8 @@
 // A wording fix bumps `version` and leaves `lastMaterial` alone, so nobody is asked again.
 
 const LEGAL = {
-  terms: { version: '2026-12-12', lastMaterial: '2026-12-12', updated: 'December 12, 2026', path: '/terms.html' },
-  privacy: { version: '2026-12-12', lastMaterial: '2026-12-12', updated: 'December 12, 2026', path: '/privacy.html' },
+  terms: { version: '2026-12-13', lastMaterial: '2026-12-13', updated: 'December 13, 2026', path: '/terms.html' },
+  privacy: { version: '2026-12-13', lastMaterial: '2026-12-13', updated: 'December 13, 2026', path: '/privacy.html' },
   // Days after a material change is published before the portal shows only the new terms.
   graceDays: 30,
 };

@@ -29,7 +29,9 @@ export const P = {
   core: dollars(PLANS.core.cents),
   autopilot: dollars(PLANS.autopilot.cents),
   frontDesk: dollars(PLANS.front_desk.cents),
-  coreYear: '$1,500',
+  // Annual billing: 10x the monthly rate (two months free), Core and Autopilot only.
+  coreYear: dollars(PLANS.core.cents * 10),
+  autopilotYear: dollars(PLANS.autopilot.cents * 10),
   // A build without a plan: design and files only (owner's prices, Dec 11, 2026). Shown as a footnote on the build cards.
   onePagerNoPlan: '$1,950',
   websiteNoPlan: '$3,350',
@@ -39,8 +41,23 @@ export const TAG = { core: PLANS.core.tagline, autopilot: PLANS.autopilot.taglin
 export const AMBITIOUS = QUOTED_BUILDS.ambitious;
 // Pages in a website build (the one-pager plus five extra pages: $950 + 5 × $200 = $1,950).
 export const WEBSITE_PAGES = BUILDS.website_launch.pages;
-// The ownership split, in Nick's words (FAQ, plans fine print, About, the five local pages, the Terms).
-export const OWN_WEBSITE = `Your domain is 100% yours, forever — we register the one you pick, in your name, and if you ever leave it transfers back to you free. On a plan, the website is built and run as part of it — that’s how the price works. If you leave and want the site too, it’s yours for one month of your plan. Don’t want a plan at all? Buy the build design-and-files-only (${P.onePagerNoPlan} for a one-pager, ${P.websiteNoPlan} for a website) and the site files are yours from the start.`;
+// The order of events and the money dates, in the owner's words (Dec 13, 2026). Every page that states
+// one of these facts uses the same sentence, so the site, the Terms and the emails can't disagree.
+// Code reads both money dates from one timestamp (trial_ends_at, set at go-live); 'about day 31' is
+// the plain-language version and is never computed.
+export const FREE_PREVIEW = 'Your preview is free. We build it first — $0, no card required. Nothing is charged until you approve the preview. On approval, you pay the build fee and start your plan. Request changes or walk away before approval and you owe nothing.';
+export const FIRST_CHARGE = 'Your first month is free. Your first monthly charge lands about day 31 after your site goes live — we’ll email you the exact date a few days before. Cancel before that date and the build fee is refunded.';
+export const FIRST_CHARGE_PLANS = FIRST_CHARGE.replace('Your first month is free.', 'On Core and Autopilot, your first month is free.');
+export const FIRST_CHARGE_SHORT = 'First month free. Your first monthly charge lands about day 31 after your site goes live.';
+export const FILES_RULE = 'Your site files unlock after your first paid month. Cancelling before that, your files unlock for one month at your plan rate. Either way, the offer expires 60 days after cancellation. Your domain is always yours.';
+export const ANNUAL = 'Core and Autopilot may be billed annually: 10× your locked monthly rate (two months free), charged about day 31 after go-live for the first year, then yearly. Your rate is grandfathered at the rate you signed up under. Monthly plans are month-to-month; annual plans renew yearly and can be cancelled anytime before renewal.';
+export const LEADS_FORWARD = 'Quote requests from your site are forwarded to your email as they come in.';
+export const BUILD_ONLY = 'Build-only: design and files only. Your preview is free, same as plan builds — nothing charged until you approve it. On approval you pay the build-only fee and we deliver the finished site and complete files. Hosting, updates, lead alerts, and phone answering are not included without a monthly plan.';
+// The public mailing address. No personal name beside it.
+export const ADDRESS = { name: 'Sunstead Studio', street: '26246 Wesley Chapel Blvd, Unit #270', city: 'Lutz', region: 'FL', zip: '33559' };
+export const ADDRESS_LINE = `${ADDRESS.name}, ${ADDRESS.street}, ${ADDRESS.city}, ${ADDRESS.region} ${ADDRESS.zip}`;
+// Ownership (FAQ, plans fine print, About, the five local pages, the Terms).
+export const OWN_WEBSITE = `Your domain is 100% yours, forever — we register the one you pick, in your name, and if you ever leave it transfers back to you free. On a plan, the website is built and run as part of it — that’s how the price works. ${FILES_RULE} Don’t want a plan at all? Buy the build design-and-files-only (${P.onePagerNoPlan} for a one-pager, ${P.websiteNoPlan} for a website) and the complete site files are delivered to you when the build is done.`;
 
 // ---------------------------------------------------------------- html
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -153,10 +170,11 @@ function footer(local = false) {
       <div class="foot-brand">
         <a class="brand" href="/">${LOGO}<span translate="no">Sunstead Studio</span></a>
         <p>${local ? 'Websites for Tampa Bay service businesses, built once and kept working.' : 'Websites for service businesses, built once and kept working.'}</p>
-        <ul class="small" style="margin-top:16px">
+        <ul class="small" style="margin-top:1rem">
           <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
           <li><a href="${INSTAGRAM}" rel="noopener">Instagram: @sunsteadstudio</a></li>
-          <li><span>Tampa Bay, Florida. Replies within one business day.</span></li>
+          <li><address>${ADDRESS.name}<br>${ADDRESS.street}<br>${ADDRESS.city}, ${ADDRESS.region} ${ADDRESS.zip}</address></li>
+          <li><span>Replies within one business day.</span></li>
         </ul>
       </div>
       <nav aria-label="Pages">
@@ -209,15 +227,15 @@ export const BUSINESS = {
   email: EMAIL,
   logo: ORIGIN + '/favicon-192.png',
   image: ORIGIN + '/og-image.png',
-  description: 'Websites for Tampa Bay service businesses: a one-pager or a website built once, then a monthly plan that keeps it working and sends the owner every lead.',
-  address: { '@type': 'PostalAddress', addressRegion: 'FL', addressCountry: 'US' },
+  description: 'Websites for Tampa Bay service businesses: a one-pager or a website built once, then a monthly plan that keeps it working and forwards quote requests to the owner’s email.',
+  address: { '@type': 'PostalAddress', streetAddress: ADDRESS.street, addressLocality: ADDRESS.city, addressRegion: ADDRESS.region, postalCode: ADDRESS.zip, addressCountry: 'US' },
   areaServed: AREAS.map((name) => ({ '@type': 'City', name })),
   priceRange: `${P.onePager}–${P.website} one-time (custom builds quoted); plans ${P.core}–${P.frontDesk}/mo`,
   sameAs: [INSTAGRAM],
 };
 export const BUSINESS_US = {
   ...BUSINESS,
-  description: 'Websites for service businesses anywhere in the United States, built in Tampa Bay: a one-pager or a website built once, then a monthly plan that keeps it working and sends the owner every lead.',
+  description: 'Websites for service businesses anywhere in the United States, built in Tampa Bay: a one-pager or a website built once, then a monthly plan that keeps it working and forwards quote requests to the owner’s email.',
   areaServed: { '@type': 'Country', name: 'United States' },
 };
 const ldScript = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
@@ -307,12 +325,12 @@ export function closeBand({ title = 'Get your free site check', text = 'Send you
 export const PLAN_CARDS = [
   {
     key: 'core', id: 'core', n: 1, name: 'Core', price: P.core, tag: TAG.core,
-    terms: 'First month free. Your first charge is 30 days after your site goes live.',
-    items: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town', 'Your Google Business Profile set up correctly', 'An email alert for every quote request', 'Your lead count every month', 'Up to 2 small updates a month', 'Hosting included'],
+    terms: FIRST_CHARGE_SHORT,
+    items: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town', 'Your Google Business Profile set up correctly', 'Quote requests forwarded to your email as they come in', 'Your lead count every month', 'Up to 2 small updates a month', 'Hosting included'],
   },
   {
     key: 'autopilot', id: 'autopilot', n: 2, name: 'Autopilot', price: P.autopilot, tag: TAG.autopilot,
-    terms: 'First month free. Your first charge is 30 days after your site goes live.',
+    terms: FIRST_CHARGE_SHORT,
     carry: 'Everything in Core',
     items: ['A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report'],
   },
@@ -343,13 +361,13 @@ export function planCards({ link = true, headingLevel = 3 } = {}) {
 export const BUILD_CARDS = [
   {
     need: 'build-onepager', name: 'One-pager', price: P.onePager, noPlan: P.onePagerNoPlan, cta: 'Start your one-pager',
-    what: 'One page that says what you do, where you work and how to reach you, with a quote form that sends every request to your email.',
-    items: ['Your services and the towns you serve', 'A quote form and tap-to-call', 'Ready within 5 business days of getting your details', 'Two revision rounds'],
+    what: 'One page that says what you do, where you work and how to reach you, with a quote form that forwards requests to your email as they come in.',
+    items: ['Free preview first: nothing charged until you approve it', 'Your services and the towns you serve', 'A quote form and tap-to-call', 'Finished site ready for your review within 5 business days of getting your details', 'Two revision rounds'],
   },
   {
     need: 'build-website', name: 'Website', price: P.website, noPlan: P.websiteNoPlan, cta: 'Start your website',
     what: 'Up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.',
-    items: [`Extra pages are ${P.extraPage} each`, 'A quote form and tap-to-call on every page', 'Ready within 10 business days of getting your details', 'Two revision rounds'],
+    items: ['Free preview first: nothing charged until you approve it', `Extra pages are ${P.extraPage} each`, 'A quote form and tap-to-call on every page', 'Finished site ready for your review within 10 business days of getting your details', 'Two revision rounds'],
   },
   {
     need: AMBITIOUS.need, name: AMBITIOUS.name, price: 'Free quote', unit: 'custom scope, then your plan', cta: 'Fill out the form for a free quote', quoted: true,
@@ -369,7 +387,7 @@ export function buildCards({ headingLevel = 3 } = {}) {
     <div class="card__foot">${btn(`/contact/?need=${b.need}`, b.cta, 'secondary')}</div>
   </article>`).join('')}
 </div>
-<p class="small muted" style="margin-top:24px">Need a client portal? <a href="/contact/?need=portal">Ask us</a>.</p>`;
+<p class="small muted" style="margin-top:1.5rem">Need a client portal? <a href="/contact/?need=portal">Ask us</a>.</p>`;
 }
 
 export function faqList(items) {

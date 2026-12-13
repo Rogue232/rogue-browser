@@ -30,7 +30,7 @@ module.exports = {
     retired: [{ linkId: 'plink_1UiNdZ2OAFCAfHDMpL36bxQw', priceId: 'price_1UiNch2OAFCAfHDMY7bnvP0b', note: '$130/mo, Dec 2 cohort. Renewals keep matching; their rate stays locked. Deactivate the link in Stripe.' }] },
   autopilot:        { url: 'https://buy.stripe.com/14A28k9Mfgyi6MHfqz9Zm0r', linkId: 'plink_1Um0oC2OAFCAfHDMCKOam5EJ', priceId: 'price_1Um0ne2OAFCAfHDMIfG42AXr' }, // Autopilot, $250/mo subscription, first month free (trial set at go-live)
   front_desk:       { url: 'https://buy.stripe.com/cNi28kaQj81MgnhguD9Zm0s', linkId: 'plink_1Um0pG2OAFCAfHDMJjAVTmkd', priceId: ['price_1Um0oa2OAFCAfHDMBedWAeMc', 'price_1Um0oo2OAFCAfHDM6etcFuPb'] }, // Front Desk, $550/mo subscription, NO free month: starts the day the phone line goes live
-  phone_setup:      { url: '', linkId: '', priceId: '' }, // Front Desk phone setup, $350 one-time, charged at signup with the build fee
+  phone_setup:      { url: '', linkId: '', priceId: '' }, // Front Desk phone setup, $350 one-time, charged with the build fee when the client approves their preview
   one_pager_launch: { url: 'https://buy.stripe.com/aFafZa0bF4PA4Ez6U39Zm0l', linkId: 'plink_1Um0jC2OAFCAfHDMIWBLqP1G', priceId: 'price_1Um0ht2OAFCAfHDM3gmfkhUH', // One-pager, $950 one-time, tax on top
     retired: [{ url: 'https://buy.stripe.com/aFa00c9Mf5TE1snfqz9Zm0e', linkId: 'plink_1UiNfS2OAFCAfHDMIXibTYvx', priceId: 'price_1UiNeS2OAFCAfHDMJ8UFkrX7', note: '$250 one-time, Dec 2 to Dec 7 2026' }] },
   website_launch:   { url: 'https://buy.stripe.com/6oU5kwcYr0zkef992b9Zm0m', linkId: 'plink_1Um0jz2OAFCAfHDMW2wUT0jb', priceId: 'price_1Um0jZ2OAFCAfHDMNJGPCx3h', // Website (up to 6 pages), $1,950 one-time, tax on top

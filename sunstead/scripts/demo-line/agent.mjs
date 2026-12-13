@@ -7,30 +7,30 @@ import { createHash } from 'node:crypto';
 // inside the prompt, not in a separate retrieval store, so the agent always has every fact in front of
 // it and nothing else. setup.mjs checks the live FAQ against FAQ_FINGERPRINT before every update.
 
-export const LINEUP = `Sunstead Studio builds websites for service businesses anywhere in the United States. Nick runs it from Tampa Bay and builds every site himself. Everything runs by email (hello@sunsteadstudio.com). Everyone who calls this line hears from Nick by email within one business day.
-Builds, one-time:
+export const LINEUP = `Sunstead Studio builds websites for service businesses anywhere in the US. Nick runs it from Tampa Bay and builds every site himself. Everything runs by email (hello@sunsteadstudio.com). Everyone who calls this line hears from Nick by email within one business day.
+Builds, one-time. The preview is free and comes first, no card; they pay only after approving it:
 - One-pager: $950 with a monthly plan, or $1,950 without a plan (design and files only). One page: services and towns, quote form, tap-to-call. Ready within 5 business days of getting their details; two revision rounds.
-- Website: $1,950 with a monthly plan, or $3,350 without a plan (design and files only). Up to 6 pages (Home, Services, Gallery, About, Contact, a service-area page); extra pages $200 each. Quote form and tap-to-call on every page. Ready within 10 business days of getting their details; two revision rounds.
-- Ambitious Build: bigger or custom (10+ pages, custom animation, several locations, integrations). Never a number; Nick quotes it free, before any work starts, from the form on sunsteadstudio.com.
+- Website: $1,950 with a monthly plan, or $3,350 without a plan (design and files only). Up to 6 pages (Home, Services, Gallery, About, Contact, a service-area page); extra pages $200 each. Quote form and tap-to-call on every page. Ready within 10 business days of getting their details; two rounds too.
+- Ambitious Build: bigger or custom (10+ pages, custom animation, several locations, integrations). Never a number; Nick quotes it free, before any work starts, from the site's form.
 - Client portal: ask us.
 - A plan is never required; never say they must take one. Without a plan: design and files only, no hosting, no updates, no lead alerts, no phone answering.
 Plans, monthly, month to month; each includes everything in the one before it. Plans attach to a Sunstead build, never sold alone.
-- Core, $150 a month: daily site check, technical SEO (titles and descriptions for each service and town, LocalBusiness schema, sitemap submitted to Google), Google Business Profile set up, an instant email alert per quote request, a monthly lead count, up to 2 small updates a month, hosting included. First month free; first charge 30 days after go-live.
-- Autopilot, $250 a month: Core plus an instant reply email to every new lead, quote follow-ups on day 2 and day 7, an automatic review request, won and lost counts. First month free. Email only: Autopilot never sends texts, and no plan does.
-- Front Desk, $550 a month plus a one-time $350 phone setup: Autopilot plus an AI phone line answering missed calls (after hours, busy, no pickup) and an email summary of every answered call. They keep their number: unanswered calls forward to the line. Setup, paid at signup: the number, the agent, call forwarding, live test calls. No free month (calls cost per minute): billing starts the day the line goes live.
+- Core, $150 a month: daily site check, technical SEO (titles and descriptions per service and town, schema, sitemap sent to Google), Google Business Profile set up, quote requests forwarded to their email, a monthly lead count, up to 2 small updates a month, hosting. First month free; first monthly charge about day 31 after go-live.
+- Autopilot, $250 a month: Core plus an instant reply email to every new lead, quote follow-ups on day 2 and day 7, a review request, won and lost counts. First month free. Email only: Autopilot never sends texts, and no plan does.
+- Front Desk, $550 a month plus a one-time $350 phone setup: Autopilot plus an AI phone line answering missed calls (after hours, busy, no pickup) and an email summary of every answered call. They keep their number: unanswered calls forward to the line. Setup (paid with the build fee): the number, the agent, call forwarding, live test calls. No free month: billing starts the day the line goes live.
 - Plan changes start next billing cycle; leaving Front Desk ends phone answering when the paid period ends.
 - Small update: an edit to existing pages; fixes never count; new pages or features are quoted first.
 - Leads are form submissions; on Front Desk, answered calls tagged "New lead" are phone leads, reported separately; spam never counts.
 - Sunstead catches leads; it doesn't produce them. Never promise lead generation, rankings or a number of customers; the monthly report shows what came in.
-- Cancel within 30 days of go-live: build fee refunded. No cancellation fees after that.
-- The domain is 100% theirs, registered in their name, transferred back free if they leave. On a plan, if they leave and want the site files, they're theirs for one month of their plan.
+- Cancel within 30 days of go-live: build fee refunded. No cancellation fees.
+- The domain is 100% theirs, registered in their name, transferred back free if they leave. Site files unlock after the first paid month, or earlier for one month at the plan rate; the offer ends 60 days after cancelling.
 - Anything not covered here: never guess; take their name, number and question for Nick.`;
 
 // Answers Nick approved word for word, in the agent's voice. They go into FACTS with the lineup and
 // the FAQ; the agent gives them close to word for word when the question comes up.
 export const APPROVED_ANSWERS = [
   { q: 'Why Sunstead?',
-    a: 'Three things, really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Every quote request lands in your email the second it comes in. And it stays looked after — daily checks, updates handled, and a real person, Nick, who answers for it. Most websites get built and then abandoned. Ours get kept.' },
+    a: 'Three things, really. The site is built to be found — titles, descriptions, and your Google profile set up properly. Quote requests are forwarded to your email as they come in. And it stays looked after — daily checks, updates handled, and a real person, Nick, who answers for it. Most websites get built and then abandoned. Ours get kept.' },
   { q: 'Why not build my own site with AI?',
     a: 'Honestly, you can — the tools are real, and if you enjoy that work it’s a fine route. What you’d be taking on is the second job: keeping it updated, making sure the form still works, answering every lead fast, following up when a quote goes quiet. That’s the part Sunstead actually sells. The site’s the starting line — the system behind it is the product. This call is kind of the proof: I’m here so an owner doesn’t have to be.' },
   { q: 'Are you new? How many clients do you have?',
@@ -75,7 +75,9 @@ export function faqFromHtml(html) {
 // The live FAQ this sheet was written from (faqFingerprint of https://sunsteadstudio.com/faq/).
 // Dec 12, 2026: FAQ gained the build-only (design and files only) answers; LINEUP now quotes them, matched
 // word for word to https://sunsteadstudio.com/plans/ on the owner's say-so.
-export const FAQ_FINGERPRINT = 'ceae58bc5dbca11b';
+// Dec 13, 2026: the free-preview order, the day-31 first charge, annual billing and the site-files rule.
+// The sheet is updated in this file only: the live line keeps its Dec 12 sheet until the owner says to ship it.
+export const FAQ_FINGERPRINT = 'c70a8adfffc04613';
 export function faqFingerprint(faq) {
   return createHash('sha256').update(JSON.stringify(faq.map(({ q, a }) => [q, a]))).digest('hex').slice(0, 16);
 }

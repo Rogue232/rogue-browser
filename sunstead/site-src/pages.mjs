@@ -4,12 +4,13 @@
 import {
   P, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
   CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton, AMBITIOUS, WEBSITE_PAGES, OWN_WEBSITE, catalog,
+  FREE_PREVIEW, FIRST_CHARGE, FIRST_CHARGE_PLANS, FILES_RULE, ANNUAL, LEADS_FORWARD, BUILD_ONLY,
 } from './lib.mjs';
 
 const { PLANS, BUILDS, EXTRAS } = catalog;
 
 // ------------------------------------------------------------------- facts used more than once
-const FREE_MONTH = 'First month free. Your first charge is 30 days after your site goes live.';
+const FREE_MONTH = FIRST_CHARGE;
 const FD_BILLING = `Front Desk has no free month: ${P.frontDesk} a month starts the day your phone line goes live.`;
 const AMBITIOUS_LINE = `An ${AMBITIOUS.name} (10 or more pages, custom animation, more than one location or integrations) is quoted free.`;
 const LEADS_RULE = 'Form submissions count as leads. On Front Desk, answered calls tagged “New lead” count as phone leads. The two are always counted and reported separately, and spam is never counted.';
@@ -36,9 +37,9 @@ export function home() {
   <div class="wrap hero__row">
     <div class="hero__card">
       <h1 id="hero-h"><span>Customers are searching for you right now.</span> <span>Can they find you?</span></h1>
-      <p class="lead">We build your business website, keep it working, and send every quote request straight to you. From ${P.onePager}, then ${P.core} a month. First month free.</p>
+      <p class="lead">We build your business website, keep it working, and forward quote requests to your email as they come in. From ${P.onePager}, then ${P.core} a month. First month free.</p>
       <div class="btn-row">${btn('/contact/?need=preview', 'See what yours could look like')}${callButton()}</div>
-      <p class="small muted hero__note">No contract. Your domain is yours. Nick replies within one business day.</p>
+      <p class="small muted hero__note">Your preview is free, and nothing is charged until you approve it. Your domain is yours. Nick replies within one business day.</p>
     </div>
   </div>
 </section>
@@ -47,7 +48,7 @@ export function home() {
   <div class="wrap">
     <div class="head">
       <h2 id="builds-h">Three builds: two priced up front, one quoted free</h2>
-      <p>Each goes live on your own domain with a quote form that sends every request to your email. You approve a preview before anything goes live.</p>
+      <p>Each goes live on your own domain with a quote form that forwards requests to your email as they come in. Your preview is free, and nothing is charged until you approve it.</p>
     </div>
     ${buildCards()}
   </div>
@@ -93,9 +94,9 @@ export function home() {
     </div>
     <ol class="steps steps--row">
       <li><div><h3>Free site check</h3><p>Send your website address. Nick tells you what’s working and what needs fixing. No site yet? Ask for a free preview.</p></div></li>
-      <li><div><h3>Start your build</h3><p>Pay the build fee: ${P.onePager} or ${P.website} — Ambitious builds are quoted free. Front Desk adds its ${P.phoneSetup} phone setup.</p></div></li>
-      <li><div><h3>Approve your preview</h3><p>Ready within 5 business days for a one-pager or 10 for a website, once we have your details.</p></div></li>
-      <li><div><h3>Go live</h3><p>Your plan starts. On Core and Autopilot the first month is free.</p></div></li>
+      <li><div><h3>See your free preview</h3><p>We build it first: $0, no card required. Request changes or walk away and you owe nothing.</p></div></li>
+      <li><div><h3>Approve it, then pay</h3><p>On approval you pay the build fee, ${P.onePager} or ${P.website}, and start your plan. Ambitious builds are quoted free. Front Desk adds its ${P.phoneSetup} phone setup.</p></div></li>
+      <li><div><h3>Go live</h3><p>Your finished site is ready for your review within 5 business days for a one-pager or 10 for a website. Then it goes live. On Core and Autopilot the first month is free.</p></div></li>
     </ol>
     <div class="btn-row">${btn('/how-it-works/', 'See every step', 'secondary')}</div>
   </div>
@@ -190,13 +191,13 @@ export function plans() {
 </section>`;
 
   const [core, auto, fd] = PLAN_CARDS;
-  core.full = ['A daily automatic check that your site is up and its forms work', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, and your sitemap submitted to Google', 'Your Google Business Profile set up correctly', 'An instant email alert for every quote request', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'];
+  core.full = ['A daily automatic check that your site is up and its forms work', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, and your sitemap submitted to Google', 'Your Google Business Profile set up correctly', 'Quote requests from your site forwarded to your email as they come in', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'];
   auto.full = ['An instant reply email to every new lead, sent in your name within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report'];
   fd.full = ['An AI phone line that answers your missed calls: after hours, when you’re busy, and when nobody picks up', 'An email summary of every call it answers', 'You keep your existing number: calls you don’t answer forward to the line'];
 
   const compareRows = [
     ['Daily automatic site check', 1], ['Titles, descriptions and schema for each service and town', 1], ['Sitemap submitted to Google', 1],
-    ['Google Business Profile set up correctly', 1], ['Instant email alert for every quote request', 1], ['Monthly lead count', 1],
+    ['Google Business Profile set up correctly', 1], ['Quote requests forwarded to your email as they come in', 1], ['Monthly lead count', 1],
     ['Up to 2 small updates a month', 1], ['Hosting', 1],
     ['Reply email to every new lead within a minute', 2], ['Quote follow-ups on day 2 and day 7', 2], ['Review request when a job is done', 2],
     ['Won and lost counts in your report', 2],
@@ -226,7 +227,7 @@ export function plans() {
 </section>
 
 ${section(core, {
-    who: 'Owners who want a site that works every day, shows up when people search for their service and town, and sends every quote request straight to their inbox.',
+    who: 'Owners who want a site that works every day, shows up when people search for their service and town, and forwards quote requests to their inbox as they come in.',
     setup: '<p>We set it up while we build your site: the daily check, the titles and descriptions for each service and town, the LocalBusiness schema, your sitemap and your Google Business Profile.</p><p>The email alerts go to the address you choose. There is nothing for you to install.</p>',
     billing: FREE_MONTH,
   }, true)}
@@ -237,7 +238,7 @@ ${section(auto, {
   })}
 ${section(fd, {
     who: 'Owners who miss calls while they’re working, after hours or on another line, and want every one of those calls answered.',
-    setup: html`<p>The ${P.phoneSetup} phone setup is charged once, at signup, together with your build fee. It covers:</p>
+    setup: html`<p>The ${P.phoneSetup} phone setup is charged once, together with your build fee, when you approve your preview. It covers:</p>
         <ul class="checks"><li>A phone number for your Front Desk line</li><li>The phone agent, built on your business details: services, towns, hours and how you want calls handled</li><li>Call forwarding set up with your carrier, so calls you don’t answer go to the line</li><li>Live test calls before it answers any real calls</li></ul>`,
     billing: `Plus ${P.phoneSetup} one-time phone setup. ${FD_BILLING}`,
     extra: tryIt,
@@ -246,8 +247,18 @@ ${section(fd, {
 
 <section class="section" id="builds" aria-labelledby="builds-h">
   <div class="wrap">
-    <div class="head"><h2 id="builds-h">The builds</h2><p>Your site is built once and then runs on your plan. You approve a preview before it goes live.</p></div>
+    <div class="head"><h2 id="builds-h">The builds</h2><p>Your site is built once and then runs on your plan. Your preview is free, and nothing is charged until you approve it.</p></div>
     ${buildCards()}
+    <div class="box build-only" id="build-only">
+      <div>
+        <h3>Without a plan</h3>
+        <dl class="build-only__prices">
+          <div><dt>One-pager</dt><dd>${P.onePagerNoPlan}</dd></div>
+          <div><dt>Website, up to ${WEBSITE_PAGES} pages</dt><dd>${P.websiteNoPlan}</dd></div>
+        </dl>
+      </div>
+      <p>${BUILD_ONLY}</p>
+    </div>
   </div>
 </section>
 
@@ -270,11 +281,13 @@ ${section(fd, {
   <div class="wrap">
     <div class="head"><h2 id="terms-h">Billing, changes and ownership</h2><p>The short version of our <a href="/terms.html">terms</a>.</p></div>
     <dl class="terms terms--grid box">
-      <div><dt>Free month</dt><dd>On Core and Autopilot, your first charge is 30 days after your site goes live. ${FD_BILLING}</dd></div>
+      <div><dt>Free preview</dt><dd>${FREE_PREVIEW}</dd></div>
+      <div><dt>Free month</dt><dd>${FIRST_CHARGE_PLANS} ${FD_BILLING}</dd></div>
+      <div><dt>Annual billing</dt><dd>${ANNUAL} That’s ${P.coreYear} a year for Core and ${P.autopilotYear} for Autopilot.</dd></div>
       <div><dt>Changing plans</dt><dd>The new rate starts on your next billing cycle. If you move off Front Desk, phone answering ends at the end of the period you’ve paid for.</dd></div>
-      <div><dt>Refund</dt><dd>Cancel within 30 days of your site going live and your build fee is refunded.</dd></div>
+      <div><dt>Refund</dt><dd>Cancel before your first monthly charge date, which is within 30 days of your site going live, and your build fee is refunded.</dd></div>
       <div><dt>Your domain</dt><dd>100% yours, forever: we register the one you pick, in your name, and if you ever leave it transfers back to you free.</dd></div>
-      <div><dt>Your website</dt><dd>Built and run as part of your plan: that’s how the price works. If you leave and want the site too, it’s yours for one month of your plan.</dd></div>
+      <div><dt>Your website</dt><dd>Built and run as part of your plan: that’s how the price works. ${FILES_RULE}</dd></div>
       <div><dt>How leads are counted</dt><dd>${LEADS_RULE}</dd></div>
     </dl>
   </div>
@@ -309,23 +322,23 @@ export function how() {
       side: '<p><strong>Costs:</strong> nothing.</p><p class="muted">You get the findings either way, with no obligation to go further.</p>',
     },
     {
-      t: 'Choose your build and your plan',
-      p: `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. ${AMBITIOUS_LINE} You pay the build fee when you start. If you choose Front Desk, its ${P.phoneSetup} phone setup is charged at the same time.`,
+      t: 'See your free preview',
+      p: 'Your preview is free. We build it first — $0, no card required. Look at it on your phone and tell us what to change. Request changes or walk away before approval and you owe nothing.',
+      side: '<p><strong>Costs:</strong> nothing. No card.</p><p class="muted">We build it from your Instagram, your Google profile and what you tell us.</p>',
+    },
+    {
+      t: 'Approve it, then pay',
+      p: `Nothing is charged until you approve the preview. On approval, you pay the build fee and start your plan. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. ${AMBITIOUS_LINE} If you choose Front Desk, its ${P.phoneSetup} phone setup is charged at the same time.`,
       side: '<p><strong>You send:</strong> your business details, services, towns, hours, photos if you have them, and your domain if you own one.</p>',
     },
     {
-      t: 'Approve your preview',
-      p: 'Your preview is ready within 5 business days for a one-pager or 10 for a website, counted from when we have your details. Two revision rounds are included, so it reads like your business before it goes anywhere.',
-      side: '<p><strong>You do:</strong> look at it on your phone and tell us what to change.</p>',
-    },
-    {
-      t: 'Go live',
-      p: 'Your site goes live on your domain. We submit your sitemap, set up your Google Business Profile correctly and switch on your plan: the daily check, the alerts, and on Autopilot the replies and follow-ups. On Front Desk we forward your calls only after live test calls.',
-      side: `<p><strong>Billing:</strong> ${FREE_MONTH.replace('First month free.', 'On Core and Autopilot the first month is free.')} ${FD_BILLING}</p>`,
+      t: 'Review your finished site and go live',
+      p: 'Your finished site is ready for your review within 5 business days for a one-pager or 10 for a website, counted from when we have everything we need. Two revision rounds are included. If your preview was already the finished site, it goes live the day you approve and pay. At go-live we submit your sitemap, set up your Google Business Profile correctly and switch on your plan: the daily check, the alerts, and on Autopilot the replies and follow-ups. On Front Desk we forward your calls only after live test calls.',
+      side: `<p><strong>Billing:</strong> ${FIRST_CHARGE_PLANS} ${FD_BILLING}</p>`,
     },
     {
       t: 'Every month after',
-      p: 'The site is checked every day. Every quote request reaches your inbox the minute it’s sent. Your monthly report shows your lead count. Send up to 2 small updates a month from your dashboard and Nick makes them.',
+      p: `The site is checked every day. ${LEADS_FORWARD} Your monthly report shows your lead count. Send up to 2 small updates a month from your dashboard and Nick makes them.`,
       side: '<p><strong>You do:</strong> answer your leads. On Autopilot and Front Desk, mark jobs won, lost or done so the follow-ups and review requests know when to go.</p>',
     },
   ];
@@ -374,7 +387,7 @@ ${closeBand()}`;
   return page({
     path: '/how-it-works/',
     title: 'How a Sunstead website gets built and goes live | Sunstead Studio',
-    description: 'Free site check, your build, a preview you approve, go live, then every month. What happens at each step, what we need from you and what it costs.',
+    description: 'Free site check, a free preview, approve and pay, go live, then every month. What happens at each step, what we need from you and what it costs.',
     body,
     schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'How it works', path: '/how-it-works/' }]), {
       '@type': 'HowTo', name: 'How a Sunstead website gets built and goes live',
@@ -388,11 +401,12 @@ export const FAQ_GROUPS = [
   {
     title: 'Prices and billing', items: [
       { q: 'How much does a website cost?', a: [`With a plan, a one-pager is ${P.onePager} one-time and a website is ${P.website} one-time. Without a plan, a one-pager is ${P.onePagerNoPlan} and a website is ${P.websiteNoPlan}, design and files only. ${AMBITIOUS_LINE} The plans are Core at ${P.core} a month, Autopilot at ${P.autopilot} and Front Desk at ${P.frontDesk}. <a href="/plans/">See the plans</a>.`] },
-      { q: 'Can I buy a website without a monthly plan?', a: [`Yes. A one-pager is ${P.onePagerNoPlan} and a website (up to ${WEBSITE_PAGES} pages) is ${P.websiteNoPlan}, design and files only. You get the finished site files to host and run yourself. No hosting, updates, lead alerts, Google Business Profile setup or monthly report is included: those are what the plans cover.`] },
+      { q: 'Do I pay anything before I see my site?', a: [FREE_PREVIEW] },
+      { q: 'Can I buy a website without a monthly plan?', a: [`Yes. A one-pager is ${P.onePagerNoPlan} and a website (up to ${WEBSITE_PAGES} pages) is ${P.websiteNoPlan}. ${BUILD_ONLY}`] },
       { q: 'Why is it cheaper with a plan?', a: [`With a plan, a one-pager is ${P.onePager} and a website is ${P.website}, because the plan is how the site keeps working: hosting, updates, lead alerts and someone responsible for it every month. The build price assumes that ongoing relationship.`] },
-      { q: 'When does my plan start charging?', a: [`On Core and Autopilot the first month is free: your first charge is 30 days after your site goes live, never at signup. ${FD_BILLING}`] },
-      { q: `What is the ${P.phoneSetup} phone setup?`, a: [`It’s a one-time charge for Front Desk only, paid at signup together with your build fee. It covers your Front Desk phone number, the phone agent built on your business details, call forwarding set up with your carrier, and live test calls before the line answers real calls.`] },
-      { q: 'Can I pay for Core once a year?', a: [`Yes. Core is ${P.coreYear} a year if you’d rather pay once.`] },
+      { q: 'When does my plan start charging?', a: [`${FIRST_CHARGE_PLANS} ${FD_BILLING}`] },
+      { q: `What is the ${P.phoneSetup} phone setup?`, a: [`It’s a one-time charge for Front Desk only, paid together with your build fee when you approve your preview. It covers your Front Desk phone number, the phone agent built on your business details, call forwarding set up with your carrier, and live test calls before the line answers real calls.`] },
+      { q: 'Can I pay once a year?', a: [`Yes. ${ANNUAL} That’s ${P.coreYear} a year for Core and ${P.autopilotYear} for Autopilot.`] },
       { q: 'Can I buy a plan without a build?', a: ['No. Plans come with a Sunstead build and aren’t sold on their own. Already have a site somebody else built? Start with a free site check and we’ll tell you whether it can be moved or should be rebuilt.'] },
       { q: 'Can I change plans later?', a: ['Yes. The new rate starts on your next billing cycle. If you move off Front Desk, its phone answering ends at the end of the period you’ve already paid for.'] },
     ],
@@ -402,7 +416,7 @@ export const FAQ_GROUPS = [
       { q: 'Do you build for businesses outside Tampa Bay?', a: ['Yes. Sunstead is based in Tampa Bay and builds for service businesses anywhere in the United States. The site check, your preview, your updates and Nick’s replies all happen by email and through your dashboard, so it works the same wherever you are.'] },
       { q: 'What’s the difference between a one-pager and a website?', a: ['A one-pager is a single page: what you do, where you work, how to reach you and a quote form. A website has up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.'] },
       { q: `What if I need more than ${WEBSITE_PAGES} pages?`, a: [`Extra pages are ${P.extraPage} each. Ten pages or more, custom animation, more than one location or integrations: that’s an ${AMBITIOUS.name}, and Nick quotes it free. <a href="/contact/?need=${AMBITIOUS.need}">Fill out the form for a free quote</a>.`] },
-      { q: 'How long does a build take?', a: ['Your preview is ready within 5 business days for a one-pager or 10 for a website, counted from when we have your business details, services, towns, hours and domain. Two revision rounds are included.'] },
+      { q: 'How long does a build take?', a: ['Your free preview comes first, before you pay anything. Once you approve it and pay, your finished site is ready for your review within 5 business days for a one-pager or 10 for a website, counted from when we have your business details, services, towns, hours and domain. Two revision rounds are included.'] },
       { q: 'Can you build a client portal for my customers?', a: ['Ask us. Tell us what your customers need to do in it and we’ll reply with what it would take.'] },
     ],
   },
@@ -419,7 +433,7 @@ export const FAQ_GROUPS = [
     title: 'Ownership and cancelling', items: [
       { q: 'Do I own my domain?', a: ['Yes. Your domain is always yours.'] },
       { q: 'Do I own my website?', a: [OWN_WEBSITE] },
-      { q: 'What if I cancel?', a: ['Cancel within 30 days of your site going live and your build fee is refunded. After that, plans are month-to-month with no cancellation fees: your site stays online through the end of the period you’ve paid for. The <a href="/terms.html">terms</a> have the details.'] },
+      { q: 'What if I cancel?', a: [`Cancel before your first monthly charge date, which is within 30 days of your site going live, and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal. Your site stays online through the end of the period you’ve paid for. ${FILES_RULE} The <a href="/terms.html">terms</a> have the details.`] },
     ],
   },
   {
@@ -498,7 +512,7 @@ export function about() {
     <div class="head"><h2 id="promise-h">What you can count on</h2></div>
     <div class="grid grid--3">
       <article class="card"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. Bigger builds get a free quote first. The price on the page is the price.</p></article>
-      <article class="card"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan; if you leave and want it too, it’s yours for one month of your plan.</p></article>
+      <article class="card"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan. ${FILES_RULE}</p></article>
       <article class="card"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
     </div>
   </div>
@@ -654,7 +668,7 @@ export function thanks() {
       <p class="lead">Nick replies within one business day at the email you gave. If it’s not in your inbox by then, check spam for a message from ${EMAIL}.</p>
     </div>
     <h2 class="visually-hidden">What happens next</h2>
-    <ol class="steps" style="margin-top:48px;max-width:760px">
+    <ol class="steps" style="margin-top:3rem;max-width:47.5rem">
       <li><div><h3>Nick reads your request</h3><p>A site check comes back with what’s working and what needs fixing. A preview or a build request comes back with what we’d build and what we need from you.</p></div></li>
       <li><div><h3>You decide</h3><p>Nothing is billed until you choose a build. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. An ${AMBITIOUS.name} comes with its free quote first.</p></div></li>
     </ol>
@@ -681,7 +695,7 @@ function welcomePage({ path, h1, lead, steps, title }) {
       <p class="lead">${lead}</p>
     </div>
     <h2 class="visually-hidden">What happens next</h2>
-    <ol class="steps" style="margin-top:48px;max-width:760px">
+    <ol class="steps" style="margin-top:3rem;max-width:47.5rem">
       ${steps.map(([h, p]) => `<li><div><h3>${h}</h3><p>${p}</p></div></li>`).join('\n      ')}
     </ol>
     <div class="btn-row">${btn('/portal/', 'Go to sign-in')}${btn('/', 'Back to the home page', 'secondary')}</div>
@@ -698,7 +712,7 @@ export function welcome() {
     steps: [
       ['Your site goes live', 'We point your domain at the site you approved. It’s live within 1 hour.'],
       SIGN_IN_STEP,
-      ['Your plan starts with a free month', 'Your first charge is 30 days from today. Your dashboard shows your leads, your monthly report and your change requests.'],
+      ['Your plan starts with a free month', 'The free month starts when your site goes live. Your first monthly charge lands about day 31 after that, and we’ll email you the exact date a few days before. Your dashboard shows your leads, your monthly report and your change requests.'],
     ],
   });
 }
@@ -732,7 +746,7 @@ export function notFound() {
       <h1 id="h1">This page isn’t here</h1>
       <p class="lead">The address may have changed when the site was rebuilt. These pages are:</p>
     </div>
-    <ul class="checks" style="margin-top:32px">
+    <ul class="checks" style="margin-top:2rem">
       <li><a href="/">Home</a></li><li><a href="/plans/">Plans and prices</a></li><li><a href="/how-it-works/">How it works</a></li>
       <li><a href="/faq/">Questions</a></li><li><a href="/about/">About</a></li><li><a href="/contact/">Get your free site check</a></li>
     </ul>

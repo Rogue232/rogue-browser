@@ -557,13 +557,13 @@ test('agent: the price sheet matches the live /plans/ page and carries no retire
     '$1,950 with a monthly plan, or $3,350 without a plan (design and files only)', 'extra pages $200 each',
     'Ready within 5 business days', 'Ready within 10 business days', 'two revision rounds', 'quotes it free, before any work starts',
     'A plan is never required', 'no hosting, no updates, no lead alerts, no phone answering', 'never sold alone',
-    'Core, $150 a month', 'first charge 30 days after go-live', 'Autopilot, $250 a month', 'Autopilot never sends texts',
+    'Core, $150 a month', 'first monthly charge about day 31 after go-live', 'The preview is free and comes first, no card', 'Autopilot, $250 a month', 'Autopilot never sends texts',
     'Front Desk, $550 a month plus a one-time $350 phone setup', 'No free month', 'billing starts the day the line goes live',
     'Cancel within 30 days of go-live: build fee refunded', 'registered in their name, transferred back free',
-    'theirs for one month of their plan', "it doesn't produce them", 'take their name, number and question for Nick']) {
+    'Site files unlock after the first paid month', 'or earlier for one month at the plan rate', 'the offer ends 60 days after cancelling', "it doesn't produce them", 'take their name, number and question for Nick']) {
     assert.ok(p.includes(s), `missing: ${s}`);
   }
-  for (const bad of [/\$75\b/, /\$500\b/, /\$250 one-time/, /\$250 build/i, /at least one month/i, /every build runs on a plan/i, /must (take|have|buy) a plan/i, /\$130\b/, /\$100\b/]) {
+  for (const bad of [/30 days after go-live/, /paid at signup/, /one month of their plan/, /per quote request/, /\$75\b/, /\$500\b/, /\$250 one-time/, /\$250 build/i, /at least one month/i, /every build runs on a plan/i, /must (take|have|buy) a plan/i, /\$130\b/, /\$100\b/]) {
     assert.doesNotMatch(p, bad);
   }
   const said = [...p.matchAll(/\$([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, '')));

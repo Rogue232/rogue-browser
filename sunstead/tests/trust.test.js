@@ -10,6 +10,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ||
 
 const sb = require('../netlify/lib/supabase');
 const legal = require('../netlify/lib/legal');
+const { LEGAL, CONSENT_TEXT } = legal;
 const guard = require('../netlify/lib/auth-guard');
 const mfa = require('../netlify/lib/mfa');
 const accountData = require('../netlify/lib/account-data');
@@ -57,7 +58,8 @@ test('legal: the built Terms and Privacy carry the agreed content and no texting
   for (const html of [terms, privacy]) {
     assert.doesNotMatch(html, /text messag|\bSMS\b|reply STOP/i);
     for (const vendor of ['Supabase', 'Stripe', 'Resend', 'Netlify', 'Cloudflare', 'Google', 'Porkbun', 'Anthropic', 'Retell', 'Telnyx', 'ElevenLabs', 'OpenAI']) assert.match(html, new RegExp(vendor));
-    assert.match(html, /December 12, 2026/);
+    assert.match(html, new RegExp(LEGAL.terms.updated));
+    assert.match(html, /26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559/);
   }
   assert.match(terms, /7\. Your data/);
   for (const price of ['\\$950', '\\$1,950', '\\$150\\/month', '\\$250\\/month', '\\$550\\/month', '\\$350', '\\$3,350']) assert.match(terms, new RegExp(price));
@@ -68,7 +70,42 @@ test('legal: the built Terms and Privacy carry the agreed content and no texting
   assert.match(privacy, /14 months/);
   assert.match(privacy, /Call recordings and full transcripts\.<\/strong> 90 days/);
   assert.match(privacy, /7 years/);
-  assert.match(privacy, /Server logs and sign-in records\.<\/strong> 30 days/);
+  assert.match(privacy, /Server logs, sign-in records and abuse-protection counts\.<\/strong> 30 days/);
+  assert.match(privacy, /a separate GA4 property for each business/);
+});
+
+test('legal (Dec 13 alignment): free preview, one charge date, the files rule, annual billing, build-only, optional portfolio', async () => {
+  const m = await import('../site-src/legal.mjs');
+  const lib = await import('../site-src/lib.mjs');
+  const terms = m.terms().replace(/&amp;/g, '&');
+  // the preview is free and nothing is owed before approval
+  assert.match(terms, /The build fee becomes due only when you approve your preview: before approval there is no charge, no card hold and no obligation/);
+  assert.doesNotMatch(terms, /in full when you start|before we build your preview|payment to begin/);
+  // one date: the first monthly charge and the refund deadline
+  assert.match(terms, /Your first monthly charge lands on the day your free month ends, about day 31 after your site goes live/);
+  assert.match(terms, /Cancel before that date and the plan costs you nothing, and your build fee is refunded/);
+  assert.doesNotMatch(terms, /30 days after your site goes live|day 30\b/);
+  assert.match(terms, /If you cancel within 30 days of your website going live, we refund your build fee in full/);
+  // Front Desk stated separately
+  assert.match(terms, /Front Desk plan \(\$550\/month\) has no free month: its monthly billing starts the day your phone service goes live/);
+  assert.match(terms, /charged with your build fee when you approve your preview/);
+  assert.doesNotMatch(terms, /charged at signup/);
+  // the files rule: the same three conditions as the site and the cancellation emails
+  for (const part of ['Your site files unlock after your first paid month', 'your files unlock for one month at your plan rate', 'Either way, the offer expires 60 days after cancellation']) {
+    assert.ok(terms.includes(part), `Terms: ${part}`);
+    assert.ok(part === 'your files unlock for one month at your plan rate' ? lib.FILES_RULE.includes(part) : lib.FILES_RULE.includes(part), `FILES_RULE: ${part}`);
+  }
+  assert.doesNotMatch(terms, /one month of your plan|this buyout does not apply|first monthly plan payment has gone through/);
+  // annual billing, in the owner's words, and month-to-month scoped to monthly plans
+  assert.ok(terms.includes(lib.ANNUAL), 'the annual clause is the owner\'s text');
+  assert.match(terms, /Front Desk is not offered on annual billing/);
+  for (const hit of terms.match(/[^.>]*month-to-month[^.<]*/g) || []) assert.match(hit, /Monthly plans are month-to-month/);
+  // build-only: every inclusion that needs a plan is named as not included
+  assert.match(terms, /Hosting, updates, lead alerts, and phone answering are not included without a monthly plan/);
+  // portfolio permission is the optional box
+  assert.match(terms, /Showing your website in our marketing is your choice/);
+  assert.match(terms, new RegExp(CONSENT_TEXT.portfolio));
+  assert.doesNotMatch(terms, /By working with us, you give Sunstead permission/);
 });
 
 // ---------------------------------------------------------------- cooldowns

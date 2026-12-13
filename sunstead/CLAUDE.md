@@ -28,6 +28,15 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 
 ## Locked facts (change only when the owner says so)
 
+**The order of events (owner, Dec 13, 2026).** The preview is free: built first, $0, no card. Nothing is
+charged until the client approves it; on approval they pay the build fee and start their plan (or pay the
+build-only fee). Requesting changes or walking away before approval costs nothing. The finished site is
+ready for review within 5 business days (one-pager) or 10 (website) once everything is in. The owner's
+sentences for this live once, in `site-src/lib.mjs` (`FREE_PREVIEW`, `FIRST_CHARGE`, `FILES_RULE`, `ANNUAL`,
+`LEADS_FORWARD`, `BUILD_ONLY`): pages, the FAQ and the Terms use those constants, never a rewording.
+The public mailing address is `ADDRESS` in the same file: Sunstead Studio, 26246 Wesley Chapel Blvd,
+Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an email.
+
 **Builds (one-time):**
 - One-pager: **$950 one-time, then your plan.**
 - Website: **$1,950 one-time, then your plan.** Up to 6 pages: Home, Services, Gallery, About, Contact, and one service-area page.
@@ -47,7 +56,8 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 **Plans (monthly).** Headline: "Three plans. Each one includes everything in the plan before it."
 - **Core, $150/mo.** "Built to be found." Daily automatic site check; technical SEO built in (titles and
   descriptions for each service and town, LocalBusiness schema, sitemap submitted); Google Business
-  Profile set up correctly; an instant email alert for every quote request; a monthly lead count (real
+  Profile set up correctly; quote requests forwarded to the owner's email as they come in (never "every
+  quote request": owner, Dec 13); a monthly lead count (real
   requests only); up to 2 small updates a month; hosting included.
 - **Autopilot, $250/mo.** Everything in Core, plus: an instant reply email to every new lead, in the
   owner's name, within a minute; two automatic quote follow-ups (day 2 and day 7) that stop when the job
@@ -57,19 +67,26 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 - **Front Desk, $550/mo.** "Never miss a lead." Everything in Autopilot, plus an AI phone line that
   answers missed calls (after hours, busy, no answer) and an email summary of every call. The owner keeps
   their number (call forwarding). The tagline is about answering calls, nothing more.
-- Annual Core ($1,500/yr) appears only in the FAQ.
+- Annual billing (owner, Dec 13, 2026): Core and Autopilot may be billed yearly at 10× the locked monthly
+  rate, first charged on the day the free month ends, then yearly. Front Desk is not offered yearly. It is
+  in the Terms, the plans fine print and the FAQ. "Month-to-month" is only ever said of monthly plans.
 
 **Free month and setup fee:**
-- Core and Autopilot: first month free; the first charge is 30 days after the site goes live.
-  (The Terms say "First month free, then $150/mo starting 31 days after your site goes live." Leave the Terms wording as is.)
+- Core and Autopilot: first month free. One timestamp, `trial_ends_at`, set at go-live, is both the first
+  monthly charge and the refund deadline. In plain words: "about day 31 after your site goes live", always
+  with the exact date emailed a few days before. Code reads the date from `trial_ends_at` and never does
+  its own day math. Never write "30 days after" or "day 30" for the charge.
 - Front Desk: **no free month.** $550/mo starts the day the phone line goes live.
-- Front Desk phone setup: **$350 one-time**, charged at signup with the build fee. It covers the number,
+- Front Desk phone setup: **$350 one-time**, charged with the build fee when the client approves their
+  preview; not refundable once the line is set up. It covers the number,
   the agent built on the business's details, call forwarding set up with the carrier, and live test calls.
 
-**Ownership and refunds:** build fee refunded if they cancel within 30 days of go-live; the domain is
-always theirs (registered in their name, transferred back free if they leave); the website is built and
-run as part of the plan, and if they leave and want the site too, it's theirs for one month of their plan
-(Terms sections 3 and 9; the FAQ's "Do I own my website?" says the same, from `OWN_WEBSITE` in `site-src/lib.mjs`).
+**Ownership and refunds:** build fee refunded if they cancel before `trial_ends_at` (within 30 days of
+go-live; on Front Desk, within 30 days of the website going live); the domain is always theirs (registered
+in their name, transferred back free if they leave); the website is built and run as part of the plan.
+Site files: they unlock after the first paid month; cancelling before that, they unlock for one month at
+the plan rate; either way the offer expires 60 days after cancellation (`FILES_RULE`; Terms sections 3, 9
+and 10, the FAQ and the cancellation emails say the same three things).
 
 **Plan changes:** a new rate starts on the next billing cycle. Moving down from Front Desk ends phone
 answering at the end of the paid period.
@@ -124,7 +141,9 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   HTML. Styles: `assets/site.css`; script: `assets/site.js`.
 - **Terms and Privacy:** `site-src/legal/*.live.html` are the live text word for word; `site-src/legal.mjs`
   applies the agreed edits (the Dec 12 "Your data" section, subprocessors, lead data, call recording,
-  retention, GA4). Don't rewrite them. Their versions and the exact checkbox wording live in
+  retention, GA4; the Dec 13 free-preview order, charge date, files rule, annual billing, build-only and
+  optional portfolio permission). The build fails if an old payment-order or files line comes back.
+  A lawyer has not reviewed them: never say or imply they are legally approved. Don't rewrite them. Their versions and the exact checkbox wording live in
   `netlify/lib/legal.js`: a material change bumps `lastMaterial` (clients see the re-accept banner and the
   portal blocks 30 days later); a wording fix bumps only `version`.
 - **Quote form:** Netlify Forms, form name `sunstead-inquiry`. Keep the form name and every field name.
@@ -236,7 +255,10 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
 - `npm test`: everything passes except one known date-dependent admin snapshot test
   ("snapshot: owner-only; 'take' writes one row per day…"). Don't chase it; don't break anything else.
 - Read your code back and test the logic: navigation, form wiring, every outbound link, portal flows.
-- Look at every page you touched at phone width (390px) and desktop width (1440px).
+- Look at every page you touched at 3440, 1920, 1440 and 390px (owner's rule, Dec 13, 2026): no narrow
+  centre column, header pinned near the edges, about 20px padding on a phone, no sideways scroll, 44px tap
+  targets. `assets/site.css` is in rem on purpose: from 1600px up the root size grows with the window, so
+  write new sizes in rem (hairlines under 4px stay px), never px.
 
 ## Deploy rules
 

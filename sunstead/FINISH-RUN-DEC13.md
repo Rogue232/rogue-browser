@@ -130,3 +130,70 @@ Checks:
 Both client sites are deployed by hand from folders on the owner's computer. The Dec 3 Carone redesign
 went up from a source that never had the form wiring. Those folders are now behind the live sites:
 `client-site-kit/tools/README.md` says what to carry over before either is rebuilt.
+
+## Phase 1: site, Terms and Privacy alignment (built Dec 13, not deployed yet)
+
+**Pushback memo.** (1) The new copy promises "we'll email you the exact date a few days before", which
+is only true once the trial-ending email exists, so Phase 1 and Phase 4 ship in the same deploy.
+(2) Overbuilt for zero paying clients: nothing in the copy; the legal edits are kept to listed, exact
+replacements. (3) Reordered: site copy and legal text change together, so clients get one re-accept
+prompt, not two.
+
+**What changed**
+
+- One source for the owner's sentences: `FREE_PREVIEW`, `FIRST_CHARGE`, `FILES_RULE`, `ANNUAL`,
+  `LEADS_FORWARD`, `BUILD_ONLY`, `ADDRESS` in `site-src/lib.mjs`. Home, Plans, How it works, FAQ, About,
+  the five local pages and the Terms read from them.
+- Order of events everywhere: free site check, free preview ($0, no card), approve then pay, finished
+  site for review in 5 or 10 business days, go live, first monthly charge about day 31.
+- Terms: section 2 (free preview, build fee due only on approval, no charge, card hold or obligation
+  before it; one date for the first charge and the refund deadline; Front Desk stated separately; annual
+  billing; build-only exclusions; setup fee charged on approval), section 3, 9 and 10 (the files rule,
+  refund window, annual cancellation), section 8 (portfolio permission is the optional box, no longer a
+  default), the mailing address. Privacy: Google Analytics on client sites (one property per business),
+  abuse-protection records, optional portfolio permission, the address.
+- Both pages are version 2026-12-13 and marked material, so every client is asked to accept again.
+- "Every quote request" is gone from the site, the plan cards in the portal, the catalog and the search
+  descriptions. The build now fails if an old payment-order, charge-date or files line comes back.
+- Footer and schema carry the Lutz address. No personal name beside it.
+- Maya's fact sheet (`scripts/demo-line/agent.mjs`) matches the new facts. NOT pushed to the live line:
+  it still answers with the Dec 12 sheet until the owner says "ship Maya".
+- Wide screens: `assets/site.css` is now in rem and the root size grows with the window from 1600px, so
+  the public pages fill a 1920 and a 3440 screen instead of sitting in a 1240px centre column. The header
+  is pinned to the edges. Footer links and the plan jump links are 44px targets.
+- Terms and Privacy gained an "On this page" list: a side rail from 1024px, a closed list on a phone.
+- /plans/ has a "Without a plan" block with the two build-only prices and the owner's sentence.
+
+**Checks**
+
+- Greps over all 20 built pages: "in full at the start", "before we build", "payment to begin",
+  "every quote request", "day 30", "30 days from today", "one month of your plan", "launch fee",
+  "ADA compliant", SMS: 0 hits each. "30 days after" appears twice, both allowed (the re-accept window
+  and the lead-download window). "at signup" appears once ("never at signup or checkout").
+  Every "month-to-month" is scoped to monthly plans.
+- `npm test`: 250 of 251 pass (the one known date-dependent snapshot test fails, as before). New test:
+  the Dec 13 legal alignment (free preview, one charge date, files rule, annual, build-only, portfolio).
+- Widths checked: 3440, 1920, 1440, 390 on Home, Plans, How it works, FAQ, Terms, Privacy, About,
+  Welcome, Contact. Sideways overflow 0 on all 36. No tap target under 44px except links inside a
+  sentence. Eyeballed: home hero and builds (1440, 1920, 3440), plans builds and build-only block
+  (1440, 390), the five steps (1440), plans fine print (1440, 390), Terms (1440, 390).
+- The rem conversion was compared against the old stylesheet before the wide-screen rules went in:
+  FAQ, Plans and Terms at 1440 and 390 were pixel-identical; Home differed only by sub-pixel text
+  smoothing in the hero.
+
+**Judgment calls to confirm**
+
+- Hero note lost "No contract." (annual billing now exists). Monthly plans still say no contracts in the Terms.
+- A cancellation inside the refund window gets the build fee back AND can still buy the files for one
+  month at the plan rate. That follows the files rule and the cancellation emails as written. It means a
+  client could get $950 back and pay $150 for the site. The old Terms blocked that. Say if it should be blocked again.
+- Added to the Terms, not in the owner's list: "A preview you don't approve stays with us and is not
+  handed over"; "annual charges are not refunded for the unused part of a year"; "the setup fee is not
+  refundable once your line has been set up" (from the cancellation emails); the refund covers builds
+  on a plan (build-only has no stated refund rule: needs a decision).
+- "First paid month" is defined as a paid month that has ended (the cancellation emails say "completed").
+- Autopilot copy still says "every new lead" and Front Desk "every call it answers": outside the list.
+
+**Still required: a lawyer's review of the Terms and Privacy before the first client. Nothing here is legal approval.**
+A material change must also be emailed to active clients 14 days before it takes effect (Terms section 13):
+that email is the owner's to approve.

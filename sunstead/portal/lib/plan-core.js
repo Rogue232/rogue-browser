@@ -5,7 +5,7 @@
 
    The published offering is the source of truth (site-src/pages.mjs, netlify/lib/catalog.js):
      Core $150/mo        built to be found: daily site check, technical SEO, Google Business Profile set up,
-                         an instant email alert for every quote request, a monthly lead count (real requests
+                         quote requests forwarded to the owner's email as they come in, a monthly lead count (real requests
                          only), up to 2 small updates a month, hosting.
      Autopilot $250/mo   Core, plus: instant reply to every lead, day-2 and day-7 follow-ups, a review request
                          when a job is marked done, won/lost counts in the monthly report. Email only.

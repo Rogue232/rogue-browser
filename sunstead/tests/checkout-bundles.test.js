@@ -189,7 +189,9 @@ test('success pages: the wording the owner asked for, and accurate next steps fo
     assert.match(pg, /Check your email for your sign-in link/);
     assert.match(pg, /Site by Sunstead Studio/);
   }
-  assert.match(launch, /first charge is 30 days from today/);
+  assert.match(launch, /free month starts when your site goes live/);
+  assert.match(launch, /first monthly charge lands about day 31/);
+  assert.doesNotMatch(launch, /30 days from today/);
   assert.match(fd, /Front Desk has no free month: \$550 a month starts the day your line goes live/);
   assert.doesNotMatch(files, /being launched/);
   assert.match(files, /design and site files/);
