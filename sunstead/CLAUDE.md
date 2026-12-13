@@ -127,7 +127,7 @@ answering at the end of the paid period.
 ## Existing behaviour that must not change
 
 Carone Care's lead alerts and form forwarding (`netlify/functions/form-forward.js`) keep working
-exactly as they do today. Lead alerts send from the alerts address and are never held by Fleet Pause.
+exactly as they do today. (One approved change, Dec 13: the alert's footer carries the mailing address.) Lead alerts send from the alerts address and are never held by Fleet Pause.
 Core clients' alerts are unchanged: the WON / LOST / JOB DONE links appear only for a business with
 Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause like any client email.)
 
@@ -156,6 +156,18 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   with the address that pressed Approve, and marks the preview paid. After payment the client lands on
   `/welcome/` (ready), `/welcome/build/…` (mockup) or `/welcome/files/…` (build-only). The tag and its
   notes for a client's preview are in `client-site-kit/preview-bar/`.
+- **Client emails (pack v3.6, Dec 13, 2026):** the approved texts are `netlify/lib/email-pack.js`, word for
+  word from `docs/email-pack-v3.6.md`. Never reword one in code: change the pack, then the file. Every
+  pack email goes through `netlify/lib/mailer.js`: one send per event (`email_sends`, unique on template
+  and event key), and an email with a missing field is **held and flagged, never sent with a blank**. A
+  send cut off mid-way is never re-sent by a machine. `netlify/lib/email-triggers.js` decides when each
+  goes (payment, Mark live, Stripe's trial-ending event, cancellation) and `email-run` (every 3 hours) is
+  the clock: reminders, the backup for the trial-ending email, the owner's daily digest. **The trial-ending
+  email is a gate:** a charge within 2 days with no reminder sent flags and emails the owner. Prices and
+  dates in an email come from the account's fields, never typed. No code path issues a refund or writes
+  free text to a client about price, refunds or cancelling. Clients cancel in Plan & billing → Cancel plan
+  (`plan-cancel`, needs "Confirm it's you"): inside the free month it stops today, after it at the end of
+  the paid period. The owner sees each client's emails in Owner view → client → Emails.
 - **Limits on public actions:** `netlify/lib/rate-limit.js` (`rate_events`, `ip_blocks`). Preview link:
   looking 300 an hour per connection; approving 10 an hour per link and 20 per connection; change
   requests 5 an hour and 15 a day per link, 10 an hour per connection. Anything that sends email fails
@@ -265,7 +277,8 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   the Dec 12 trust build needs `supabase/migration-trust-dec12.sql` run once before its deploy;
   the Dec 13 finish run needs `supabase/migration-finish-dec13.sql` run once (after the trust one). Until
   it has run, Mark live answers with a clear 409, the Previews view shows a notice, the daily billing
-  guard skips, and hand-made payment links behave as before. It also closes a hole: clients could edit
+  guard skips, and hand-made payment links behave as before. Payment and cancellation emails still go
+  (unlogged), the email clock skips and the Emails panel says the migration is needed. It also closes a hole: clients could edit
   their own `trial_ends_at`; the profile guard is now an allowlist (business name, first name, phone, domain).
   As of Dec 12, 2026 production has never run `migration-fleet-dec6.sql`, `migration-autopilot-dec6.sql`
   or `migration-vendors-dec6.sql` (no Fleet, outbox, Autopilot or vendor tables). Code that touches them
@@ -306,8 +319,8 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (43 after the Dec 13 finish run: `preview` and `billing-guard-run` are
-  new), including `form-forward` and `retell-webhook`.
+  the deploy lists every function (45 after the Dec 13 finish run: `preview`, `billing-guard-run`,
+  `plan-cancel` and `email-run` are new), including `form-forward` and `retell-webhook`.
 - Never put `.env`, `scripts/`, `tests/`, `supabase/` or `client-site-kit/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,

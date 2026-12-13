@@ -26,6 +26,9 @@ const previews = require('../lib/previews');
 const goLive = require('../lib/go-live');
 const { audit } = require('../lib/audit');
 const billingGuard = require('../lib/billing-guard');
+const mailer = require('../lib/mailer');
+const triggers = require('../lib/email-triggers');
+const P = require('../../portal/lib/plan-core.js');
 
 const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'customer.subscription.trial_will_end', ...billingEvents.TYPES];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -124,7 +127,7 @@ async function identifySession(s, sub) {
 async function afterPlanActivated(account, result) {
   const plan = PLANS[result.plan];
   if (result.firstActivation && plan && plan.legacy) {
-    await sendEmail({ to: account.email, ...templates.welcomePaid(account.owner_first_name || 'there', plan.name) }).catch(() => {});
+    await mailer.send('welcomePaid', { to: account.email, fields: { first: account.owner_first_name, plan: P.planName(result.plan) }, eventKey: `planactive:${account.id}:${result.plan}`, businessId: account.id });
   }
 }
 
@@ -239,12 +242,38 @@ async function afterPublicCheckout(s, account, product, made, bought = null) {
   // A site-made checkout knows what the preview promised (live within the hour, or the finished site
   // for review in 5 or 10 business days). A hand-sent Payment Link is for a preview that is ready.
   const q = bought && bought.quote;
-  await sendEmail({ to: email, ...templates.checkoutWelcome({
-    first: account.owner_first_name || 'there', name, plan: plan ? PLANS[plan].name : null,
-    filesOnly, frontDesk: plan === 'front_desk', link,
-    launch: q ? q.launch : (filesOnly ? 'mockup' : 'ready'), buildWord: q ? q.buildWord : 'site', reviewDays: q && q.launch !== 'ready' ? q.reviewDays : null,
-  }) }).catch((e) => console.error('checkout welcome', e.message));
+  const launch = q ? q.launch : (filesOnly ? 'mockup' : 'ready');
+  // 1. The way in: a one-time sign-in link (sent once per checkout).
+  const signIn = templates.checkoutSignIn({ first: account.owner_first_name, link, launch: (product.kind === 'bundle' && !filesOnly) || (product.kind === 'build' && BUILDS[product.key]) ? launch : null });
+  await mailer.raw('checkoutSignIn', { to: email, subject: signIn.subject, text: signIn.text, eventKey: `signin:${s.id}`, businessId: account.id }).catch((e) => console.error('sign-in email', e.message));
+  // 2. What happens next, in the approved words: F1 (a plan build that comes for review), B1 (design
+  //    and files only). A preview that launches now gets its next email at go-live (F4).
+  if (product.kind === 'bundle') {
+    const fresh = (await sb.getProfile(account.id).catch(() => null)) || account;
+    await triggers.afterPayment(fresh, { sessionId: s.id, launch, filesOnly, hasPlan: !!plan }).catch((e) => console.error('after-payment email', e.message));
+  }
   await sendEmail({ to: OWNER, ...templates.ownerCheckout({ email, business: account.business_name, name, created: !!(made && made.created) }) }).catch(() => {});
+}
+
+// What was bought, as paid: the emails state it later (the refund sentence, the build-only fee, the
+// Front Desk setup fee). A record of this purchase, never a price list. Never throws.
+async function recordPurchase(account, product, bought, s) {
+  if (!account || !product || product.kind !== 'bundle') return;
+  try {
+    const q = bought && bought.quote;
+    const bundle = BUNDLES[product.key] || {};
+    const buildKey = q ? q.build : bundle.build;
+    const facts = {
+      build_type: buildKey === 'one_pager_launch' ? 'one-pager' : buildKey === 'website_launch' ? 'website' : null,
+      build_fee_cents: q ? q.buildCents + q.extraCents : (bundle.filesOnly ? bundle.cents : (BUILDS[buildKey] && BUILDS[buildKey].cents)) || null,
+      build_fee_paid_at: s.created ? new Date(s.created * 1000).toISOString() : new Date().toISOString(),
+      files_only: !!(q ? q.filesOnly : bundle.filesOnly),
+    };
+    if (q && q.setupCents) facts.setup_fee_cents = q.setupCents;
+    const preview = bought && bought.preview;
+    if (preview && !account.domain_hold && preview.domain) facts.domain_hold = preview.domain_mode === 'own' ? 'client_owned' : 'sunstead_registered';
+    await sb.updateProfile(account.id, facts);
+  } catch (e) { console.error('purchase facts', e.message); } // before the migration these columns don't exist
 }
 
 async function onCheckoutCompleted(s) {
@@ -327,11 +356,12 @@ async function onCheckoutCompleted(s) {
     await audit({ station: 'PREVIEW', kind: 'preview.paid', outcome: 'done', item: preview.id, businessId: account.id, detail: `${bought.quote.bundle} paid in checkout ${s.id}` });
   }
   await recordPortfolioChoice(s, account, preview);
+  await recordPurchase(account, product, bought, s);
 
   if (result.kind === 'plan') await afterPlanActivated(account, result);
   if (isPublicProduct(product)) await afterPublicCheckout(s, account, product, made, bought);
   if (result.kind === 'addon' && result.firstActivation) {
-    await sendEmail({ to: account.email, ...templates.addonActive(account.owner_first_name || 'there') }).catch(() => {});
+    await mailer.send('addonActive', { to: account.email, fields: { first: account.owner_first_name }, eventKey: `addon:${account.id}:${s.id}`, businessId: account.id });
   }
 }
 
@@ -367,7 +397,20 @@ async function onTrialWillEnd(evtSub) {
   const rows = await sb.db('GET', `profiles?select=*&stripe_subscription_id=eq.${encodeURIComponent(evtSub.id)}`);
   const account = rows && rows[0];
   if (!account) return;
-  await billingGuard.guard(account);
+  const r = await billingGuard.guard(account);
+  // A client who is live: this is the real end of the free month, so the approved reminder (#20)
+  // goes now, with the date and the rate from their record. Never to a client who is still waiting.
+  if (r && r.action === 'none' && r.why === 'live') await triggers.trialEnding(account);
+}
+
+// A refund was recorded: a cancellation confirmation that was waiting on it can go now.
+async function afterRefund(charge) {
+  if (!charge || !charge.customer) return;
+  const rows = await sb.db('GET', `profiles?select=id&stripe_customer_id=eq.${encodeURIComponent(charge.customer)}&limit=1`).catch(() => null);
+  const id = rows && rows[0] && rows[0].id;
+  if (!id) return;
+  const held = (await sb.db('GET', `email_sends?select=*&business_id=eq.${id}&template=in.(F5B,F5D)&status=in.(held,failed)&limit=5`).catch(() => null)) || [];
+  for (const row of held) await triggers.retry(row).catch((e) => console.error('refund email retry', e.message));
 }
 
 async function onSubscriptionChanged(sub, deleted) {
@@ -395,6 +438,8 @@ async function onSubscriptionChanged(sub, deleted) {
     // Front Desk ended (the subscription itself, not a cancel request still running): release the
     // client's Retell number and agent in this same run. Never throws; failures are flagged.
     if (account.plan === 'front_desk') await teardownFrontDesk(account, { trigger: 'subscription_ended' });
+    // The confirmation that fits the facts (F5-A, F5-B or F5-D), once. Never throws.
+    await triggers.cancellation(account, sub, { source: 'the subscription ended in Stripe' });
     return;
   }
   // The checkout's trial is a hold until go-live (or, on Front Desk, until the line is live): while a
@@ -424,6 +469,13 @@ async function onSubscriptionChanged(sub, deleted) {
     patch.pending_plan = null;
   }
   await sb.updateProfile(account.id, patch);
+  // A cancellation set to take effect at the end of the paid period (their dashboard button, Stripe's
+  // billing page, an account deletion): confirm it once. Taken back: the record is cleared.
+  if (sub.cancel_at_period_end || sub.cancel_at) await triggers.cancellation({ ...account, ...patch }, sub, { source: 'set to end at the close of the paid period' });
+  else if (account.cancelled_at) await triggers.uncancelled(account);
+  // Front Desk: the site-live email states the phone billing, so it goes once the line is live and
+  // Stripe has dated the next charge (it is sent once, whoever asks).
+  if ((patch.plan || account.plan) === 'front_desk' && account.go_live_at) await triggers.siteLive({ ...account, ...patch }).catch(() => {});
   // Moved off Front Desk (the subscription's price is now another plan): the phone line goes too.
   if (account.plan === 'front_desk' && patch.plan && patch.plan !== 'front_desk') {
     await teardownFrontDesk(account, { trigger: 'moved_off_front_desk' });
@@ -461,6 +513,7 @@ exports.handler = async (event) => {
     if (evt.type === 'customer.subscription.deleted') await onSubscriptionChanged(evt.data.object, true);
     if (evt.type === 'customer.subscription.trial_will_end') await onTrialWillEnd(evt.data.object);
     if (billingEvents.TYPES.includes(evt.type)) await billingEvents.handle(evt);
+    if (evt.type === 'charge.refunded') await afterRefund(evt.data.object).catch((e) => console.error('after refund', e.message));
   } catch (err) {
     // Release the event so Stripe's retry can process it again.
     await sb.db('DELETE', `stripe_events?id=eq.${encodeURIComponent(evt.id)}`, { prefer: 'return=minimal' }).catch(() => {});

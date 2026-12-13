@@ -940,13 +940,14 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .link-form .notice{grid-column:1/-1}
 @media (max-width:520px){.link-form{grid-template-columns:minmax(0,1fr)}}
 .fix-hand{margin-top:1rem;border-top:1px solid var(--line);padding-top:0.75rem}
-.fix-hand summary{cursor:pointer;font-weight:500;color:var(--action-ink);min-height:2.5rem;display:flex;align-items:center;gap:0.5rem;list-style:none}
+.fix-hand summary{cursor:pointer;font-weight:500;color:var(--action-ink);min-height:2.75rem;display:flex;align-items:center;gap:0.5rem;list-style:none}
 .fix-hand summary::-webkit-details-marker{display:none}
 .fix-hand summary::before{content:"";width:0.4375rem;height:0.4375rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s var(--ease-out)}
 .fix-hand[open] summary::before{transform:rotate(45deg)}
 .fix-hand .form{margin-top:0.5rem}
 .check{display:flex;align-items:center;gap:0.625rem;min-height:2.75rem;font-size:.9375rem}
 .check input{width:1.25rem;height:1.25rem;accent-color:var(--action)}
+.check-row{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .note-body{white-space:pre-wrap}
 .callout-bad{border-color:rgba(232,106,44,.45);background:color-mix(in oklab,var(--sun) 6%,var(--paper))}
@@ -2911,6 +2912,18 @@ window.SUNSTEAD_CONFIG = {
     return viewFor(key) ? key : HOME;
   }
 
+  // An older address (the emails say #/requests/<id>, #/billing and #/files) becomes today's, and
+  // keeps what follows it: #/requests/<id> opens that request, not just the list.
+  var anchor = null;
+  function normalise() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    var key = h.split(/[/?]/)[0];
+    if (!LEGACY[key] || key === LEGACY[key] || viewFor(key)) return;
+    if (key === 'files') anchor = 'filesRoot'; // Files sits at the foot of Account
+    history.replaceState(null, '', location.pathname + location.search + '#/' + LEGACY[key] + h.slice(key.length));
+  }
+  function takeAnchor() { var a = anchor; anchor = null; return a; }
+
   function loadScripts(list) {
     return list.reduce(function (p, src) {
       return p.then(function () {
@@ -3066,7 +3079,7 @@ window.SUNSTEAD_CONFIG = {
 
   /* ---------------- events ---------------- */
   function wire() {
-    window.addEventListener('hashchange', function () { show(parseHash()); });
+    window.addEventListener('hashchange', function () { normalise(); show(parseHash()); });
     $('sideCollapse').addEventListener('click', function () { setCollapsed(!$('shell').classList.contains('side-collapsed')); });
     $('openSide').addEventListener('click', openSide);
     $('sideClose').addEventListener('click', closeSide);
@@ -3106,8 +3119,7 @@ window.SUNSTEAD_CONFIG = {
     started = true;
     renderNav();
     if (read('ss.side') === 'collapsed') setCollapsed(true);
-    var hash = (location.hash || '').replace(/^#\/?/, '').split(/[/?]/)[0];
-    if (LEGACY[hash] && hash !== LEGACY[hash]) history.replaceState(null, '', location.pathname + location.search + '#/' + LEGACY[hash]);
+    normalise();
     show(parseHash(), { focus: false });
   }
 
@@ -3118,6 +3130,7 @@ window.SUNSTEAD_CONFIG = {
     config: cfg, start: start, go: go, toast: toast, badge: badge, addProvider: addProvider,
     setSub: function (text) { sub = text || null; renderCrumbs(); },
     current: function () { return current; }, has: function (key) { return !!viewFor(key); },
+    takeAnchor: takeAnchor,
     // Drop sections before start() (the client portal shows only what the plan includes).
     keep: function (fn) { if (started) return; for (var i = VIEWS.length - 1; i >= 0; i--) if (!fn(VIEWS[i])) VIEWS.splice(i, 1); }
   };
@@ -5039,6 +5052,12 @@ window.SUNSTEAD_CONFIG = {
       perks(p.perks) + (cta || '') + '</article>';
   }
 
+  // A cancellation that hasn't taken effect yet: the day the plan ends, from the record.
+  function endingOn(p) {
+    if (!p.cancelled_at || !p.cancel_effective_at || !P.isActive(p)) return null;
+    return new Date(p.cancel_effective_at).getTime() > Date.now() ? p.cancel_effective_at : null;
+  }
+
   function billingFacts(p) {
     var rows = [], plan = SS.planOf(p.plan), now = Date.now();
     var status = p.account_type === 'comp' && P.isActive(p) ? 'Complimentary' : { active: 'Active', pending: 'Payment not finished', inactive: 'Not active', none: 'No plan yet' }[p.plan_status] || 'No plan yet';
@@ -5057,7 +5076,9 @@ window.SUNSTEAD_CONFIG = {
     } else if (p.trial_ends_at && new Date(p.trial_ends_at).getTime() > now) {
       rows.push(['First month free', 'Until ' + esc(C.day(p.trial_ends_at))]);
     }
-    if (P.isActive(p) && p.next_billing_date) rows.push(['Next payment', esc(C.day(p.next_billing_date))]);
+    var ending = endingOn(p);
+    if (ending) rows.push(['Plan ends', esc(C.day(ending)) + ' <span class="muted">(cancelled)</span>']);
+    else if (P.isActive(p) && p.next_billing_date) rows.push(['Next payment', esc(C.day(p.next_billing_date))]);
     if (p.build) rows.push(['Your build', esc(SS.buildName(p.build)) + ', paid']);
     return '<dl class="kv">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
   }
@@ -5069,7 +5090,12 @@ window.SUNSTEAD_CONFIG = {
 
     if (active && plan) {
       var actions = '';
-      if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card, invoices or cancel</button>';
+      var ending = endingOn(p), paying = p.account_type !== 'comp' && p.stripe_customer_id;
+      if (ending) out += '<section class="panel callout" aria-labelledby="planEndH"><h2 id="planEndH">Your plan is cancelled</h2>' +
+        '<p>It runs to ' + esc(C.day(ending)) + ', which is already paid for. Nothing is charged after that. You can change your mind any time before then.</p>' +
+        (ro ? '' : '<div class="actions"><button class="btn" type="button" data-plan-keep>Keep my plan</button></div>') + '</section>';
+      if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card or see invoices</button>';
+      if (!ro && paying && !ending) actions += '<button class="btn btn-ghost" type="button" data-plan-cancel>Cancel plan</button>';
       out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
         '<p class="pn-price"><b>' + SS.money(p.locked_rate_cents || plan.cents) + '</b><span>/mo</span></p></div>' +
         '<div class="pn-body"><div><h3>What\'s included</h3>' + perks(plan.perks) + '</div><div><h3>Billing</h3>' + billingFacts(p) +
@@ -5108,9 +5134,69 @@ window.SUNSTEAD_CONFIG = {
     if (r.cancelled) return;
     window.SSShell.toast((r.data && r.data.error) || 'Billing is unavailable right now. Please try again in a minute.', 'warn');
   }
+  // "Cancel plan": the server reads Stripe and says, in sentences, what cancelling would do today.
+  // Nothing changes until the client presses the confirm button inside the dialog.
+  var MAIL = 'Email <a class="link" href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a> and we\'ll take care of it.';
+  function askCancel() {
+    if (C.state.readOnly) return;
+    SS.openDialog('<h2>Cancel your plan?</h2><div data-cancel-body aria-live="polite"><p class="muted dlg-lead">Checking your plan…</p></div>', async function (dialog, close) {
+      var body = dialog.querySelector('[data-cancel-body]');
+      var r = await SS.api('plan-cancel', { action: 'look' });
+      if (!dialog.isConnected) return;
+      var d = r.data || {};
+      if (!r.ok || !d.can) {
+        var why = d.why === 'already' && d.endsOn ? 'Your plan is already cancelled. It runs to ' + esc(d.endsOn) + '.' : esc(d.message || d.error || 'We couldn\'t read your plan just now.');
+        body.innerHTML = '<p class="dlg-lead">' + why + '</p>' + (d.message || d.why === 'already' ? '' : '<p class="small muted">' + MAIL + '</p>') +
+          '<div class="actions"><button type="button" class="btn btn-ghost" data-no>Close</button></div>';
+        body.querySelector('[data-no]').addEventListener('click', function () { close(); });
+        return;
+      }
+      body.innerHTML = '<ul class="dlg-list">' + d.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+        '<div class="notice warn" role="alert" hidden></div>' +
+        '<div class="actions"><button type="button" class="btn btn-danger" data-yes>' + (d.mode === 'now' ? 'Cancel my plan today' : 'Cancel my plan') + '</button>' +
+        '<button type="button" class="btn btn-ghost" data-no>Keep my plan</button></div>';
+      var yes = body.querySelector('[data-yes]'), msg = body.querySelector('.notice'), label = yes.textContent;
+      body.querySelector('[data-no]').addEventListener('click', function () { close(); });
+      body.querySelector('[data-no]').focus();
+      yes.addEventListener('click', async function () {
+        yes.disabled = true; yes.textContent = 'Cancelling…'; msg.hidden = true;
+        var call = function () { return SS.api('plan-cancel', { action: 'cancel', confirm: 'CANCEL' }); };
+        var c = window.SSTrust ? await window.SSTrust.guarded(call) : await call();
+        if (c.ok && c.data.cancelled) {
+          close();
+          window.SSShell.toast(c.data.mode === 'now' ? 'Your plan is cancelled. We emailed you to confirm.' : 'Your plan is cancelled. It runs to ' + c.data.endsOn + '.', 'ok');
+          setTimeout(function () { location.reload(); }, 1400);
+          return;
+        }
+        yes.disabled = false; yes.textContent = label;
+        if (c.cancelled) return;
+        msg.textContent = (c.data && c.data.error) || 'That didn\'t go through, so nothing changed. Please try again in a minute.';
+        msg.hidden = false;
+      });
+    });
+  }
+
+  async function keepPlan(btn) {
+    if (C.state.readOnly) return;
+    btn.disabled = true; var label = btn.textContent; btn.textContent = 'Keeping your plan…';
+    var call = function () { return SS.api('plan-cancel', { action: 'keep' }); };
+    var r = window.SSTrust ? await window.SSTrust.guarded(call) : await call();
+    if (r.ok && r.data.kept) {
+      window.SSShell.toast('Your plan carries on as before.', 'ok');
+      setTimeout(function () { location.reload(); }, 1200);
+      return;
+    }
+    btn.disabled = false; btn.textContent = label;
+    if (r.cancelled) return;
+    window.SSShell.toast((r.data && r.data.error) || 'That didn\'t go through. Please try again in a minute.', 'warn');
+  }
+
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-billing]');
-    if (b) openBilling(b);
+    if (b) { openBilling(b); return; }
+    if (e.target.closest('[data-plan-cancel]')) { askCancel(); return; }
+    var k = e.target.closest('[data-plan-keep]');
+    if (k) keepPlan(k);
   });
 
   window.SSViews.plan = { show: show };
@@ -5278,6 +5364,9 @@ window.SUNSTEAD_CONFIG = {
       if (!st.readOnly) document.addEventListener('ss:security', function () { if (window.SSShell.current() === 'account') trust(); });
     }
     window.SSViews.files.show();
+    // An email's "Open them in your dashboard" link (#/files) lands on Files, at the foot of this page.
+    var want = window.SSShell.takeAnchor && window.SSShell.takeAnchor();
+    if (want) setTimeout(function () { var t = document.getElementById(want); if (t) t.scrollIntoView({ block: 'start' }); }, 60);
     if (!st.readOnly) trust();
     try {
       var d = await C.data('home');

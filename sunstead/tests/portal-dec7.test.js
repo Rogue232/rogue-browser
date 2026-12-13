@@ -241,11 +241,33 @@ test('admin: setup, Google IDs and form routes are tools, each audit-logged', as
   for (const k of ['setup.go_live', 'google.ids', 'form_route.saved', 'google.pull']) assert.ok(kinds.includes(k), k);
 });
 
-test('admin: resending the welcome email goes through the one email path', async () => {
-  const r = await adminClient.run(post('tok_adm', { action: 'welcome', business_id: OWN }), { sendEmail: email.sendEmail, templates: email.templates });
-  assert.equal(r.statusCode, 200);
+test('admin: resending the welcome email sends the approved text that fits where the client is', async () => {
+  const deps = { sendEmail: email.sendEmail, templates: email.templates };
+  // Paid and not live yet: nothing fits (their next email is the site-live one), so nothing is sent.
+  let r = await adminClient.run(post('tok_adm', { action: 'welcome', business_id: OWN }), deps);
+  assert.equal(r.statusCode, 409);
+  assert.match(out(r).error, /isn't live yet/);
+  assert.equal(sent.length, 0);
+  // Live, inside the free month: the site-live email again, with the charge date from the record.
+  const ends = new Date(Date.now() + 20 * 86400000).toISOString();
+  Object.assign(profiles[OWN], { go_live_at: new Date(Date.now() - 10 * 86400000).toISOString(), trial_ends_at: ends, locked_rate_cents: 15000 });
+  fake.tables.client_setup = [{ business_id: OWN, site_url: 'https://bayside.example', site_live_at: profiles[OWN].go_live_at }];
+  r = await adminClient.run(post('tok_adm', { action: 'welcome', business_id: OWN }), deps);
+  assert.equal(r.statusCode, 200, r.body);
   assert.equal(sent[0].to, 'owner@example.com');
-  assert.match(sent[0].subject, /Core/);
+  assert.match(sent[0].text, /bayside\.example/);
+  assert.match(sent[0].text, /\$150/);
+  assert.doesNotMatch(sent[0].text, /\{|undefined|null/);
+  // Free month over: the email would state a date in the past, so it is refused and nothing is held.
+  profiles[OWN].trial_ends_at = new Date(Date.now() - 86400000).toISOString();
+  r = await adminClient.run(post('tok_adm', { action: 'welcome', business_id: OWN }), deps);
+  assert.equal(r.statusCode, 409);
+  assert.equal(sent.length, 1);
+  // No plan: the account-ready email.
+  Object.assign(profiles[OWN], { plan: null, plan_status: 'none', go_live_at: null, trial_ends_at: null });
+  r = await adminClient.run(post('tok_adm', { action: 'welcome', business_id: OWN }), deps);
+  assert.equal(r.statusCode, 200, r.body);
+  assert.equal(sent.length, 2);
 });
 
 test('admin console: problems are visible; the queue runs oldest first', async () => {

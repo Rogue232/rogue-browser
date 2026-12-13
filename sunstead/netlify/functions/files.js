@@ -8,6 +8,7 @@ const sb = require('../lib/supabase');
 const { canSubmit } = require('../lib/validate');
 const { logActivity } = require('../lib/activity');
 const { sendEmail, templates } = require('../lib/email');
+const mailer = require('../lib/mailer');
 const { folderFor } = require('../../portal/lib/request-core.js');
 const { json, bearer, parseBody } = require('../lib/http');
 
@@ -68,7 +69,7 @@ exports.handler = async (event) => {
       const names = rows.map((r) => r.name);
       await logActivity(businessId, 'file_shared', names.length === 1 ? `New file: ${names[0]}` : `${names.length} new files from Sunstead`, null);
       const client = await sb.getProfile(businessId);
-      if (client) await sendEmail({ to: client.email, ...templates.clientNewFiles(client.owner_first_name || 'there', names) }).catch((e) => console.error('files email', e.message));
+      if (client) await mailer.send('clientNewFiles', { to: client.email, fields: { first: client.owner_first_name, names }, eventKey: `files:${businessId}:${Date.now()}`, businessId });
     }
     return json(200, { files: saved || [] });
   } catch (e) {

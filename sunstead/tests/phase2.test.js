@@ -286,8 +286,9 @@ test('admin status: preview needs a link, every move is recorded on the thread, 
   assert.equal(tables.requests[0].preview_url, 'https://deploy-preview-12--cafe.netlify.app/menu');
   assert.notEqual(tables.requests[0].updated_at, undefined);
   assert.deepEqual(tables.request_messages[0].meta, { from: 'in_progress', to: 'preview_ready' });
-  assert.match(sent[0].subject, /Preview ready/); assert.match(sent[0].text, /approve it or ask for changes/);
-  assert.match(sent[0].text, new RegExp(`dashboard\\.html#/changes/${REQ}`), 'the email opens that request');
+  assert.match(sent[0].subject, /Preview ready/); assert.match(sent[0].text, /approve it or ask for tweaks/);
+  // The approved pack writes the request's address as #/requests/<id>; the dashboard opens it as #/changes/<id>.
+  assert.match(sent[0].text, new RegExp(`dashboard\\.html#/requests/${REQ}`), 'the email opens that request');
   r = await upd.handler(post('tok_admin', { id: REQ, preview_url: 'https://deploy-preview-13--cafe.netlify.app/menu' }));
   assert.equal(out(r).preview_url, 'https://deploy-preview-13--cafe.netlify.app/menu');
   assert.equal(sent.length, 1, 'changing only the link sends no email');

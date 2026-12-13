@@ -73,7 +73,7 @@ test('only the test business is flagged: no real client row has autopilot', () =
   assert.equal(forms[TEST_BIZ].test, true);
 });
 
-test('Carone Care: alert text is exactly what it was, no links, no lead row, no extra email (even with the global flag on)', async () => {
+test('Carone Care: alert text is the approved one, no links, no lead row, no extra email (even with the global flag on)', async () => {
   const r = await forward(post({
     form_name: 'carone-quote', site_url: 'https://caronecarellc.com',
     data: { name: 'Maria Lopez', contact: 'maria@example.com', service: 'Pressure washing', details: 'Driveway.' },
@@ -96,7 +96,9 @@ Details: Driveway.
 
 You can reply to this email to reach the customer directly.
 
-— Sunstead Studio (we keep your website working; this alert is part of it)`);
+— Sunstead Studio (we keep your website working; this alert is part of it)
+26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559`);
+  // Dec 13: the approved pack (#9) adds the studio's mailing address under the sign-off. Nothing else moved.
   // Dec 7: every lead is now stored per client (leads + audit_log, item 4), but Carone never touches
   // the Autopilot tables and the alert above is unchanged.
   assert.equal(fake.calls.filter((c) => /autopilot_/.test(c.path)).length, 0, 'Carone never touches the Autopilot tables');

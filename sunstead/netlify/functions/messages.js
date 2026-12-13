@@ -9,6 +9,9 @@ const { validateMessage } = require('../lib/validate');
 const { resolveBusiness } = require('../lib/access');
 const { logActivity } = require('../lib/activity');
 const { sendEmail, templates, OWNER } = require('../lib/email');
+const { quote } = require('../lib/email');
+const mailer = require('../lib/mailer');
+const triggers = require('../lib/email-triggers');
 const { shouldNotify } = require('../../portal/lib/request-core.js');
 const { json, bearer, parseBody } = require('../lib/http');
 
@@ -70,11 +73,14 @@ exports.handler = async (event) => {
       const business = access.role === 'owner' ? p : await sb.getProfile(businessId);
       if (fromSunstead) {
         await logActivity(businessId, 'message', 'New message from Sunstead', null);
-        if (business) await sendEmail({ to: business.email, ...templates.clientNewMessage(business.owner_first_name || 'there', msg.clean) }).catch((e) => console.error('message email', e.message));
+        if (business) await mailer.send('clientNewMessage', { to: business.email, fields: { first: business.owner_first_name, quoted_message_text: quote(msg.clean) }, eventKey: `msg:${row.id}`, businessId: business.id });
       } else {
         await sendEmail({ to: OWNER, ...templates.ownerNewMessage((business && business.business_name) || 'A client', p.email, msg.clean) }).catch((e) => console.error('message email', e.message));
       }
     }
+    // A client writing about cancelling or a refund: the owner hears at once (even inside a burst of
+    // messages) and nothing replies to the client.
+    if (!fromSunstead) await triggers.cancelMention(p, msg.clean, `f12:msg:${row.id}`).catch(() => {});
     return json(200, { message: row, emailed: notify });
   } catch (e) {
     console.error('messages', e.message);

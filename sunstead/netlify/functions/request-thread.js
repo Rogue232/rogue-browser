@@ -8,6 +8,9 @@ const { validateMessage } = require('../lib/validate');
 const { resolveBusiness } = require('../lib/access');
 const { logActivity } = require('../lib/activity');
 const { sendEmail, templates, OWNER } = require('../lib/email');
+const { quote } = require('../lib/email');
+const mailer = require('../lib/mailer');
+const triggers = require('../lib/email-triggers');
 const { audit } = require('../lib/audit');
 const { json, bearer, parseBody } = require('../lib/http');
 
@@ -63,12 +66,13 @@ exports.handler = async (event) => {
       if (fromSunstead) {
         await logActivity(req.account_id, 'comment', `Sunstead replied: ${req.title}`, req.id);
         if (business) {
-          await sendEmail({ to: business.email, ...templates.clientRequestReply(business.owner_first_name || 'there', req.title, msg.clean, req.id) })
-            .catch((e) => console.error('reply email', e.message));
+          await mailer.send('clientRequestReply', { to: business.email, fields: { first: business.owner_first_name, title: req.title, quoted_reply_text: quote(msg.clean), id: req.id }, eventKey: `reply:${(entry && entry.id) || Date.now()}`, businessId: business.id });
         }
       } else {
         await sendEmail({ to: OWNER, ...templates.ownerRequestComment((business && business.business_name) || 'A client', access.profile.email, req.title, msg.clean, req.id) })
           .catch((e) => console.error('comment email', e.message));
+        // A client writing about cancelling or a refund: the owner hears at once and nothing replies.
+        await triggers.cancelMention(business || access.profile, msg.clean, `f12:req:${(entry && entry.id) || Date.now()}`).catch(() => {});
       }
       return json(200, { entry });
     }
@@ -99,6 +103,7 @@ exports.handler = async (event) => {
     await addEntry(req, access, body.action === 'approve' ? 'approve' : 'tweaks', note, {});
     await addEntry(req, access, 'status', '', { from: 'preview_ready', to });
     const bizName = (business && business.business_name) || 'A client';
+    if (note) await triggers.cancelMention(business || access.profile, note, `f12:req:${req.id}:${now}`).catch(() => {});
     if (to === 'approved') {
       await logActivity(req.account_id, 'request_approved', `You approved: ${req.title}`, req.id);
       await sendEmail({ to: OWNER, ...templates.ownerPreviewApproved(bizName, access.profile.email, req.title, note, req.id) }).catch((e) => console.error('approve email', e.message));

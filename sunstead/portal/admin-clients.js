@@ -127,7 +127,7 @@
       (d.unavailable && d.unavailable.length ? '<p class="notice small">Not readable yet: ' + esc(d.unavailable.join(', ')) + '. Those parts read as empty until the Dec 7 migration runs.</p>' : '') +
       statusLedger(d, month, fd) +
       '<div class="grid-main">' +
-        '<div class="col">' + setupPanel(d) + changesPanel(d, month) + leadsPanel(d, month) + (e.calls ? callsPanel(d) : '') + reportsPanel(d) + '</div>' +
+        '<div class="col">' + setupPanel(d) + emailsPanel(d) + changesPanel(d, month) + leadsPanel(d, month) + (e.calls ? callsPanel(d) : '') + reportsPanel(d) + '</div>' +
         '<div class="col">' + planPanel(d) + previewsPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + googlePanel(d) + routesPanel(d) + signinPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
       '</div>';
     loadFiles(id);
@@ -169,6 +169,78 @@
       '<form class="inline-form" id="siteUrlForm" novalidate><div class="field"><label for="suUrl">Website address</label><input id="suUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://example.com" value="' + esc(s.site_url || '') + '"></div>' +
       '<button class="btn btn-ghost btn-sm" type="submit">Save</button></form><div class="notice" id="setupMsg" hidden></div>' });
   }
+  // Emails: what this client has been sent from the approved pack, what is held and why, the few
+  // emails only the owner starts, and the record they are filled from.
+  var EMAIL_STATUS = { sent: ['Sent', 'ok'], queued: ['Held by Fleet Pause', 'none'], held: ['Held', 'warn'], failed: ['Didn\'t send', 'bad'], sending: ['Sending', 'none'], dismissed: ['Dismissed', 'none'] };
+  var INTAKE = [['logo', 'Logo'], ['photos', 'Photos of their work'], ['services', 'Services and areas'], ['domain', 'Domain choice']];
+  var HOLDS = [['', 'Not recorded'], ['client_owned', 'They own it, at their registrar'], ['sunstead_registered', 'Sunstead registered it for them'], ['transferred_in', 'Transferred in to Sunstead\'s registrar'], ['none', 'No domain yet']];
+  function emailsPanel(d) {
+    var p = d.profile, s = d.setup || {}, f = d.facts, rows = d.emails;
+    if (rows === null || !f) {
+      return U.panel({ id: 'emailPanel', title: 'Emails', body: '<p class="notice small">The email log and the record behind it start once <code>supabase/migration-finish-dec13.sql</code> has run. Until then emails still go out as events happen; they aren\'t listed here, and the timed ones wait.</p>' });
+    }
+    var waiting = rows.filter(function (r) { return r.status === 'held' || r.status === 'failed'; });
+    var log = rows.filter(function (r) { return r.status !== 'held' && r.status !== 'failed'; }).slice(0, 12);
+    var got = s.intake || {}, dollars = function (c) { return c == null ? '' : String(c / 100); };
+    var opt = function (list, val) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === (val || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); };
+    var sends = [];
+    if (!s.domain_connected_at) sends.push(['F3', 'Send the domain step']);
+    if (f.files_only) { sends.push(['B2', 'Send the review link']); sends.push(['B3', 'Send the files']); }
+    if (f.cancelled_at && !p.go_live_at) sends.push(['F5D', 'Confirm cancellation, no refund due']);
+    if (f.cancelled_at && d.entitlements.legacy) sends.push(['F5C', 'Confirm cancellation (older plan)']);
+    return U.panel({ id: 'emailPanel', title: 'Emails', sub: 'What they\'ve been sent, and anything waiting on you. Each email goes once.',
+      body: (waiting.length ? '<h3 class="group-head">Waiting on you<span>' + waiting.length + '</span></h3><ul class="items">' + waiting.map(function (r) {
+          var w = EMAIL_STATUS[r.status];
+          return '<li class="item"><div class="item-main"><span class="name-line"><b>' + esc(r.label) + '</b>' + U.pill(w[0], w[1]) + '</span>' +
+            '<span class="item-meta">' + esc(r.why || 'No reason was recorded') + '</span><span class="item-meta">' + esc(U.when(r.created_at)) + '</span></div>' +
+            '<span class="item-side"><button type="button" class="btn btn-sm" data-email-retry="' + esc(r.id) + '">Send now</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-email-dismiss="' + esc(r.id) + '" data-label="' + esc(r.label) + '">Dismiss</button></span></li>';
+        }).join('') + '</ul>' : '') +
+        (!p.go_live_at ? '<h3 class="group-head">Arrived for the build<span>Read by the reminder email</span></h3><div class="check-row" role="group" aria-label="What has arrived for the build">' + INTAKE.map(function (i) {
+          return '<label class="check"><input type="checkbox" data-intake="' + i[0] + '"' + (got[i[0]] ? ' checked' : '') + '> ' + esc(i[1]) + '</label>';
+        }).join('') + '</div>' : '') +
+        (sends.length ? '<h3 class="group-head">Only you start these<span>Approved text, filled from the record</span></h3><div class="actions">' + sends.map(function (x) {
+          return '<button type="button" class="btn btn-ghost btn-sm" data-email-send="' + x[0] + '">' + U.ic('mail') + esc(x[1]) + '</button>';
+        }).join('') + '</div>' : '') +
+        '<h3 class="group-head">Sent<span>Latest ' + log.length + '</span></h3>' +
+        (log.length ? '<ul class="items compact">' + log.map(function (r) {
+          var w = EMAIL_STATUS[r.status] || [r.status, 'none'];
+          return '<li class="item"><div class="item-main"><span class="name-line"><b>' + esc(r.label) + '</b>' + (r.status === 'sent' ? '' : U.pill(w[0], w[1])) + '</span>' +
+            '<span class="item-meta">' + esc(U.when(r.sent_at || r.created_at)) + (r.subject ? ' · ' + esc(r.subject) : '') + '</span></div></li>';
+        }).join('') + '</ul>' : '<p class="muted small">Nothing has been sent to this client yet.</p>') +
+        '<details class="fix-hand"><summary>The record the emails read</summary><form class="form" id="factsForm" novalidate>' +
+        '<div class="row two"><div class="field"><label for="cfDomain">Domain</label><input id="cfDomain" autocomplete="off" spellcheck="false" placeholder="example.com" value="' + esc(p.domain || '') + '"></div>' +
+        '<div class="field"><label for="cfHold">How the domain is held</label><select id="cfHold">' + opt(HOLDS, f.domain_hold) + '</select></div></div>' +
+        '<div class="row two"><div class="field"><label for="cfRenews">Domain renews on <span class="muted">(if Sunstead holds it)</span></label><input id="cfRenews" type="date" value="' + esc(s.domain_renews_at || '') + '"></div>' +
+        '<div class="field"><label for="cfGuide">Registrar guide link</label><input id="cfGuide" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" value="' + esc(s.dns_guide_url || '') + '"></div></div>' +
+        '<div class="row two"><div class="field"><label for="cfBuild">Build</label><select id="cfBuild">' + opt([['', 'Not recorded'], ['one-pager', 'One-pager'], ['website', 'Website']], f.build_type) + '</select></div>' +
+        '<div class="field"><label for="cfPaidOn">Build fee paid on</label><input id="cfPaidOn" type="date" value="' + esc(f.build_fee_paid_at ? String(f.build_fee_paid_at).slice(0, 10) : '') + '"></div></div>' +
+        '<div class="row two"><div class="field"><label for="cfFee">Build fee paid, in dollars</label><input id="cfFee" inputmode="decimal" autocomplete="off" placeholder="950" value="' + esc(dollars(f.build_fee_cents)) + '"></div>' +
+        '<div class="field"><label for="cfSetup">Phone setup fee paid, in dollars</label><input id="cfSetup" inputmode="decimal" autocomplete="off" placeholder="350" value="' + esc(dollars(f.setup_fee_cents)) + '"></div></div>' +
+        '<div class="row two"><div class="field"><label for="cfReview">Review link <span class="muted">(build-only)</span></label><input id="cfReview" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" value="' + esc(s.review_url || '') + '"></div>' +
+        '<div class="field"><label for="cfFiles">Files link <span class="muted">(build-only)</span></label><input id="cfFiles" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" value="' + esc(s.files_url || '') + '"></div></div>' +
+        '<p class="hint">Checkout fills most of this in. An email with a missing fact is held and named above; it is never sent with a blank.</p>' +
+        '<div class="notice" id="factsMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Save the record</button></div></form></details>' });
+  }
+  // The domain step moves a live domain, so the owner confirms the DNS copy every time it is sent.
+  function domainStepDialog() {
+    SS.openDialog('<h2>Send the domain step?</h2><p class="muted dlg-lead">This asks the client to point their domain at Sunstead. If their email runs on that domain, it stops the moment they do, unless their records are already in our zone.</p>' +
+      '<form class="form" novalidate><label class="check"><input type="checkbox" id="dnsCopied"> I\'ve copied their existing DNS records, including email (MX), into our zone</label>' +
+      '<div class="notice warn" role="alert" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Send the domain step</button><button class="btn btn-ghost btn-sm" type="button" data-no>Not yet</button></div></form>', function (dialog, close) {
+      var form = dialog.querySelector('form'), msg = form.querySelector('.notice'), btn = form.querySelector('[type="submit"]');
+      dialog.querySelector('[data-no]').addEventListener('click', function () { close(); });
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!$('dnsCopied').checked) { U.showMsg(msg, 'Copy their records first, then tick the box.', 'warn'); $('dnsCopied').focus(); return; }
+        U.busy(btn, true, 'Sending…');
+        var r = await SS.api('admin-client', { action: 'email_send', business_id: detail.id, template: 'F3', dns_copied: true });
+        U.busy(btn, false);
+        if (!r.ok) { U.showMsg(msg, (r.data && r.data.error) || 'That didn\'t send.', 'warn'); await reload(); return; }
+        close(); U.toast(r.data.message || 'Sent', 'ok'); await reload();
+      });
+    });
+  }
+
   // What marking the website live will do to this client's money, said before it is done.
   function goLiveQuestion(d) {
     var p = d.profile, tier = P.tier(p), paid = P.isActive(p) && p.account_type !== 'comp' && tier;
@@ -423,7 +495,24 @@
       // Going live starts the free month, so it is confirmed in words first and answered in words after.
       if (field === 'site_live' && on && !(await U.ask('Mark this website live?', goLiveQuestion(detail.data), 'Mark live', true))) return;
       var sr = await act({ action: 'setup', field: field, on: on }, b, field === 'site_live' && on ? false : 'Setup updated');
-      if (sr && sr.golive && sr.golive.message) U.toast('Live: ' + sr.golive.message + '.', 'ok');
+      if (sr && sr.golive && sr.golive.message) U.toast('Live: ' + sr.golive.message + '.' + (sr.golive.email && sr.golive.email.message ? ' ' + 'Site-live email: ' + sr.golive.email.message + '.' : ''), sr.golive.email && ['held', 'failed'].indexOf(sr.golive.email.status) !== -1 ? 'warn' : 'ok');
+      return;
+    }
+    if ((b = t.closest('[data-email-retry]'))) { var er = await act({ action: 'email_retry', id: b.getAttribute('data-email-retry') }, b, false); if (er && er.message) U.toast(er.message, 'ok'); else await reload(); return; }
+    if ((b = t.closest('[data-email-dismiss]'))) {
+      if (!(await U.ask('Dismiss this email?', '"' + b.getAttribute('data-label') + '" will never be sent for this event. The audit log keeps a record.', 'Dismiss it', true))) return;
+      await act({ action: 'email_dismiss', id: b.getAttribute('data-email-dismiss') }, b, 'Dismissed. It won\'t be sent.'); return;
+    }
+    if ((b = t.closest('[data-email-send]'))) {
+      var tpl = b.getAttribute('data-email-send');
+      if (tpl === 'F3') { domainStepDialog(); return; }
+      var q = { B2: ['Send the review link?', 'They get the approved "ready for review" email with the review link on record.', 'Send it'],
+        B3: ['Send the files?', 'They get the approved delivery email with the files link on record. Send it only after they have approved the build.', 'Send it'],
+        F5D: ['Confirm their cancellation with no refund?', 'This tells the client their plan is cancelled and that no refund is due. If a refund is due, issue it in Stripe instead: that confirmation then sends by itself.', 'Send, no refund'],
+        F5C: ['Send the older-plan cancellation?', 'They get the approved confirmation for clients on the earlier plan terms.', 'Send it'] }[tpl];
+      if (!q || !(await U.ask(q[0], q[1], q[2], tpl === 'F5D'))) return;
+      var es = await act(Object.assign({ action: 'email_send', template: tpl }, tpl === 'F5D' ? { no_refund: true } : {}), b, false);
+      if (es && es.message) U.toast(es.message, 'ok'); else await reload();
       return;
     }
     if ((b = t.closest('[data-revoke]'))) { if (!(await U.ask('Take back this extra change?', 'The client loses the extra change this month. You can give one again at any time.', 'Take back'))) return; await act({ action: 'revoke_override', id: b.getAttribute('data-revoke') }, b, 'Extra change taken back'); return; }
@@ -488,6 +577,12 @@
     var btn = form.querySelector('button[type="submit"]');
     if (form.id === 'siteUrlForm') { await act({ action: 'setup', field: 'site_url', site_url: $('suUrl').value.trim() }, btn, 'Website address saved', $('setupMsg')); return; }
     if (form.id === 'gForm') { await act({ action: 'google', ga4_property_id: $('gGa4').value.trim(), gbp_location_id: $('gLoc').value.trim(), gbp_account_id: $('gAcct').value.trim() }, btn, 'Google IDs saved. They count as connected after the first successful pull.', $('gMsg')); return; }
+    if (form.id === 'factsForm') {
+      await act({ action: 'client_facts', domain: $('cfDomain').value.trim(), domain_hold: $('cfHold').value, domain_renews_on: $('cfRenews').value, dns_guide_url: $('cfGuide').value.trim(),
+        build_type: $('cfBuild').value, build_fee_paid_on: $('cfPaidOn').value, build_fee_dollars: $('cfFee').value.trim(), setup_fee_dollars: $('cfSetup').value.trim(),
+        review_url: $('cfReview').value.trim(), files_url: $('cfFiles').value.trim() }, btn, 'Record saved', $('factsMsg'));
+      return;
+    }
     if (form.id === 'routeForm') {
       if (!$('rfName').value.trim()) { U.showMsg($('routeMsg'), 'Enter the form name Netlify shows for it.', 'warn'); $('rfName').focus(); return; }
       await act({ action: 'form_route', form_name: $('rfName').value.trim(), alert_email: $('rfAlert').value.trim(), site_url: $('rfSite').value.trim(), consent_line: $('rfConsent').value.trim(), is_test: $('rfTest').checked }, btn, 'Form saved', $('routeMsg'));
@@ -575,7 +670,17 @@
     if (t.closest('[data-cl-reload]')) { renderDetail(detail.id); return; }
     onClick(t);
   });
-  document.addEventListener('change', function (e) {
+  document.addEventListener('change', async function (e) {
+    var box = e.target.closest && e.target.closest('[data-intake]');
+    if (box && box.closest('#clientsRoot') && detail.id) {
+      box.disabled = true;
+      var r = await SS.api('admin-client', { action: 'intake', business_id: detail.id, item: box.getAttribute('data-intake'), on: box.checked });
+      box.disabled = false;
+      if (!r.ok) { box.checked = !box.checked; U.toast((r.data && r.data.error) || 'That didn\'t save.', 'warn'); return; }
+      if (detail.data && r.data.setup) detail.data.setup = Object.assign({}, detail.data.setup, r.data.setup);
+      U.toast(box.checked ? 'Marked as arrived' : 'Marked as not arrived', 'ok');
+      return;
+    }
     if (e.target.id !== 'dlFiles') return;
     var n = e.target.files.length;
     $('dlPicked').textContent = n ? (n === 1 ? e.target.files[0].name : n + ' files chosen') : 'Choose files to send';

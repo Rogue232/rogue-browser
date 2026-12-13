@@ -118,8 +118,11 @@ test('payment is the signup: a new buyer on Website + Front Desk gets an account
   assert.ok(welcome, 'the buyer gets the sign-in email');
   assert.match(welcome.text, /token=invite-/);
   assert.match(welcome.text, /live within 1 hour/);
-  assert.match(welcome.text, /Front Desk has no free month: the monthly charge starts the day your phone line goes live/);
+  assert.equal(welcome.subject, 'Your Sunstead sign-in link');
+  assert.match(welcome.text, /26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559/);
   assert.doesNotMatch(welcome.text, /month of .* is free|30 days from today/, 'Front Desk has no free month');
+  // A preview that launches now gets its next email at go-live (F4, with the real charge facts): no F1.
+  assert.equal(sent.filter((m) => m.to === 'owner@newbiz.test').length, 1);
   assert.ok(sent.find((m) => /New checkout: Website \+ Front Desk for Vega Roofing/.test(m.subject)), 'the owner is told');
 });
 
@@ -134,8 +137,8 @@ test('an email that already has an account: no second account; the purchase is a
   assert.equal(profiles.acct1.locked_rate_cents, 15000);
   assert.equal(profiles.acct1.trial_ends_at, new Date((T0 + 30 * 86400) * 1000).toISOString());
   const welcome = sent.find((m) => m.to === 'owner@newbiz.test');
-  assert.match(welcome.text, /first month of Core is free/);
   assert.match(welcome.text, /token=magic/);
+  assert.doesNotMatch(welcome.text, /30 days from today|day 30/);
 });
 
 test('build-only (design and files only): the build, no plan, and an email that says so', async () => {
@@ -144,10 +147,14 @@ test('build-only (design and files only): the build, no plan, and an email that 
   assert.equal(p.build, 'website_launch');
   assert.equal(p.plan, null);
   assert.equal(p.account_type, 'paid');
-  const welcome = sent.find((m) => m.to === 'owner@newbiz.test');
-  assert.match(welcome.text, /design-and-files-only build/);
-  assert.match(welcome.text, /hosting, updates, lead alerts and phone answering are not included/);
-  assert.doesNotMatch(welcome.text, /live within 1 hour/);
+  const mine = sent.filter((m) => m.to === 'owner@newbiz.test');
+  assert.equal(mine.length, 2, 'the sign-in link, then the approved build-only confirmation (B1)');
+  assert.doesNotMatch(mine[0].text, /live within 1 hour/);
+  assert.equal(mine[1].subject, 'Your build-only site is confirmed. What happens next');
+  assert.match(mine[1].text, /Your build-only website is confirmed at \$3,350, paid in full\./);
+  assert.match(mine[1].text, /What's not included: hosting, updates, lead alerts, and phone answering/);
+  assert.equal(p.files_only, true);
+  assert.equal(p.build_fee_cents, 335000);
 });
 
 test('matched by the Payment Link, never the amount: an unknown link with a familiar amount creates nothing', async () => {
@@ -207,7 +214,7 @@ test('separate links (Dec 13): a new buyer on the One-pager link gets an account
   assert.equal(p.build, 'one_pager_launch');
   assert.equal(tables.unmatched_payments.length, 0);
   const welcome = sent.find((m) => m.to === 'owner@newbiz.test');
-  assert.match(welcome.text, /payment for One-pager went through/);
+  assert.match(welcome.text, /Your payment went through/);
   assert.match(welcome.text, /live within 1 hour/);
   assert.doesNotMatch(welcome.text, /null|undefined/);
   assert.match(welcome.text, /token=invite-/);
@@ -219,11 +226,14 @@ test('separate links (Dec 13): a new buyer on the One-pager link gets an account
   assert.equal(sent.length, before, 'no second welcome');
 });
 
-test('separate links: a new buyer on the Core link alone gets an account, Core and the free-month welcome', async () => {
+test('separate links: a new buyer on the Core link alone gets an account, Core and the sign-in link', async () => {
   subs.sub_c2 = planSub('sub_c2', 'core');
   await webhook.handler(signed('checkout.session.completed', session('core', { subscription: 'sub_c2', payment_status: 'no_payment_required', amount_total: 0 })));
   const p = Object.values(profiles)[0];
   assert.equal(p.plan, 'core'); assert.equal(p.plan_status, 'active');
   const welcome = sent.find((m) => m.to === 'owner@newbiz.test');
-  assert.match(welcome.text, /Your first month of Core is free/);
+  assert.equal(welcome.subject, 'Your Sunstead sign-in link');
+  assert.match(welcome.text, /token=invite-/);
+  // No charge date is promised here: it is set at go-live and stated in the site-live email.
+  assert.doesNotMatch(welcome.text, /free|30 days|day 30/);
 });

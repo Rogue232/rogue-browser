@@ -12,6 +12,7 @@ const { validateRequest, validateAttachments, maxFilesFor, canSubmit } = require
 const { hoursDiff, folderFor, fileName } = require('../../portal/lib/request-core.js');
 const planCore = require('../../portal/lib/plan-core.js');
 const { sendEmail, templates, OWNER } = require('../lib/email');
+const mailer = require('../lib/mailer');
 const { logActivity } = require('../lib/activity');
 const { audit } = require('../lib/audit');
 const { json, bearer, parseBody } = require('../lib/http');
@@ -76,8 +77,8 @@ exports.handler = async (event) => {
     }).catch((e) => console.error('file index', e.message));
   }
 
-  const first = profile.owner_first_name || 'there';
-  await sendEmail({ to: profile.email, ...templates.requestConfirmation(first, check.title, row.id, queuedFor) }).catch((e) => console.error('confirm email', e.message));
+  // The approved "Got it" email (pack #3). Its reference is the short id the portal shows.
+  await mailer.send('requestConfirmation', { to: profile.email, fields: { first: profile.owner_first_name, title: check.title, id: row.id.slice(0, 8) }, eventKey: `request:${row.id}`, businessId: user.id });
   await sendEmail({ to: OWNER, ...templates.ownerNewRequest(profile.business_name || 'A client', (queuedFor ? `QUEUED for ${queuedFor}: ` : '') + check.title, check.label, profile.email, row.id) }).catch((e) => console.error('owner email', e.message));
 
   return json(200, { id: row.id, title: row.title, status: row.status, counts: place.counts, queued: place.queued, allowance_month: place.month, queued_for: queuedFor });

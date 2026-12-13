@@ -1722,11 +1722,62 @@ update public.profiles
 -- once on their client page (it changes no charge for a client who is already being billed).
 
 -- ---------------------------------------------------------------
+-- 7. The email pack (v3.6): one send per event, and the facts its emails are filled from
+-- ---------------------------------------------------------------
+-- email_sends: every pack email that was sent, held or failed. (template, event_key) is unique, so
+-- one event can never email a client twice. Written by the server only (netlify/lib/mailer.js).
+-- A sent row keeps its subject and drops the words that filled it.
+create table if not exists public.email_sends (
+  id           uuid primary key default gen_random_uuid(),
+  created_at   timestamptz not null default now(),
+  template     text not null,
+  event_key    text not null,
+  business_id  uuid references public.profiles (id) on delete cascade,
+  to_email     text,
+  subject      text,
+  status       text not null default 'sending' check (status in ('sending','sent','queued','held','failed','dismissed')),
+  reason       text,
+  fields       jsonb not null default '{}'::jsonb,
+  claimed_at   timestamptz,
+  sent_at      timestamptz,
+  unique (template, event_key)
+);
+create index if not exists email_sends_business_idx on public.email_sends (business_id, created_at desc);
+create index if not exists email_sends_status_idx on public.email_sends (status, created_at);
+alter table public.email_sends enable row level security;
+drop policy if exists "admin reads email sends" on public.email_sends;
+create policy "admin reads email sends" on public.email_sends for select using (public.is_admin());
+
+-- What the client bought, as it was paid (the emails state it; this is a record, not a price list).
+alter table public.profiles add column if not exists build_type text check (build_type in ('one-pager','website'));
+alter table public.profiles add column if not exists build_fee_cents integer;
+alter table public.profiles add column if not exists build_fee_paid_at timestamptz;
+alter table public.profiles add column if not exists setup_fee_cents integer;
+alter table public.profiles add column if not exists files_only boolean not null default false;
+-- How the domain is held: it decides the domain sentence in the domain-step and cancellation emails.
+alter table public.profiles add column if not exists domain_hold text check (domain_hold in ('client_owned','sunstead_registered','transferred_in','none'));
+-- A cancellation: when it was asked for, and when service ends. The 60-day files offer counts from cancelled_at.
+alter table public.profiles add column if not exists cancelled_at timestamptz;
+alter table public.profiles add column if not exists cancel_effective_at timestamptz;
+
+-- Onboarding facts the owner records: what has arrived, the domain guide, the review and files links.
+alter table public.client_setup add column if not exists intake jsonb not null default '{}'::jsonb;
+alter table public.client_setup add column if not exists dns_guide_url text;
+alter table public.client_setup add column if not exists dns_copied_at timestamptz;
+alter table public.client_setup add column if not exists review_url text;
+alter table public.client_setup add column if not exists files_url text;
+alter table public.client_setup add column if not exists domain_renews_at date;
+
+-- The new table gets the two-step rule too.
+select public.enforce_mfa_policies();
+
+-- ---------------------------------------------------------------
 -- Check: what the migration left in place (the result to paste back)
 -- ---------------------------------------------------------------
 select
   (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name in ('go_live_at', 'billing_interval')) as profile_columns_added,
-  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks') and rowsecurity) as new_tables_with_rls,
+  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks', 'email_sends') and rowsecurity) as new_tables_with_rls,
+  (select count(*) from information_schema.columns where table_schema = 'public' and ((table_name = 'profiles' and column_name in ('build_type', 'build_fee_cents', 'build_fee_paid_at', 'setup_fee_cents', 'files_only', 'domain_hold', 'cancelled_at', 'cancel_effective_at')) or (table_name = 'client_setup' and column_name in ('intake', 'dns_guide_url', 'dns_copied_at', 'review_url', 'files_url', 'domain_renews_at')))) as email_fact_columns_added,
   (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as public_tables_without_rls,
   (select count(*) from pg_policies where policyname = 'two-step sign-in when enrolled') as tables_under_two_step_rule,
   (select prosrc like '%to_jsonb(new) - editable%' from pg_proc where proname = 'guard_profile_update') as profile_guard_is_allowlist,

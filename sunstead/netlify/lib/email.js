@@ -6,6 +6,7 @@
 const FROM = 'Sunstead Studio <hello@sunsteadstudio.com>';
 const ALERT_FROM = 'Sunstead Studio <notifications@sunsteadstudio.com>';
 const OWNER = 'hello@sunsteadstudio.com';
+const pack = require('./email-pack');
 
 // Fleet Pause (Dec 6, 2026): while the owner has paused the fleet, outbound emails are held in the
 // outbox and sent in order on resume. Alerts to the owner and form-lead alerts (sent from the
@@ -47,51 +48,28 @@ function quote(body) {
 
 const siteUrl = () => (process.env.SITE_URL || 'https://sunsteadstudio.com').replace(/\/$/, '');
 
+// The words every client reads are the approved pack's (netlify/lib/email-pack.js), sent through
+// netlify/lib/mailer.js. What is left here: notes to the studio inbox, the lead alert's wrapper, and
+// four client emails the pack does not cover (the sign-in link after payment, a Front Desk call
+// summary, the monthly report, and the trust emails in security-email.js).
 const templates = {
-  welcomeFree(first, business) {
-    return {
-      subject: 'Welcome to Sunstead: your dashboard is ready',
-      text: `Hi ${first},
-
-Thanks for signing up${business ? ` for ${business}` : ''}. Your account is ready.
-
-You can sign in now to see your dashboard and what each plan includes. Your leads, reports and change requests start once your plan is active.
-
-Open your dashboard: ${siteUrl()}/portal/dashboard.html
-
-Plans are month to month and you can cancel anytime. Your domain is always yours.
-
-Questions? Reply to this email or write to ${OWNER}.
-
-— Sunstead Studio`,
-    };
-  },
-  // After a public checkout (payment is the signup). link: a one-time sign-in link, or null when it
-  // could not be made (then they use "Forgot your password?" on the sign-in page).
-  checkoutWelcome({ first, name, plan, filesOnly, frontDesk, link, launch = 'ready', buildWord = 'site', reviewDays = null }) {
+  // After a paid checkout made the account: the one-time sign-in link, and nothing about what was
+  // bought (the pack's emails say that). link: null when it could not be made.
+  // launch 'ready': the preview goes live within the hour, and the site-live email follows.
+  checkoutSignIn({ first, link, launch = null }) {
     const signIn = link
       ? `Sign in to your dashboard with this link (it works once):\n${link}\n\nIf it has expired, open ${siteUrl()}/portal/ and choose "Forgot your password?" to get a new one.`
       : `Open ${siteUrl()}/portal/ and choose "Forgot your password?" to set your password and sign in.`;
-    const review = reviewDays ? `Once we have everything we need from you, your finished ${buildWord} is ready for your review within ${reviewDays} business days.` : '';
-    const planLine = frontDesk
-      ? 'Your Front Desk phone line is set up next: we set up call forwarding with your carrier and run live test calls first. Front Desk has no free month: the monthly charge starts the day your phone line goes live.'
-      : plan ? `Your first month of ${plan} is free. It starts the day your site goes live, and we'll email you the exact date of your first monthly charge a few days before.` : '';
-    const next = filesOnly
-      ? `This is the design-and-files-only build. ${review} There is no plan, so hosting, updates, lead alerts and phone answering are not included.`.replace(/\s+/g, ' ')
-      : `${launch === 'ready' ? 'Your site is being launched: it goes live within 1 hour.' : review} ${planLine}`.trim();
     return {
-      subject: "You're in: your Sunstead sign-in link",
-      text: `Hi ${first},
+      subject: 'Your Sunstead sign-in link',
+      text: `Hi ${first || 'there'},
 
-Thanks: your payment for ${name} went through.
-
-${next}
-
+Your payment went through. Stripe emails your receipt separately.
+${launch === 'ready' ? '\nYour site goes live within 1 hour, and we\'ll email you when it is.\n' : ''}
 ${signIn}
 
-Your receipt comes from Stripe in a separate email. Questions? Reply to this email or write to ${OWNER}.
-
-— Sunstead Studio`,
+— Sunstead Studio
+${pack.ADDRESS}`,
     };
   },
   // ---- Free sales preview (Dec 13, 2026): notes to the studio inbox, reply-to the client ----
@@ -139,6 +117,29 @@ If the hold runs out, Stripe takes the first monthly charge before they are live
 The real date is set when you mark ${plan === 'Front Desk' ? 'the phone line' : 'the website'} live in Owner view: ${siteUrl()}/portal/admin.html`,
     };
   },
+  // A client's plan was cancelled (their button, Stripe's billing page, an account deletion, or Stripe itself).
+  ownerCancelled({ business, email, plan, source, what }) {
+    return {
+      subject: `Cancelled: ${business || email}`,
+      text: `${business || 'A client'} (${email}) cancelled ${plan} (${source}).
+
+${what}
+
+Reply to this email to reach them. Owner view: ${siteUrl()}/portal/admin.html`,
+    };
+  },
+  // The gate on the first monthly charge: it is close and the client has not been told.
+  ownerChargeUnannounced({ business, email, date, why }) {
+    return {
+      subject: `URGENT: ${business || email} is charged on ${date} and has not been told`,
+      text: `${business || 'A client'} (${email}) has their first monthly charge on ${date}, and ${why}.
+
+The client must hear before the charge. Open their page in Owner view, look under Emails, and press Send now on the reminder; or write to them yourself; or move the charge date in Stripe.
+
+Owner view: ${siteUrl()}/portal/admin.html`,
+      replyTo: email,
+    };
+  },
   ownerCheckout({ email, business, name, created }) {
     return {
       subject: `New checkout: ${name}${business ? ` for ${business}` : ''}`,
@@ -147,64 +148,6 @@ The real date is set when you mark ${plan === 'Front Desk' ? 'the phone line' : 
 ${created ? 'Their dashboard account was created from the checkout and the sign-in link emailed to them.' : 'This email already had a dashboard account; the purchase was added to it.'}
 
 Owner view: ${siteUrl()}/portal/admin.html`,
-    };
-  },
-  welcomePaid(first, plan) {
-    return {
-      subject: `You're on ${plan}: welcome to Sunstead`,
-      text: `Hi ${first},
-
-Your ${plan} plan is active. Thanks for trusting us with your website.
-
-Your dashboard shows your leads, your monthly report and your setup, all in one place:
-${siteUrl()}/portal/dashboard.html
-
-To ask for a change, open Changes, pick what you need (hours, prices or services, photos, a seasonal special, words on a page, or a fix), and send it. Your plan includes up to 2 small updates a month. Fixes such as a broken link or a typo never count.
-
-You'll get an email when we start on it and again when it's live.
-
-Questions? Reply to this email or write to ${OWNER}.
-
-— Sunstead Studio`,
-    };
-  },
-  requestConfirmation(first, title, id, queuedFor) {
-    return {
-      subject: `Got it: ${title}`,
-      text: `Hi ${first},
-
-We received your request.
-
-Request: ${title}
-Reference: ${id.slice(0, 8)}
-${queuedFor ? `\nThis month's 2 small updates are already used, so this one is queued for ${queuedFor}. It starts then and uses one of that month's updates.\n` : ''}
-You can follow it in your dashboard: ${siteUrl()}/portal/dashboard.html#/changes/${id}
-We'll email you each time it moves: In progress, Preview ready, and Live.
-
-— Sunstead Studio`,
-    };
-  },
-  statusChange(first, title, status, id) {
-    // The same words the client sees in the portal (portal/lib/plan-core.js STATUS_WORDS).
-    const words = { submitted: 'Received', in_progress: 'In progress', preview_ready: 'Preview ready', approved: 'Approved', done: 'Live' };
-    const lines = {
-      done: 'It\'s live on your site.',
-      in_progress: 'We\'ve started working on it.',
-      preview_ready: 'Your preview is ready. Open it in your dashboard to look it over, then approve it or ask for changes.',
-      approved: 'It\'s approved, and we\'re putting it live.',
-      submitted: 'It\'s back in the queue.',
-    };
-    const line = lines[status] || lines.submitted;
-    return {
-      subject: `${words[status] || status}: ${title}`,
-      text: `Hi ${first},
-
-Your request "${title}" is now ${words[status] || status}.
-${line}
-
-${id ? `Open the request: ${siteUrl()}/portal/dashboard.html#/changes/${id}` : `See your dashboard: ${siteUrl()}/portal/dashboard.html`}
-
-— Sunstead Studio`,
     };
   },
   ownerNewRequest(business, title, type, email, id) {
@@ -238,20 +181,6 @@ Reply in the admin view: ${siteUrl()}/portal/admin.html#r-${id}`,
       replyTo: email,
     };
   },
-  clientRequestReply(first, title, body, id) {
-    return {
-      subject: `Sunstead replied: ${title}`,
-      text: `Hi ${first},
-
-We left a note on your request "${title}":
-
-${quote(body)}
-
-Reply from your dashboard: ${siteUrl()}/portal/dashboard.html#/changes${id ? `/${id}` : ''}
-
-— Sunstead Studio`,
-    };
-  },
   ownerPreviewApproved(business, email, title, note, id) {
     return {
       subject: `Approved by ${business}: ${title}`,
@@ -283,44 +212,6 @@ Reply in the admin view: ${siteUrl()}/portal/admin.html`,
       replyTo: email,
     };
   },
-  clientNewMessage(first, body) {
-    return {
-      subject: 'New message from Sunstead',
-      text: `Hi ${first},
-
-${quote(body)}
-
-Reply from your dashboard: ${siteUrl()}/portal/dashboard.html#/messages
-
-— Sunstead Studio`,
-    };
-  },
-  clientNewFiles(first, names) {
-    const list = names.slice(0, 10).map((n) => `- ${n}`).join('\n') + (names.length > 10 ? `\n- and ${names.length - 10} more` : '');
-    return {
-      subject: names.length === 1 ? `New file from Sunstead: ${names[0]}` : `${names.length} new files from Sunstead`,
-      text: `Hi ${first},
-
-We added ${names.length === 1 ? 'a file' : 'files'} to your Files:
-${list}
-
-Open them in your dashboard: ${siteUrl()}/portal/dashboard.html#/files
-
-— Sunstead Studio`,
-    };
-  },
-  addonActive(first) {
-    return {
-      subject: 'Portal Management is active',
-      text: `Hi ${first},
-
-Thanks — your Portal Management add-on is active. We'll be in touch to start building your client portal, and we'll host and run it for you from there.
-
-You can see it on the Billing page of your dashboard: ${siteUrl()}/portal/dashboard.html#/billing
-
-— Sunstead Studio`,
-    };
-  },
   // "Email me this snapshot" from the owner view. lines: key numbers; items: what needs attention.
   ownerSnapshot(lines, items) {
     const day = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -350,17 +241,10 @@ WON: ${links.won}
 LOST: ${links.lost}
 JOB DONE (sends the customer a review request): ${links.done}
 Won, Lost or Job done stops the automatic follow-ups.` : '';
-    return {
-      from: ALERT_FROM,
-      subject: `New quote request from your website${submitterName ? ` — ${submitterName}` : ''}`,
-      text: `A new request just came in from the quote form on your website.
-
-${fieldLines}
-
-You can reply to this email to reach the customer directly.${tapBlock}
-
-— Sunstead Studio (we keep your website working; this alert is part of it)`,
-    };
+    // The approved text (pack #9), word for word. A submission with no readable field is still
+    // forwarded: an alert is never held.
+    const r = pack.render('formLeadOwner', { submitter_name: pack.submitterName(submitterName), submitted_fields: fieldLines || '(the form arrived with no fields filled in)' });
+    return { from: ALERT_FROM, subject: r.subject, text: tapBlock ? r.text.replace(`\n\n${pack.ALERT_FOOTER}`, `${tapBlock}\n\n${pack.ALERT_FOOTER}`) : r.text };
   },
   formLeadCopy({ business, formName, fieldLines, test = false, known = true }) {
     if (test) {
@@ -426,7 +310,8 @@ Length: ${mins}m ${secs}s
 ${c.summary ? `Summary: ${c.summary}\n` : ''}${c.wanted && c.wanted !== c.summary ? `What they wanted: ${c.wanted}\n` : ''}
 The full transcript is in your dashboard under Calls: ${siteUrl()}/portal/dashboard.html#/calls
 
-— Sunstead Studio`,
+— Sunstead Studio
+${pack.ADDRESS}`,
     };
   },
   // ---- Monthly report (D8.1) ----
@@ -443,7 +328,8 @@ See the full report or download it as a PDF: ${siteUrl()}/portal/dashboard.html#
 
 Questions about any number? Reply to this email.
 
-— Sunstead Studio`,
+— Sunstead Studio
+${pack.ADDRESS}`,
     };
   },
   ownerPaymentUnmatched(email, amount, mode) {
@@ -456,4 +342,4 @@ Link it in the admin view: ${siteUrl()}/portal/admin.html`,
   },
 };
 
-module.exports = { sendEmail, deliver, templates, OWNER, ALERT_FROM, siteUrl };
+module.exports = { sendEmail, deliver, templates, quote, OWNER, ALERT_FROM, siteUrl };

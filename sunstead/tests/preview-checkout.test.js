@@ -37,7 +37,7 @@ stripe.stripeRequest = async (method, p, params, key) => { stripeCalls.push([met
 const email = lib('email.js');
 let sent = [];
 email.sendEmail = async (m) => { sent.push(m); return { id: 're_' + sent.length }; };
-const fake = makeFakeDb({ unique: { stripe_events: [['id']], previews: [['token']] } });
+const fake = makeFakeDb({ unique: { stripe_events: [['id']], previews: [['token']], email_sends: [['template', 'event_key']] } });
 const sb = lib('supabase.js');
 sb.db = fake.db;
 sb.getProfile = async (id) => fake.rows('profiles').find((p) => p.id === id) || null;
@@ -595,10 +595,15 @@ test('payment on an approved preview: account made, plan started, no charge date
   assert.equal(acct.portfolio_ok, true);
   assert.equal(acct.terms_version_accepted, legal.LEGAL.terms.version);
   // The buyer's email: the sign-in link and what the preview promised (a mockup: 5 business days).
-  const welcome = sent.find((m) => m.to === 'dana@harborlight.example');
-  assert.match(welcome.text, /token=invite-/);
-  assert.match(welcome.text, /within 5 business days/);
-  assert.doesNotMatch(welcome.text, /live within 1 hour/);
+  // Two emails to the buyer: the sign-in link, then the approved "what we need" email (F1).
+  const mine = sent.filter((m) => m.to === 'dana@harborlight.example');
+  assert.equal(mine.length, 2);
+  assert.match(mine[0].text, /token=invite-/);
+  assert.doesNotMatch(mine[0].text, /live within 1 hour/);
+  assert.match(mine[1].text, /within 5 business days/);
+  assert.doesNotMatch(mine[1].text, /\{|undefined|null/);
+  const logged = fake.rows('email_sends');
+  assert.deepEqual(logged.map((r) => [r.template, r.status]).sort(), [['F1', 'sent'], ['checkoutSignIn', 'sent']]);
   assert.ok(sent.find((m) => m.to === email.OWNER), 'the owner is told');
   assert.equal(fake.rows('unmatched_payments').length, 0);
   assert.equal(stripeCalls.filter((c) => c[0] === 'POST' && /subscriptions/.test(c[1])).length, 0, 'the hold is left alone at checkout');
@@ -639,9 +644,12 @@ test('payment on a build-only preview: the build, no plan, no charge date, the f
   assert.equal(acct.portfolio_ok, false);
   assert.equal(fake.rows('consent_records').filter((c) => c.consent_text === legal.CONSENT_TEXT.portfolio).length, 0, 'a no is not a consent record');
   assert.equal(p.status, 'paid');
-  const welcome = sent.find((m) => m.to === 'dana@harborlight.example');
-  assert.match(welcome.text, /design-and-files-only build/);
-  assert.doesNotMatch(welcome.text, /free month|live within 1 hour/);
+  // The sign-in link, then the approved build-only confirmation (B1) with the fee that was paid.
+  const mine = sent.filter((m) => m.to === 'dana@harborlight.example');
+  assert.equal(mine.length, 2);
+  assert.equal(mine[1].subject, 'Your build-only site is confirmed. What happens next');
+  assert.match(mine[1].text, /confirmed at \$[\d,]+, paid in full\./);
+  for (const m of mine) assert.doesNotMatch(m.text, /free month|live within 1 hour|undefined|null/);
 });
 
 test('payment on a yearly preview: billed yearly, the locked rate stays the monthly rate', async () => {
@@ -730,10 +738,52 @@ test('preview bar: no markup from strings, a checked token, https-only redirects
   assert.doesNotMatch(bar, /animation-timeline/);
 });
 
+test('a live client, end to end in Stripe events: the reminder once, the cancellation, the refund, then the confirmation', async () => {
+  const pack = lib('email-pack.js');
+  const ends = new Date(Date.now() + 3 * DAY).toISOString();
+  const id = crypto.randomUUID();
+  fake.rows('profiles').push({ id, email: 'sam@bayside.example', business_name: 'Bayside Barber', owner_first_name: 'Sam', plan: 'core', plan_status: 'active', account_type: 'paid', is_admin: false,
+    locked_rate_cents: 15000, billing_interval: 'month', domain: 'bayside.example', domain_hold: 'client_owned', stripe_customer_id: 'cus_live', stripe_subscription_id: 'sub_live',
+    go_live_at: new Date(Date.now() - 27 * DAY).toISOString(), trial_ends_at: ends, next_billing_date: ends, cancelled_at: null, cancel_effective_at: null,
+    build_type: 'one-pager', build_fee_cents: 95000, build_fee_paid_at: new Date(Date.now() - 40 * DAY).toISOString(), files_only: false });
+  const sub = { id: 'sub_live', status: 'trialing', customer: 'cus_live', trial_end: Math.floor(Date.parse(ends) / 1000), current_period_end: Math.floor(Date.parse(ends) / 1000), items: { data: [{ quantity: 1, price: { id: 'price_test_core', unit_amount: 15000, recurring: { interval: 'month' } } }] } };
+  stripeImpl = async (m) => { if (m === 'GET') return sub; return {}; };
+  sent = [];
+  const mine = () => sent.filter((m) => m.to === 'sam@bayside.example');
+  // Three days before the first charge, Stripe says so: the approved reminder goes, with the date on record.
+  await webhook.handler(signed('customer.subscription.trial_will_end', sub));
+  assert.equal(mine().length, 1);
+  assert.ok(mine()[0].text.includes(pack.day(ends))); assert.match(mine()[0].text, /\$150\/mo/);
+  assert.equal(stripeCalls.filter((c) => c[0] === 'POST').length, 0, 'a live client\'s charge date is never moved');
+  // Stripe sends the event again under a new id: nothing more goes.
+  await webhook.handler(signed('customer.subscription.trial_will_end', sub));
+  assert.equal(mine().length, 1);
+  // They cancel in the free month: the owner hears, and the client's confirmation waits for the refund.
+  const gone = { ...sub, status: 'canceled', canceled_at: Math.floor(Date.now() / 1000), ended_at: Math.floor(Date.now() / 1000) };
+  await webhook.handler(signed('customer.subscription.deleted', gone));
+  const acct = fake.rows('profiles').find((x) => x.id === id);
+  assert.equal(acct.plan_status, 'inactive'); assert.ok(acct.cancelled_at);
+  assert.ok(sent.find((m) => m.to === email.OWNER && /^Cancelled: Bayside Barber/.test(m.subject)));
+  assert.equal(mine().length, 1);
+  assert.equal(fake.rows('email_sends').find((r) => r.template === 'F5B').status, 'held');
+  // The owner refunds the build fee in Stripe: the confirmation goes by itself, stating the refund.
+  await webhook.handler(signed('charge.refunded', { id: 'ch_1', object: 'charge', customer: 'cus_live', amount_refunded: 95000, created: Math.floor(Date.now() / 1000) }));
+  assert.equal(mine().length, 2);
+  assert.match(mine()[1].text, /\$950/);
+  assert.doesNotMatch(mine()[1].text, /\{[a-z_]+\}|undefined|null/);
+  assert.equal(fake.rows('email_sends').find((r) => r.template === 'F5B').status, 'sent');
+  // A second refund event for the same charge sends nothing more.
+  await webhook.handler(signed('charge.refunded', { id: 'ch_1', object: 'charge', customer: 'cus_live', amount_refunded: 95000, created: Math.floor(Date.now() / 1000) }));
+  assert.equal(mine().length, 2);
+});
+
 test('migration: new tables sit behind row level security, the profile guard is an allowlist, schema.sql is in sync', () => {
   const mig = read('supabase/migration-finish-dec13.sql');
   const schema = read('supabase/schema.sql');
-  for (const t of ['previews', 'rate_events', 'ip_blocks']) assert.match(mig, new RegExp(`alter table public\\.${t} enable row level security`));
+  for (const t of ['previews', 'rate_events', 'ip_blocks', 'email_sends']) assert.match(mig, new RegExp(`alter table public\\.${t} enable row level security`));
+  assert.match(mig, /unique \(template, event_key\)/, 'one send per event is the database\'s promise, not only the code\'s');
+  for (const c of ['build_fee_cents', 'build_fee_paid_at', 'domain_hold', 'cancelled_at', 'cancel_effective_at', 'files_only']) assert.match(mig, new RegExp(`add column if not exists ${c} `));
+  assert.match(mig, /email_fact_columns_added/);
   assert.match(mig, /select public\.enforce_mfa_policies\(\);/);
   assert.match(mig, /editable text\[\] := array\['business_name', 'owner_first_name', 'phone', 'domain', 'updated_at'\]/);
   assert.match(mig, /\(to_jsonb\(new\) - editable\) is distinct from \(to_jsonb\(old\) - editable\)/);

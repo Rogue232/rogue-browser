@@ -13,7 +13,15 @@
 //   google_pull       pull this client's Google numbers now (needs the Google credentials in Netlify)
 //   form_route        which form on which site belongs to this client, and where its alerts go
 //   form_route_delete
-//   welcome           send the welcome email again
+//   welcome           send the welcome email again (the approved text that fits where the client is)
+//   client_facts      the record the emails are filled from: how the domain is held, its renewal date,
+//                     what was bought and paid (for a client who paid outside a site-made checkout)
+//   intake            tick off what has arrived for the build (logo, photos, services, domain)
+//   email_send        an email only the owner starts: the domain step (F3), build-only review and
+//                     delivery (B2, B3), "no refund" on a cancellation before go-live (F5-D), the
+//                     legacy cancellation (F5-C)
+//   email_retry       "Send now" on a held or failed email, with the record as it is now
+//   email_dismiss     a held email that should never go
 //   report_generate   build (or rebuild) a month's report from the stored rows
 //   report_note       save the note on a report (a zero month needs one before it can go out)
 //   report_send       email a report (again)
@@ -30,6 +38,9 @@ const valueReport = require('../lib/stations/retention/value-report');
 const googlePull = require('../lib/stations/product/google-pull');
 const goLive = require('../lib/go-live');
 const previews = require('../lib/previews');
+const mailer = require('../lib/mailer');
+const triggers = require('../lib/email-triggers');
+const pack = require('../lib/email-pack');
 
 const STATION = 'ADMIN';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -53,6 +64,20 @@ const GO_LIVE_WORDS = {
   unchanged: (g) => (g.trialEndsAt ? `it went live on ${longDay(g.goLiveAt)}; the first-charge date stays ${longDay(g.trialEndsAt)}` : `it went live on ${longDay(g.goLiveAt)}; no dates were changed`),
 };
 const previewOut = (row) => previews.ownerView(row);
+// What happened to an email, in the owner's words.
+const EMAIL_WORDS = (r) => {
+  if (!r) return 'not sent';
+  if (r.status === 'sent') return 'sent';
+  if (r.status === 'queued') return 'held by Fleet Pause; it goes out when sends resume';
+  if (r.status === 'held') return `held, not sent (${r.missing && r.missing.length ? `missing: ${r.missing.join(', ')}` : 'see Emails on this page'})`;
+  if (r.status === 'duplicate') return 'already sent for this event, so not sent again';
+  if (r.status === 'waiting') return r.why || 'waiting';
+  if (r.status === 'failed') return `failed (${r.error || 'the mail service refused it'})`;
+  if (r.status === 'skipped') return `not sent (${r.reason})`;
+  return r.why || 'not sent';
+};
+const OWNER_EMAILS = ['F3', 'B2', 'B3', 'F5C', 'F5D'];
+const HTTPS = /^https:\/\/[^\s/]+\.[^\s]+$/i;
 
 // The handlers. Each returns { status, body, log } where log is the audit row's kind/detail/outcome.
 const ACTIONS = {
@@ -79,7 +104,7 @@ const ACTIONS = {
     return { status: 200, body: { override: rows[0] }, log: { kind: 'override.revoked', item: b.id, businessId: rows[0].business_id, detail: `Extra update for ${P.monthName(rows[0].month)} taken back` } };
   },
 
-  async setup(b, admin) {
+  async setup(b, admin, deps = {}) {
     const p = await sb.getProfile(b.business_id);
     if (!p) return { status: 404, body: { error: 'That client no longer exists.' } };
     const row = { business_id: p.id, updated_at: new Date().toISOString(), updated_by: admin.email };
@@ -111,13 +136,21 @@ const ACTIONS = {
       }
     }
     const saved = await upsert('client_setup', 'business_id', row);
+    // The approved site-live email (F4), once per client, filled from the dates just set. A missing
+    // fact (no site address, no first name) holds it and flags it; it never blocks going live.
+    let mailed = null;
+    if (golive && golive.anchored) {
+      const fresh = (await sb.getProfile(p.id).catch(() => null)) || p;
+      mailed = await triggers.siteLive(fresh, { setup: saved, sendEmail: deps.sendEmail }).catch((e) => ({ status: 'failed', error: e.message }));
+    }
     let what = b.field === 'site_live' ? `Website ${b.on ? 'marked live' : 'marked not live'}` : b.field === 'domain_connected' ? `Domain ${b.on ? 'marked connected' : 'marked not connected'}` : 'Site address saved';
     if (golive) what += `; ${GO_LIVE_WORDS[golive.billing](golive)}`;
+    if (mailed) what += `; site-live email: ${EMAIL_WORDS(mailed)}`;
     if (b.field === 'site_live' && !b.on && p.go_live_at) what += '; the go-live date and first-charge date stay as they were';
-    return { status: 200, body: { setup: saved, golive: golive && { ...golive, message: GO_LIVE_WORDS[golive.billing](golive) } }, log: { kind: golive && golive.anchored ? 'setup.go_live' : 'setup.changed', detail: what } };
+    return { status: 200, body: { setup: saved, golive: golive && { ...golive, message: GO_LIVE_WORDS[golive.billing](golive), email: mailed && { status: mailed.status, message: EMAIL_WORDS(mailed) } } }, log: { kind: golive && golive.anchored ? 'setup.go_live' : 'setup.changed', detail: what } };
   },
 
-  async front_desk(b, admin) {
+  async front_desk(b, admin, deps) {
     const p = await sb.getProfile(b.business_id);
     if (!p) return { status: 404, body: { error: 'That client no longer exists.' } };
     if (!['not_started', 'setting_up', 'live'].includes(b.status)) return { status: 422, body: { error: 'Pick the line\'s state.' } };
@@ -140,6 +173,9 @@ const ACTIONS = {
         billing = 'failed';
       }
     }
+    // The site-live email states the phone billing: it goes once the line is live and Stripe has dated
+    // the next charge (the webhook and the scheduled run ask again; it is sent once).
+    if (b.status === 'live' && p.go_live_at) await triggers.siteLive(p, { setup: saved, sendEmail: deps && deps.sendEmail }).catch(() => {});
     const note = billing === 'started' ? '; $550 billing started today' : billing === 'failed' ? '; billing could NOT be started in Stripe: end the trial by hand' : '';
     return { status: 200, body: { setup: saved, billing }, log: { kind: 'frontdesk.status', detail: `Front Desk line: ${b.status.replace('_', ' ')}${note}` } };
   },
@@ -207,10 +243,134 @@ const ACTIONS = {
     const p = await sb.getProfile(b.business_id);
     if (!p) return { status: 404, body: { error: 'That client no longer exists.' } };
     if (!p.email) return { status: 422, body: { error: 'This client has no email address.' } };
-    const msg = P.isActive(p) ? email.templates.welcomePaid(p.owner_first_name || 'there', P.planName(p)) : email.templates.welcomeFree(p.owner_first_name || 'there', p.business_name);
-    const res = await deps.sendEmail({ to: p.email, ...msg });
-    const held = !!(res && res.held);
-    return { status: 200, body: { sent: !held, held }, log: { kind: 'email.welcome', target: p.email, outcome: held ? 'held' : 'done', detail: held ? 'Welcome email held by Fleet Pause' : 'Welcome email sent again' } };
+    // The approved text that fits where they are: no plan → the account-ready email; a live launch
+    // client → the site-live email again; a grandfathered plan → the legacy "plan is active" email.
+    // Pressing the button is its own event, so it sends even though the first one went.
+    const again = `again:${p.id}:${Date.now()}`;
+    const { PLANS } = require('../lib/catalog');
+    let r, which;
+    if (!P.isActive(p)) { which = 'welcomeFree'; r = await mailer.send('welcomeFree', { to: p.email, fields: { first: p.owner_first_name, business_suffix: pack.businessSuffix(p.business_name) }, eventKey: again, businessId: p.id, sendEmail: deps.sendEmail }); }
+    else if (PLANS[p.plan] && PLANS[p.plan].legacy) { which = 'welcomePaid'; r = await mailer.send('welcomePaid', { to: p.email, fields: { first: p.owner_first_name, plan: P.planName(p) }, eventKey: again, businessId: p.id, sendEmail: deps.sendEmail }); }
+    else if (p.go_live_at) {
+      // The site-live email states the first charge as a date ahead. Once that date has passed it no longer fits.
+      if (P.tier(p) !== 'front_desk' && !(p.trial_ends_at && Date.parse(p.trial_ends_at) > Date.now())) {
+        return { status: 409, body: { error: 'Their free month has ended, so the site-live email no longer fits. Nothing was sent.' }, log: { kind: 'email.welcome', target: p.email, outcome: 'gated', detail: 'Site-live email not sent again: the first charge date has passed' } };
+      }
+      which = 'F4'; r = await triggers.fire('F4', p, { eventKey: again, sendEmail: deps.sendEmail });
+    }
+    else return { status: 409, body: { error: 'This client has paid and isn\'t live yet. Their next email is the site-live one, sent when you mark the website live.' }, log: { kind: 'email.welcome', target: p.email, outcome: 'gated', detail: 'Nothing to send again before go-live' } };
+    const ok = r.status === 'sent' || r.status === 'queued';
+    return { status: ok ? 200 : 409, body: ok ? { sent: r.status === 'sent', held: r.status === 'queued', template: which } : { error: `That email was ${EMAIL_WORDS(r)}.` }, log: { kind: 'email.welcome', target: p.email, outcome: r.status === 'sent' ? 'done' : r.status === 'queued' ? 'held' : 'gated', detail: `${mailer.label(which)}: ${EMAIL_WORDS(r)}` } };
+  },
+
+  // The record the emails are filled from. Every field is optional; only what is sent is changed.
+  async client_facts(b, admin) {
+    const p = await sb.getProfile(b.business_id);
+    if (!p) return { status: 404, body: { error: 'That client no longer exists.' } };
+    if (!('domain_hold' in p)) return { status: 409, body: { error: 'Run supabase/migration-finish-dec13.sql in Supabase first. Nothing was changed.' }, log: { kind: 'client.facts', outcome: 'gated', detail: 'Refused: migration-finish-dec13.sql has not been run' } };
+    const patch = {}, setup = {}, said = [];
+    if (b.domain !== undefined) {
+      const d = clip(b.domain, 120).toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      if (d && !/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/.test(d)) return { status: 422, body: { error: 'Enter the domain on its own, like example.com.', fields: { domain: 'Like example.com' } } };
+      patch.domain = d || null; said.push(`domain ${d || 'cleared'}`);
+    }
+    if (b.domain_hold !== undefined) {
+      if (b.domain_hold && !['client_owned', 'sunstead_registered', 'transferred_in', 'none'].includes(b.domain_hold)) return { status: 422, body: { error: 'Pick how the domain is held.', fields: { domain_hold: 'Pick one' } } };
+      patch.domain_hold = b.domain_hold || null; said.push(`domain held: ${b.domain_hold || 'not recorded'}`);
+    }
+    if (b.build_type !== undefined) {
+      if (b.build_type && !pack.BUILD_TYPES.includes(b.build_type)) return { status: 422, body: { error: 'Pick the build.', fields: { build_type: 'Pick one' } } };
+      patch.build_type = b.build_type || null; said.push(`build: ${b.build_type || 'not recorded'}`);
+    }
+    for (const [key, words] of [['build_fee_dollars', 'build fee paid'], ['setup_fee_dollars', 'setup fee paid']]) {
+      if (b[key] === undefined) continue;
+      const raw = String(b[key]).trim().replace(/^\$/, '').replace(/,/g, '');
+      if (raw && !/^\d{1,6}(\.\d{1,2})?$/.test(raw)) return { status: 422, body: { error: 'Enter the amount in dollars, like 950.', fields: { [key]: 'Like 950' } } };
+      patch[key.replace('_dollars', '_cents')] = raw ? Math.round(Number(raw) * 100) : null; said.push(`${words}: ${raw ? pack.money(Math.round(Number(raw) * 100)) : 'not recorded'}`);
+    }
+    if (b.build_fee_paid_on !== undefined) {
+      const d = clip(b.build_fee_paid_on, 10);
+      if (d && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) return { status: 422, body: { error: 'Enter the date the build fee was paid.', fields: { build_fee_paid_on: 'A date' } } };
+      patch.build_fee_paid_at = d ? `${d}T17:00:00.000Z` : null; said.push(`build fee paid on ${d || 'not recorded'}`);
+    }
+    if (b.domain_renews_on !== undefined) {
+      const d = clip(b.domain_renews_on, 10);
+      if (d && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) return { status: 422, body: { error: 'Enter the date the domain renews.', fields: { domain_renews_on: 'A date' } } };
+      setup.domain_renews_at = d || null; said.push(`domain renews ${d || 'not recorded'}`);
+    }
+    for (const [key, col, words] of [['review_url', 'review_url', 'review link'], ['files_url', 'files_url', 'files link'], ['dns_guide_url', 'dns_guide_url', 'domain guide']]) {
+      if (b[key] === undefined) continue;
+      const u = clip(b[key], 300);
+      if (u && !HTTPS.test(u)) return { status: 422, body: { error: 'That link should start with https://', fields: { [key]: 'Start with https://' } } };
+      setup[col] = u || null; said.push(`${words} ${u ? 'saved' : 'cleared'}`);
+    }
+    if (!said.length) return { status: 422, body: { error: 'Nothing to save.' } };
+    if (Object.keys(patch).length) await sb.updateProfile(p.id, patch);
+    let savedSetup = null;
+    if (Object.keys(setup).length) savedSetup = await upsert('client_setup', 'business_id', { business_id: p.id, ...setup, updated_at: new Date().toISOString(), updated_by: admin.email });
+    return { status: 200, body: { profile: { ...p, ...patch }, setup: savedSetup }, log: { kind: 'client.facts', detail: said.join('; ') } };
+  },
+
+  // What has arrived for the build. The "still need a few things" email (F2) reads this two days
+  // after the payment email, so tick things off as they come in.
+  async intake(b, admin) {
+    const p = await sb.getProfile(b.business_id);
+    if (!p) return { status: 404, body: { error: 'That client no longer exists.' } };
+    if (!['logo', 'photos', 'services', 'domain'].includes(b.item)) return { status: 422, body: { error: 'Pick what arrived.' } };
+    const [cur] = (await sb.db('GET', `client_setup?select=*&business_id=eq.${p.id}`).catch(() => [])) || [];
+    if (cur && !('intake' in cur)) return { status: 409, body: { error: 'Run supabase/migration-finish-dec13.sql in Supabase first. Nothing was changed.' } };
+    const intake = { ...((cur && cur.intake) || {}) };
+    if (b.on) intake[b.item] = new Date().toISOString(); else delete intake[b.item];
+    const saved = await upsert('client_setup', 'business_id', { business_id: p.id, intake, updated_at: new Date().toISOString(), updated_by: admin.email });
+    return { status: 200, body: { setup: saved }, log: { kind: 'client.intake', detail: `${b.item} ${b.on ? 'received' : 'marked not received'}` } };
+  },
+
+  // An email only the owner starts. Each is the approved text, filled from the record; a missing
+  // fact holds it and says which.
+  async email_send(b, admin, deps) {
+    if (!OWNER_EMAILS.includes(b.template)) return { status: 422, body: { error: 'Pick the email to send.' } };
+    const p = await sb.getProfile(b.business_id);
+    if (!p) return { status: 404, body: { error: 'That client no longer exists.' } };
+    const [setup] = (await sb.db('GET', `client_setup?select=*&business_id=eq.${p.id}`).catch(() => [])) || [];
+    let eventKey = `${b.template.toLowerCase()}:${p.id}`, kept = null;
+    if (b.template === 'F3') {
+      // The domain step moves a live domain: the client's existing records (their email above all)
+      // must be copied into our zone first. The owner says so here, every time.
+      if (b.dns_copied !== true) return { status: 422, body: { error: 'Confirm that their existing DNS records, including email (MX), are copied into our zone first.', fields: { dns_copied: 'Confirm this first' } } };
+      if (!setup || !setup.dns_guide_url) return { status: 422, body: { error: 'Save the link to the registrar guide first (Record, below).', fields: { dns_guide_url: 'Add the guide link' } } };
+      await upsert('client_setup', 'business_id', { business_id: p.id, dns_copied_at: new Date().toISOString(), updated_at: new Date().toISOString(), updated_by: admin.email });
+    }
+    if (b.template === 'F5C' || b.template === 'F5D') {
+      if (!p.cancelled_at) return { status: 409, body: { error: 'This client has not cancelled, so there is nothing to confirm.' } };
+      eventKey = triggers.cancelKey(p);
+      if (b.template === 'F5D') {
+        if (p.go_live_at) return { status: 409, body: { error: 'This client went live, so the before-go-live confirmation does not fit. Their confirmation is on the Emails list.' } };
+        kept = { no_refund: b.no_refund === true };
+      } else eventKey = `legacy-${triggers.cancelKey(p)}`;
+    }
+    const r = await triggers.fire(b.template, p, { eventKey, kept, sendEmail: deps.sendEmail, setup: setup || null });
+    const ok = r.status === 'sent' || r.status === 'queued';
+    return { status: ok ? 200 : 409, body: ok ? { status: r.status, message: `${mailer.label(b.template)}: ${EMAIL_WORDS(r)}.` } : { error: `${mailer.label(b.template)} was ${EMAIL_WORDS(r)}.`, missing: r.missing || null },
+      log: { kind: 'email.owner_send', target: p.email, outcome: r.status === 'sent' ? 'done' : r.status === 'queued' || r.status === 'held' ? 'held' : 'gated', detail: `${mailer.label(b.template)}: ${EMAIL_WORDS(r)}` } };
+  },
+
+  // "Send now" on a held or failed email: the same event, filled from the record as it is now.
+  async email_retry(b, admin, deps) {
+    if (!UUID.test(String(b.id || ''))) return { status: 422, body: { error: 'Pick the email first.' } };
+    const [row] = (await sb.db('GET', `email_sends?select=*&id=eq.${b.id}`)) || [];
+    if (!row) return { status: 404, body: { error: 'That email is no longer on the list.' } };
+    if (!['held', 'failed'].includes(row.status)) return { status: 409, body: { error: 'That email has already gone (or was dismissed).' } };
+    const r = await triggers.retry(row, { sendEmail: deps.sendEmail });
+    const ok = r.status === 'sent' || r.status === 'queued';
+    return { status: ok ? 200 : 409, body: ok ? { status: r.status, message: `${mailer.label(row.template)}: ${EMAIL_WORDS(r)}.` } : { error: `${mailer.label(row.template)} was ${EMAIL_WORDS(r)}.`, missing: r.missing || null },
+      log: { kind: 'email.retry', item: row.id, businessId: row.business_id, target: row.to_email, outcome: r.status === 'sent' ? 'done' : ok || r.status === 'held' ? 'held' : 'gated', detail: `${mailer.label(row.template)}: ${EMAIL_WORDS(r)}` } };
+  },
+
+  async email_dismiss(b, admin) {
+    if (!UUID.test(String(b.id || ''))) return { status: 422, body: { error: 'Pick the email first.' } };
+    const row = await mailer.dismiss(b.id, admin.email);
+    if (!row) return { status: 409, body: { error: 'That email has already gone (or was dismissed).' } };
+    return { status: 200, body: { dismissed: row.id }, log: { kind: 'email.dismissed', item: row.id, businessId: row.business_id, target: row.to_email, detail: `${mailer.label(row.template)} dismissed: it will not be sent` } };
   },
 
   async report_generate(b, admin) {
@@ -300,7 +460,7 @@ const ACTIONS = {
 };
 
 // Business-scoped actions must name a valid client id.
-const NEEDS_CLIENT = ['grant_update', 'setup', 'front_desk', 'google', 'google_pull', 'form_route', 'welcome', 'report_generate'];
+const NEEDS_CLIENT = ['grant_update', 'setup', 'front_desk', 'google', 'google_pull', 'form_route', 'welcome', 'report_generate', 'client_facts', 'intake', 'email_send'];
 
 async function run(event, deps) {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });

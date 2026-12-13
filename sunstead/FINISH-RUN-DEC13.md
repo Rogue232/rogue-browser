@@ -307,3 +307,78 @@ The code keeps recognising all four so a purchase already in flight still lands.
   Its wording gets settled in Phase 4.
 - The preview tag has no integrity hash, on purpose: the script changes when the site is deployed, and
   a pinned hash would switch the bar off on every preview. It loads only from sunsteadstudio.com.
+
+## Phase 4: email system, pack v3.6 (built Dec 13, not deployed yet)
+
+**Pushback memo**
+
+- Where the plan is wrong: the pack can't be sent "exactly" in five places, because it disagrees with
+  what is built or says nothing. Its status words are Submitted / Done (the portal says Received / Live),
+  its links say `#/requests/<id>` (now mapped to the Changes view), it has no sign-in-link email, no
+  yearly wording for the trial-ending reminder, and no "payment in" email for a preview that is ready
+  to launch. "27 templates" is 29 texts once F5-A to F5-D and F3's reminder are counted one by one.
+- Overbuilt for zero paying clients: F7 to F9, the F10 / F11 digest lines, F5-C (a promise nobody has
+  been made), F6's Monday batching, and the owner's record form. All were asked for, so all are built.
+- Cut or reordered: nothing cut. Built first: the texts, the "never send with a blank" rule, and the four
+  that touch money (#20, F1 / B1, F4, F5). F3 and F8 need facts only the owner has, so the owner starts
+  F3 and both stay held until the record is filled.
+
+**What shipped**
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| The texts | `netlify/lib/email-pack.js`, source `docs/email-pack-v3.6.md` | 29 texts, word for word. `render(id, fields)` returns the email or the list of missing fields. Prices and dates come only from fields. Every client text ends with the mailing address, no name. |
+| One door | `netlify/lib/mailer.js`, table `email_sends` | One send per event: the row is claimed first under a unique `(template, event_key)`, so a repeat webhook or a second button press sends nothing. A missing field holds the email, raises an owner flag naming the field, and never sends a blank. A send cut off mid-way is never re-sent by a machine. |
+| Triggers | `netlify/lib/email-triggers.js` | Payment → F1 (mockup with plan) or B1 (build-only); nothing extra for a ready preview. Mark live → F4. Stripe's trial-ending event → #20. Cancellation → F5-A / F5-B / F5-D by where the client stands on `trial_ends_at`; un-cancel withdraws nothing already sent and re-arms the next one. A "cancel" in a client message → F12 to the owner. |
+| The clock | `netlify/functions/email-run.js`, every 3 hours | Backup for #20 and F4, F2 at 48 hours, F3's reminder at 48 hours, F7 at 48 hours, F8 at 30 days, F9 at 45 days, F6 on Mondays, retries of held emails for 7 days, and the daily digest after 7am ET. |
+| The hard gate | same run | A charge 2 days out or closer with no sent #20: owner flag plus one email to the owner per client per charge date. |
+| Daily digest | `digest()` | "Sunstead daily digest: N sent, M held": counts by text, lead alerts forwarded, what is held and why, F10 / F11 lines. One a day. |
+| Cancel button | `netlify/functions/plan-cancel.js`, `portal/views/plan.js` | Plan & billing → Cancel plan. The dialog says what happens before anything changes (refund or not, when the site stops, files, domain), all read from the account. It needs "Confirm it's you". Inside the free month the plan stops today; after it, at the end of the paid period, with **Keep my plan** until then. |
+| Owner's side | Owner view → client → Emails | What was sent, what is waiting and why in plain words, Send now / Dismiss, intake ticks (logo, photos, services, domain), the record the emails read, and the three the owner starts (F3, B2, B3; F5-C and F5-D's no-refund wording when they apply). |
+| Fleet Pause | `netlify/lib/email.js` | Client emails queue while paused. Lead alerts still go, from the alerts address, reply-to the customer. |
+
+All 29 are Class 1 in the pack. Class 2 (a price, refund or cancellation conversation) has no code path:
+nothing writes free text to a client, and no refund is ever issued by code.
+
+**Checked**
+
+- 316 tests, 315 pass (the one known date-dependent snapshot test). 61 are new for this phase
+  (`tests/email-pack.test.js`, `tests/email-system.test.js`) plus one end-to-end Stripe story in
+  `tests/preview-checkout.test.js`: reminder → cancel → refund → confirmation, each sent once.
+- The cancel button and the Emails panel were driven in a real browser against the real server code
+  at **3440, 1920, 1440 and 390**: 155 of 155 checks. No sideways scroll, 44px targets on the phone,
+  focus starts on "Keep my plan", nothing in Stripe changes before the confirmation.
+- A bug found on the way: **Mark live answered 502** once it reached the go-live step (a missing
+  argument in `admin-client`). Fixed; a test now covers it.
+
+**What is different from the pack, and why**
+
+| Pack says | Built | Reason |
+| --- | --- | --- |
+| Status words Submitted / Done | Received / Live in status emails | The portal and CLAUDE.md lock those words. Owner to pick one. |
+| Links to `#/requests/<id>` | Kept; the portal opens the Changes view | The view was renamed before the pack. |
+| No sign-in email | `checkoutSignIn`: "Your Sunstead sign-in link" | A buyer can't reach the portal without it. **Needs the owner's OK on the wording.** |
+| #20 speaks of a monthly charge | Yearly clients: #20 is held with a note to write to them | No approved yearly wording. |
+| F1 for every payment | No F1 for a ready preview (the welcome page and F4 cover it) | F1 asks for things a ready preview already has. |
+| F5-B "refund issued" | Held until a refund is on record in Stripe | The email states a fact; it waits for the fact. |
+| F3 with a DNS snapshot | Owner starts F3 after ticking "DNS records incl. MX copied" | The snapshot tooling isn't built. Manual step. |
+| Carone's alert footer | Gained the mailing-address line | Pack #9 plus "address everywhere". |
+
+**Judgment calls to confirm**
+
+- No first name on file holds the email (the pack opens "Hi {first},"). It is not sent as "Hi there".
+- "First paid month" is read as: a monthly invoice was paid and the period it paid for has ended.
+- F5-D says "no refund" only when the owner sends it that way; F5-C is owner-only.
+- Fleet Pause queues #20 like any client email, so the gate still alerts the owner if a charge nears.
+- F2 depends on the owner ticking what has arrived. Untouched ticks mean F2 lists everything.
+- "Resend welcome" answers "nothing to send" for a paid client who isn't live, and for one past the free month.
+- A buyer through a hand-made plan-only link now gets only the sign-in email; F4 states the charge at go-live.
+
+**The owner's part**
+
+1. The migration in Phases 2 + 3 step 1 now also makes `email_sends` and the record columns. Its check
+   row should read `new_tables_with_rls` = 4 and `email_fact_columns_added` = 14. Until it runs, payment
+   and cancellation emails still go (unlogged), the clock skips, and the Emails panel says so.
+2. Read the sign-in email and the status-word choice above and say yes or change them.
+3. Open one of each on a phone once live (I can't see a real inbox from here).
+4. Refunds stay yours: issue it in Stripe and the confirmation email goes by itself.

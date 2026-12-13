@@ -5,6 +5,7 @@
 const sb = require('../lib/supabase');
 const { canMoveStatus, STATUSES, validatePreviewUrl } = require('../lib/validate');
 const { sendEmail, templates } = require('../lib/email');
+const mailer = require('../lib/mailer');
 const { logActivity } = require('../lib/activity');
 const { audit } = require('../lib/audit');
 const { json, bearer, parseBody } = require('../lib/http');
@@ -68,8 +69,8 @@ exports.handler = async (event) => {
 
     const client = await sb.getProfile(req.account_id);
     if (client) {
-      await sendEmail({ to: client.email, ...templates.statusChange(client.owner_first_name || 'there', req.title, body.status, req.id) })
-        .catch((e) => console.error('status email', e.message));
+      // The approved status email (pack #4): one per move, keyed by the request, the status and the moment.
+      await mailer.send('statusChange', { to: client.email, fields: { first: client.owner_first_name, title: req.title, status: body.status, id: req.id }, eventKey: `status:${req.id}:${body.status}:${now}`, businessId: client.id });
     }
   }
   await audit({ station: 'admin', kind: moving ? 'request.status' : 'request.preview_link', item: req.id, businessId: req.account_id, actor: admin.email, outcome: 'done',

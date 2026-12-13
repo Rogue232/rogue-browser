@@ -8,6 +8,7 @@ const sb = require('./supabase');
 const P = require('../../portal/lib/plan-core.js');
 const numbers = require('./client-numbers');
 const previews = require('./previews');
+const mailer = require('./mailer');
 
 const DAY = 86400000;
 const GOOGLE_GRACE_DAYS = 14; // Google access should be granted within two weeks of going live
@@ -25,6 +26,30 @@ function reader(missing) {
   return async (name, query) => {
     try { return (await sb.db('GET', `${name}?${query}`)) || []; } catch (e) { missing.add(name); return []; }
   };
+}
+
+// What a held email is waiting on, in the owner's words (the field names are the pack's glossary).
+const EMAIL_FIELD_WORDS = {
+  first: 'their first name', plan: 'their plan', business: 'the business name', domain: 'their domain', domain_line: 'how the domain is held',
+  domain_step: 'how the domain is held', guide_link: 'the registrar guide link', build_type: 'the build they bought', build_only_fee: 'the build fee paid',
+  review_link: 'the review link', files_delivery_link: 'the files link', site_address: 'the website address', trial_end_date: 'the first charge date',
+  monthly_rate: 'their monthly rate', first_charge_line: 'the first charge date', free_month_line: 'their plan', end_date: 'the day the plan ends',
+  files_line: 'the files offer facts', balance_line: 'the open invoice', refund_amount: 'the refund in Stripe', refund_date: 'the refund in Stripe',
+  'refund_line or no_refund_line': 'the refund in Stripe, or your word that none is due', charge_status_line: 'the charge status',
+  renewal_date: 'the renewal date', annual_amount: 'the yearly amount', missing_items: 'the list of what is still needed', review_days: 'the build they bought',
+};
+function emailWhy(reason) {
+  const r = String(reason || '');
+  if (!r.startsWith('missing: ')) return r;
+  const words = [...new Set(r.slice(9).split(',').map((k) => EMAIL_FIELD_WORDS[k.trim()] || k.trim()).filter(Boolean))];
+  return `Waiting on ${words.join(', ')}`;
+}
+// This client's emails: null when the log table isn't there yet (before migration-finish-dec13).
+async function emailRows(id) {
+  try {
+    const rows = (await sb.db('GET', `email_sends?select=id,created_at,template,status,reason,subject,to_email,sent_at&business_id=eq.${id}&order=created_at.desc&limit=60`)) || [];
+    return rows.map((r) => ({ ...r, label: mailer.label(r.template), why: ['held', 'failed'].includes(r.status) ? emailWhy(r.reason) : null }));
+  } catch (e) { return null; }
 }
 
 const FLAG_LABELS = {
@@ -210,6 +235,9 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
   const ent = P.entitlements(profile);
   const allowance = P.allowance({ requests: reqs, overrides, month, now });
   const invoices = await stripeInvoices(profile.stripe_customer_id, env, fetchImpl);
+  const emails = await emailRows(id);
+  // The facts the emails are filled from (migration-finish-dec13 section 7): null until it has run.
+  const facts = await sb.db('GET', `profiles?select=build_type,build_fee_cents,build_fee_paid_at,setup_fee_cents,files_only,domain_hold,cancelled_at,cancel_effective_at&id=eq.${id}`).then((r) => (r && r[0]) || null).catch(() => null);
   const lc = numbers.leadCounts(monthLeads, [month]);
   const cc = numbers.callCounts(monthCalls, [month]);
   const openIncident = incidents.find((i) => !i.closed_at && i.kind === 'site_down') || null;
@@ -223,9 +251,9 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
     billing: billingOf(profile, flags, now, setup), site: siteOf(setup, lastCheck, openIncident), checks,
     allowance: { ...allowance, queued: allowance.queued.map((q) => ({ id: q.id, title: q.title, month: P.requestMonth(q) })), line: P.allowanceLine(allowance) },
     overrides, requests: reqs, leads, month, leadCounts: lc[month], callCounts: ent.calls ? cc[month] : null, calls: ent.calls ? calls : [], reports, payments, invoices,
-    flags, incidents, trail, notes, vendor, routes, metrics, previews: previewRows.map((r) => previews.ownerView(r)),
+    flags, incidents, trail, notes, vendor, routes, metrics, emails, facts, previews: previewRows.map((r) => previews.ownerView(r)),
     unavailable: [...missing],
   };
 }
 
-module.exports = { overview, client, exceptionItems, billingOf, siteOf, googleDue, missingGoogle, stripeInvoices, PROFILE_FIELDS, GOOGLE_GRACE_DAYS, FLAG_LABELS };
+module.exports = { overview, client, exceptionItems, emailWhy, billingOf, siteOf, googleDue, missingGoogle, stripeInvoices, PROFILE_FIELDS, GOOGLE_GRACE_DAYS, FLAG_LABELS };

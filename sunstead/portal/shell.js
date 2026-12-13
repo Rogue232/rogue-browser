@@ -94,6 +94,18 @@
     return viewFor(key) ? key : HOME;
   }
 
+  // An older address (the emails say #/requests/<id>, #/billing and #/files) becomes today's, and
+  // keeps what follows it: #/requests/<id> opens that request, not just the list.
+  var anchor = null;
+  function normalise() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    var key = h.split(/[/?]/)[0];
+    if (!LEGACY[key] || key === LEGACY[key] || viewFor(key)) return;
+    if (key === 'files') anchor = 'filesRoot'; // Files sits at the foot of Account
+    history.replaceState(null, '', location.pathname + location.search + '#/' + LEGACY[key] + h.slice(key.length));
+  }
+  function takeAnchor() { var a = anchor; anchor = null; return a; }
+
   function loadScripts(list) {
     return list.reduce(function (p, src) {
       return p.then(function () {
@@ -249,7 +261,7 @@
 
   /* ---------------- events ---------------- */
   function wire() {
-    window.addEventListener('hashchange', function () { show(parseHash()); });
+    window.addEventListener('hashchange', function () { normalise(); show(parseHash()); });
     $('sideCollapse').addEventListener('click', function () { setCollapsed(!$('shell').classList.contains('side-collapsed')); });
     $('openSide').addEventListener('click', openSide);
     $('sideClose').addEventListener('click', closeSide);
@@ -289,8 +301,7 @@
     started = true;
     renderNav();
     if (read('ss.side') === 'collapsed') setCollapsed(true);
-    var hash = (location.hash || '').replace(/^#\/?/, '').split(/[/?]/)[0];
-    if (LEGACY[hash] && hash !== LEGACY[hash]) history.replaceState(null, '', location.pathname + location.search + '#/' + LEGACY[hash]);
+    normalise();
     show(parseHash(), { focus: false });
   }
 
@@ -301,6 +312,7 @@
     config: cfg, start: start, go: go, toast: toast, badge: badge, addProvider: addProvider,
     setSub: function (text) { sub = text || null; renderCrumbs(); },
     current: function () { return current; }, has: function (key) { return !!viewFor(key); },
+    takeAnchor: takeAnchor,
     // Drop sections before start() (the client portal shows only what the plan includes).
     keep: function (fn) { if (started) return; for (var i = VIEWS.length - 1; i >= 0; i--) if (!fn(VIEWS[i])) VIEWS.splice(i, 1); }
   };

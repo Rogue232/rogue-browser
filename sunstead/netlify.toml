@@ -71,6 +71,11 @@
 [functions."incident-run"]
   schedule = "53 */6 * * *"
 
+# The approved emails a clock decides (Dec 13, 2026): held emails tried again, the free-month reminder
+# and its gate, the site-live email, F2/F3/F6/F7/F8/F9, and the owner's daily digest. Every 3 hours.
+[functions."email-run"]
+  schedule = "19 */3 * * *"
+
 # Baseline security headers for every page (audit S5, Nov 18 2026). CSP ships
 # Report-Only first: the pages rely on inline scripts/styles, so a strict
 # enforcing policy would break the site today. Promote after a clean period.

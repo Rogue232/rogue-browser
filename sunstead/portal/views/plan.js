@@ -23,6 +23,12 @@
       perks(p.perks) + (cta || '') + '</article>';
   }
 
+  // A cancellation that hasn't taken effect yet: the day the plan ends, from the record.
+  function endingOn(p) {
+    if (!p.cancelled_at || !p.cancel_effective_at || !P.isActive(p)) return null;
+    return new Date(p.cancel_effective_at).getTime() > Date.now() ? p.cancel_effective_at : null;
+  }
+
   function billingFacts(p) {
     var rows = [], plan = SS.planOf(p.plan), now = Date.now();
     var status = p.account_type === 'comp' && P.isActive(p) ? 'Complimentary' : { active: 'Active', pending: 'Payment not finished', inactive: 'Not active', none: 'No plan yet' }[p.plan_status] || 'No plan yet';
@@ -41,7 +47,9 @@
     } else if (p.trial_ends_at && new Date(p.trial_ends_at).getTime() > now) {
       rows.push(['First month free', 'Until ' + esc(C.day(p.trial_ends_at))]);
     }
-    if (P.isActive(p) && p.next_billing_date) rows.push(['Next payment', esc(C.day(p.next_billing_date))]);
+    var ending = endingOn(p);
+    if (ending) rows.push(['Plan ends', esc(C.day(ending)) + ' <span class="muted">(cancelled)</span>']);
+    else if (P.isActive(p) && p.next_billing_date) rows.push(['Next payment', esc(C.day(p.next_billing_date))]);
     if (p.build) rows.push(['Your build', esc(SS.buildName(p.build)) + ', paid']);
     return '<dl class="kv">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
   }
@@ -53,7 +61,12 @@
 
     if (active && plan) {
       var actions = '';
-      if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card, invoices or cancel</button>';
+      var ending = endingOn(p), paying = p.account_type !== 'comp' && p.stripe_customer_id;
+      if (ending) out += '<section class="panel callout" aria-labelledby="planEndH"><h2 id="planEndH">Your plan is cancelled</h2>' +
+        '<p>It runs to ' + esc(C.day(ending)) + ', which is already paid for. Nothing is charged after that. You can change your mind any time before then.</p>' +
+        (ro ? '' : '<div class="actions"><button class="btn" type="button" data-plan-keep>Keep my plan</button></div>') + '</section>';
+      if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card or see invoices</button>';
+      if (!ro && paying && !ending) actions += '<button class="btn btn-ghost" type="button" data-plan-cancel>Cancel plan</button>';
       out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
         '<p class="pn-price"><b>' + SS.money(p.locked_rate_cents || plan.cents) + '</b><span>/mo</span></p></div>' +
         '<div class="pn-body"><div><h3>What\'s included</h3>' + perks(plan.perks) + '</div><div><h3>Billing</h3>' + billingFacts(p) +
@@ -92,9 +105,69 @@
     if (r.cancelled) return;
     window.SSShell.toast((r.data && r.data.error) || 'Billing is unavailable right now. Please try again in a minute.', 'warn');
   }
+  // "Cancel plan": the server reads Stripe and says, in sentences, what cancelling would do today.
+  // Nothing changes until the client presses the confirm button inside the dialog.
+  var MAIL = 'Email <a class="link" href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a> and we\'ll take care of it.';
+  function askCancel() {
+    if (C.state.readOnly) return;
+    SS.openDialog('<h2>Cancel your plan?</h2><div data-cancel-body aria-live="polite"><p class="muted dlg-lead">Checking your plan…</p></div>', async function (dialog, close) {
+      var body = dialog.querySelector('[data-cancel-body]');
+      var r = await SS.api('plan-cancel', { action: 'look' });
+      if (!dialog.isConnected) return;
+      var d = r.data || {};
+      if (!r.ok || !d.can) {
+        var why = d.why === 'already' && d.endsOn ? 'Your plan is already cancelled. It runs to ' + esc(d.endsOn) + '.' : esc(d.message || d.error || 'We couldn\'t read your plan just now.');
+        body.innerHTML = '<p class="dlg-lead">' + why + '</p>' + (d.message || d.why === 'already' ? '' : '<p class="small muted">' + MAIL + '</p>') +
+          '<div class="actions"><button type="button" class="btn btn-ghost" data-no>Close</button></div>';
+        body.querySelector('[data-no]').addEventListener('click', function () { close(); });
+        return;
+      }
+      body.innerHTML = '<ul class="dlg-list">' + d.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+        '<div class="notice warn" role="alert" hidden></div>' +
+        '<div class="actions"><button type="button" class="btn btn-danger" data-yes>' + (d.mode === 'now' ? 'Cancel my plan today' : 'Cancel my plan') + '</button>' +
+        '<button type="button" class="btn btn-ghost" data-no>Keep my plan</button></div>';
+      var yes = body.querySelector('[data-yes]'), msg = body.querySelector('.notice'), label = yes.textContent;
+      body.querySelector('[data-no]').addEventListener('click', function () { close(); });
+      body.querySelector('[data-no]').focus();
+      yes.addEventListener('click', async function () {
+        yes.disabled = true; yes.textContent = 'Cancelling…'; msg.hidden = true;
+        var call = function () { return SS.api('plan-cancel', { action: 'cancel', confirm: 'CANCEL' }); };
+        var c = window.SSTrust ? await window.SSTrust.guarded(call) : await call();
+        if (c.ok && c.data.cancelled) {
+          close();
+          window.SSShell.toast(c.data.mode === 'now' ? 'Your plan is cancelled. We emailed you to confirm.' : 'Your plan is cancelled. It runs to ' + c.data.endsOn + '.', 'ok');
+          setTimeout(function () { location.reload(); }, 1400);
+          return;
+        }
+        yes.disabled = false; yes.textContent = label;
+        if (c.cancelled) return;
+        msg.textContent = (c.data && c.data.error) || 'That didn\'t go through, so nothing changed. Please try again in a minute.';
+        msg.hidden = false;
+      });
+    });
+  }
+
+  async function keepPlan(btn) {
+    if (C.state.readOnly) return;
+    btn.disabled = true; var label = btn.textContent; btn.textContent = 'Keeping your plan…';
+    var call = function () { return SS.api('plan-cancel', { action: 'keep' }); };
+    var r = window.SSTrust ? await window.SSTrust.guarded(call) : await call();
+    if (r.ok && r.data.kept) {
+      window.SSShell.toast('Your plan carries on as before.', 'ok');
+      setTimeout(function () { location.reload(); }, 1200);
+      return;
+    }
+    btn.disabled = false; btn.textContent = label;
+    if (r.cancelled) return;
+    window.SSShell.toast((r.data && r.data.error) || 'That didn\'t go through. Please try again in a minute.', 'warn');
+  }
+
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-billing]');
-    if (b) openBilling(b);
+    if (b) { openBilling(b); return; }
+    if (e.target.closest('[data-plan-cancel]')) { askCancel(); return; }
+    var k = e.target.closest('[data-plan-keep]');
+    if (k) keepPlan(k);
   });
 
   window.SSViews.plan = { show: show };

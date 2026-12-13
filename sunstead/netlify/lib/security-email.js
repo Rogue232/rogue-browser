@@ -8,7 +8,8 @@ const TZ = 'America/New_York';
 const when = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(iso));
 const day = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(iso));
 const site = () => (typeof siteUrl === 'function' ? siteUrl() : 'https://sunsteadstudio.com');
-const SIGN = '\n\nQuestions? Reply to this email.\n\nSunstead Studio';
+const { ADDRESS } = require('./email-pack'); // the studio's mailing address, on every client email
+const SIGN = `\n\nQuestions? Reply to this email.\n\nSunstead Studio\n${ADDRESS}`;
 
 const templates = {
   paused({ until, minutes }) {
@@ -88,7 +89,8 @@ Changed your mind? Cancel the deletion from Account, then Your data, or reply to
 
 Thank you for working with us.
 
-Sunstead Studio`,
+Sunstead Studio
+${ADDRESS}`,
     };
   },
 };

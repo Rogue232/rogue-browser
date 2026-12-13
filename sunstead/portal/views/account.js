@@ -158,6 +158,9 @@
       if (!st.readOnly) document.addEventListener('ss:security', function () { if (window.SSShell.current() === 'account') trust(); });
     }
     window.SSViews.files.show();
+    // An email's "Open them in your dashboard" link (#/files) lands on Files, at the foot of this page.
+    var want = window.SSShell.takeAnchor && window.SSShell.takeAnchor();
+    if (want) setTimeout(function () { var t = document.getElementById(want); if (t) t.scrollIntoView({ block: 'start' }); }, 60);
     if (!st.readOnly) trust();
     try {
       var d = await C.data('home');
