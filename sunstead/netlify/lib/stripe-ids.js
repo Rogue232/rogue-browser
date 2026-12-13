@@ -26,16 +26,16 @@ module.exports = {
   // Until a product's url is filled in, the client dashboard says its checkout "isn't open yet" and nobody
   // is sent to an old price. Keep the old links active in Stripe only for quotes already sent at the old
   // price; deactivate each once it has nothing outstanding.
-  core:             { url: '', linkId: '', priceId: '', // Core, $150/mo subscription, first month free (trial set at go-live)
+  core:             { url: 'https://buy.stripe.com/00w5kw3nR1Doef92DN9Zm0q', linkId: 'plink_1Um0nI2OAFCAfHDM4kIn0kvx', priceId: 'price_1Um0mk2OAFCAfHDMJ7cNRpom', // Core, $150/mo subscription, first month free (trial set at go-live)
     retired: [{ linkId: 'plink_1UiNdZ2OAFCAfHDMpL36bxQw', priceId: 'price_1UiNch2OAFCAfHDMY7bnvP0b', note: '$130/mo, Dec 2 cohort. Renewals keep matching; their rate stays locked. Deactivate the link in Stripe.' }] },
-  autopilot:        { url: '', linkId: '', priceId: '' }, // Autopilot, $250/mo subscription, first month free (trial set at go-live)
-  front_desk:       { url: '', linkId: '', priceId: '' }, // Front Desk, $550/mo subscription, NO free month: starts the day the phone line goes live
+  autopilot:        { url: 'https://buy.stripe.com/14A28k9Mfgyi6MHfqz9Zm0r', linkId: 'plink_1Um0oC2OAFCAfHDMCKOam5EJ', priceId: 'price_1Um0ne2OAFCAfHDMIfG42AXr' }, // Autopilot, $250/mo subscription, first month free (trial set at go-live)
+  front_desk:       { url: 'https://buy.stripe.com/cNi28kaQj81MgnhguD9Zm0s', linkId: 'plink_1Um0pG2OAFCAfHDMJjAVTmkd', priceId: ['price_1Um0oa2OAFCAfHDMBedWAeMc', 'price_1Um0oo2OAFCAfHDM6etcFuPb'] }, // Front Desk, $550/mo subscription, NO free month: starts the day the phone line goes live
   phone_setup:      { url: '', linkId: '', priceId: '' }, // Front Desk phone setup, $350 one-time, charged at signup with the build fee
-  one_pager_launch: { url: '', linkId: '', priceId: '', // One-pager, $950 one-time, tax on top
+  one_pager_launch: { url: 'https://buy.stripe.com/aFafZa0bF4PA4Ez6U39Zm0l', linkId: 'plink_1Um0jC2OAFCAfHDMIWBLqP1G', priceId: 'price_1Um0ht2OAFCAfHDM3gmfkhUH', // One-pager, $950 one-time, tax on top
     retired: [{ url: 'https://buy.stripe.com/aFa00c9Mf5TE1snfqz9Zm0e', linkId: 'plink_1UiNfS2OAFCAfHDMIXibTYvx', priceId: 'price_1UiNeS2OAFCAfHDMJ8UFkrX7', note: '$250 one-time, Dec 2 to Dec 7 2026' }] },
-  website_launch:   { url: '', linkId: '', priceId: '', // Website (up to 6 pages), $1,950 one-time, tax on top
+  website_launch:   { url: 'https://buy.stripe.com/6oU5kwcYr0zkef992b9Zm0m', linkId: 'plink_1Um0jz2OAFCAfHDMW2wUT0jb', priceId: 'price_1Um0jZ2OAFCAfHDMNJGPCx3h', // Website (up to 6 pages), $1,950 one-time, tax on top
     retired: [{ url: 'https://buy.stripe.com/bJe9AM1fJ5TE0jguD9Zm0f', linkId: 'plink_1UiNhU2OAFCAfHDMOwaFGJOM', priceId: 'price_1UiNgv2OAFCAfHDMdRLSfS5P', note: '$500 one-time, Dec 2 to Dec 7 2026' }] },
-  extra_page:       { url: '', linkId: '', priceId: '', // Extra page beyond the six, $200 one-time each, adjustable quantity, tax on top
+  extra_page:       { url: 'https://buy.stripe.com/8x2fZacYr4PA8UPguD9Zm0n', linkId: 'plink_1Um0kh2OAFCAfHDMJbWgy7E4', priceId: 'price_1Um0kG2OAFCAfHDMENLk3z8D', // Extra page beyond the six, $200 one-time each, adjustable quantity, tax on top
     retired: [{ url: 'https://buy.stripe.com/3cI6oAgaD81Mfjd4LV9Zm0g', linkId: 'plink_1UiNil2OAFCAfHDMFMHH4ECO', priceId: 'price_1UiNi92OAFCAfHDMPWEY9bIJ', note: '$100 one-time each, Dec 2 to Dec 7 2026' }] },
 
   // ---- The public checkout (Dec 12, 2026): one link per build and plan, plus the build-only links ----
@@ -48,8 +48,8 @@ module.exports = {
   website_core:         { url: '', linkId: '', priceId: '' }, // $1,950 now, then Core $150/mo after a 30-day free month
   website_autopilot:    { url: '', linkId: '', priceId: '' }, // $1,950 now, then Autopilot $250/mo after a 30-day free month
   website_front_desk:   { url: '', linkId: '', priceId: '' }, // $1,950 + $350 setup now, then Front Desk $550/mo from the day the line goes live
-  one_pager_files:      { url: '', linkId: '', priceId: '' }, // $1,950 one-time, design and files only, no plan
-  website_files:        { url: '', linkId: '', priceId: '' }, // $3,350 one-time, design and files only, no plan
+  one_pager_files:      { url: 'https://buy.stripe.com/00wfZa3nRa9U5ID92b9Zm0o', linkId: 'plink_1Um0lV2OAFCAfHDMaUzB7aEN', priceId: 'price_1Um0l02OAFCAfHDMqFlCUzWs' }, // $1,950 one-time, design and files only, no plan
+  website_files:        { url: 'https://buy.stripe.com/aFacMYaQjbdY3Av7Y79Zm0p', linkId: 'plink_1Um0mN2OAFCAfHDM4dDsbXMQ', priceId: 'price_1Um0lo2OAFCAfHDM0p7dsgKL' }, // $3,350 one-time, design and files only, no plan
 
   // ---- Legacy: grandfathered clients only, never shown publicly ----
   // The Dec 1 cohort pays $150 on preview_build + $75/mo on upkeep.

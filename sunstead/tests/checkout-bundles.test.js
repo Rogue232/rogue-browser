@@ -75,7 +75,7 @@ beforeEach(() => {
   profiles = {}; tables = { stripe_events: [], unmatched_payments: [], consent_records: [] }; sent = []; subs = {}; generated = []; stripePosts = [];
 });
 
-test('every public link is a build with its plan, or a build alone; no plan is sold on its own link', () => {
+test('catalog amounts: combined links, build-only links, extra page; the plans have their own links (Dec 13)', () => {
   const b = catalog.BUNDLES;
   assert.deepEqual(Object.keys(b).sort(), ['one_pager_autopilot', 'one_pager_core', 'one_pager_files', 'one_pager_front_desk', 'website_autopilot', 'website_core', 'website_files', 'website_front_desk']);
   assert.equal(b.one_pager_core.cents, 95000);
@@ -87,7 +87,7 @@ test('every public link is a build with its plan, or a build alone; no plan is s
   assert.equal(b.one_pager_files.mode, 'payment');
   assert.equal(b.one_pager_files.plan, null);
   assert.equal(catalog.EXTRAS.extra_page.cents, 20000);
-  for (const k of ['core', 'autopilot', 'front_desk']) assert.equal(require(path.join(__dirname, '..', 'netlify', 'lib', 'stripe-ids.js'))[k] && IDS[k].url.startsWith('https://buy.stripe.com/test_'), true);
+  for (const k of ['core', 'autopilot', 'front_desk']) assert.equal(require(path.join(__dirname, '..', 'netlify', 'lib', 'stripe-ids.js'))[k] && /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(IDS[k].url), true);
 });
 
 test('payment is the signup: a new buyer on Website + Front Desk gets an account, the build, the plan, consent and a sign-in link', async () => {
@@ -118,7 +118,7 @@ test('payment is the signup: a new buyer on Website + Front Desk gets an account
   assert.ok(welcome, 'the buyer gets the sign-in email');
   assert.match(welcome.text, /token=invite-/);
   assert.match(welcome.text, /live within 1 hour/);
-  assert.match(welcome.text, /\$550 a month starts the day your line goes live/);
+  assert.match(welcome.text, /Front Desk has no free month\./);
   assert.doesNotMatch(welcome.text, /month of .* is free|30 days from today/, 'Front Desk has no free month');
   assert.ok(sent.find((m) => /New checkout: Website \+ Front Desk for Vega Roofing/.test(m.subject)), 'the owner is told');
 });
@@ -194,4 +194,33 @@ test('success pages: the wording the owner asked for, and accurate next steps fo
   assert.doesNotMatch(files, /being launched/);
   assert.match(files, /design and site files/);
   assert.match(launch, /noindex/);
+});
+
+test('separate links (Dec 13): a new buyer on the One-pager link gets an account and sign-in link; their Core link later adds the plan with no second welcome', async () => {
+  const r = await webhook.handler(signed('checkout.session.completed', session('one_pager_launch', { mode: 'payment', amount_total: 95000 })));
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(generated.map((g) => g.type), ['invite']);
+  const p = Object.values(profiles)[0];
+  assert.equal(p.build, 'one_pager_launch');
+  assert.equal(tables.unmatched_payments.length, 0);
+  const welcome = sent.find((m) => m.to === 'owner@newbiz.test');
+  assert.match(welcome.text, /payment for One-pager went through/);
+  assert.match(welcome.text, /live within 1 hour/);
+  assert.doesNotMatch(welcome.text, /null|undefined/);
+  assert.match(welcome.text, /token=invite-/);
+  const before = sent.length;
+  subs.sub_c = planSub('sub_c', 'core');
+  await webhook.handler(signed('checkout.session.completed', session('core', { subscription: 'sub_c', payment_status: 'no_payment_required', amount_total: 0 })));
+  assert.equal(Object.keys(profiles).length, 1, 'same email, same account');
+  assert.equal(p.plan, 'core'); assert.equal(p.locked_rate_cents, 15000);
+  assert.equal(sent.length, before, 'no second welcome');
+});
+
+test('separate links: a new buyer on the Core link alone gets an account, Core and the free-month welcome', async () => {
+  subs.sub_c2 = planSub('sub_c2', 'core');
+  await webhook.handler(signed('checkout.session.completed', session('core', { subscription: 'sub_c2', payment_status: 'no_payment_required', amount_total: 0 })));
+  const p = Object.values(profiles)[0];
+  assert.equal(p.plan, 'core'); assert.equal(p.plan_status, 'active');
+  const welcome = sent.find((m) => m.to === 'owner@newbiz.test');
+  assert.match(welcome.text, /Your first month of Core is free/);
 });

@@ -75,8 +75,8 @@ Questions? Reply to this email or write to ${OWNER}.
     const next = filesOnly
       ? 'This is the design-and-files-only build: Nick will email you your design and site files. There is no plan, so no hosting, updates, lead alerts or phone answering.'
       : `Your site is being launched: it goes live within 1 hour. ${frontDesk
-        ? 'Your Front Desk phone line is set up next: Nick sets up call forwarding with your carrier and runs live test calls first. Front Desk has no free month: $550 a month starts the day your line goes live.'
-        : `Your first month of ${plan} is free: your first charge is 30 days from today.`}`;
+        ? 'Your Front Desk phone line is set up next: Nick sets up call forwarding with your carrier and runs live test calls first. Front Desk has no free month.'
+        : plan ? `Your first month of ${plan} is free: your first charge is 30 days from today.` : ''}`.trim();
     return {
       subject: "You're in: your Sunstead sign-in link",
       text: `Hi ${first},

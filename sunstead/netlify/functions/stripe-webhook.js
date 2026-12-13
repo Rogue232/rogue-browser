@@ -17,7 +17,7 @@ const billingEvents = require('../lib/stations/billing/billing-events');
 const consent = require('../lib/consent');
 const { LEGAL, CONSENT_TEXT } = require('../lib/legal');
 const gotrue = require('../lib/gotrue');
-const { BUNDLES } = require('../lib/catalog');
+const { BUNDLES, BUILDS, EXTRAS } = require('../lib/catalog');
 
 const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', ...billingEvents.TYPES];
 
@@ -156,15 +156,36 @@ async function signInLink(email) {
   return d.action_link || (d.properties && d.properties.action_link) || null;
 }
 
-async function afterBundle(s, account, product, made) {
-  const bundle = BUNDLES[product.key];
+// A product sold on a public Payment Link (Dec 13, 2026: one link per build, per plan and per
+// build-only option, plus the combined links if they are ever made). Buying one is the signup.
+function isPublicProduct(product) {
+  if (!product) return false;
+  if (product.kind === 'bundle' || product.kind === 'build' || product.kind === 'extra') return true;
+  return product.kind === 'plan' && !!PLANS[product.key] && !PLANS[product.key].legacy;
+}
+
+// The buyer's "you're in" email with the one-time sign-in link, and the owner's note.
+async function afterPublicCheckout(s, account, product, made) {
+  let name, plan = null, filesOnly = false;
+  if (product.kind === 'bundle') {
+    const bundle = BUNDLES[product.key];
+    name = bundle.name; plan = product.plan || null; filesOnly = !!product.filesOnly;
+  } else if (product.kind === 'plan') {
+    name = PLANS[product.key].name; plan = product.key;
+  } else {
+    const item = BUILDS[product.key] || EXTRAS[product.key] || {};
+    name = item.name || product.key;
+  }
+  // A client who already has an account (an upgrade, an extra page, the plan after the build) gets
+  // Stripe's receipt only: the welcome and sign-in link go to the buyer whose account was just made.
+  if (product.kind !== 'bundle' && !(made && made.created)) return;
   const email = account.email || buyerEmail(s);
   const link = made && made.link ? made.link : await signInLink(email);
   await sendEmail({ to: email, ...templates.checkoutWelcome({
-    first: account.owner_first_name || 'there', name: bundle.name, plan: product.plan ? PLANS[product.plan].name : null,
-    filesOnly: !!product.filesOnly, frontDesk: product.plan === 'front_desk', link,
+    first: account.owner_first_name || 'there', name, plan: plan ? PLANS[plan].name : null,
+    filesOnly, frontDesk: plan === 'front_desk', link,
   }) }).catch((e) => console.error('checkout welcome', e.message));
-  await sendEmail({ to: OWNER, ...templates.ownerCheckout({ email, business: account.business_name, name: bundle.name, created: !!(made && made.created) }) }).catch(() => {});
+  await sendEmail({ to: OWNER, ...templates.ownerCheckout({ email, business: account.business_name, name, created: !!(made && made.created) }) }).catch(() => {});
 }
 
 async function onCheckoutCompleted(s) {
@@ -178,12 +199,12 @@ async function onCheckoutCompleted(s) {
   const { product, paymentLinkId, priceId } = await identifySession(s, sub);
   let account = await findAccount(s);
   let made = null;
-  if (!account && product && product.kind === 'bundle') {
+  if (!account && isPublicProduct(product)) {
     made = await accountFromCheckout(s);
     account = made && made.account;
   }
   const agreed = await recordCheckoutConsent(s, account);
-  if (agreed && account && product && product.kind === 'bundle') {
+  if (agreed && account && isPublicProduct(product)) {
     await sb.updateProfile(account.id, { terms_version_accepted: LEGAL.terms.version, privacy_version_accepted: LEGAL.privacy.version, legal_accepted_at: new Date().toISOString() }).catch((e) => console.error('checkout legal versions', e.message));
   }
 
@@ -216,7 +237,7 @@ async function onCheckoutCompleted(s) {
   });
 
   if (result.kind === 'plan') await afterPlanActivated(account, result);
-  if (result.kind === 'bundle') await afterBundle(s, account, product, made);
+  if (isPublicProduct(product)) await afterPublicCheckout(s, account, product, made);
   if (result.kind === 'addon' && result.firstActivation) {
     await sendEmail({ to: account.email, ...templates.addonActive(account.owner_first_name || 'there') }).catch(() => {});
   }
