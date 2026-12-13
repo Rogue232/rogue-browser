@@ -705,26 +705,23 @@ function welcomePage({ path, h1, lead, steps, title }) {
 }
 const SIGN_IN_STEP = ['Check your email for your sign-in link', `We’ve emailed you a one-time link to your Sunstead dashboard. Not there in a few minutes? Check spam for a message from ${EMAIL}, or open the sign-in page and choose “Forgot your password?”.`];
 const LEAD = 'Payment received. Stripe emails your receipt separately.';
+const LIVE_STEP = ['Your site goes live', 'We point your domain at the site you approved. It’s live within 1 hour.'];
+const FREE_MONTH_STEP = ['Your plan starts with a free month', 'The free month starts when your site goes live. Your first monthly charge lands about day 31 after that, and we’ll email you the exact date a few days before. Your dashboard shows your leads, your monthly report and your change requests.'];
+const PHONE_STEP = ['Your phone line is set up next', `Nick sets up call forwarding with your carrier and runs live test calls before the line answers real calls. Front Desk has no free month: ${P.frontDesk} a month starts the day your line goes live.`];
+const SEND_STEP = ['Send us what you have', 'Your logo if you have one, photos of your work, and your services list with the areas you serve. Reply to our email or add them in your dashboard. It doesn’t need to be perfect.'];
+// The approved preview is the finished site: it goes live within the hour.
 export function welcome() {
   return welcomePage({
     path: '/welcome/', title: 'You’re in | Sunstead Studio',
     h1: 'You’re in. Your site is being launched — live within 1 hour.', lead: LEAD,
-    steps: [
-      ['Your site goes live', 'We point your domain at the site you approved. It’s live within 1 hour.'],
-      SIGN_IN_STEP,
-      ['Your plan starts with a free month', 'The free month starts when your site goes live. Your first monthly charge lands about day 31 after that, and we’ll email you the exact date a few days before. Your dashboard shows your leads, your monthly report and your change requests.'],
-    ],
+    steps: [LIVE_STEP, SIGN_IN_STEP, FREE_MONTH_STEP],
   });
 }
 export function welcomeFrontDesk() {
   return welcomePage({
     path: '/welcome/front-desk/', title: 'You’re in | Sunstead Studio',
     h1: 'You’re in. Your site is being launched — live within 1 hour.', lead: LEAD,
-    steps: [
-      ['Your site goes live', 'We point your domain at the site you approved. It’s live within 1 hour.'],
-      SIGN_IN_STEP,
-      ['Your phone line is set up next', 'Nick sets up call forwarding with your carrier and runs live test calls before the line answers real calls. Front Desk has no free month: $550 a month starts the day your line goes live.'],
-    ],
+    steps: [LIVE_STEP, SIGN_IN_STEP, PHONE_STEP],
   });
 }
 export function welcomeFiles() {
@@ -736,6 +733,63 @@ export function welcomeFiles() {
       SIGN_IN_STEP,
     ],
   });
+}
+
+// The approved preview was a mockup: the build starts now (the same promise as the "what we need
+// from you" email). The review days are the preview's own (netlify/lib/previews.js REVIEW_DAYS);
+// a test checks these pages against it. One page per build, and per Front Desk.
+const BUILD_PAGES = {
+  'one-pager': { word: 'one-pager', days: 5, noPlan: P.onePagerNoPlan },
+  website: { word: 'website', days: 10, noPlan: P.websiteNoPlan },
+};
+const reviewStep = (b, extra = '') => [`Your finished ${b.word} is ready for review within ${b.days} business days`, `The ${b.days} business days start once we have everything we need from you. We email you the moment it’s ready to look at.${extra}`];
+function welcomeBuildPage(slug, frontDesk) {
+  const b = BUILD_PAGES[slug];
+  return welcomePage({
+    path: `/welcome/build/${slug}/${frontDesk ? 'front-desk/' : ''}`, title: 'You’re in | Sunstead Studio',
+    h1: 'You’re in. Here’s what we need to build your site.', lead: LEAD,
+    steps: [SEND_STEP, reviewStep(b), SIGN_IN_STEP, frontDesk ? ['Your phone line is set up once your site is live', PHONE_STEP[1]] : FREE_MONTH_STEP],
+  });
+}
+function welcomeFilesPage(slug) {
+  const b = BUILD_PAGES[slug];
+  return welcomePage({
+    path: `/welcome/files/${slug}/`, title: 'Your build-only site is confirmed | Sunstead Studio',
+    h1: `Your build-only ${b.word} is confirmed.`, lead: `Paid in full at ${b.noPlan}. Stripe emails your receipt separately.`,
+    steps: [
+      SEND_STEP,
+      reviewStep(b, ' Two revision rounds are included.'),
+      ['Your files are delivered to you', 'When you approve the final version, the design and the complete site files are yours. Hosting, updates, lead alerts and phone answering come with a monthly plan, which this build doesn’t include.'],
+      SIGN_IN_STEP,
+    ],
+  });
+}
+export const welcomeBuildOnePager = () => welcomeBuildPage('one-pager', false);
+export const welcomeBuildWebsite = () => welcomeBuildPage('website', false);
+export const welcomeBuildOnePagerFrontDesk = () => welcomeBuildPage('one-pager', true);
+export const welcomeBuildWebsiteFrontDesk = () => welcomeBuildPage('website', true);
+export const welcomeFilesOnePager = () => welcomeFilesPage('one-pager');
+export const welcomeFilesWebsite = () => welcomeFilesPage('website');
+
+// The link a client is sent for their free preview: /preview/?p=<token>. The page itself knows
+// nothing; preview-bar.js asks the server what the token is for and draws the summary and the two
+// buttons (Approve & launch, Request changes). A link that isn't active says so.
+export function previewPage() {
+  const body = html`
+<section class="page-hero page-hero--text" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="page-hero__text">
+      <h1 id="h1" data-preview-title>Your free preview</h1>
+      <p class="lead" data-preview-lead>${FREE_PREVIEW}</p>
+    </div>
+    <div class="pv-card" data-preview-card aria-live="polite">
+      <p class="pv-card__wait">Loading your preview…</p>
+      <noscript><p>This page needs JavaScript to load your preview. You can also reply to our email and we’ll send it another way.</p></noscript>
+    </div>
+  </div>
+</section>
+<script src="/preview-bar.js" data-preview-page defer></script>`;
+  return page({ path: '/preview/', current: '', title: 'Your free preview | Sunstead Studio', description: 'Your free website preview from Sunstead Studio. Nothing is charged until you approve it.', body, noindex: true, tokenInUrl: true });
 }
 
 export function notFound() {

@@ -75,7 +75,7 @@
       U.cardHead('Controls', 'Fleet Pause', null, U.pill(paused ? 'Paused' : 'Sending', paused ? 'inactive' : 'active'), 'fcTitle') +
       '<p class="fleet-line" role="status">' + esc(line) + '</p>' +
       '<p class="small muted">Pausing holds every outbound send across the fleet: lead replies, follow-ups, review requests and client emails. Site checks, lead alerts and syncing keep running. Only the owner can resume.</p>' +
-      '<div class="actions" style="margin-top:14px">' + btn + '</div><p class="notice warn" id="fleetErr" hidden></p></section>';
+      '<div class="actions" style="margin-top:0.875rem">' + btn + '</div><p class="notice warn" id="fleetErr" hidden></p></section>';
   }
 
   function tiles() {

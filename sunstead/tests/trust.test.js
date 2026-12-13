@@ -102,8 +102,11 @@ test('legal (Dec 13 alignment): free preview, one charge date, the files rule, a
   for (const hit of terms.match(/[^.>]*month-to-month[^.<]*/g) || []) assert.match(hit, /Monthly plans are month-to-month/);
   // build-only: every inclusion that needs a plan is named as not included
   assert.match(terms, /Hosting, updates, lead alerts, and phone answering are not included without a monthly plan/);
-  // portfolio permission is the optional box
+  // portfolio permission is an optional question (a box at signup, a Yes/No on Stripe's checkout), never a default
   assert.match(terms, /Showing your website in our marketing is your choice/);
+  assert.match(terms, /you are asked an optional question/);
+  assert.match(terms, /Saying no, or leaving it unanswered, changes nothing about your service/);
+  assert.doesNotMatch(terms, /If you tick it|optional box/);
   assert.match(terms, new RegExp(CONSENT_TEXT.portfolio));
   assert.doesNotMatch(terms, /By working with us, you give Sunstead permission/);
 });

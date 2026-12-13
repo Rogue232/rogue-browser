@@ -118,7 +118,7 @@ test('payment is the signup: a new buyer on Website + Front Desk gets an account
   assert.ok(welcome, 'the buyer gets the sign-in email');
   assert.match(welcome.text, /token=invite-/);
   assert.match(welcome.text, /live within 1 hour/);
-  assert.match(welcome.text, /Front Desk has no free month\./);
+  assert.match(welcome.text, /Front Desk has no free month: the monthly charge starts the day your phone line goes live/);
   assert.doesNotMatch(welcome.text, /month of .* is free|30 days from today/, 'Front Desk has no free month');
   assert.ok(sent.find((m) => /New checkout: Website \+ Front Desk for Vega Roofing/.test(m.subject)), 'the owner is told');
 });
@@ -145,7 +145,8 @@ test('build-only (design and files only): the build, no plan, and an email that 
   assert.equal(p.plan, null);
   assert.equal(p.account_type, 'paid');
   const welcome = sent.find((m) => m.to === 'owner@newbiz.test');
-  assert.match(welcome.text, /design and site files/);
+  assert.match(welcome.text, /design-and-files-only build/);
+  assert.match(welcome.text, /hosting, updates, lead alerts and phone answering are not included/);
   assert.doesNotMatch(welcome.text, /live within 1 hour/);
 });
 

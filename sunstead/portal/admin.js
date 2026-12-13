@@ -65,7 +65,7 @@
   function list(rows, empty) { return rows.length ? '<ul class="rlist">' + rows.join('') + '</ul>' : emptyState(empty[0], empty[1]); }
   function emptyState(title, line) { return '<div class="empty"><p class="empty-title">' + esc(title) + '</p>' + (line ? '<p>' + esc(line) + '</p>' : '') + '</div>'; }
   // Billing and site states from admin-console, as a pill tone.
-  var BILL_TONE = { failed: 'bad', pending: 'pending', ended: 'none', none: 'none', comp: 'comp', free_month: 'ok', active: 'ok' };
+  var BILL_TONE = { failed: 'bad', pending: 'pending', ended: 'none', none: 'none', comp: 'comp', free_month: 'ok', active: 'ok', held: 'pending' };
   var SITE_TONE = { down: 'bad', warn: 'pending', up: 'ok', not_live: 'none', unknown: 'none' };
   function billingPill(b) { return b ? pill(b.label, BILL_TONE[b.key] || 'none') : ''; }
   function sitePill(s) { return s ? pill(s.label, SITE_TONE[s.key] || 'none') : ''; }
@@ -92,12 +92,14 @@
   function busy(btn, on, text) { if (!btn) return; if (on) { btn.dataset.label = btn.innerHTML; btn.textContent = text || 'Working…'; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); } else { if (btn.dataset.label) btn.innerHTML = btn.dataset.label; btn.disabled = false; btn.removeAttribute('aria-busy'); } }
   function toast(t, k) { window.SSShell.toast(t, k); }
   // A yes/no question in the portal's own dialog. Resolves true only on the yes button.
-  function ask(title, text, yes) {
+  // careful: for an action that moves money. Focus starts on Cancel, so a held or doubled Enter can't answer yes.
+  function ask(title, text, yes, careful) {
     return new Promise(function (resolve) {
       var answered = false;
-      SS.openDialog('<h2>' + esc(title) + '</h2><p class="muted" style="margin-top:8px">' + esc(text) + '</p><div class="actions" style="margin-top:18px"><button type="button" class="btn btn-sm" data-yes>' + esc(yes) + '</button><button type="button" class="btn btn-ghost btn-sm" data-no>Cancel</button></div>', function (dialog, close) {
+      SS.openDialog('<h2>' + esc(title) + '</h2><p class="muted" style="margin-top:0.5rem">' + esc(text) + '</p><div class="actions" style="margin-top:1.125rem"><button type="button" class="btn btn-sm" data-yes>' + esc(yes) + '</button><button type="button" class="btn btn-ghost btn-sm" data-no>Cancel</button></div>', function (dialog, close) {
         dialog.querySelector('[data-yes]').addEventListener('click', function () { answered = true; close(); resolve(true); });
         dialog.querySelector('[data-no]').addEventListener('click', function () { close(); });
+        if (careful) dialog.querySelector('[data-no]').focus();
         var obs = new MutationObserver(function () { if (!document.getElementById('scrim').classList.contains('open')) { obs.disconnect(); if (!answered) resolve(false); } });
         obs.observe(document.getElementById('scrim'), { attributes: true, attributeFilter: ['class'] });
       });

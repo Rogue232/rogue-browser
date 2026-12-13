@@ -1,10 +1,14 @@
 // Stripe webhook: activates accounts when a payment completes and keeps plan status in sync.
 // Configure in Stripe: Developers → Webhooks → endpoint https://<your-site>/.netlify/functions/stripe-webhook
 // Events: checkout.session.completed, customer.subscription.created, customer.subscription.updated,
-//         customer.subscription.deleted, and (Dec 7, 2026, billing history + the admin exception queue)
+//         customer.subscription.deleted, customer.subscription.trial_will_end (Dec 13, 2026), and
+//         (Dec 7, 2026, billing history + the admin exception queue)
 //         invoice.paid, invoice.payment_failed, charge.refunded, charge.dispute.created
-// Products are recognised by the Payment Link used or the Price bought (IDs in netlify/lib/stripe-ids.js),
-// never by the amount.
+// Products are recognised by the checkout the site made for an approved preview (its metadata, which
+// only this server can write), by the Payment Link used, or by the Price bought (IDs in
+// netlify/lib/stripe-ids.js), never by the amount.
+// The free month starts at go-live, never at checkout: trial_ends_at is written by the owner's
+// "Mark live" action (netlify/lib/go-live.js) and only mirrored here afterwards.
 const { verifyStripeSignature, stripeRequest } = require('../lib/stripe');
 const { identify, PLANS } = require('../lib/catalog');
 const sb = require('../lib/supabase');
@@ -18,8 +22,13 @@ const consent = require('../lib/consent');
 const { LEGAL, CONSENT_TEXT } = require('../lib/legal');
 const gotrue = require('../lib/gotrue');
 const { BUNDLES, BUILDS, EXTRAS } = require('../lib/catalog');
+const previews = require('../lib/previews');
+const goLive = require('../lib/go-live');
+const { audit } = require('../lib/audit');
+const billingGuard = require('../lib/billing-guard');
 
-const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', ...billingEvents.TYPES];
+const HANDLED = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'customer.subscription.trial_will_end', ...billingEvents.TYPES];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function toDate(unixSeconds) {
   return unixSeconds ? new Date(unixSeconds * 1000).toISOString().slice(0, 10) : null;
@@ -60,6 +69,32 @@ function periodEnd(sub) {
   return toDate(sub.current_period_end ?? (sub.items && sub.items.data[0] && sub.items.data[0].current_period_end));
 }
 
+// 'year' for a yearly plan, otherwise 'month'.
+function subscriptionInterval(sub) {
+  const item = sub && sub.items && sub.items.data && sub.items.data[0];
+  const r = item && item.price && item.price.recurring;
+  return r && r.interval === 'year' ? 'year' : 'month';
+}
+
+// The preview a site-made checkout was opened for (netlify/lib/checkout.js writes its id in the
+// session's metadata). Returns { preview, product } or null for any other checkout. If the row has
+// gone, the metadata alone still says what was bought.
+async function previewPurchase(s) {
+  const m = s.metadata || {};
+  if (!m.sunstead_preview || !UUID.test(m.sunstead_preview)) return null;
+  const rows = await sb.db('GET', `previews?select=*&id=eq.${m.sunstead_preview}&limit=1`).catch(() => null);
+  const preview = (rows && rows[0]) || null;
+  const basis = preview || { build: m.build, plan: m.plan === 'none' ? null : m.plan, billing: m.billing, launch: m.launch, extra_pages: Number(m.extra_pages) || 0 };
+  let q;
+  try { q = previews.quote(basis); } catch { return null; }
+  return {
+    preview, quote: q,
+    product: { kind: 'bundle', key: q.bundle, build: q.build, plan: q.plan, setup: q.setupCents ? 'phone_setup' : null, filesOnly: q.filesOnly },
+  };
+}
+
+const setupFor = (accountId) => billingGuard.setupFor(accountId);
+
 // The Price bought in a one-time checkout. Only asked for when the Payment Link alone didn't identify it.
 async function paymentPriceId(session) {
   try {
@@ -96,7 +131,7 @@ async function afterPlanActivated(account, result) {
 // Stripe's own "I agree to the Terms of Service" checkbox on the Payment Links (consent_collection:
 // terms_of_service = required). When the buyer ticked it, a consent record (surface 'checkout') is
 // written with the Terms version in force. Never throws: the purchase is applied either way.
-async function recordCheckoutConsent(s, account) {
+async function recordCheckoutConsent(s, account, preview = null) {
   if (!s || !s.consent || s.consent.terms_of_service !== 'accepted') return false;
   try {
     const email = (s.customer_details && s.customer_details.email) || s.customer_email || (account && account.email) || null;
@@ -104,6 +139,8 @@ async function recordCheckoutConsent(s, account) {
       surface: 'checkout', businessId: account ? account.id : null, userId: account ? account.id : null, email,
       text: CONSENT_TEXT.checkout, versions: { terms: LEGAL.terms.version, privacy: LEGAL.privacy.version },
       sourceRef: s.id, at: s.created ? new Date(s.created * 1000).toISOString() : undefined,
+      // The webhook comes from Stripe, not the buyer: the connection that pressed "Approve & launch" is the evidence.
+      ip: preview ? preview.approved_ip : null, userAgent: preview ? preview.approved_ua : null,
     });
     return true;
   } catch (e) {
@@ -116,22 +153,40 @@ const SITE = () => (process.env.SITE_URL || 'https://sunsteadstudio.com').replac
 const buyerEmail = (s) => ((s.customer_details && s.customer_details.email) || s.customer_email || '').trim().toLowerCase() || null;
 function customField(s, key) {
   const f = (s.custom_fields || []).find((x) => x.key === key);
+  if (f && f.dropdown && f.dropdown.value) return String(f.dropdown.value).slice(0, 200);
   return f && f.text && f.text.value ? String(f.text.value).trim().slice(0, 200) : '';
+}
+
+// The optional portfolio question on a site-made checkout. "Yes" is a consent record of its own, in
+// the exact words shown; "No" or no answer records nothing and grants nothing. Never throws.
+async function recordPortfolioChoice(s, account, preview) {
+  const answer = customField(s, 'portfolio');
+  if (!account || (answer !== 'yes' && answer !== 'no')) return;
+  try {
+    if (answer === 'yes') {
+      await consent.record({
+        surface: 'checkout', businessId: account.id, userId: account.id, email: buyerEmail(s) || account.email, text: CONSENT_TEXT.portfolio, versions: {},
+        portfolioOk: true, ip: preview ? preview.approved_ip : null, userAgent: preview ? preview.approved_ua : null, sourceRef: `portfolio:${s.id}`,
+      });
+    }
+    await sb.updateProfile(account.id, { portfolio_ok: answer === 'yes' });
+  } catch (e) { console.error('portfolio choice', e.message); }
 }
 
 // Payment is the signup (Dec 12, 2026): a public checkout from an email with no account creates the
 // dashboard account. Supabase makes the user (invite, no email from Supabase) and the database trigger
 // makes the profile; the one-time sign-in link comes back to us and goes out in our own email.
 // Returns { account, link } or null when there is no email to create it from.
-async function accountFromCheckout(s) {
+async function accountFromCheckout(s, preview = null) {
   const email = buyerEmail(s);
   if (!email) return null;
   const name = ((s.customer_details && s.customer_details.name) || '').trim();
   const data = {
-    business_name: customField(s, 'business_name') || name,
-    owner_first_name: name.split(/\s+/)[0] || '',
+    business_name: (preview && preview.business_name) || customField(s, 'business_name') || name,
+    owner_first_name: (preview && preview.first_name) || name.split(/\s+/)[0] || '',
     phone: (s.customer_details && s.customer_details.phone) || '',
-    source: 'checkout',
+    ...(preview && preview.domain ? { domain: preview.domain } : {}),
+    source: preview ? 'preview' : 'checkout',
   };
   const redirect = `${SITE()}/portal/dashboard.html`;
   let r = await gotrue.adminGenerateLink({ type: 'invite', email, data, redirect_to: redirect });
@@ -165,7 +220,7 @@ function isPublicProduct(product) {
 }
 
 // The buyer's "you're in" email with the one-time sign-in link, and the owner's note.
-async function afterPublicCheckout(s, account, product, made) {
+async function afterPublicCheckout(s, account, product, made, bought = null) {
   let name, plan = null, filesOnly = false;
   if (product.kind === 'bundle') {
     const bundle = BUNDLES[product.key];
@@ -181,9 +236,13 @@ async function afterPublicCheckout(s, account, product, made) {
   if (product.kind !== 'bundle' && !(made && made.created)) return;
   const email = account.email || buyerEmail(s);
   const link = made && made.link ? made.link : await signInLink(email);
+  // A site-made checkout knows what the preview promised (live within the hour, or the finished site
+  // for review in 5 or 10 business days). A hand-sent Payment Link is for a preview that is ready.
+  const q = bought && bought.quote;
   await sendEmail({ to: email, ...templates.checkoutWelcome({
     first: account.owner_first_name || 'there', name, plan: plan ? PLANS[plan].name : null,
     filesOnly, frontDesk: plan === 'front_desk', link,
+    launch: q ? q.launch : (filesOnly ? 'mockup' : 'ready'), buildWord: q ? q.buildWord : 'site', reviewDays: q && q.launch !== 'ready' ? q.reviewDays : null,
   }) }).catch((e) => console.error('checkout welcome', e.message));
   await sendEmail({ to: OWNER, ...templates.ownerCheckout({ email, business: account.business_name, name, created: !!(made && made.created) }) }).catch(() => {});
 }
@@ -196,14 +255,20 @@ async function onCheckoutCompleted(s) {
   }
   // The amount is recorded (it becomes the locked rate for a plan) but never used to identify anything.
   const amount = subscriptionAmount(sub) ?? s.amount_subtotal ?? s.amount_total;
-  const { product, paymentLinkId, priceId } = await identifySession(s, sub);
+  // A checkout the site made for an approved preview says what it is; anything else is matched by
+  // its Payment Link or Price.
+  const bought = await previewPurchase(s);
+  const preview = bought && bought.preview;
+  const { product, paymentLinkId, priceId } = bought
+    ? { product: bought.product, paymentLinkId: null, priceId: sub ? subscriptionPriceId(sub) : null }
+    : await identifySession(s, sub);
   let account = await findAccount(s);
   let made = null;
   if (!account && isPublicProduct(product)) {
-    made = await accountFromCheckout(s);
+    made = await accountFromCheckout(s, preview);
     account = made && made.account;
   }
-  const agreed = await recordCheckoutConsent(s, account);
+  const agreed = await recordCheckoutConsent(s, account, preview);
   if (agreed && account && isPublicProduct(product)) {
     await sb.updateProfile(account.id, { terms_version_accepted: LEGAL.terms.version, privacy_version_accepted: LEGAL.privacy.version, legal_accepted_at: new Date().toISOString() }).catch((e) => console.error('checkout legal versions', e.message));
   }
@@ -225,6 +290,23 @@ async function onCheckoutCompleted(s) {
   }
 
   const hasPlan = product.kind === 'plan' || (product.kind === 'bundle' && !!product.plan);
+  const planKey = product.kind === 'plan' ? product.key : product.plan;
+  // Before go-live (and, on Front Desk, before the line is live) the checkout's trial is only a hold:
+  // there is no charge date to show yet.
+  const isWaiting = hasPlan && goLive.waiting({ ...account, plan: planKey, plan_status: 'active', account_type: account.account_type === 'comp' ? 'comp' : 'paid' },
+    planKey === 'front_desk' ? await setupFor(account.id) : null);
+  // A live client buying another plan on its link: the new subscription's own trial is not a second
+  // free month. The next charge stays where the account already had it (go-live.js carryOver), decided
+  // before the old subscription is cancelled below.
+  let carried = { action: 'none' };
+  if (hasPlan && sub && account.go_live_at && account.stripe_subscription_id && account.stripe_subscription_id !== sub.id && planKey !== 'front_desk') {
+    const previous = await stripeRequest('GET', `subscriptions/${encodeURIComponent(account.stripe_subscription_id)}`, null, process.env.STRIPE_SECRET_KEY)
+      .catch((e) => { if (e.status === 404) return null; throw e; });
+    carried = await goLive.carryOver(account, sub, previous);
+    if (carried.action === 'carried') {
+      await audit({ station: 'BILLING', kind: 'billing.charge_date_kept', outcome: 'done', item: sub.id, businessId: account.id, detail: `Plan change: next charge kept at ${carried.until} (the new subscription came with ${carried.was})` });
+    }
+  }
   const result = await applyPaidCheckout({
     accountId: account.id,
     product,
@@ -232,12 +314,22 @@ async function onCheckoutCompleted(s) {
     mode: s.mode,
     customerId: s.customer,
     subscriptionId: s.subscription,
-    nextBillingDate: hasPlan && sub ? periodEnd(sub) : null,
-    trialEndsAt: hasPlan && sub ? toIso(sub.trial_end) : undefined,
+    nextBillingDate: hasPlan && sub && !isWaiting ? (carried.action === 'carried' ? carried.until.slice(0, 10) : periodEnd(sub)) : null,
+    trialEndsAt: hasPlan && sub ? goLive.mirror(account, sub, planKey) : undefined,
+    billingInterval: hasPlan && sub ? subscriptionInterval(sub) : undefined,
   });
 
+  if (preview) {
+    await sb.db('PATCH', `previews?id=eq.${preview.id}`, {
+      body: { status: 'paid', paid_at: new Date().toISOString(), business_id: account.id, stripe_session_id: s.id, updated_at: new Date().toISOString() }, prefer: 'return=minimal',
+    }).catch((e) => console.error('preview paid', e.message));
+    if (preview.domain && !account.domain) await sb.updateProfile(account.id, { domain: preview.domain }).catch(() => {});
+    await audit({ station: 'PREVIEW', kind: 'preview.paid', outcome: 'done', item: preview.id, businessId: account.id, detail: `${bought.quote.bundle} paid in checkout ${s.id}` });
+  }
+  await recordPortfolioChoice(s, account, preview);
+
   if (result.kind === 'plan') await afterPlanActivated(account, result);
-  if (isPublicProduct(product)) await afterPublicCheckout(s, account, product, made);
+  if (isPublicProduct(product)) await afterPublicCheckout(s, account, product, made, bought);
   if (result.kind === 'addon' && result.firstActivation) {
     await sendEmail({ to: account.email, ...templates.addonActive(account.owner_first_name || 'there') }).catch(() => {});
   }
@@ -261,10 +353,21 @@ async function attachByCustomer(sub) {
     mode: 'subscription',
     customerId: sub.customer,
     subscriptionId: sub.id,
-    nextBillingDate: periodEnd(sub),
-    trialEndsAt: sub.status === 'trialing' ? toIso(sub.trial_end) : null,
+    nextBillingDate: goLive.waiting({ ...account, plan: product.key, plan_status: 'active', account_type: account.account_type === 'comp' ? 'comp' : 'paid' }, product.key === 'front_desk' ? await setupFor(account.id) : null) ? null : periodEnd(sub),
+    trialEndsAt: goLive.mirror(account, sub, product.key),
+    billingInterval: subscriptionInterval(sub),
   });
   await afterPlanActivated(account, result);
+}
+
+// Stripe sends this three days before a trial ends, and at once when a trial is ended early (the
+// phone line going live). If the client is still waiting on us, the trial is only the checkout's
+// hold: it is pushed out, nothing is charged, and the owner is told (netlify/lib/billing-guard.js).
+async function onTrialWillEnd(evtSub) {
+  const rows = await sb.db('GET', `profiles?select=*&stripe_subscription_id=eq.${encodeURIComponent(evtSub.id)}`);
+  const account = rows && rows[0];
+  if (!account) return;
+  await billingGuard.guard(account);
 }
 
 async function onSubscriptionChanged(sub, deleted) {
@@ -294,7 +397,20 @@ async function onSubscriptionChanged(sub, deleted) {
     if (account.plan === 'front_desk') await teardownFrontDesk(account, { trigger: 'subscription_ended' });
     return;
   }
-  const patch = { plan_status: 'active', next_billing_date: periodEnd(sub), trial_ends_at: sub.status === 'trialing' ? toIso(sub.trial_end) : null };
+  // The checkout's trial is a hold until go-live (or, on Front Desk, until the line is live): while a
+  // client is waiting there is no charge date. After go-live trial_ends_at mirrors Stripe, and once
+  // the free month is over it stays as the record of the first charge and the refund deadline.
+  const isWaiting = goLive.waiting({ ...account, plan_status: 'active' }, account.plan === 'front_desk' ? await setupFor(account.id) : null);
+  const patch = { plan_status: 'active', next_billing_date: isWaiting ? null : periodEnd(sub) };
+  let trial = goLive.mirror(account, sub);
+  if (trial && Date.parse(trial) !== Date.parse(account.trial_ends_at || 0)) {
+    // Events can arrive out of order: before the date moves, ask Stripe what the subscription says now.
+    const fresh = await stripeRequest('GET', `subscriptions/${encodeURIComponent(sub.id)}`, null, process.env.STRIPE_SECRET_KEY).catch(() => null);
+    if (fresh && fresh.id === sub.id) trial = goLive.mirror(account, fresh);
+  }
+  if (trial !== undefined) patch.trial_ends_at = trial;
+  const interval = subscriptionInterval(sub);
+  if (account.billing_interval !== undefined && account.billing_interval !== interval) patch.billing_interval = interval;
   // A plan switch inside the Stripe billing portal changes the price in place (no new checkout), so keep
   // the profile's plan and locked rate in step with the subscription's Price. A Price we don't recognise
   // (for example a grandfathered client's own price before its ID is filled in) leaves plan and locked
@@ -343,6 +459,7 @@ exports.handler = async (event) => {
     if (evt.type === 'customer.subscription.created') await onSubscriptionChanged(evt.data.object, false);
     if (evt.type === 'customer.subscription.updated') await onSubscriptionChanged(evt.data.object, false);
     if (evt.type === 'customer.subscription.deleted') await onSubscriptionChanged(evt.data.object, true);
+    if (evt.type === 'customer.subscription.trial_will_end') await onTrialWillEnd(evt.data.object);
     if (billingEvents.TYPES.includes(evt.type)) await billingEvents.handle(evt);
   } catch (err) {
     // Release the event so Stripe's retry can process it again.

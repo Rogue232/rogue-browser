@@ -263,7 +263,9 @@ function keepTogether(markup) {
 }
 
 // page({ path, title, description, body, current, schema: [], noindex, image, preload, local })
-export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.png', preload = '', local = false }) {
+// tokenInUrl: the page's address carries a private link token (/preview/?p=...). Analytics is sent the
+// address without its query, and a link clicked from the page passes on the site's origin only.
+export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.png', preload = '', local = false, tokenInUrl = false }) {
   body = keepTogether(body);
   if (!title || title.length > 70) throw new Error(`Title missing or too long (${title?.length}) on ${p}: ${title}`);
   if (!description || description.length > 165) throw new Error(`Description missing or too long (${description?.length}) on ${p}`);
@@ -276,7 +278,7 @@ export function page({ path: p, title, description, body, current = p, schema = 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${url}">
+${noindex ? '<meta name="robots" content="noindex">\n' : ''}${tokenInUrl ? '<meta name="referrer" content="origin">\n' : ''}<link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sunstead Studio">
 <meta property="og:title" content="${esc(title)}">
@@ -292,7 +294,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical
 ${preload}<link rel="stylesheet" href="/assets/site.css?v=${cssHash()}">
 <script>document.documentElement.classList.add('js')</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}'${tokenInUrl ? ",{page_location:location.origin+location.pathname}" : ''});</script>
 ${ldScript(graph)}
 </head>
 <body>

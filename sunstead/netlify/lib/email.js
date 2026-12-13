@@ -68,15 +68,17 @@ Questions? Reply to this email or write to ${OWNER}.
   },
   // After a public checkout (payment is the signup). link: a one-time sign-in link, or null when it
   // could not be made (then they use "Forgot your password?" on the sign-in page).
-  checkoutWelcome({ first, name, plan, filesOnly, frontDesk, link }) {
+  checkoutWelcome({ first, name, plan, filesOnly, frontDesk, link, launch = 'ready', buildWord = 'site', reviewDays = null }) {
     const signIn = link
       ? `Sign in to your dashboard with this link (it works once):\n${link}\n\nIf it has expired, open ${siteUrl()}/portal/ and choose "Forgot your password?" to get a new one.`
       : `Open ${siteUrl()}/portal/ and choose "Forgot your password?" to set your password and sign in.`;
+    const review = reviewDays ? `Once we have everything we need from you, your finished ${buildWord} is ready for your review within ${reviewDays} business days.` : '';
+    const planLine = frontDesk
+      ? 'Your Front Desk phone line is set up next: we set up call forwarding with your carrier and run live test calls first. Front Desk has no free month: the monthly charge starts the day your phone line goes live.'
+      : plan ? `Your first month of ${plan} is free. It starts the day your site goes live, and we'll email you the exact date of your first monthly charge a few days before.` : '';
     const next = filesOnly
-      ? 'This is the design-and-files-only build: Nick will email you your design and site files. There is no plan, so no hosting, updates, lead alerts or phone answering.'
-      : `Your site is being launched: it goes live within 1 hour. ${frontDesk
-        ? 'Your Front Desk phone line is set up next: Nick sets up call forwarding with your carrier and runs live test calls first. Front Desk has no free month.'
-        : plan ? `Your first month of ${plan} is free: your first charge is 30 days from today.` : ''}`.trim();
+      ? `This is the design-and-files-only build. ${review} There is no plan, so hosting, updates, lead alerts and phone answering are not included.`.replace(/\s+/g, ' ')
+      : `${launch === 'ready' ? 'Your site is being launched: it goes live within 1 hour.' : review} ${planLine}`.trim();
     return {
       subject: "You're in: your Sunstead sign-in link",
       text: `Hi ${first},
@@ -90,6 +92,51 @@ ${signIn}
 Your receipt comes from Stripe in a separate email. Questions? Reply to this email or write to ${OWNER}.
 
 — Sunstead Studio`,
+    };
+  },
+  // ---- Free sales preview (Dec 13, 2026): notes to the studio inbox, reply-to the client ----
+  ownerPreviewChanges(p, message) {
+    const said = String(message || '').trim().split('\n').map((l) => `> ${l}`).join('\n');
+    return {
+      subject: `Changes requested on the preview for ${p.business_name}`,
+      text: `${p.first_name || 'The client'} at ${p.business_name} (${p.email}) asked for changes to their free preview:
+
+${said}
+
+Preview: ${p.preview_url}
+Reply to this email to answer them directly. Nothing has been charged.
+
+Owner view: ${siteUrl()}/portal/admin.html#/previews`,
+      replyTo: p.email,
+    };
+  },
+  ownerPreviewCheckoutFailed(p, reason) {
+    return {
+      subject: `Checkout failed to open: ${p.business_name}`,
+      text: `${p.business_name} (${p.email}) pressed "Approve & launch" on their preview and Stripe checkout could not be opened. Nothing was charged.
+
+Reason: ${reason}
+
+They were told to write to ${OWNER}. Fix the cause (a price ID in netlify/lib/stripe-ids.js, or the Stripe key in Netlify), or send them a Payment Link by hand.
+
+Owner view: ${siteUrl()}/portal/admin.html#/previews`,
+      replyTo: p.email,
+    };
+  },
+  ownerChargeHeld({ business, email, plan, was, until, why, failed }) {
+    if (failed) {
+      return {
+        subject: `Check this hold by hand: ${business || email}`,
+        text: `${business || 'A client'} (${email}) is on ${plan} and is not marked live yet, but their checkout hold could not be checked just now (${failed}).
+
+If the hold runs out, Stripe takes the first monthly charge before they are live. Open the subscription in Stripe and look at its trial end, or mark them live in Owner view: ${siteUrl()}/portal/admin.html`,
+      };
+    }
+    return {
+      subject: `First charge held: ${business || email}`,
+      text: `${business || 'A client'} (${email}) paid their build fee and is on ${plan}, but ${why}. Their checkout hold was about to end on ${was}, so the first monthly charge was moved to ${until}. Nothing was charged.
+
+The real date is set when you mark ${plan === 'Front Desk' ? 'the phone line' : 'the website'} live in Owner view: ${siteUrl()}/portal/admin.html`,
     };
   },
   ownerCheckout({ email, business, name, created }) {

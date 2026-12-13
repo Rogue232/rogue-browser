@@ -21,6 +21,7 @@ sb.db = fake.db;
 let users = {}, profiles = {};
 sb.userFromToken = async (t) => users[t] || null;
 sb.getProfile = async (id) => profiles[id] || null;
+sb.updateProfile = async (id, patch) => { Object.assign(profiles[id], patch); return profiles[id]; };
 
 const email = require(lib('email.js'));
 let sent = [];
@@ -210,9 +211,20 @@ test('admin: one extra update is one tap, audit-logged, and moves the queued req
 
 test('admin: setup, Google IDs and form routes are tools, each audit-logged', async () => {
   const deps = { sendEmail: email.sendEmail, templates: email.templates };
+  // Before migration-finish-dec13.sql there is no go-live column: "Mark live" refuses and changes nothing.
   let r = await adminClient.run(post('tok_adm', { action: 'setup', business_id: OWN, field: 'site_live', on: true, site_url: 'https://bayside.example' }), deps);
+  assert.equal(r.statusCode, 409);
+  assert.match(out(r).error, /migration-finish-dec13\.sql/);
+  assert.equal(fake.rows('client_setup').length, 0, 'nothing was marked live');
+  // After it: going live writes the one go-live moment and the date 30 days on (no subscription on file here).
+  profiles[OWN].go_live_at = null; profiles[OWN].trial_ends_at = null;
+  r = await adminClient.run(post('tok_adm', { action: 'setup', business_id: OWN, field: 'site_live', on: true, site_url: 'https://bayside.example' }), deps);
   assert.equal(r.statusCode, 200);
   assert.ok(fake.rows('client_setup')[0].site_live_at);
+  assert.equal(out(r).golive.billing, 'no_subscription');
+  const livedProfile = fake.rows('profiles').find((q) => q.id === OWN);
+  assert.ok(livedProfile.go_live_at, 'go-live is written once');
+  assert.equal(Date.parse(livedProfile.trial_ends_at) - Date.parse(livedProfile.go_live_at), 30 * 86400000, 'the free month ends 30 days after go-live');
   r = await adminClient.run(post('tok_adm', { action: 'google', business_id: OWN, ga4_property_id: 'properties/412345678', gbp_location_id: '' }), deps);
   assert.equal(r.statusCode, 200);
   const g = fake.rows('google_connections')[0];
@@ -226,7 +238,7 @@ test('admin: setup, Google IDs and form routes are tools, each audit-logged', as
   r = await adminClient.run(post('tok_adm', { action: 'google_pull', business_id: OWN }), deps);
   assert.equal(r.statusCode, 409, 'no Google credentials: nothing is pulled, and it says so');
   const kinds = fake.rows('audit_log').map((a) => a.kind);
-  for (const k of ['setup.changed', 'google.ids', 'form_route.saved', 'google.pull']) assert.ok(kinds.includes(k), k);
+  for (const k of ['setup.go_live', 'google.ids', 'form_route.saved', 'google.pull']) assert.ok(kinds.includes(k), k);
 });
 
 test('admin: resending the welcome email goes through the one email path', async () => {

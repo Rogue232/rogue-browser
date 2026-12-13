@@ -62,6 +62,11 @@
 [functions."privacy-run"]
   schedule = "29 8 * * *"
 
+# No monthly charge before go-live (Dec 13, 2026): a checkout hold that is about to end while the client
+# is still waiting on us is pushed out 30 days and flagged. Daily, 09:37 UTC.
+[functions."billing-guard-run"]
+  schedule = "37 9 * * *"
+
 # Site down (D11.4): opens one incident per outage after two failed checks in a row, closes it on recovery.
 [functions."incident-run"]
   schedule = "53 */6 * * *"

@@ -83,7 +83,8 @@
   }
   function trials(clients, now) {
     var t = new Date(now).getTime();
-    return (clients || []).filter(function (c) { return !c.is_admin && c.trial_ends_at && Date.parse(c.trial_ends_at) > t; })
+    // Front Desk has no free month: its trial_ends_at is only the build-fee refund deadline.
+    return (clients || []).filter(function (c) { return !c.is_admin && c.plan !== 'front_desk' && c.trial_ends_at && Date.parse(c.trial_ends_at) > t; })
       .map(function (c) { return { client: c, daysLeft: Math.ceil((Date.parse(c.trial_ends_at) - t) / DAY) }; })
       .sort(function (a, b) { return a.daysLeft - b.daysLeft; });
   }

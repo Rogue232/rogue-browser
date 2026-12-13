@@ -39,7 +39,7 @@
     var q = query.toLowerCase();
     var shown = rows.filter(function (c) { return matches(c) && (!q || [c.business, c.email, c.domain, c.owner, c.planName].join(' ').toLowerCase().indexOf(q) !== -1); })
       .sort(function (a, b) { return (needsYou(b) ? 1 : 0) - (needsYou(a) ? 1 : 0) || String(a.business || a.email).localeCompare(String(b.business || b.email)); });
-    var onPlan = rows.filter(function (c) { return ['active', 'free_month', 'comp', 'failed'].indexOf(c.billing.key) !== -1; }).length;
+    var onPlan = rows.filter(function (c) { return ['active', 'free_month', 'held', 'comp', 'failed'].indexOf(c.billing.key) !== -1; }).length;
     var freeMonth = rows.filter(function (c) { return c.billing.key === 'free_month'; }).length;
     var down = rows.filter(function (c) { return c.site.key === 'down'; }).length;
     var setupOpen = rows.filter(function (c) { return !c.setup.complete && c.billing.key !== 'ended'; }).length;
@@ -128,7 +128,7 @@
       statusLedger(d, month, fd) +
       '<div class="grid-main">' +
         '<div class="col">' + setupPanel(d) + changesPanel(d, month) + leadsPanel(d, month) + (e.calls ? callsPanel(d) : '') + reportsPanel(d) + '</div>' +
-        '<div class="col">' + planPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + googlePanel(d) + routesPanel(d) + signinPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
+        '<div class="col">' + planPanel(d) + previewsPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + googlePanel(d) + routesPanel(d) + signinPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
       '</div>';
     loadFiles(id);
   }
@@ -136,7 +136,7 @@
 
   function statusLedger(d, month, fd) {
     var b = d.billing, s = d.site, p = d.profile, a = d.allowance, lc = d.leadCounts || { real: 0, spam: 0, test: 0 };
-    var billFoot = b.key === 'free_month' ? 'First charge ' + U.day(b.until || p.trial_ends_at) : p.next_billing_date && (b.key === 'active' || b.key === 'failed') ? 'Next charge ' + U.day(p.next_billing_date) : b.key === 'comp' ? 'No charge' : '';
+    var billFoot = b.key === 'held' ? (b.why === 'line' ? 'The $550 starts when you mark the line live' : 'The free month starts when you mark the site live') : b.key === 'free_month' ? 'First charge ' + U.day(b.until || p.trial_ends_at) : p.next_billing_date && (b.key === 'active' || b.key === 'failed') ? 'Next charge ' + U.day(p.next_billing_date) : b.key === 'comp' ? 'No charge' : '';
     var siteFoot = s.at ? 'Checked ' + U.when(s.at) : s.since ? 'Down since ' + U.when(s.since) : s.key === 'not_live' ? 'Being built' : 'No check yet';
     var leadFoot = (fd && d.callCounts ? '<b>' + d.callCounts.leads + '</b> phone ' + (d.callCounts.leads === 1 ? 'lead' : 'leads') + ', counted separately' : (lc.spam || lc.test ? (lc.spam + lc.test) + ' spam or test not counted' : 'Spam and tests never count'));
     var useFoot = !d.entitlements.changes ? 'Not part of their plan' : a.queued.length ? a.queued.length + ' waiting for a later month' : a.extra ? 'Includes ' + a.extra + ' extra from you' : 'Fixes never count';
@@ -168,6 +168,27 @@
       }).join('') + '</ol>' +
       '<form class="inline-form" id="siteUrlForm" novalidate><div class="field"><label for="suUrl">Website address</label><input id="suUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://example.com" value="' + esc(s.site_url || '') + '"></div>' +
       '<button class="btn btn-ghost btn-sm" type="submit">Save</button></form><div class="notice" id="setupMsg" hidden></div>' });
+  }
+  // What marking the website live will do to this client's money, said before it is done.
+  function goLiveQuestion(d) {
+    var p = d.profile, tier = P.tier(p), paid = P.isActive(p) && p.account_type !== 'comp' && tier;
+    if (p.go_live_at) return 'This site first went live on ' + U.day(p.go_live_at) + '. Its dates stay exactly as they are' + (p.trial_ends_at ? ': the free month and refund deadline end ' + U.day(p.trial_ends_at) : '') + '. This only shows it as live again.';
+    if (!paid) return 'There is no paid plan on this account, so no charge date is set. Today is recorded as the go-live date.';
+    var rate = SS.money(p.locked_rate_cents || P.PLAN_CENTS[tier] || 0);
+    if (tier === 'front_desk') return 'Today becomes the go-live date, and the build-fee refund window starts today. The ' + rate + ' monthly charge stays held until you mark the phone line live.';
+    var charge = p.billing_interval === 'year' ? 'yearly charge of ' + SS.money((p.locked_rate_cents || P.PLAN_CENTS[tier] || 0) * 10) : rate + ' monthly charge';
+    return 'This starts the free month today. Stripe takes the first ' + charge + ' when the free month ends, and the same date is the build-fee refund deadline. The exact date shows here once it is set. It can\'t be moved from this page afterwards.';
+  }
+  function previewsPanel(d) {
+    var list = d.previews || [];
+    if (!list.length) return '';
+    var words = { open: ['Sent, waiting', 'pending'], changes_requested: ['Changes requested', 'warn'], approved: ['Checkout opened', 'pending'], paid: ['Paid', 'ok'], withdrawn: ['Withdrawn', 'none'] };
+    return U.panel({ id: 'pvPanel', title: 'Previews', sub: 'The free preview this client approved, or was sent.', action: '<a class="btn btn-ghost btn-sm" href="#/previews">All previews</a>',
+      body: '<ul class="items compact">' + list.map(function (x) {
+        var w = words[x.status] || [x.status, 'none'];
+        return '<li class="item"><div class="item-main"><b>' + esc(x.words && x.words.today ? x.words.today : x.business_name) + '</b><span class="item-meta">' + esc((x.words && x.words.then ? x.words.then + ' · ' : '') + 'Sent ' + U.day(x.created_at) + (x.paid_at ? ' · paid ' + U.day(x.paid_at) : '')) + '</span></div>' +
+          '<span class="item-side">' + U.pill(w[0], w[1]) + '</span></li>';
+      }).join('') + '</ul>' });
   }
   function toggle(field, on, onLabel, offLabel) {
     return '<button type="button" class="btn btn-sm ' + (on ? 'btn-ghost' : '') + '" data-setup="' + field + '" data-on="' + (on ? '0' : '1') + '">' + esc(on ? offLabel : onLabel) + '</button>';
@@ -261,7 +282,9 @@
         '<div><dt>Rate</dt><dd>' + (p.plan ? esc(SS.money(p.locked_rate_cents || P.PLAN_CENTS[P.tier(p)] || 0)) + '/mo' : '—') + '</dd></div>' +
         '<div><dt>Billing</dt><dd>' + U.billingPill(b) + '</dd></div>' +
         (p.next_billing_date ? '<div><dt>Next charge</dt><dd>' + esc(U.day(p.next_billing_date)) + '</dd></div>' : '') +
-        (p.trial_ends_at ? '<div><dt>Free month ends</dt><dd>' + esc(U.day(p.trial_ends_at)) + '</dd></div>' : '') +
+        (p.billing_interval === 'year' ? '<div><dt>Billed</dt><dd>Yearly, at 10× the monthly rate</dd></div>' : '') +
+        (p.go_live_at ? '<div><dt>Went live</dt><dd>' + esc(U.day(p.go_live_at)) + '</dd></div>' : '') +
+        (p.trial_ends_at ? '<div><dt>' + (p.plan === 'front_desk' ? 'Build-fee refund deadline' : 'Free month ends') + '</dt><dd>' + esc(U.day(p.trial_ends_at)) + (p.plan === 'front_desk' ? '' : ' <span class="muted">(first charge and refund deadline)</span>') + '</dd></div>' : '') +
         '<div><dt>Stripe customer</dt><dd>' + (p.stripe_customer_id ? 'Linked' : '<span class="muted">Not linked</span>') + '</dd></div></dl>' +
         '<h3 class="group-head">Billing history<span>' + (d.invoices ? 'From Stripe' : 'Payments recorded') + '</span></h3>' +
         (hist.length ? '<ul class="items compact">' + hist.slice(0, 12).join('') + '</ul>' : '<p class="muted small">Nothing billed yet.</p>') +
@@ -383,7 +406,7 @@
       if (msgEl) U.showMsg(msgEl, err, 'warn'); else U.toast(err, 'warn');
       return null;
     }
-    U.toast(okText || 'Saved', 'ok');
+    if (okText !== false) U.toast(okText || 'Saved', 'ok');
     await reload();
     return r.data;
   }
@@ -395,7 +418,14 @@
 
   async function onClick(t) {
     var b;
-    if ((b = t.closest('[data-setup]'))) { await act({ action: 'setup', field: b.getAttribute('data-setup'), on: b.getAttribute('data-on') === '1' }, b, 'Setup updated'); return; }
+    if ((b = t.closest('[data-setup]'))) {
+      var field = b.getAttribute('data-setup'), on = b.getAttribute('data-on') === '1';
+      // Going live starts the free month, so it is confirmed in words first and answered in words after.
+      if (field === 'site_live' && on && !(await U.ask('Mark this website live?', goLiveQuestion(detail.data), 'Mark live', true))) return;
+      var sr = await act({ action: 'setup', field: field, on: on }, b, field === 'site_live' && on ? false : 'Setup updated');
+      if (sr && sr.golive && sr.golive.message) U.toast('Live: ' + sr.golive.message + '.', 'ok');
+      return;
+    }
     if ((b = t.closest('[data-revoke]'))) { if (!(await U.ask('Take back this extra change?', 'The client loses the extra change this month. You can give one again at any time.', 'Take back'))) return; await act({ action: 'revoke_override', id: b.getAttribute('data-revoke') }, b, 'Extra change taken back'); return; }
     if ((b = t.closest('[data-resolve]'))) { await act({ action: b.getAttribute('data-resolve'), id: b.getAttribute('data-id') }, b, 'Resolved'); return; }
     if ((b = t.closest('[data-report-send]'))) { var r = await act({ action: 'report_send', report_id: b.getAttribute('data-report-send') }, b, 'Report sent'); if (r && r.message) U.toast(r.message, 'ok'); return; }
@@ -437,7 +467,7 @@
         await act({ action: 'google_pull' }, b, 'Pulled from Google', $('gMsg'));
       } else if (a === 'line') {
         var v = $('lineState').value;
-        if (v === 'live' && !(await U.ask('Mark the line live?', 'Only after the live test calls pass. This starts their $550 a month in Stripe today, and the client sees the line as answering.', 'Mark live'))) return;
+        if (v === 'live' && !(await U.ask('Mark the line live?', 'Only after the live test calls pass. This starts their $550 a month in Stripe today, and the client sees the line as answering.', 'Mark live', true))) return;
         var fdr = await act({ action: 'front_desk', status: v }, b, 'Line status saved');
         if (fdr && fdr.billing === 'started') U.toast('Line live. Their $550 a month started in Stripe today.', 'ok');
         if (fdr && fdr.billing === 'failed') U.toast('Line saved, but Stripe didn\'t start the billing. End their trial in Stripe by hand.', 'warn');
@@ -513,8 +543,8 @@
 
   function compDialog() {
     var html = '<h2>Add a complimentary client</h2>' +
-      '<p class="muted small" style="margin-top:8px">For friends and family. No payment is taken. They get an email to set their password, and the account is written to the audit trail.</p>' +
-      '<form class="form" id="compForm" novalidate style="margin-top:14px">' +
+      '<p class="muted small" style="margin-top:0.5rem">For friends and family. No payment is taken. They get an email to set their password, and the account is written to the audit trail.</p>' +
+      '<form class="form" id="compForm" novalidate style="margin-top:0.875rem">' +
       '<div class="row two"><div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="off" spellcheck="false"></div><div class="field"><label for="cFirst">First name</label><input id="cFirst" autocomplete="off"></div></div>' +
       '<div class="row two"><div class="field"><label for="cBizName">Business name</label><input id="cBizName" autocomplete="off"></div><div class="field"><label for="cPlan">Plan</label><select id="cPlan">' +
         P.PLAN_ORDER.map(function (k) { return '<option value="' + k + '">' + esc(P.PLAN_NAMES[k] + ' · ' + SS.money(P.PLAN_CENTS[k]) + '/mo') + '</option>'; }).join('') + '</select></div></div>' +

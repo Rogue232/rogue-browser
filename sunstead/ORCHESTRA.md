@@ -677,6 +677,7 @@ Fleet Pause stops every send dead.
 - **Gate:** OWNER (X1).
 - **Next:** `waiting_on_client`; a reply goes to D2.6 and D2.7, a purchase to D4.1.
 - **Code:** `netlify/lib/stations/sales/preview-delivery.js` `[to build]`
+- **Today (Dec 13, 2026), by hand:** the owner makes the preview record in Owner view → Previews and sends the link himself. The record, the client's bar (`preview-bar.js`), `/preview/?p=TOKEN` and `netlify/functions/preview.js` (approve → one Stripe checkout; request changes → an email to the studio inbox, reply-to the client; rate limited) exist. The drafted email and the X1 decision are still to build.
 
 ### D3.8 · demo-call-routing
 - **Trigger:** Retell posts `call_analyzed` for the demo line.
@@ -697,6 +698,7 @@ Fleet Pause stops every send dead.
 - **Gate:** OWNER (X1).
 - **Next:** on approval, sent; payment arrives at D4.1.
 - **Code:** `netlify/lib/stations/sales/close.js` `[to build]`
+- **Today (Dec 13, 2026):** a client with a preview closes themselves: Approve on the preview opens the checkout (`netlify/lib/checkout.js`), prices from the catalog only. The drafted "here's how to start" email is still to build.
 
 ### Department 4: Onboarding and site builds
 
@@ -709,6 +711,7 @@ Fleet Pause stops every send dead.
 - **Gate:** automatic.
 - **Next:** D4.2.
 - **Code:** `netlify/functions/stripe-webhook.js`, `netlify/lib/apply.js` `[exists, changes: emit the event]`
+- **Today (Dec 13, 2026):** a session made from a preview is matched by its `sunstead_preview` id; the webhook makes the account, records the Terms acceptance and the optional portfolio answer, and marks the preview paid. `trial_ends_at` stays empty until go-live (D4.10).
 
 ### D4.2 · stripe-customer-verify
 - **Trigger:** `payment.confirmed`.
@@ -799,6 +802,7 @@ Fleet Pause stops every send dead.
 - **Gate:** automatic (the client's approval is the gate).
 - **Next:** D4.11.
 - **Code:** `netlify/lib/orchestra/deploy.js` (shared with D5.9) `[to build]`
+- **Today (Dec 13, 2026), by hand:** the owner deploys, then presses Mark live in Owner view. That press is what starts the money clock: `netlify/lib/go-live.js` writes `go_live_at` and `trial_ends_at` once and sets Stripe's `trial_end` to the same second. Until then `netlify/lib/billing-guard.js` (Stripe's `trial_will_end` event and the daily `billing-guard-run`) pushes the checkout hold out so no monthly charge lands before go-live, and flags it.
 
 ### D4.11 · go-live-wiring
 - **Trigger:** `site.live`.

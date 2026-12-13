@@ -25,6 +25,8 @@ function withStripe(product) {
     linkId: { enumerable: true, get() { return list(entry(product.key).linkId)[0] || ''; } },
     linkIds: { enumerable: true, get() { return [...list(entry(product.key).linkId), ...retired(product.key, 'linkId')]; } },
     priceIds: { enumerable: true, get() { return [...list(entry(product.key).priceId), ...retired(product.key, 'priceId')]; } },
+    // What is sold now, without the retired prices: the server-made checkout charges only these.
+    currentPriceIds: { enumerable: true, get() { return list(entry(product.key).priceId); } },
   });
   return product;
 }
@@ -83,8 +85,8 @@ const QUOTED_BUILDS = {
 const EXTRAS = {
   extra_page: withStripe({ key: 'extra_page', kind: 'extra', mode: 'payment', name: 'Extra page', cents: 20000, offered: true }),
   // Front Desk's one-time phone setup: the number, the agent built on the business's details, call
-  // forwarding set up with the carrier, and live test calls before it takes real calls. Charged at
-  // signup together with the build fee.
+  // forwarding set up with the carrier, and live test calls before it takes real calls. Charged
+  // with the build fee when the client approves their preview.
   phone_setup: withStripe({ key: 'phone_setup', kind: 'extra', mode: 'payment', name: 'Front Desk phone setup', cents: 35000, offered: true }),
 };
 
@@ -95,14 +97,16 @@ const ADDONS = {
   portal_management: withStripe({ key: 'portal_management', kind: 'addon', mode: 'subscription', name: 'Portal Management', cents: 19900 }),
 };
 
-// What the public checkout sells (Dec 12, 2026): one Payment Link per build and plan, plus the two
-// build-only links. Payment happens when the client approves their preview, and the site goes live (DNS)
-// within the hour, so Core and Autopilot's free month runs from checkout (trial_period_days 30 on the
-// link). Front Desk has no free month: its link holds the $550 on a trial until the owner marks the
-// phone line live in Owner view (admin-client front_desk), which ends the trial so billing starts that
-// day. The $350 phone setup and the build fee are one-time items charged at checkout. Build-only links
-// (design and files only) have no plan: no hosting, no updates, no lead alerts, no phone answering.
-// A plan is never sold on its own link.
+// What a checkout sells (Dec 13, 2026). The preview is free and comes first; payment happens when the
+// client approves it. One checkout made by the site (netlify/lib/checkout.js, from a `previews` row)
+// charges the build fee and starts the plan; the Payment Links in stripe-ids.js sell the same things
+// and are kept for sending by hand. Either way the checkout's own trial is only a hold: the free month
+// starts at go-live. The owner's "Mark live" action (netlify/lib/go-live.js) sets trial_ends_at and
+// the Stripe subscription's trial_end to the same moment, and that one date is the first monthly
+// charge and the refund deadline. Front Desk has no free month: its $550 is held on a trial until the
+// owner marks the phone line live (admin-client front_desk), which ends the trial so billing starts
+// that day. The $350 phone setup and the build fee are one-time items charged at checkout. Build-only
+// (design and files only) has no plan: no hosting, no updates, no lead alerts, no phone answering.
 // cents: what checkout charges today (the build fee, plus the phone setup on Front Desk; the build-only
 // price for a files-only link). The plan's own rate is on PLANS.
 const bundle = (key, build, plan, extra = {}) => withStripe({

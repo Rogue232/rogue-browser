@@ -4,7 +4,10 @@
 //
 //   grant_update      one extra small update for a month (goodwill); moves the oldest queued request in
 //   revoke_override   takes a granted extra update back
-//   setup             website live / domain connected (on or off), and the site address
+//   setup             website live / domain connected (on or off), and the site address. Marking the
+//                     website live is go-live: it starts the free month (netlify/lib/go-live.js)
+//   preview_create    a free sales preview: who it is for, the build and plan it would cost, its link
+//   preview_update    edit a preview that isn't paid yet, withdraw it, or reopen it
 //   front_desk        the Front Desk line's state: not_started | setting_up | live
 //   google            GA4 property ID, Business Profile location (and account) ID, or "not connected"
 //   google_pull       pull this client's Google numbers now (needs the Google credentials in Netlify)
@@ -25,6 +28,8 @@ const email = require('../lib/email');
 const P = require('../../portal/lib/plan-core.js');
 const valueReport = require('../lib/stations/retention/value-report');
 const googlePull = require('../lib/stations/product/google-pull');
+const goLive = require('../lib/go-live');
+const previews = require('../lib/previews');
 
 const STATION = 'ADMIN';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,6 +41,18 @@ async function upsert(table, conflict, row) {
   const rows = await sb.db('POST', `${table}?on_conflict=${conflict}`, { body: row, prefer: 'resolution=merge-duplicates,return=representation' });
   return rows && rows[0] ? rows[0] : row;
 }
+
+const longDay = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+// What marking a website live did to the client's dates, in the owner's words.
+const GO_LIVE_WORDS = {
+  set: (g) => `free month runs to ${longDay(g.trialEndsAt)}; Stripe will take the first charge that day, and it is the build-fee refund deadline`,
+  line_hold: (g) => `build-fee refund deadline is ${longDay(g.trialEndsAt)}; the $550 stays held until the phone line is marked live`,
+  already_billing: () => 'the plan was already billing in Stripe, so no dates were changed',
+  no_subscription: (g) => `free month runs to ${longDay(g.trialEndsAt)} on our side; there is no Stripe subscription on file, so nothing was set in Stripe`,
+  none: () => 'no paid plan, so no charge date was set',
+  unchanged: (g) => (g.trialEndsAt ? `it went live on ${longDay(g.goLiveAt)}; the first-charge date stays ${longDay(g.trialEndsAt)}` : `it went live on ${longDay(g.goLiveAt)}; no dates were changed`),
+};
+const previewOut = (row) => previews.ownerView(row);
 
 // The handlers. Each returns { status, body, log } where log is the audit row's kind/detail/outcome.
 const ACTIONS = {
@@ -75,9 +92,29 @@ const ACTIONS = {
       if (url && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url)) return { status: 422, body: { error: 'The site address should start with https://' } };
       row.site_url = url || null;
     }
+    // Go-live is a money action: it starts the free month. The date is set on the Stripe subscription
+    // first and saved here second, so a Stripe refusal leaves nothing half done. Doing it twice is
+    // safe: a site that already has its go-live date keeps it.
+    let golive = null;
+    if (b.field === 'site_live' && b.on) {
+      if (!('go_live_at' in p)) {
+        return { status: 409, body: { error: 'Run supabase/migration-finish-dec13.sql in Supabase first: going live needs the go-live date column. Nothing was changed.' }, log: { kind: 'setup.go_live', outcome: 'gated', detail: 'Go-live refused: migration-finish-dec13.sql has not been run' } };
+      }
+      try {
+        golive = await goLive.anchor(p, { save: (patch) => sb.updateProfile(p.id, patch) });
+      } catch (e) {
+        console.error('go-live', e.message);
+        const msg = e.code === 'save_failed'
+          ? 'The go-live date couldn\'t be saved, so the website was NOT marked live. Press Mark live again: it is safe to repeat.'
+          : 'Stripe didn\'t accept the first-charge date, so the website was NOT marked live and nothing changed. Try again in a moment.';
+        return { status: 502, body: { error: msg }, log: { kind: 'setup.go_live', outcome: 'failed', detail: `Go-live stopped: ${e.message}` } };
+      }
+    }
     const saved = await upsert('client_setup', 'business_id', row);
-    const what = b.field === 'site_live' ? `Website ${b.on ? 'marked live' : 'marked not live'}` : b.field === 'domain_connected' ? `Domain ${b.on ? 'marked connected' : 'marked not connected'}` : 'Site address saved';
-    return { status: 200, body: { setup: saved }, log: { kind: 'setup.changed', detail: what } };
+    let what = b.field === 'site_live' ? `Website ${b.on ? 'marked live' : 'marked not live'}` : b.field === 'domain_connected' ? `Domain ${b.on ? 'marked connected' : 'marked not connected'}` : 'Site address saved';
+    if (golive) what += `; ${GO_LIVE_WORDS[golive.billing](golive)}`;
+    if (b.field === 'site_live' && !b.on && p.go_live_at) what += '; the go-live date and first-charge date stay as they were';
+    return { status: 200, body: { setup: saved, golive: golive && { ...golive, message: GO_LIVE_WORDS[golive.billing](golive) } }, log: { kind: golive && golive.anchored ? 'setup.go_live' : 'setup.changed', detail: what } };
   },
 
   async front_desk(b, admin) {
@@ -223,6 +260,43 @@ const ACTIONS = {
     if (!rows || !rows[0]) return { status: 404, body: { error: 'That incident was already closed.' } };
     return { status: 200, body: { incident: rows[0] }, log: { kind: 'incident.closed', item: b.id, businessId: rows[0].business_id, detail: rows[0].title } };
   },
+
+  // A free sales preview. Nothing here charges anyone: the row only says what approving would cost.
+  async preview_create(b, admin) {
+    const v = previews.validate(b);
+    if (v.error) return { status: 422, body: { error: v.error, fields: v.fields } };
+    const row = { ...v.row, token: previews.newToken(), created_by: admin.email };
+    const [saved] = await sb.db('POST', 'previews', { body: row, prefer: 'return=representation' });
+    const q = previews.quote(saved);
+    return { status: 200, body: { preview: previewOut(saved) }, log: { kind: 'preview.created', item: saved.id, target: saved.preview_url, detail: `${saved.business_name}: ${q.bundle}${q.extraPages ? ` + ${q.extraPages} extra` : ''}, ${q.launch === 'ready' ? 'ready to launch' : 'mockup'}` } };
+  },
+
+  async preview_update(b, admin) {
+    if (!UUID.test(String(b.id || ''))) return { status: 422, body: { error: 'Pick the preview first.' } };
+    const [cur] = (await sb.db('GET', `previews?select=*&id=eq.${b.id}`)) || [];
+    if (!cur) return { status: 404, body: { error: 'That preview no longer exists.' } };
+    if (cur.status === 'paid') return { status: 409, body: { error: 'This preview is paid. It is a record now and can\'t be changed.' } };
+    let patch = {};
+    let what;
+    if (b.set === 'withdraw') { patch.status = 'withdrawn'; what = 'withdrawn'; }
+    else if (b.set === 'reopen') { patch.status = 'open'; what = 'reopened'; }
+    else {
+      const fields = ['business_name', 'first_name', 'email', 'preview_url', 'build', 'plan', 'billing', 'extra_pages', 'launch', 'domain', 'domain_mode'];
+      // Rules span fields (yearly needs Core or Autopilot, extra pages need a plan), so check the whole row.
+      const merged = {};
+      for (const k of fields) merged[k] = b[k] !== undefined ? b[k] : cur[k];
+      const v = previews.validate(merged);
+      if (v.error) return { status: 422, body: { error: v.error, fields: v.fields } };
+      patch = v.row;
+      // A checkout already opened was made from the old terms: approving again makes a fresh one.
+      if (cur.status === 'approved') patch.status = 'open';
+      what = 'edited';
+    }
+    patch.updated_at = new Date().toISOString();
+    const [saved] = await sb.db('PATCH', `previews?id=eq.${cur.id}&status=neq.paid`, { body: patch, prefer: 'return=representation' });
+    if (!saved) return { status: 409, body: { error: 'This preview was paid a moment ago. It can\'t be changed.' } };
+    return { status: 200, body: { preview: previewOut(saved) }, log: { kind: `preview.${what}`, item: saved.id, businessId: saved.business_id, detail: `${saved.business_name}: preview ${what}` } };
+  },
 };
 
 // Business-scoped actions must name a valid client id.
@@ -256,3 +330,4 @@ async function run(event, deps) {
 exports.handler = (event) => run(event, { sendEmail: email.sendEmail, templates: email.templates });
 exports.run = run;
 exports.ACTIONS = ACTIONS;
+exports.previewOut = previewOut;

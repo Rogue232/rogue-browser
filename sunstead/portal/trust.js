@@ -227,7 +227,7 @@
     var f;
     try { f = await startFactor(); } catch (e) {
       el.innerHTML = '<' + h + ' class="auth-title">Set up two-step sign-in</' + h + '><div class="notice warn" role="alert">We couldn\'t start the setup just now. Refresh the page and try again' + (o.required ? '' : ', or come back to it later from Account') + '.</div>' +
-        (o.required ? '' : '<div class="actions" style="margin-top:16px"><button type="button" class="btn btn-ghost" data-cancel>Close</button></div>');
+        (o.required ? '' : '<div class="actions" style="margin-top:1rem"><button type="button" class="btn btn-ghost" data-cancel>Close</button></div>');
       var c = el.querySelector('[data-cancel]'); if (c) c.addEventListener('click', function () { if (o.cancel) o.cancel(); });
       return;
     }
@@ -459,7 +459,7 @@
       }
       if (what === 'off') {
         SS.openDialog('<h2>Turn off two-step sign-in?</h2><p class="muted dlg-lead">Your account will be protected by your password alone, and your backup codes stop working.</p>' +
-          '<div class="actions"><button type="button" class="btn btn-danger" data-yes>Turn it off</button><button type="button" class="btn btn-ghost" data-no>Keep it on</button></div><div class="notice warn" role="alert" hidden style="margin-top:12px"></div>', function (dialog, close) {
+          '<div class="actions"><button type="button" class="btn btn-danger" data-yes>Turn it off</button><button type="button" class="btn btn-ghost" data-no>Keep it on</button></div><div class="notice warn" role="alert" hidden style="margin-top:0.75rem"></div>', function (dialog, close) {
           dialog.querySelector('[data-no]').addEventListener('click', function () { close(); });
           dialog.querySelector('[data-yes]').addEventListener('click', async function () {
             this.disabled = true;
@@ -515,7 +515,7 @@
             btn.disabled = false; btn.textContent = 'Send confirmation link';
             if (r.cancelled) return;
             if (!r.ok) { say(msg, r.data.error === 'email_taken' ? 'That email already has a Sunstead account.' : r.data.error === 'bad_email' ? 'Type a different address from the one you use now.' : 'That didn\'t send. Try again in a moment.'); return; }
-            form.outerHTML = '<div class="notice ok" role="status">Check <b>' + esc(v) + '</b> for the confirmation link. If a link also comes to your current address, open both.</div><div class="actions" style="margin-top:16px"><button type="button" class="btn" data-ok>Done</button></div>';
+            form.outerHTML = '<div class="notice ok" role="status">Check <b>' + esc(v) + '</b> for the confirmation link. If a link also comes to your current address, open both.</div><div class="actions" style="margin-top:1rem"><button type="button" class="btn" data-ok>Done</button></div>';
             var ok = dialog.querySelector('[data-ok]');
             ok.addEventListener('click', function () { close(); });
             ok.focus();

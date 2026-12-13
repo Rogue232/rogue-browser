@@ -84,7 +84,7 @@
         body: '<ol class="steps" aria-label="Progress" id="rdSteps"></ol>' +
           '<form class="inline-form" id="pvForm" novalidate><div class="field"><label for="pvUrl">Preview link</label><input id="pvUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://deploy-preview-12--site.netlify.app/" value="' + esc(r.preview_url || '') + '" aria-describedby="pvHint"></div>' +
           '<button class="btn btn-ghost btn-sm" type="submit">Save link</button></form><p class="hint" id="pvHint">Needed before "Send the preview". The client opens it inside their portal.</p>' +
-          '<div class="actions" style="margin-top:14px">' + next + '</div><div class="notice" id="rdMsg" hidden></div>' }) +
+          '<div class="actions" style="margin-top:0.875rem">' + next + '</div><div class="notice" id="rdMsg" hidden></div>' }) +
       '<div class="grid-main">' +
         U.panel({ id: 'dtPanel', title: 'What they asked for', body: R.describe(r.type, r.details).map(function (sec) { return '<div class="sum-sec"><h4>' + esc(sec.heading) + '</h4><ul>' + sec.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '<div id="rdFiles"></div>' }) +
         U.panel({ id: 'thPanel', title: 'Notes on this request', sub: 'The client gets an email when you reply.',

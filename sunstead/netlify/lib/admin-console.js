@@ -7,11 +7,18 @@
 const sb = require('./supabase');
 const P = require('../../portal/lib/plan-core.js');
 const numbers = require('./client-numbers');
+const previews = require('./previews');
 
 const DAY = 86400000;
 const GOOGLE_GRACE_DAYS = 14; // Google access should be granted within two weeks of going live
 
 const PROFILE_FIELDS = 'id,email,business_name,owner_first_name,phone,domain,plan,plan_status,pending_plan,account_type,locked_rate_cents,build,is_admin,next_billing_date,trial_ends_at,stripe_customer_id,created_at';
+
+// Added by migration-finish-dec13.sql. Until it has run, profiles are read without them.
+const GO_LIVE_FIELDS = 'go_live_at,billing_interval';
+async function readProfiles(read, query) {
+  try { return (await sb.db('GET', `profiles?select=${PROFILE_FIELDS},${GO_LIVE_FIELDS}&${query}`)) || []; } catch (e) { return read('profiles', `select=${PROFILE_FIELDS}&${query}`); }
+}
 
 // Reads a table; on failure returns [] and records the table name in `missing`.
 function reader(missing) {
@@ -26,7 +33,7 @@ const FLAG_LABELS = {
 };
 
 // The client's billing state in one word, for the list.
-function billingOf(p, flags, now) {
+function billingOf(p, flags, now, setup = {}) {
   const failed = flags.some((f) => f.kind === 'payment_failed' && !f.resolved_at);
   if (failed) return { key: 'failed', label: 'Payment failed' };
   if (flags.some((f) => f.kind === 'dispute' && !f.resolved_at)) return { key: 'failed', label: 'Disputed' };
@@ -34,6 +41,14 @@ function billingOf(p, flags, now) {
   if (p.plan_status === 'inactive') return { key: 'ended', label: 'Plan ended' };
   if (!p.plan || p.plan_status !== 'active') return { key: 'none', label: 'No plan' };
   if (p.account_type === 'comp') return { key: 'comp', label: 'Complimentary' };
+  // Paid, and the first monthly charge is still held: the website (or the Front Desk line) isn't live.
+  if ('go_live_at' in p) {
+    if (p.plan === 'front_desk') {
+      if ((setup || {}).front_desk_status !== 'live') return { key: 'held', label: 'Held until the line is live', why: 'line' };
+      return { key: 'active', label: 'Paid up' };   // Front Desk has no free month
+    }
+    if (!p.go_live_at) return { key: 'held', label: 'Paid, not live yet', why: 'site' };
+  }
   if (p.trial_ends_at && Date.parse(p.trial_ends_at) > now.getTime()) return { key: 'free_month', label: 'Free month', until: p.trial_ends_at };
   return { key: 'active', label: 'Paid up' };
 }
@@ -100,8 +115,8 @@ async function overview(now = new Date()) {
   const read = reader(missing);
   const month = P.monthOf(now), start = numbers.monthStartUtc(month);
   const since2d = new Date(now.getTime() - 3 * DAY).toISOString();
-  const [clients, setupRows, connRows, incidents, flags, leads, checks, reqs, overrides, unmatched, teardowns] = await Promise.all([
-    read('profiles', `select=${PROFILE_FIELDS}&order=created_at.desc&limit=5000`),
+  const [clients, setupRows, connRows, incidents, flags, leads, checks, reqs, overrides, unmatched, teardowns, previewRows] = await Promise.all([
+    readProfiles(read, 'order=created_at.desc&limit=5000'),
     read('client_setup', 'select=*&limit=5000'),
     read('google_connections', 'select=*&limit=5000'),
     read('incidents', 'select=*&closed_at=is.null&order=opened_at.asc&limit=500'),
@@ -112,6 +127,7 @@ async function overview(now = new Date()) {
     read('plan_overrides', `select=business_id,month,kind,amount,revoked_at&month=eq.${month}&limit=2000`),
     read('unmatched_payments', 'select=id,email,mode,amount_cents,created_at&resolved_account_id=is.null&order=created_at.asc&limit=200'),
     read('vendor_teardowns', 'select=*&ok=eq.false&resolved_at=is.null&limit=200'),
+    read('previews', 'select=*&order=created_at.desc&limit=300'),
   ]);
   if (missing.has('profiles')) throw new Error('profiles could not be read');
   const by = (rows, key = 'business_id') => rows.reduce((m, r) => { (m[r[key]] = m[r[key]] || []).push(r); return m; }, {});
@@ -131,14 +147,14 @@ async function overview(now = new Date()) {
     return {
       id: c.id, business: c.business_name || '', email: c.email, owner: c.owner_first_name || '', domain: c.domain || setup.site_url || '',
       plan: ent.plan, planName: ent.name, legacy: ent.legacy, rateCents: c.locked_rate_cents || (ent.plan ? P.PLAN_CENTS[ent.plan] : 0),
-      billing: billingOf(c, flagBy[c.id] || [], now), site: siteOf(setup, lastCheck, incident),
+      billing: billingOf(c, flagBy[c.id] || [], now, setup), site: siteOf(setup, lastCheck, incident),
       leadsThisMonth: (leadsBy[c.id] || []).length,
       setup: { done: checklist.done, total: checklist.total, complete: checklist.complete, missing: checklist.steps.filter((s) => s.state !== 'done').map((s) => s.label) },
       usage: allowance ? { used: allowance.used, limit: allowance.limit, queued: allowance.queued.length } : null,
       openRequests: open, exceptions: (queueBy[c.id] || []).length, created_at: c.created_at,
     };
   });
-  return { month, clients: rows, exceptions: queue, unavailable: [...missing] };
+  return { month, clients: rows, exceptions: queue, previews: previewRows.map((r) => previews.ownerView(r)), unavailable: [...missing] };
 }
 
 // Billing history from Stripe (read-only). Returns null without a key or a customer.
@@ -165,7 +181,7 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
   const read = reader(missing);
   const month = P.monthOf(now), start = numbers.monthStartUtc(month);
   const [profileRows, setupRows, connRows, reqs, overrides, leads, calls, reports, payments, flags, incidents, trail, notes, vendor, routes, checks, metrics, monthLeads, monthCalls] = await Promise.all([
-    read('profiles', `select=${PROFILE_FIELDS}&id=eq.${id}`),
+    readProfiles(read, `id=eq.${id}`),
     read('client_setup', `select=*&business_id=eq.${id}`),
     read('google_connections', `select=*&business_id=eq.${id}`),
     read('requests', `select=id,type,title,status,created_at,updated_at,allowance_month,counts_toward_allowance,preview_url&account_id=eq.${id}&order=created_at.desc&limit=200`),
@@ -189,6 +205,8 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
   const profile = profileRows[0];
   if (!profile) return null;
   const setup = setupRows[0] || {}, conn = connRows[0] || null, lastCheck = checks[0] || null;
+  // The previews this client approved or was sent (matched by account, or by the address they were sent to).
+  const previewRows = profile.email ? await read('previews', `select=*&or=(business_id.eq.${id},email.eq.${encodeURIComponent('"' + String(profile.email).toLowerCase().replace(/["\\]/g, '') + '"')})&order=created_at.desc&limit=20`) : [];
   const ent = P.entitlements(profile);
   const allowance = P.allowance({ requests: reqs, overrides, month, now });
   const invoices = await stripeInvoices(profile.stripe_customer_id, env, fetchImpl);
@@ -202,10 +220,10 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
   return {
     profile, entitlements: ent, setup, google: conn, line,
     checklist: P.setupChecklist({ profile, setup, google: conn || {}, lastCheck }),
-    billing: billingOf(profile, flags, now), site: siteOf(setup, lastCheck, openIncident), checks,
+    billing: billingOf(profile, flags, now, setup), site: siteOf(setup, lastCheck, openIncident), checks,
     allowance: { ...allowance, queued: allowance.queued.map((q) => ({ id: q.id, title: q.title, month: P.requestMonth(q) })), line: P.allowanceLine(allowance) },
     overrides, requests: reqs, leads, month, leadCounts: lc[month], callCounts: ent.calls ? cc[month] : null, calls: ent.calls ? calls : [], reports, payments, invoices,
-    flags, incidents, trail, notes, vendor, routes, metrics,
+    flags, incidents, trail, notes, vendor, routes, metrics, previews: previewRows.map((r) => previews.ownerView(r)),
     unavailable: [...missing],
   };
 }

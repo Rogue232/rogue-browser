@@ -28,7 +28,19 @@
     var status = p.account_type === 'comp' && P.isActive(p) ? 'Complimentary' : { active: 'Active', pending: 'Payment not finished', inactive: 'Not active', none: 'No plan yet' }[p.plan_status] || 'No plan yet';
     rows.push(['Status', esc(status)]);
     if (plan) rows.push(['Monthly rate', SS.money(p.locked_rate_cents || plan.cents) + '/mo' + (p.locked_rate_cents && p.locked_rate_cents !== plan.cents ? ' <span class="muted">(your locked rate)</span>' : '')]);
-    if (p.trial_ends_at && new Date(p.trial_ends_at).getTime() > now) rows.push(['First month free', 'Until ' + esc(C.day(p.trial_ends_at))]);
+    var paid = P.isActive(p) && p.account_type !== 'comp' && plan;
+    var yearly = paid && p.billing_interval === 'year';
+    if (yearly) rows.push(['Billed', 'Yearly: ' + SS.money((p.locked_rate_cents || plan.cents) * 10) + ' a year']);
+    // The free month starts at go-live: until then there is no charge date, only the rule.
+    if (paid && p.plan === 'front_desk') {
+      // Front Desk has no free month. With no payment date on file the phone line isn't live yet.
+      if (!p.next_billing_date) rows.push(['First monthly payment', 'Starts the day your phone line goes live']);
+    } else if (paid && 'go_live_at' in p && !p.go_live_at) {
+      rows.push(['First month free', 'Starts the day your site goes live']);
+      rows.push([yearly ? 'First yearly payment' : 'First monthly payment', 'About day 31 after your site goes live. We email you the exact date first.']);
+    } else if (p.trial_ends_at && new Date(p.trial_ends_at).getTime() > now) {
+      rows.push(['First month free', 'Until ' + esc(C.day(p.trial_ends_at))]);
+    }
     if (P.isActive(p) && p.next_billing_date) rows.push(['Next payment', esc(C.day(p.next_billing_date))]);
     if (p.build) rows.push(['Your build', esc(SS.buildName(p.build)) + ', paid']);
     return '<dl class="kv">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';

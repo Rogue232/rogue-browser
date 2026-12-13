@@ -150,7 +150,7 @@
     var scale = '<div class="heat-row heat-scale" aria-hidden="true"><span class="heat-day"></span>' + [0, 6, 12, 18].map(function (h) { return '<span style="grid-column:span 6">' + hourName(h) + '</span>'; }).join('') + '</div>';
     var plural = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
     var summary = max ? 'Busiest time: ' + plural[bestD] + ' around ' + hourName(bestH) + '.' : 'No visits recorded yet.';
-    return '<div class="heat" role="img" aria-label="' + summary + '">' + rows + scale + '</div><p class="small muted" style="margin-top:8px">' + summary + '</p>';
+    return '<div class="heat" role="img" aria-label="' + summary + '">' + rows + scale + '</div><p class="small muted" style="margin-top:0.5rem">' + summary + '</p>';
   }
 
   function funnel(steps) {

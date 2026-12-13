@@ -76,6 +76,14 @@ Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an ema
   monthly charge and the refund deadline. In plain words: "about day 31 after your site goes live", always
   with the exact date emailed a few days before. Code reads the date from `trial_ends_at` and never does
   its own day math. Never write "30 days after" or "day 30" for the charge.
+- Where the date comes from (Dec 13, 2026): the owner pressing **Mark live** on a client (Owner view →
+  client → Setup) writes `go_live_at` and `trial_ends_at` (go-live plus 30 days) once, and sets the Stripe
+  subscription's `trial_end` to the same second (`netlify/lib/go-live.js`). **Mark live is a money action**:
+  it asks first, says what it will do, and pressing it again changes nothing. The trial Stripe starts at
+  checkout is only a hold: before go-live `trial_ends_at` is empty, the portal shows no charge date, and
+  `billing-guard` (the `customer.subscription.trial_will_end` event plus a daily run) pushes a hold that is
+  about to end out 30 days, logs it, flags it and emails the owner. No client is ever charged a monthly
+  fee before their site is live. A Stripe event never writes a charge date for a client who isn't live.
 - Front Desk: **no free month.** $550/mo starts the day the phone line goes live.
 - Front Desk phone setup: **$350 one-time**, charged with the build fee when the client approves their
   preview; not refundable once the line is set up. It covers the number,
@@ -130,6 +138,28 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
 - **Stripe IDs:** only `netlify/lib/stripe-ids.js`. An entry's `url`/`linkId`/`priceId` are what is sold now;
   its `retired` list keeps earlier links and prices (the $250 / $500 / $100 builds, the $130 Core) recognised
   for any purchase still in flight. Only `url` is ever handed out. A blank `url` means checkout isn't open yet.
+  The Stripe webhook endpoint is `https://sunsteadstudio.com/.netlify/functions/stripe-webhook`, never
+  another host, and must be subscribed to `customer.subscription.trial_will_end` as well as the checkout,
+  subscription and invoice events. Stripe's own trial-ending email stays off (ours carries the exact date).
+- **Free previews and their checkout (Dec 13, 2026):** a preview is a row in `previews` made in Owner view →
+  Previews (`portal/admin-previews.js`, actions `preview_create` / `preview_update` in `admin-client`). It
+  holds the client's email, the preview's address, the build, the plan (or none), extra pages, monthly or
+  yearly, and whether it is **ready** (live within 1 hour of payment) or a **mockup** (5 or 10 business
+  days). It never holds a price: `netlify/lib/previews.js` reads the catalog and writes the client's
+  sentences. The client sees the bar (`preview-bar.js`, one script tag on the preview, shadow DOM) or the
+  same thing at `/preview/?p=TOKEN`. **Approve** calls `netlify/functions/preview.js`, which opens one
+  Stripe Checkout Session (`netlify/lib/checkout.js`): the build fee, extra pages, the Front Desk setup,
+  the plan, the Terms box required, the optional portfolio question, the client's email filled in, no
+  signup first. It uses the same price IDs as the hand-made links and refuses to open if a Stripe price
+  disagrees with the catalog. **Request changes** emails the studio inbox with reply-to the client. The
+  webhook finds the preview by the session's `sunstead_preview` id, makes the account, records consent
+  with the address that pressed Approve, and marks the preview paid. After payment the client lands on
+  `/welcome/` (ready), `/welcome/build/…` (mockup) or `/welcome/files/…` (build-only). The tag and its
+  notes for a client's preview are in `client-site-kit/preview-bar/`.
+- **Limits on public actions:** `netlify/lib/rate-limit.js` (`rate_events`, `ip_blocks`). Preview link:
+  looking 300 an hour per connection; approving 10 an hour per link and 20 per connection; change
+  requests 5 an hour and 15 a day per link, 10 an hour per connection. Anything that sends email fails
+  closed if the limits table can't be read. A blocked connection gets 403.
 - **Demo line number (header "Call the demo line" button + "Hear the line live" in the Front Desk section):**
   `netlify/lib/site-config.js` (`SALES_PHONE`). Never type a number there: it reads `DEMO_LINE_NUMBER`
   from the environment or the local, git-ignored `.env`, and it is used only while
@@ -201,8 +231,8 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   Status words are the backend's: Received, In progress, Preview ready, Approved, Live.
   Account holds the trust panels: two-step sign-in, password and email changes, and Your data (CSV
   export of leads and calls, account deletion).
-- **Owner view (`portal/admin.html`):** Clients (home), Exceptions (one queue, oldest first), Change
-  requests, Messages, Billing, Fleet. Reads come from `admin-console`; every change goes through
+- **Owner view (`portal/admin.html`):** Clients (home), Previews, Exceptions (one queue, oldest first), Change
+  requests, Messages, Billing, Security, Fleet. Reads come from `admin-console`; every change goes through
   `admin-client` or `admin-account` and is written to `audit_log` (append-only). Plan and entitlement
   changes, goodwill extras, onboarding steps, the Front Desk line state, Google IDs and pulls, lead form
   routes (`form_routes`), welcome and report emails all live there: nothing needed to run a client's plan
@@ -232,7 +262,11 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   Nick's note in the exception queue before it goes out.
 - **Database changes:** `supabase/migration-*.sql` (run in the Supabase SQL editor) and `supabase/schema.sql`.
   The Dec 7 portal build needs `supabase/migration-orchestra-portal-dec7.sql` run once before its deploy;
-  the Dec 12 trust build needs `supabase/migration-trust-dec12.sql` run once before its deploy.
+  the Dec 12 trust build needs `supabase/migration-trust-dec12.sql` run once before its deploy;
+  the Dec 13 finish run needs `supabase/migration-finish-dec13.sql` run once (after the trust one). Until
+  it has run, Mark live answers with a clear 409, the Previews view shows a notice, the daily billing
+  guard skips, and hand-made payment links behave as before. It also closes a hole: clients could edit
+  their own `trial_ends_at`; the profile guard is now an allowlist (business name, first name, phone, domain).
   As of Dec 12, 2026 production has never run `migration-fleet-dec6.sql`, `migration-autopilot-dec6.sql`
   or `migration-vendors-dec6.sql` (no Fleet, outbox, Autopilot or vendor tables). Code that touches them
   must carry on without them; after running any of them, run `select public.enforce_mfa_policies();`.
@@ -257,21 +291,23 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
 - Read your code back and test the logic: navigation, form wiring, every outbound link, portal flows.
 - Look at every page you touched at 3440, 1920, 1440 and 390px (owner's rule, Dec 13, 2026): no narrow
   centre column, header pinned near the edges, about 20px padding on a phone, no sideways scroll, 44px tap
-  targets. `assets/site.css` is in rem on purpose: from 1600px up the root size grows with the window, so
-  write new sizes in rem (hairlines under 4px stay px), never px.
+  targets. `assets/site.css` and `portal/portal.css` are in rem on purpose: from 1600px up the root size
+  grows with the window, so write new sizes in rem (hairlines under 4px stay px), never px. That goes for
+  inline styles in the portal scripts too.
 
 ## Deploy rules
 
 - Deploy **once**, to the existing Netlify site for sunsteadstudio.com. No test deploys.
 - Manual deploys replace the whole site. Upload **one zip with every file at the zip root**: all pages,
-  `assets/`, `img/`, `portal/`, favicons, `og-image.png`, `robots.txt`, `sitemap.xml`, `_redirects`,
-  `netlify.toml`, `package.json` and the `netlify/` folder. Never upload `index.html` alone.
+  `assets/`, `img/`, `portal/`, `preview/`, `preview-bar.js`, `welcome/`, favicons, `og-image.png`, `robots.txt`,
+  `sitemap.xml`, `_redirects`, `netlify.toml`, `package.json` and the `netlify/` folder. Never upload `index.html` alone.
 - Run `npm run build` and `npm test` before zipping.
 - The site uses Netlify Drop's build mode ("Build from drop deployment"): Netlify builds the zip, which
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (41 as of Dec 12, 2026), including `form-forward` and `retell-webhook`.
+  the deploy lists every function (43 after the Dec 13 finish run: `preview` and `billing-guard-run` are
+  new), including `form-forward` and `retell-webhook`.
 - Never put `.env`, `scripts/`, `tests/`, `supabase/` or `client-site-kit/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,

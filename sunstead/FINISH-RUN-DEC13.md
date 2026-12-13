@@ -197,3 +197,113 @@ prompt, not two.
 **Still required: a lawyer's review of the Terms and Privacy before the first client. Nothing here is legal approval.**
 A material change must also be emailed to active clients 14 days before it takes effect (Terms section 13):
 that email is the owner's to approve.
+
+## Phases 2 + 3: Stripe wiring and preview-to-purchase (built Dec 13, not deployed yet)
+
+**Pushback memo**
+
+- Where the plan is wrong: "trial end must equal trial_ends_at set at go-live, not checkout" can't be done
+  by a Payment Link alone. A link starts its trial at checkout. So go-live became a money action: the
+  owner's Mark live writes the date and moves Stripe's trial end to the same second, and a guard keeps
+  the checkout hold from running out before then.
+- Overbuilt for zero paying clients: yearly billing inside the checkout, and the per-preview
+  ready / mockup switch. Both were asked for (locked facts, owner's answer), so both are built.
+- Cut or reordered: nothing cut. The eight hand-made links stay live as a second door; the site-made
+  checkout is the one the preview bar uses.
+
+**What shipped**
+
+- **Previews** (Owner view → Previews): a record per free preview with the client's email, the preview's
+  address, build, plan or none, extra pages, monthly or yearly, ready or mockup. No price is stored. The
+  send box gives the client's link, the script tag, and the exact sentences the client will read.
+- **The bar** (`preview-bar.js`, also `/preview/?p=TOKEN`): the price of approving, Approve & launch
+  (build-only: Approve & pay), Request changes, "Site by Sunstead Studio". Shadow DOM, no cookies.
+- **Approve** → one Stripe Checkout Session made by the site: build fee, extra pages, Front Desk setup,
+  the plan; Terms box required; optional portfolio question; email prefilled; no signup first. It
+  refuses to open if any Stripe price disagrees with the catalog (amount, currency, interval, active).
+- **Request changes** → email to the studio inbox, reply-to the client. Nothing charged.
+- **After payment**: `/welcome/` ("You're in. Your site is being launched — live within 1 hour.") for a
+  ready preview; `/welcome/build/…` (5 or 10 business days) for a mockup; `/welcome/files/…` for
+  build-only; Front Desk versions of each. All say the sign-in link is in their email.
+- **Webhook**: finds the preview by the session's id, makes the account, sends the sign-in link, records
+  the Terms acceptance (versions, wording, time, the address and browser that pressed Approve) and the
+  optional portfolio yes, marks the preview paid. Build-only: same, with no plan.
+- **Go-live rule**: Mark live writes `go_live_at` and `trial_ends_at` once and sets Stripe's `trial_end`
+  to the same second. It asks first, in words, with focus on Cancel. Pressing it again changes nothing.
+  Front Desk: the charge stays held for the phone line; the refund window still starts at go-live.
+- **Hold guard**: Stripe's `trial_will_end` event and a daily run (09:37 UTC) push a hold that is within
+  5 days of ending out 30 days while the client is still waiting on us. Logged, flagged, owner emailed.
+  The client is never emailed by it.
+- **Portal**: a paid client who isn't live sees "First month free: starts the day your site goes live"
+  and no charge date. The owner sees "Paid, not live yet".
+- **Security fix found on the way**: clients could edit their own `trial_ends_at` and portal add-on
+  fields through the database's row rules (Dec 12 guard). The Dec 13 migration replaces the guard with
+  an allowlist: business name, first name, phone, domain. To be proven with the two-account test in Phase 7.
+- **Wide screens, portal**: `portal/portal.css` and the portal's inline sizes are now in rem with the
+  same 1600px rule as the public site. Before, the portal was a 1128px centre column at 3440.
+- The `/preview/` page sends analytics its address without the link token, and passes on only the
+  site's origin when a link on it is clicked.
+
+**Limits (proven to trigger in `tests/preview-checkout.test.js`)**
+
+| Action | Limit | Past the limit |
+| --- | --- | --- |
+| Look at a preview link | 300 an hour per connection | 429 with Retry-After; allowed again as the hour slides |
+| Approve | 10 an hour per link; 20 an hour per connection | 429 |
+| Request changes | 5 an hour and 15 a day per link; 10 an hour per connection | 429 with Retry-After; no email sent |
+| Blocked connection (`ip_blocks`) | any request | 403; a lifted block no longer applies |
+| Limits table unreadable | looking and approving carry on; change requests are refused | 502, no email |
+| Hidden field filled (a bot) | change request | answered 200, nothing sent, nothing counted |
+
+**Checks**
+
+- `npm test`: 280 of 281 pass. The one failure is the known date-dependent snapshot test. 30 new tests:
+  quotes and sentences, form rules, success pages, session contents (Terms required, email prefilled,
+  30-day hold, yearly 10×, build-only), price mismatch, the endpoint (approve, changes, 404/409/422/502/503),
+  every limit above, go-live (same second on both sides, repeat press, Front Desk, already billing, Stripe
+  refusal, save failure), hold and carry-over, the daily guard, the webhook end to end (account, consent,
+  no charge date before go-live, hold pushed, then Mark live sets one date), owner actions, migration and
+  schema in sync.
+- Browser, four widths (3440, 1920, 1440, 390), no real services:
+  the bar, 74 of 74 (embedded on a page with hostile styles, the `/preview/` page, sheets, errors,
+  keyboard, reduced motion); the owner's Previews view, 54 of 54; Plan & billing and the Mark live
+  question, 88 of 88; the nine post-payment pages, overflow 0 and no small tap targets on all 36.
+- Found and fixed by those runs: filter buttons 36px on a phone; preview row actions wrapping; the send
+  box opening scrolled past its heading; the sign-in header not pinned to the edges at 3440; the
+  dialog's close button 40px on a phone; a save failure at go-live being blamed on Stripe.
+- No Stripe call was made from this session (the key lives only in Netlify). The Stripe code is written
+  against the API docs and tested with stand-ins. **Live proof is the owner's one real-card test.**
+
+**Old Stripe links: list for deactivation. NOT deactivated. Needs the owner's OK after the real-card test passes.**
+
+| Product | Link id | Price | Why |
+| --- | --- | --- | --- |
+| One-pager build | `plink_1UiNfS2OAFCAfHDMIXibTYvx` | $250 one-time | Dec 2 to Dec 7 price |
+| Website build | `plink_1UiNhU2OAFCAfHDMOwaFGJOM` | $500 one-time | Dec 2 to Dec 7 price |
+| Extra page | `plink_1UiNil2OAFCAfHDMFMHH4ECO` | $100 one-time | Dec 2 to Dec 7 price |
+| Core | `plink_1UiNdZ2OAFCAfHDMpL36bxQw` | $130/mo | Dec 2 cohort; deactivate the link only. Keep the price: renewals at the locked rate still match it. |
+
+The code keeps recognising all four so a purchase already in flight still lands.
+
+**The owner's part, before this goes live**
+
+1. Run `supabase/migration-finish-dec13.sql` (after the Dec 12 trust migration) and paste back its last
+   result row, including `paid_plans_without_go_live_date`.
+2. In Stripe → Webhooks → the sunsteadstudio.com endpoint: add the event `customer.subscription.trial_will_end`.
+3. In Stripe → Settings → Billing → Subscriptions and emails: turn Stripe's own "trial ending" email off.
+4. In Stripe → Settings → Public details: confirm the Terms and Privacy addresses are filled in. The
+   Terms box on site-made checkouts needs them.
+5. The Front Desk payment link charges the first $550 at signup today. Add a 30-day trial to that link
+   in Stripe so it holds like the others (the site-made checkout already does).
+6. After deploy: one real-card test from a preview (script comes with the hand-back).
+7. For any paid client counted in step 1 without a go-live date: press Mark live once. For a client
+   already billing it changes no charge and no deadline.
+
+**Judgment calls to confirm**
+
+- Build-only previews say "Approve & pay", not "Approve & launch": nothing launches on a files-only job.
+- A yearly client's locked rate is stored as the monthly rate; each yearly charge is 10× it.
+- The sign-in-link email sent after payment is outside the v3.6 pack (the pack has no template for it).
+  Its wording gets settled in Phase 4.
+- The preview tag has no integrity hash, on purpose: the script changes when the site is deployed, and
+  a pinned hash would switch the bar off on every preview. It loads only from sunsteadstudio.com.

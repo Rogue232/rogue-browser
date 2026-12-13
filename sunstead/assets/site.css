@@ -676,3 +676,14 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .legal .intro { font-size: var(--t-lead); line-height: 1.55; }
 .legal .closing { margin-top: var(--s-7); }
 .photo img.focus-right { object-position: 78% 50%; }
+
+/* ---------- /preview/: the summary above the preview bar (preview-bar.js fills it) ---------- */
+.pv-card { margin-top: var(--s-7); max-width: 51.25rem; padding: clamp(1.25rem, 2.4vw, 2.25rem); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); display: grid; gap: var(--s-4); }
+.pv-card .btn-row { margin-top: 0; }
+.pv-card__h { font-size: var(--t-h3); }
+.pv-card__list { display: grid; gap: var(--s-3); padding: 0; list-style: none; }
+.pv-card__list li { padding-left: var(--s-5); position: relative; max-width: 68ch; }
+.pv-card__list li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--action); }
+.pv-card__list li:first-child { font-weight: 600; }
+.pv-card__note { padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); background: color-mix(in oklab, var(--action) 10%, var(--card)); color: var(--ink); }
+.pv-card__fine, .pv-card__wait { color: var(--muted); font-size: var(--t-small); max-width: 68ch; }

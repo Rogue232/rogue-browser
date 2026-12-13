@@ -168,14 +168,14 @@
     var list = plansFor(profile);
     var title = opts.title || 'Pick your plan';
     var html = '<h2>' + esc(title) + '</h2>' +
-      '<p style="margin-top:10px" class="muted">' + esc(reason || 'That needs an active plan.') + ' Month to month, cancel anytime.</p>' +
+      '<p style="margin-top:0.625rem" class="muted">' + esc(reason || 'That needs an active plan.') + ' Month to month, cancel anytime.</p>' +
       '<div class="plans">' + list.map(function (p) {
         return '<div class="plan"><h3>' + esc(p.name) + '</h3><div class="price">' + money(p.cents) + '<small>per month</small></div>' +
           '<ul>' + p.perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
           '<button class="btn btn-block" type="button" data-start-plan="' + esc(p.key) + '">' + (current && profile.plan_status === 'active' ? 'Upgrade to ' : 'Activate ') + esc(p.name) + '</button></div>';
       }).join('') + '</div>' +
-      (list.length ? '' : '<p style="margin-top:10px">To change your plan, email <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>. Your rate stays locked.</p>') +
-      '<p class="small muted" style="margin-top:14px">Your payment goes through Stripe. Sunstead never sees your card.</p>';
+      (list.length ? '' : '<p style="margin-top:0.625rem">To change your plan, email <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>. Your rate stays locked.</p>') +
+      '<p class="small muted" style="margin-top:0.875rem">Your payment goes through Stripe. Sunstead never sees your card.</p>';
     return openDialog(html, function (dialog, close) {
       dialog.addEventListener('click', function (e) {
         var b = e.target.closest('[data-start-plan]');

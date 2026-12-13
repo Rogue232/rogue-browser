@@ -1,0 +1,170 @@
+-- Sunstead Studio: the finish run (Dec 13, 2026).
+-- Run once in the Supabase SQL editor, top to bottom, AFTER migration-trust-dec12.sql. Safe to re-run.
+-- The last statement returns one row: paste it back so the result can be checked.
+--
+--   1. profiles                 go_live_at (the one go-live moment) and billing_interval (month or year)
+--   2. guard_profile_update()   clients may edit four columns; every other column is server-managed
+--   3. previews                 a free sales preview: who it is for, what it would cost, approve or change
+--   4. rate_events, ip_blocks   request counts per endpoint and the block list (abuse protection)
+--   5. privacy_purge()          also removes request counts after 30 days
+--   6. clients already live      keep the dates they had (run on an existing database only)
+
+-- ---------------------------------------------------------------
+-- 1. profiles: the go-live moment and the billing interval
+-- ---------------------------------------------------------------
+-- go_live_at is written once, by the owner's "Mark live" action. trial_ends_at is set in the same
+-- action (and on the Stripe subscription), and from then on it is both the first monthly charge
+-- (Core, Autopilot) and the refund deadline. It is never set at checkout and never cleared.
+alter table public.profiles add column if not exists go_live_at timestamptz;
+alter table public.profiles add column if not exists billing_interval text not null default 'month';
+do $$ begin
+  alter table public.profiles add constraint profiles_billing_interval_check check (billing_interval in ('month', 'year'));
+exception when duplicate_object then null; end $$;
+
+-- ---------------------------------------------------------------
+-- 2. guard_profile_update(): an allowlist, not a list of locked columns
+-- ---------------------------------------------------------------
+-- The Dec 12 version listed the locked columns and left out trial_ends_at and the portal add-on
+-- columns, so a signed-in client could have changed their own refund deadline through the API.
+-- Now only the four columns on the client's own Account form may change; any column added later
+-- is server-managed without anyone remembering to list it.
+create or replace function public.guard_profile_update() returns trigger
+language plpgsql as $$
+declare
+  editable text[] := array['business_name', 'owner_first_name', 'phone', 'domain', 'updated_at'];
+begin
+  -- current_user is the role running the update: the API roles are guarded; database-side updates
+  -- (the email sync trigger, the SQL editor) are not.
+  if auth.role() = 'service_role' or public.is_admin() or current_user not in ('authenticated', 'anon') then
+    return new;
+  end if;
+  if (to_jsonb(new) - editable) is distinct from (to_jsonb(old) - editable) then
+    raise exception 'That setting is managed by Sunstead. Email us to change it.';
+  end if;
+  new.updated_at = now();
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------
+-- 3. previews: the free sales preview and what approving it costs
+-- ---------------------------------------------------------------
+-- One row per preview sent to a prospect. token is the unguessable part of the link. The price is
+-- never stored here: checkout reads it from the catalog (netlify/lib/catalog.js) when the client
+-- approves. launch says what the paid page promises: 'ready' (the approved preview goes live within
+-- the hour) or 'mockup' (the finished site is ready for review in 5 or 10 business days).
+-- Only server functions read or write this table; the owner view reads it through them.
+create table if not exists public.previews (
+  id                uuid primary key default gen_random_uuid(),
+  token             text not null unique check (token ~ '^[a-f0-9]{32}$'),
+  business_id       uuid references public.profiles (id) on delete set null,  -- set when the payment creates or matches the account
+  business_name     text not null,
+  first_name        text not null default '',
+  email             text not null,
+  preview_url       text not null,
+  build             text not null check (build in ('one_pager_launch', 'website_launch')),
+  plan              text check (plan in ('core', 'autopilot', 'front_desk')),  -- null: design and files only, no plan
+  billing           text not null default 'month' check (billing in ('month', 'year')),
+  extra_pages       integer not null default 0 check (extra_pages between 0 and 20),
+  launch            text not null default 'mockup' check (launch in ('ready', 'mockup')),
+  domain            text,
+  domain_mode       text check (domain_mode in ('register', 'own')),
+  status            text not null default 'open' check (status in ('open', 'changes_requested', 'approved', 'paid', 'withdrawn')),
+  created_at        timestamptz not null default now(),
+  created_by        text,
+  updated_at        timestamptz not null default now(),
+  approved_at       timestamptz,
+  approved_ip       text,
+  approved_ua       text,
+  paid_at           timestamptz,
+  stripe_session_id text,
+  feedback_count    integer not null default 0,
+  last_feedback_at  timestamptz,
+  constraint previews_yearly_plans check (billing = 'month' or plan in ('core', 'autopilot')),
+  constraint previews_extra_pages_need_plan check (extra_pages = 0 or plan is not null)
+);
+create index if not exists previews_email_idx on public.previews (lower(email));
+create index if not exists previews_status_idx on public.previews (status, created_at desc);
+alter table public.previews enable row level security;
+drop policy if exists "admin reads previews" on public.previews;
+create policy "admin reads previews" on public.previews for select using (public.is_admin());
+
+-- ---------------------------------------------------------------
+-- 4. rate_events and ip_blocks: abuse protection (netlify/lib/rate-limit.js)
+-- ---------------------------------------------------------------
+-- One row per counted request. key is 'ip:<address>', 'email:<sha-256 of the address>' or
+-- 'tok:<preview id>': an email address itself is never stored here. Removed after 30 days.
+create table if not exists public.rate_events (
+  id     bigint generated always as identity primary key,
+  at     timestamptz not null default now(),
+  bucket text not null,
+  key    text not null
+);
+create index if not exists rate_events_lookup_idx on public.rate_events (bucket, key, at desc);
+alter table public.rate_events enable row level security;
+
+-- An address the owner has blocked. It stays until the owner lifts it (lifted_at); the row is kept.
+create table if not exists public.ip_blocks (
+  ip         text primary key,
+  reason     text,
+  blocked_at timestamptz not null default now(),
+  blocked_by text,
+  lifted_at  timestamptz,
+  lifted_by  text
+);
+alter table public.ip_blocks enable row level security;
+drop policy if exists "admin reads ip blocks" on public.ip_blocks;
+create policy "admin reads ip blocks" on public.ip_blocks for select using (public.is_admin());
+
+-- ---------------------------------------------------------------
+-- 5. privacy_purge(): request counts go after 30 days too
+-- ---------------------------------------------------------------
+create or replace function public.privacy_purge() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n_attempts integer; n_locks integer; n_log integer; n_rate integer;
+begin
+  delete from public.auth_attempts where at < now() - interval '30 days';
+  get diagnostics n_attempts = row_count;
+  delete from public.auth_locks where locked_until < now() - interval '30 days';
+  get diagnostics n_locks = row_count;
+  delete from public.audit_log
+   where station = 'AUTH'
+     and kind in ('auth.login', 'auth.login_failed', 'auth.locked', 'auth.mfa_verified', 'auth.mfa_failed')
+     and at < now() - interval '30 days';
+  get diagnostics n_log = row_count;
+  delete from public.rate_events where at < now() - interval '30 days';
+  get diagnostics n_rate = row_count;
+  return jsonb_build_object('auth_attempts', n_attempts, 'auth_locks', n_locks, 'signin_log', n_log, 'rate_events', n_rate);
+end $$;
+revoke all on function public.privacy_purge() from public, anon, authenticated;
+
+-- Every table with row level security also gets the two-step rule (run after creating tables).
+select public.enforce_mfa_policies();
+
+-- ---------------------------------------------------------------
+-- 6. Clients who were already live keep the dates they had
+-- ---------------------------------------------------------------
+-- Nothing here changes a charge or a refund deadline: trial_ends_at is not touched.
+-- A website already marked live gets its go-live moment from that mark.
+update public.profiles p
+   set go_live_at = s.site_live_at
+  from public.client_setup s
+ where s.business_id = p.id and s.site_live_at is not null and p.go_live_at is null;
+-- A paid client whose free month has already ended was live under the old rule (the month began at
+-- checkout), so go-live is recorded as the day that month began.
+update public.profiles
+   set go_live_at = trial_ends_at - interval '30 days'
+ where go_live_at is null and trial_ends_at is not null and trial_ends_at < now()
+   and plan is not null and plan_status = 'active';
+-- Anyone still counted by paid_plans_without_go_live_date in the result below needs "Mark live" pressed
+-- once on their client page (it changes no charge for a client who is already being billed).
+
+-- ---------------------------------------------------------------
+-- Check: what the migration left in place (the result to paste back)
+-- ---------------------------------------------------------------
+select
+  (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name in ('go_live_at', 'billing_interval')) as profile_columns_added,
+  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks') and rowsecurity) as new_tables_with_rls,
+  (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as public_tables_without_rls,
+  (select count(*) from pg_policies where policyname = 'two-step sign-in when enrolled') as tables_under_two_step_rule,
+  (select prosrc like '%to_jsonb(new) - editable%' from pg_proc where proname = 'guard_profile_update') as profile_guard_is_allowlist,
+  (select count(*) from public.profiles where plan is not null and plan_status = 'active' and coalesce(account_type, '') <> 'comp' and go_live_at is null) as paid_plans_without_go_live_date;

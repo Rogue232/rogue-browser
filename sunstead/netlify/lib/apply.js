@@ -17,7 +17,7 @@ async function cancelPreviousSubscription(previousId, keepId) {
 
 // product: { kind: 'plan'|'build'|'extra'|'addon', key }
 // returns { kind, firstActivation, plan? }
-async function applyPaidCheckout({ accountId, product, amountCents, mode, customerId, subscriptionId, nextBillingDate, trialEndsAt }) {
+async function applyPaidCheckout({ accountId, product, amountCents, mode, customerId, subscriptionId, nextBillingDate, trialEndsAt, billingInterval }) {
   const account = await sb.getProfile(accountId);
   if (!account) throw new Error('account not found');
 
@@ -29,7 +29,7 @@ async function applyPaidCheckout({ accountId, product, amountCents, mode, custom
     await applyPaidCheckout({ accountId, product: { kind: 'build', key: product.build }, customerId });
     if (!product.plan) return { kind: 'bundle', firstActivation: false, build: product.build, plan: null, filesOnly: true };
     const planResult = await applyPaidCheckout({
-      accountId, product: { kind: 'plan', key: product.plan }, amountCents: PLANS[product.plan].cents, mode, customerId, subscriptionId, nextBillingDate, trialEndsAt,
+      accountId, product: { kind: 'plan', key: product.plan }, amountCents: PLANS[product.plan].cents, mode, customerId, subscriptionId, nextBillingDate, trialEndsAt, billingInterval,
     });
     return { ...planResult, kind: 'bundle', build: product.build, plan: product.plan, filesOnly: false };
   }
@@ -80,8 +80,12 @@ async function applyPaidCheckout({ accountId, product, amountCents, mode, custom
     stripe_customer_id: customerId || account.stripe_customer_id,
     stripe_subscription_id: subscriptionId,
     next_billing_date: nextBillingDate || null,
-    // Only the webhook knows about trials; the admin "link payment" path leaves the field as it is.
+    // trial_ends_at is set at go-live (netlify/lib/go-live.js), never from a checkout's own trial. The
+    // webhook passes what go-live.mirror() says: null before the site is live, Stripe's date after.
+    // undefined (the admin "link payment" path, Front Desk) leaves the field exactly as it is.
     ...(trialEndsAt !== undefined ? { trial_ends_at: trialEndsAt } : {}),
+    // Yearly billing: locked_rate_cents stays the monthly rate; each yearly charge is 10x that.
+    ...(billingInterval === 'year' ? { billing_interval: 'year' } : {}),
   });
   // Analytics turns itself on with the plan (when a domain is on file). Never throws.
   await ensureAnalyticsSite({ ...account, plan: plan.key, plan_status: 'active' });

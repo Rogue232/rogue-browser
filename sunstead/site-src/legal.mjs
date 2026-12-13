@@ -21,7 +21,7 @@
 //      the free month ends, about day 31 after go-live (§2, §9, §10); annual billing (§2, §9, §10); the
 //      site-files rule in the owner's words, the same on the site, the FAQ and the cancellation emails
 //      (§3, §9, §10: FILES_RULE in lib.mjs); build-only exclusions (§2); the setup fee is charged on
-//      approval (§2); portfolio permission is the optional box, not a default (§8); the mailing address.
+//      approval (§2); portfolio permission is an optional question, not a default (§8); the mailing address.
 //      Privacy: GA4 on the websites we run for clients, the abuse-protection records, the address.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -163,9 +163,9 @@ export function terms() {
       'fixes are always included and never count against them.</p>\n      <p>How leads are counted: every submission through your website’s forms is a lead. On the Front Desk plan, every answered call tagged “New lead” is a phone lead. Leads and phone leads are always counted and reported separately.</p>'],
     // 7. section 7: "Text messaging" (no plan sends texts) becomes "Your data"
     [TERMS_SMS, TERMS_YOUR_DATA],
-    // 8. section 8: portfolio permission is the optional box, never a default
+    // 8. section 8: portfolio permission is an optional question, never a default
     ['By working with us, you give Sunstead permission to show your website — including screenshots and before/after images — in our portfolio, on our website, and in our marketing and social media. We will only ever show the site as it publicly appears. You can opt out at any time by emailing <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>, and we will remove your site from new marketing uses and, where practical, from existing ones. Opting out does not affect your service in any way.',
-      `Showing your website in our marketing is your choice. When you sign up or approve your preview there is an optional box: “${CONSENT_TEXT.portfolio}”. If you tick it, you give Sunstead permission to show your website — including screenshots and before/after images — in our portfolio, on our website, and in our marketing and social media. We will only ever show the site as it publicly appears. Leaving the box empty changes nothing about your service. You can change your mind at any time by emailing <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>, and we will remove your site from new marketing uses and, where practical, from existing ones.`],
+      `Showing your website in our marketing is your choice. When you sign up, or approve your preview and pay, you are asked an optional question: “${CONSENT_TEXT.portfolio}”. If you say yes, you give Sunstead permission to show your website — including screenshots and before/after images — in our portfolio, on our website, and in our marketing and social media. We will only ever show the site as it publicly appears. Saying no, or leaving it unanswered, changes nothing about your service. You can change your mind at any time by emailing <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>, and we will remove your site from new marketing uses and, where practical, from existing ones.`],
     // 8. section 10: the refund window and what it covers
     ['If you cancel within 30 days of your website going live, we refund your launch fee in full. In that case your domain stays yours, but the website files are not handed over — the refund returns you to where you started. After 30 days the launch fee is earned, and the normal cancellation terms apply, including the site-files handover. Plan charges are not refunded for partial months, but cancelling stops all future charges.',
       'Nothing is charged before you approve your preview (section 2). If you cancel within 30 days of your website going live, we refund your build fee in full. On the Core and Autopilot plans that window ends on the day your free month ends, the same date as your first monthly charge (section 2): cancel before that date and the build fee is refunded. In that case your domain stays yours, and the website files are not handed over with the refund; section 9 sets out how you can still unlock them. After that date the build fee is earned, and the normal cancellation terms apply. On the Front Desk plan, monthly charges you have already paid stand as paid, and the phone setup fee is not refundable once your line has been set up. This refund covers builds that run on a plan; a build-only purchase has no plan to cancel. Plan charges are not refunded for partial months, and annual charges are not refunded for the unused part of a year, but cancelling stops all future charges.'],
@@ -210,7 +210,7 @@ export function privacy() {
       `If we change this policy materially, we will note it here, email active clients, and ask clients to accept the new version in their dashboard. Questions: <a href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>, or by mail: ${ADDRESS_LINE}.`],
     // 8. Dec 13: portfolio permission is optional; abuse protection
     ['our Terms of Service cover permission to show client websites in our portfolio and marketing, including how to opt out (email',
-      'we show a client’s website in our portfolio and marketing only when the client has ticked the optional permission box. Our Terms of Service cover it, including how to withdraw it (email'],
+      'we show a client’s website in our portfolio and marketing only when the client has given that optional permission. Our Terms of Service cover it, including how to withdraw it (email'],
     ['<li>You can block or clear cookies in your browser; the site still works.</li>',
       '<li>You can block or clear cookies in your browser; the site still works. We set no advertising cookies and run no ad trackers.</li>'],
   ], 'privacy');
