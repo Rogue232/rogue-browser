@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slab Season reel compositor</title>
+<style>
+@font-face{font-family:'DM Sans';font-weight:500;src:url(../node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:600;src:url(../node_modules/@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:700;src:url(../node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2) format('woff2')}
+:root{
+  --ink:#1a1714; --cream:#F3EBDD; --gold:#F2C230;
+  --blue:#2CA6BE; --teal:#2FB3A1; --orange:#E86A2C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--ink)}
+canvas{position:absolute;inset:0}
+/* ---------- captions: 62-75% of frame ---------- */
+#cap{position:absolute;left:72px;right:72px;top:1190px;height:250px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#cap p{margin:0;text-align:center;font:600 68px/1.2 'DM Sans',sans-serif;letter-spacing:-.012em;color:var(--cream);text-wrap:balance;will-change:transform,opacity,filter}
+#cap .pl{background:rgba(22,19,17,.88);padding:.06em .28em .1em;border-radius:16px;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+#cap .w{transition:none}
+#cap .w0{opacity:.42}
+#cap .w1{color:var(--gold)}
+/* ---------- end card ---------- */
+#end{position:absolute;inset:0;opacity:0;pointer-events:none}
+#end .mark{position:absolute;left:50%;top:520px;width:520px;height:300px;margin-left:-260px}
+#end .word{position:absolute;left:0;right:0;top:852px;text-align:center;font:600 124px/1 'DM Sans',sans-serif;letter-spacing:-.03em;color:var(--cream)}
+#end .price{position:absolute;left:0;right:0;top:1020px;text-align:center;font:500 46px/1.2 'DM Sans',sans-serif;color:var(--cream);letter-spacing:-.005em}
+#end .price span{display:inline-block}
+#end .price .sep{opacity:.5;margin:0 .32em}
+#end .url{position:absolute;left:0;right:0;top:1100px;text-align:center;font:500 44px/1.2 'DM Sans',sans-serif;color:rgba(243,235,221,.72);letter-spacing:.005em}
+#end .cta{position:absolute;left:50%;top:1228px;transform:translateX(-50%);display:flex;align-items:center;gap:.36em;white-space:nowrap;background:var(--cream);color:var(--ink);border-radius:999px;padding:28px 56px 32px;font:500 52px/1 'DM Sans',sans-serif;letter-spacing:-.01em;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+#end .cta b{font-weight:600;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="cap"><p></p></div>
+<div id="end">
+  <svg class="mark" viewBox="0 0 520 300" role="img" aria-label="Sunstead">
+    <defs>
+      <clipPath id="sky"><rect x="0" y="0" width="520" height="248"/></clipPath>
+      <clipPath id="disc"><path d="M60 248 A200 200 0 0 1 460 248 Z"/></clipPath>
+    </defs>
+    <g clip-path="url(#sky)">
+      <g id="sun" clip-path="url(#disc)">
+        <!-- horizontal bands, top to horizon; ink gaps keep them horizontal and crisp -->
+        <rect x="40" y="40"  width="440" height="46" fill="#2CA6BE"/>
+        <rect x="40" y="96"  width="440" height="44" fill="#2FB3A1"/>
+        <rect x="40" y="150" width="440" height="42" fill="#F2C230"/>
+        <rect x="40" y="202" width="440" height="46" fill="#E86A2C"/>
+      </g>
+    </g>
+    <rect id="horizon" x="20" y="256" width="480" height="16" rx="8" fill="#F3EBDD"/>
+  </svg>
+  <div class="word">Sunstead</div>
+  <div class="price"><span class="pa">Websites from $950</span><span class="sep">·</span><span class="pb">Prices on the site</span></div>
+  <div class="url">sunsteadstudio.com</div>
+  <div class="cta">DM us <b>PREVIEW</b></div>
+</div>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const off = Object.assign(document.createElement('canvas'), { width: W, height: H }), octx = off.getContext('2d');
+const chans = [0, 1, 2].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H }));
+let GEO = null;
+const cache = new Map();
+function load(src) {
+  if (cache.has(src)) return cache.get(src);
+  const p = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('load ' + src)); im.src = src; });
+  cache.set(src, p);
+  if (cache.size > 40) cache.delete(cache.keys().next().value);
+  return p;
+}
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const prog = (t, a, b) => clamp01((t - a) / (b - a));
+function bez(x1, y1, x2, y2) { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 40; i++) { if (sx(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; } return sy(t); }; }
+const eOut = bez(0.23, 1, 0.32, 1), eInOut = bez(0.77, 0, 0.175, 1), eDrawer = bez(0.32, 0.72, 0, 1);
+function rng(seed) { let s = (seed * 2654435761) >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+
+function drawStatus(c, dark) {
+  const S = GEO.screen, y = S.y;
+  c.fillStyle = dark ? '#101014' : '#ffffff';
+  c.fillRect(S.x, y, S.w, GEO.status + 1);
+  const fg = dark ? '#F4F4EF' : '#0f172a';
+  c.fillStyle = fg; c.font = "600 35px 'DM Sans'"; c.textBaseline = 'middle';
+  c.fillText('9:41', S.x + 78, y + 58);
+  // island
+  c.fillStyle = '#000'; rr(c, W / 2 - 122, y + 20, 244, 70, 35); c.fill();
+  // signal
+  const bx = S.x + S.w - 214;
+  for (let i = 0; i < 4; i++) { rr(c, bx + i * 12, y + 70 - (12 + i * 6), 8, 12 + i * 6, 2); c.fill(); }
+  // wifi
+  c.strokeStyle = fg; c.lineWidth = 5; c.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(bx + 82, y + 72, 8 + i * 9, -Math.PI * 0.75, -Math.PI * 0.25); c.stroke(); }
+  // battery
+  c.lineWidth = 2.5; c.globalAlpha = 0.45; rr(c, bx + 118, y + 44, 58, 28, 8); c.stroke(); c.globalAlpha = 1;
+  rr(c, bx + 122, y + 48, 44, 20, 5); c.fill();
+  c.globalAlpha = 0.45; rr(c, bx + 179, y + 53, 4, 10, 2); c.fill(); c.globalAlpha = 1;
+}
+
+async function drawLayers(c, layers, blur) {
+  const S = GEO.screen, k = GEO.k, sy = GEO.siteY;
+  const ims = await Promise.all(layers.map(l => load(l.src)));
+  c.save();
+  if (blur > 0.2) c.filter = `blur(${blur}px)`;
+  let acc = 0;
+  for (let i = 0; i < layers.length; i++) {
+    const w = layers[i].w; if (w <= 0) continue;
+    acc += w; c.globalAlpha = w / acc;
+    c.drawImage(ims[i], S.x, sy, GEO.css.w * k, GEO.css.h * k);
+  }
+  c.restore();
+}
+
+function drawTouch(c, t) {
+  if (!t || t.op <= 0) return;
+  const k = GEO.k; const [x, y] = [GEO.screen.x + t.x * k, GEO.siteY + t.y * k];
+  c.save(); c.globalAlpha = t.op;
+  if (t.ripple >= 0 && t.ripple < 1) {
+    const r = 46 + 90 * eOut(t.ripple);
+    c.strokeStyle = `rgba(243,235,221,${0.75 * (1 - t.ripple)})`; c.lineWidth = 4;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+  }
+  const s = 1 - 0.16 * t.press;
+  c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 18;
+  c.fillStyle = 'rgba(26,23,20,.28)'; c.beginPath(); c.arc(x, y, 44 * s, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(26,23,20,.55)'; c.lineWidth = 9; c.beginPath(); c.arc(x, y, 47 * s, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = 'rgba(243,235,221,.98)'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 44 * s, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = 'rgba(243,235,221,.55)'; c.beginPath(); c.arc(x, y, 30 * s, 0, Math.PI * 2); c.fill();
+  c.restore();
+  if (t.tip > 0 && t.tipAnchor) {
+    const [ax, ay] = [GEO.screen.x + t.tipAnchor[0] * k, GEO.siteY + t.tipAnchor[1] * k];
+    const a = t.tip;
+    c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * -10);
+    c.font = "500 31px 'DM Sans'"; const l1 = 'This button links to';
+    c.font = "600 34px 'DM Sans'"; const l2 = '[YOUR WHATNOT LINK]';
+    const w = Math.ceil((Math.max(c.measureText(l2).width, 300) + 56) / 4) * 4, h = 128, x0 = ax - w, y0 = ay + 26;
+    c.fillStyle = 'rgba(22,19,17,.95)'; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 30; c.shadowOffsetY = 12;
+    rr(c, x0, y0, w, h, 20); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
+    c.beginPath(); c.moveTo(ax - 70, y0); c.lineTo(ax - 52, y0 - 16); c.lineTo(ax - 34, y0); c.fill();
+    c.textBaseline = 'alphabetic'; c.fillStyle = 'rgba(243,235,221,.7)'; c.font = "500 31px 'DM Sans'"; c.fillText(l1, x0 + 28, y0 + 48);
+    c.fillStyle = '#F2C230'; c.font = "600 34px 'DM Sans'"; c.fillText(l2, x0 + 28, y0 + 96);
+    c.restore();
+  }
+}
+
+function glitchPass(g, seed, tearImg) {
+  const r = rng(seed + 11);
+  octx.globalCompositeOperation = 'copy'; octx.drawImage(cv, 0, 0); octx.globalCompositeOperation = 'source-over';
+  const dx = Math.round(3 + 46 * g * g), dy = Math.round((r() - 0.5) * 10 * g);
+  const cols = ['#ff0000', '#00ff00', '#0000ff'];
+  chans.forEach((cc, i) => { const x = cc.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(off, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = cols[i]; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; });
+  ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+  ctx.drawImage(chans[0], dx, dy); ctx.drawImage(chans[1], 0, 0); ctx.drawImage(chans[2], -dx, -dy); ctx.restore();
+  // slice displacement
+  const bands = Math.round(2 + 16 * g);
+  octx.globalCompositeOperation = 'copy'; octx.drawImage(cv, 0, 0); octx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < bands; i++) {
+    const y = Math.floor(r() * H), h = Math.floor(6 + r() * 120 * g + 4), off2 = Math.round((r() - 0.5) * 220 * g);
+    ctx.drawImage(off, 0, y, W, h, off2, y, W, h);
+  }
+  if (tearImg) { // the real site tearing through the slop
+    const S = GEO.screen, k = GEO.k;
+    for (let i = 0; i < Math.round(3 + 8 * g); i++) {
+      const y = Math.floor(r() * GEO.css.h), h = Math.floor(8 + r() * 70);
+      ctx.drawImage(tearImg, 0, y * 3, tearImg.width, h * 3, S.x + (r() - 0.5) * 60 * g, GEO.siteY + y * k, S.w, h * k);
+    }
+  }
+  // scanlines + flicker
+  ctx.fillStyle = `rgba(0,0,0,${0.08 + 0.18 * g})`;
+  for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+  if (g > 0.6 && r() < 0.35) { ctx.fillStyle = `rgba(243,235,221,${0.08 * g})`; ctx.fillRect(0, 0, W, H); }
+}
+
+const capP = document.querySelector('#cap p');
+let capKey = '';
+function drawCaption(cap) {
+  if (!cap) { capP.style.opacity = 0; return; }
+  const key = cap.i + ':' + cap.words.map(w => w[1]).join('');
+  if (key !== capKey) {
+    capP.innerHTML = '<span class="pl">' + cap.words.map(([w, s]) => `<span class="w w${s}">${w}</span>`).join(' ') + '</span>';
+    capKey = key;
+  }
+  const e = eOut(cap.enter), x = cap.exit;
+  capP.style.opacity = (e * (1 - x)).toFixed(3);
+  capP.style.transform = `translateY(${(1 - e) * 14}px) scale(${0.985 + 0.015 * e})`;
+  capP.style.filter = e < 1 ? `blur(${(1 - e) * 6}px)` : 'none';
+}
+
+const end = document.getElementById('end');
+const q = s => end.querySelector(s);
+function drawEnd(te) {
+  if (te == null) { end.style.opacity = 0; return; }
+  end.style.opacity = 1;
+  const B = window.__beats, t0 = B.sunstead - 0.02;
+  const at = x => x - t0;
+  // horizon draws, then the sun rises behind it
+  const hz = eOut(prog(te, 0.12, 0.5));
+  q('#horizon').setAttribute('transform', `translate(${260 * (1 - hz)} 0) scale(${hz} 1)`);
+  q('#horizon').style.opacity = hz > 0 ? 1 : 0;
+  const rise = eDrawer(prog(te, 0.3, 1.25));
+  q('#sun').setAttribute('transform', `translate(0 ${(1 - rise) * 230})`);
+  const fade = (sel, a, b, dy = 18) => { const p = eOut(prog(te, a, b)); const el = q(sel); el.style.opacity = p; el.style.transform = (el.dataset.tx || '') + ` translateY(${(1 - p) * dy}px)`; el.style.filter = p < 1 ? `blur(${(1 - p) * 5}px)` : 'none'; };
+  fade('.word', 0.55, 1.05);
+  fade('.pa', at(B.websites) - 0.08, at(B.websites) + 0.3, 12);
+  fade('.sep', at(B.prices) - 0.1, at(B.prices) + 0.25, 0);
+  fade('.pb', at(B.prices) - 0.08, at(B.prices) + 0.3, 12);
+  fade('.url', at(B.prices) + 0.55, at(B.prices) + 0.95, 12);
+  const cta = q('.cta'); cta.dataset.tx = 'translateX(-50%)';
+  fade('.cta', at(B.dm) - 0.1, at(B.dm) + 0.3, 22);
+  const pv = prog(te, at(B.preview), at(B.preview) + 0.36);
+  if (pv > 0 && pv < 1) cta.style.transform += ` scale(${1 - 0.03 * Math.sin(Math.PI * pv)})`;
+}
+
+window.render = async (fr) => {
+  GEO = window.__geo;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
+  // ground: ink with a faint warm lift behind the phone
+  ctx.fillStyle = '#1a1714'; ctx.fillRect(0, 0, W, H);
+  const gr = ctx.createRadialGradient(W / 2, 900, 80, W / 2, 900, 1100);
+  gr.addColorStop(0, 'rgba(243,235,221,.035)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+
+  // phone exit into the end card
+  let pa = 1, ps = 1, pyo = 0, pblur = 0;
+  if (fr.end != null) { const p = eOut(prog(fr.end, 0, 0.5)); pa = 1 - p; ps = 1 - 0.06 * p; pyo = 70 * p; pblur = 10 * p; }
+  if (pa > 0.001 && fr.layers) {
+    const P = GEO.phone, S = GEO.screen, cam = fr.cam;
+    ctx.save();
+    ctx.globalAlpha = pa; if (pblur > 0.2) ctx.filter = `blur(${pblur}px)`;
+    ctx.translate(W / 2, H / 2 + pyo); ctx.scale(ps, ps); ctx.translate(-W / 2, -H / 2);
+    // camera: keep focus point (fx,fy) landing on (cx,cy)
+    ctx.translate(cam.cx, cam.cy); ctx.scale(cam.s, cam.s); ctx.translate(-cam.fx, -cam.fy);
+    // body
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 90; ctx.shadowOffsetY = 40;
+    const bg = ctx.createLinearGradient(P.x, P.y, P.x + P.w, P.y + P.h); bg.addColorStop(0, '#34302b'); bg.addColorStop(0.5, '#1b1917'); bg.addColorStop(1, '#2b2824');
+    ctx.fillStyle = bg; rr(ctx, P.x, P.y, P.w, P.h, P.r); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 2; rr(ctx, P.x + 1, P.y + 1, P.w - 2, P.h - 2, P.r - 1); ctx.stroke();
+    ctx.fillStyle = '#050505'; rr(ctx, S.x - 4, S.y - 4, S.w + 8, S.h + 8, S.r + 4); ctx.fill();
+    // screen
+    ctx.save(); rr(ctx, S.x, S.y, S.w, S.h, S.r); ctx.clip();
+    ctx.fillStyle = fr.site === 'real' ? '#101014' : '#f8fafc'; ctx.fillRect(S.x, S.y, S.w, S.h);
+    await drawLayers(ctx, fr.layers, fr.blur || 0);
+    drawStatus(ctx, fr.site === 'real');
+    drawTouch(ctx, fr.touch);
+    ctx.restore();
+    ctx.restore();
+  }
+  if (fr.glitch) glitchPass(fr.glitch.g, fr.glitch.seed, fr.tearSrc ? await load(fr.tearSrc) : null);
+  drawCaption(fr.cap);
+  drawEnd(fr.end);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return true;
+};
+window.ready = document.fonts.load("600 68px 'DM Sans'").then(() => document.fonts.load("500 46px 'DM Sans'")).then(() => document.fonts.ready);
+</script>
+</body>
+</html>
