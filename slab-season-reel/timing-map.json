@@ -65,17 +65,17 @@
   {
    "t0": 5.72,
    "t1": 7.32,
-   "text": "that leads nowhere."
+   "text": "that leads nowhere"
   },
   {
    "t0": 7.32,
    "t1": 8.8,
-   "text": "He typed one prompt,"
+   "text": "He typed one prompt"
   },
   {
    "t0": 8.8,
    "t1": 10.5,
-   "text": "the AI said, “great idea,”"
+   "text": "the AI said, “great idea”"
   },
   {
    "t0": 10.5,
@@ -85,17 +85,17 @@
   {
    "t0": 12.52,
    "t1": 14.92,
-   "text": "it built for a dentist in Ohio."
+   "text": "it built for a dentist in Ohio"
   },
   {
    "t0": 14.92,
    "t1": 16.22,
-   "text": "Purple gradient,"
+   "text": "Purple gradient"
   },
   {
    "t0": 16.22,
    "t1": 18.3,
-   "text": "sparkle emoji in the logo,"
+   "text": "sparkle emoji in the logo"
   },
   {
    "t0": 18.3,
@@ -105,7 +105,7 @@
   {
    "t0": 19.58,
    "t1": 21.02,
-   "text": "who don’t exist,"
+   "text": "who don’t exist"
   },
   {
    "t0": 21.02,
@@ -115,27 +115,27 @@
   {
    "t0": 22.28,
    "t1": 24.1,
-   "text": "that starts nothing,"
+   "text": "that starts nothing"
   },
   {
    "t0": 24.1,
    "t1": 25.96,
-   "text": "your phone number wrong,"
+   "text": "your phone number wrong"
   },
   {
    "t0": 25.96,
    "t1": 28.24,
-   "text": "your hours from two years ago."
+   "text": "your hours from two years ago"
   },
   {
    "t0": 28.24,
    "t1": 29.82,
-   "text": "It doesn’t look like your business,"
+   "text": "It doesn’t look like your business"
   },
   {
    "t0": 29.82,
    "t1": 32.14,
-   "text": "it looks like a screen saver."
+   "text": "it looks like a screen saver"
   },
   {
    "t0": 32.18,
@@ -150,27 +150,27 @@
   {
    "t0": 34.56,
    "t1": 36.38,
-   "text": "actually looked at the code."
+   "text": "actually looked at the code"
   },
   {
    "t0": 36.38,
    "t1": 38.6,
-   "text": "Same cards, same counter,"
+   "text": "Same cards, same counter"
   },
   {
    "t0": 38.6,
    "t1": 40.5,
-   "text": "a website with a pulse."
+   "text": "a website with a pulse"
   },
   {
    "t0": 40.5,
    "t1": 42.66,
-   "text": "No more looking like a template."
+   "text": "No more looking like a template"
   },
   {
    "t0": 42.66,
    "t1": 44.54,
-   "text": "Start looking like you,"
+   "text": "Start looking like you"
   },
   {
    "t0": 44.54,
@@ -180,7 +180,7 @@
   {
    "t0": 45.46,
    "t1": 47.67,
-   "text": "should look like your business."
+   "text": "should look like your business"
   }
  ],
  "words": [
@@ -280,7 +280,7 @@
    "e": 6.3
   },
   {
-   "text": "nowhere.",
+   "text": "nowhere",
    "s": 6.3,
    "e": 6.84
   },
@@ -300,7 +300,7 @@
    "e": 8.14
   },
   {
-   "text": "prompt,",
+   "text": "prompt",
    "s": 8.14,
    "e": 8.56
   },
@@ -325,7 +325,7 @@
    "e": 10.08
   },
   {
-   "text": "idea,”",
+   "text": "idea”",
    "s": 10.08,
    "e": 10.62
   },
@@ -390,7 +390,7 @@
    "e": 14.02
   },
   {
-   "text": "Ohio.",
+   "text": "Ohio",
    "s": 14.02,
    "e": 14.44
   },
@@ -400,7 +400,7 @@
    "e": 15.32
   },
   {
-   "text": "gradient,",
+   "text": "gradient",
    "s": 15.32,
    "e": 15.86
   },
@@ -425,7 +425,7 @@
    "e": 17.5
   },
   {
-   "text": "logo,",
+   "text": "logo",
    "s": 17.5,
    "e": 17.8
   },
@@ -460,7 +460,7 @@
    "e": 20.2
   },
   {
-   "text": "exist,",
+   "text": "exist",
    "s": 20.2,
    "e": 20.68
   },
@@ -495,7 +495,7 @@
    "e": 23.14
   },
   {
-   "text": "nothing,",
+   "text": "nothing",
    "s": 23.14,
    "e": 23.7
   },
@@ -515,7 +515,7 @@
    "e": 25.1
   },
   {
-   "text": "wrong,",
+   "text": "wrong",
    "s": 25.1,
    "e": 25.58
   },
@@ -545,7 +545,7 @@
    "e": 27.44
   },
   {
-   "text": "ago.",
+   "text": "ago",
    "s": 27.44,
    "e": 27.84
   },
@@ -575,7 +575,7 @@
    "e": 29.3
   },
   {
-   "text": "business,",
+   "text": "business",
    "s": 29.3,
    "e": 29.66
   },
@@ -605,7 +605,7 @@
    "e": 31.12
   },
   {
-   "text": "saver.",
+   "text": "saver",
    "s": 31.12,
    "e": 31.64
   },
@@ -675,7 +675,7 @@
    "e": 35.7
   },
   {
-   "text": "code.",
+   "text": "code",
    "s": 35.7,
    "e": 36.04
   },
@@ -695,7 +695,7 @@
    "e": 37.76
   },
   {
-   "text": "counter,",
+   "text": "counter",
    "s": 37.76,
    "e": 38.22
   },
@@ -720,7 +720,7 @@
    "e": 39.8
   },
   {
-   "text": "pulse.",
+   "text": "pulse",
    "s": 39.8,
    "e": 40.1
   },
@@ -750,7 +750,7 @@
    "e": 41.74
   },
   {
-   "text": "template.",
+   "text": "template",
    "s": 41.74,
    "e": 42.22
   },
@@ -770,7 +770,7 @@
    "e": 43.74
   },
   {
-   "text": "you,",
+   "text": "you",
    "s": 43.74,
    "e": 44.14
   },
@@ -810,7 +810,7 @@
    "e": 46.68
   },
   {
-   "text": "business.",
+   "text": "business",
    "s": 46.68,
    "e": 47.22
   }
