@@ -1021,7 +1021,7 @@ create table if not exists public.leads (
   source_page        text,                     -- the page the form was sent from
   site_url           text,
   fields             jsonb not null default '{}'::jsonb,
-  classification     text not null default 'real' check (classification in ('real','test','spam','duplicate')),
+  classification     text not null default 'real' check (classification in ('real','test','spam','duplicate','other')),
   class_reason       text,
   autopilot_lead_id  uuid
 );
@@ -1768,6 +1768,15 @@ alter table public.client_setup add column if not exists review_url text;
 alter table public.client_setup add column if not exists files_url text;
 alter table public.client_setup add column if not exists domain_renews_at date;
 
+-- A form on a client's site that isn't a quote form (a job application, say) is stored as 'other':
+-- on the client's record, never counted as a lead.
+do $$ begin
+  if to_regclass('public.leads') is not null then
+    alter table public.leads drop constraint if exists leads_classification_check;
+    alter table public.leads add constraint leads_classification_check check (classification in ('real','test','spam','duplicate','other'));
+  end if;
+end $$;
+
 -- The new table gets the two-step rule too.
 select public.enforce_mfa_policies();
 
@@ -1778,6 +1787,7 @@ select
   (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name in ('go_live_at', 'billing_interval')) as profile_columns_added,
   (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks', 'email_sends') and rowsecurity) as new_tables_with_rls,
   (select count(*) from information_schema.columns where table_schema = 'public' and ((table_name = 'profiles' and column_name in ('build_type', 'build_fee_cents', 'build_fee_paid_at', 'setup_fee_cents', 'files_only', 'domain_hold', 'cancelled_at', 'cancel_effective_at')) or (table_name = 'client_setup' and column_name in ('intake', 'dns_guide_url', 'dns_copied_at', 'review_url', 'files_url', 'domain_renews_at')))) as email_fact_columns_added,
+  (select pg_get_constraintdef(oid) like '%other%' from pg_constraint where conname = 'leads_classification_check') as leads_allow_other,
   (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as public_tables_without_rls,
   (select count(*) from pg_policies where policyname = 'two-step sign-in when enrolled') as tables_under_two_step_rule,
   (select prosrc like '%to_jsonb(new) - editable%' from pg_proc where proname = 'guard_profile_update') as profile_guard_is_allowlist,

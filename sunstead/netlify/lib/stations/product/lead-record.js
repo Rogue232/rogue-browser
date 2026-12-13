@@ -1,5 +1,6 @@
 // D11.2 · lead-record. Every submission form-forward receives is stored once, per client, and classified
-// once: real | test | spam | duplicate. Only `real` is ever counted as a lead (ORCHESTRA section 7).
+// once: real | test | spam | duplicate | other. Only `real` is ever counted as a lead (ORCHESTRA section 7).
+// `other` is a form that isn't a quote form (form-owners `lead: false`); it needs the Dec 13 migration.
 //
 // It runs AFTER the alert emails have gone, with a time limit, and it never throws: recording a lead can
 // never delay, block or change the instant alert to the owner (CLAUDE.md: "Existing behaviour that must
@@ -65,6 +66,8 @@ function classify({ payload, d, isTestTag, route, owner, recent }) {
   const links = (all.match(/https?:\/\/|www\./gi) || []).length;
   if (links >= 3) return ['spam', `${links} links in the message`];
   if (SPAM_PHRASES.test(all)) return ['spam', 'known spam wording'];
+  // A form that isn't the quote form (a job application, say): kept on the client's record, never a lead.
+  if (owner && owner.lead === false) return ['other', `not a quote form${owner.label ? `: ${owner.label}` : ''}`];
   const p = digits(d.phone);
   const dup = (recent || []).find((r) => r.classification === 'real'
     && ((email && String(r.email || '').toLowerCase() === email) || (p.length === 10 && digits(r.phone) === p)));

@@ -5,6 +5,10 @@
 // does not affect the owner's reply path.
 const FROM = 'Sunstead Studio <hello@sunsteadstudio.com>';
 const ALERT_FROM = 'Sunstead Studio <notifications@sunsteadstudio.com>';
+// The approved lead-alert line, and the one true sentence that replaces it when the customer left no
+// email address (a reply would reach nobody).
+const REPLY_LINE = 'You can reply to this email to reach the customer directly.';
+const NO_REPLY_LINE = "The customer didn't leave an email address, so a reply to this email won't reach them. Use the contact details above.";
 const OWNER = 'hello@sunsteadstudio.com';
 const pack = require('./email-pack');
 
@@ -244,9 +248,13 @@ Won, Lost or Job done stops the automatic follow-ups.` : '';
     // The approved text (pack #9), word for word. A submission with no readable field is still
     // forwarded: an alert is never held.
     const r = pack.render('formLeadOwner', { submitter_name: pack.submitterName(submitterName), submitted_fields: fieldLines || '(the form arrived with no fields filled in)' });
-    return { from: ALERT_FROM, subject: r.subject, text: tapBlock ? r.text.replace(`\n\n${pack.ALERT_FOOTER}`, `${tapBlock}\n\n${pack.ALERT_FOOTER}`) : r.text };
+    let text = tapBlock ? r.text.replace(`\n\n${pack.ALERT_FOOTER}`, `${tapBlock}\n\n${pack.ALERT_FOOTER}`) : r.text;
+    // opts.noReply: the customer left no email address, so the approved "reply to this email" line
+    // would be false. It is swapped for one true sentence; everything else stays the approved text.
+    if (opts && opts.noReply) text = text.replace(REPLY_LINE, NO_REPLY_LINE);
+    return { from: ALERT_FROM, subject: r.subject, text };
   },
-  formLeadCopy({ business, formName, fieldLines, test = false, known = true }) {
+  formLeadCopy({ business, formName, fieldLines, test = false, known = true, why = null, noReply = false }) {
     if (test) {
       return {
         from: ALERT_FROM,
@@ -261,7 +269,7 @@ If this email arrived, the form path works end to end. The Sweep verifies arriva
     return {
       from: ALERT_FROM,
       subject: `Form forward copy: ${business || 'Unknown form'} (${formName || 'no form name'})`,
-      text: `Sunstead copy — a submission on the "${formName}" form${business ? ` for ${business}` : ''} was ${known ? 'forwarded to the owner' : 'NOT forwarded: no owner is configured for this form — add a row to netlify/lib/form-owners.js'}.
+      text: `Sunstead copy — a submission on the "${formName}" form${business ? ` for ${business}` : ''} was ${known ? 'forwarded to the owner' : `NOT forwarded: ${why || 'no owner is configured for this form. Add it in Owner view → client → Lead form routes'}`}.${known && noReply ? '\nThe customer left no email address, so the owner was told a reply will not reach them.' : ''}
 
 ${fieldLines}`,
     };

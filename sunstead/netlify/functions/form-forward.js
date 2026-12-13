@@ -13,7 +13,16 @@
 //   - Known form   -> owner email + a copy to hello@.
 //   - A form not in form-owners.js but routed in the admin view (form_routes, with an alert address)
 //                     -> that address + a copy to hello@, the same two emails as a known form.
+//   - A known business with no alert address on file yet (Lincoln, Dec 13, 2026) -> the address saved
+//                     in the admin view when there is one; until then hello@ only, marked not forwarded.
+//   - Sunstead's own form (sunstead-inquiry) -> one email to hello@, reply-to the person who wrote.
 //   - Unknown form -> hello@ only, flagged unconfigured. Never dropped silently.
+//
+// The standard for every alert (owner, Dec 13, 2026): at once to the owner's email, from the alerts
+// address, reply-to the customer, a copy to hello@, and the line "You can reply to this email to
+// reach the customer directly." The customer's address is the form's email field or, where the form
+// has one "contact" box (Carone), the email typed into it. No email left: the reply goes to hello@
+// and the alert says a reply won't reach the customer, instead of promising it will.
 //   - TEST-SWEEP   -> submissions whose field values contain the tag TEST-SWEEP
 //                     are the scheduled form-health probes. They go to hello@
 //                     ONLY (never the owner) and are logged distinctly, so the
@@ -88,6 +97,28 @@ function submitterField(payload, keys) {
   return null;
 }
 
+// The customer's email address, for reply-to. A named email field first, then a "contact" box, then
+// the first address typed anywhere else. One plain address only: nothing with spaces, commas, angle
+// brackets or a line break ever becomes a header.
+const EMAIL_KEYS = ['email', 'email_address', 'emailAddress', 'e-mail', 'your-email', 'contact', 'contact_info'];
+const INTERNAL = new Set(['form-name', 'bot-field', 'ip', 'user_agent', 'referrer', 'g-recaptcha-response']);
+const ADDRESS = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})*\.[A-Za-z]{2,24}/;
+function addressIn(value) {
+  if (typeof value !== 'string' || value.length > 2000) return null;
+  const m = value.match(ADDRESS);
+  return m && m[0].length <= 254 ? m[0] : null;
+}
+function submitterEmail(payload) {
+  const data = payload.data || {};
+  for (const k of EMAIL_KEYS) { const hit = addressIn(data[k]); if (hit) return hit; }
+  for (const [k, v] of Object.entries(data)) {
+    if (INTERNAL.has(k) || EMAIL_KEYS.includes(k)) continue;
+    const hit = addressIn(v);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
   if (!secretOk(event)) return json(401, { error: 'Unauthorized' });
@@ -100,20 +131,28 @@ exports.handler = async (event) => {
 
   const formName = payload.form_name || payload.data['form-name'] || null;
   let owner = findOwner(formName, payload.site_url);
-  // Not in the code map: a route added in the admin view can name the alert address. Looked up with a
-  // short time limit; any problem leaves the form unrouted, exactly as before (hello@ only).
+  // Not in the code map, or in it with no alert address yet: a route saved in the admin view can name
+  // the address. Looked up with a short time limit; any problem leaves the alert going to hello@ only.
   let route;
-  if (!owner) {
+  if (!owner || !owner.ownerEmail) {
     route = await Promise.race([
       leadRecord.findRoute(formName, payload.site_url).catch(() => null),
       new Promise((resolve) => setTimeout(() => resolve(null), 2000)),
     ]);
-    if (route && route.alert_email) owner = { formName: route.form_name, business: route.business_name || route.form_name, ownerEmail: route.alert_email, test: !!route.is_test };
+    if (route && route.alert_email) {
+      owner = owner
+        ? { ...owner, ownerEmail: route.alert_email }
+        : { formName: route.form_name, business: route.business_name || route.form_name, ownerEmail: route.alert_email, test: !!route.is_test };
+    }
   }
   const pairs = fieldPairs(payload);
+  // A form that isn't the quote form says which one it is, above the customer's answers.
+  if (owner && owner.label) pairs.unshift(['Form', owner.label]);
   const fieldLines = renderFields(pairs) || '(no fields submitted)';
   const isTest = hasTestTag(payload, pairs);
   const business = owner ? owner.business : null;
+  const to = owner && owner.ownerEmail ? owner.ownerEmail : null;
+  const house = !!(owner && owner.house);
 
   const sends = [];
   let lead = null;
@@ -121,20 +160,27 @@ exports.handler = async (event) => {
     console.log(`[form-forward] ${TEST_TAG} probe received — form "${formName}" (${business || 'unknown'}); routing to ${OWNER} only`);
     sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, test: true }) }));
   } else {
-    if (owner) {
+    const email = submitterEmail(payload);
+    if (to) {
       const name = submitterField(payload, ['name', 'full_name', 'fullname', 'customer_name']);
-      const email = submitterField(payload, ['email', 'email_address', 'emailAddress']);
       // Autopilot businesses only (off for every real client today): record the lead first so the
       // alert can carry its signed Won / Lost / Job done links. Returns null when off or on any problem,
       // and then the alert below is the plain one.
-      lead = await autopilot.openLead({ owner, data: payload.data });
+      lead = house ? null : await autopilot.openLead({ owner, data: payload.data });
+      const opts = { ...(lead ? { links: autopilot.tapLinks(lead.id) } : {}), ...(email ? {} : { noReply: true }) };
       sends.push(sendEmail({
-        to: owner.ownerEmail,
-        ...templates.formLeadOwner(name, fieldLines, lead ? { links: autopilot.tapLinks(lead.id) } : undefined),
-        ...(email ? { replyTo: email } : {}),
+        to,
+        ...templates.formLeadOwner(name, fieldLines, opts),
+        // Reply-to is the customer. With no address from them, a reply comes to the studio inbox
+        // rather than to an alerts address nobody reads.
+        replyTo: email || OWNER,
       }));
     }
-    sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, known: !!owner }) }));
+    // Sunstead's own form: the alert above already went to this inbox, so there is no second copy.
+    if (!house) {
+      const why = owner && !to ? `no alert address is on file for ${business}. Save one in Owner view → ${business} → Lead form routes` : null;
+      sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, known: !!to, why, noReply: !email }), ...(email ? { replyTo: email } : {}) }));
+    }
   }
 
   const results = await Promise.allSettled(sends);
@@ -143,12 +189,13 @@ exports.handler = async (event) => {
   if (lead) await autopilot.sendInstant(lead, owner);
   // D11.2: store and classify the submission on the client's record. After the alerts, time-limited,
   // never throws, never changes the response.
-  await leadRecord.record({ payload, formName, owner, isTestTag: isTest, autopilotLeadId: lead ? lead.id : null, route });
+  // Sunstead's own enquiries are not a client's leads: Netlify Forms and the inbox are their record.
+  if (!house) await leadRecord.record({ payload, formName, owner, isTestTag: isTest, autopilotLeadId: lead ? lead.id : null, route });
   const failed = results.filter((r) => r.status === 'rejected');
   if (failed.length) {
     console.error(`[form-forward] ${failed.length} send(s) failed for form "${formName}":`, failed.map((f) => String(f.reason)));
     return json(500, { error: 'Forward failed', form: formName });
   }
   console.log(`[form-forward] forwarded form "${formName}" (${business || 'unknown'}) — ${sends.length} email(s) sent${isTest ? ' [TEST-SWEEP]' : ''}`);
-  return json(200, { forwarded: true, form: formName, test: isTest, ownerNotified: !!owner && !isTest });
+  return json(200, { forwarded: true, form: formName, test: isTest, ownerNotified: !!to && !isTest });
 };

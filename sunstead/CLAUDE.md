@@ -126,8 +126,16 @@ answering at the end of the paid period.
 
 ## Existing behaviour that must not change
 
-Carone Care's lead alerts and form forwarding (`netlify/functions/form-forward.js`) keep working
-exactly as they do today. (One approved change, Dec 13: the alert's footer carries the mailing address.) Lead alerts send from the alerts address and are never held by Fleet Pause.
+Carone Care's lead alerts and form forwarding (`netlify/functions/form-forward.js`) keep working.
+The standard for every lead alert (owner, Dec 13, 2026): at once to the owner's email, from the alerts
+address, reply-to the customer, a copy to hello@, the line "You can reply to this email to reach the
+customer directly." and the mailing address. Carone's form has one "contact" box, so reply-to is the
+email typed into it; when a customer leaves no email, the alert says a reply won't reach them (it never
+promises one will) and a reply comes to hello@. Sunstead's own form (`sunstead-inquiry`) sends one email
+to hello@ with reply-to the sender. Lincoln's three forms are in `netlify/lib/form-owners.js` with no
+alert address until the owner saves one (Owner view → client → Lead form routes); its crew and
+subcontractor forms are forwarded but stored as `other`, never counted as leads. A submission with
+TEST-SWEEP in it goes to hello@ only and is never counted. Lead alerts send from the alerts address and are never held by Fleet Pause.
 Core clients' alerts are unchanged: the WON / LOST / JOB DONE links appear only for a business with
 Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause like any client email.)
 

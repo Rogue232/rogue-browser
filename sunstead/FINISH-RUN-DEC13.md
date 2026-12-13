@@ -382,3 +382,49 @@ nothing writes free text to a client, and no refund is ever issued by code.
 2. Read the sign-in email and the status-word choice above and say yes or change them.
 3. Open one of each on a phone once live (I can't see a real inbox from here).
 4. Refunds stay yours: issue it in Stripe and the confirmation email goes by itself.
+
+## Phase 5, server half: the lead-alert standard (built Dec 13, not deployed yet)
+
+**Pushback memo**
+
+- Where the plan is wrong: one standard doesn't fit every submission. Carone's form has a single
+  "contact" box, so a customer can leave only a phone number, and then "You can reply to this email to
+  reach the customer directly" is false. A copy to hello@ of Sunstead's own form is the same inbox twice.
+  Lincoln has no owner address on file, so its alerts can't be forwarded until one is given.
+- Overbuilt for zero paying clients: a class for forms that aren't quote forms. It exists only because
+  Lincoln's site has a crew form and a subcontractor form that must not be counted as leads.
+- Cut or reordered: nothing cut. The two things that need the Netlify token (the Lincoln deploy and the
+  form hooks) wait for Checkpoint A.
+
+**What shipped** (`netlify/functions/form-forward.js`, `netlify/lib/form-owners.js`)
+
+| Site | Before | Now |
+| --- | --- | --- |
+| Carone | Reply-to was never set: the form's box is called "contact", and the code only looked for "email". A reply from the owner went to the alerts address. | Reply-to is the email typed into the contact box, on the owner's alert and on the hello@ copy. |
+| Any site, customer leaves no email | The alert still said a reply reaches the customer. | That one line becomes "The customer didn't leave an email address, so a reply to this email won't reach them. Use the contact details above." A reply comes to hello@. |
+| Sunstead (`sunstead-inquiry`) | Netlify's own notification only. | One email to hello@ from the alerts address, reply-to the sender. Not stored as anyone's lead. |
+| Lincoln (`lincoln-quote`, `lincoln-crew`, `lincoln-subcontractor`) | Unknown forms: hello@ only, "add a row in the code". | Known business. Until an alert address is saved in Owner view → Lincoln → Lead form routes: hello@ only, marked "NOT forwarded: no alert address is on file". After: owner + hello@ copy. Crew and subcontractor submissions are named in the alert ("Form: Join the crew"), stored as `other`, never counted. |
+| All | | From notifications@, mailing address in the footer, sent even during Fleet Pause. TEST-SWEEP anywhere in a submission: hello@ only, stored as a test, never counted. |
+
+**Checked:** 15 tests in `tests/form-forward.test.js` (9 new): reply-to from the contact box, a named
+email field wins over one in the message, a header-injection attempt never becomes a header, the
+no-email wording, Sunstead's single email, Lincoln before and after an address is saved, crew forms
+stored as `other`, TEST-SWEEP on all three. Suite: 325 tests, 324 pass (the known snapshot test).
+
+**Not proven yet, and what unblocks it**
+
+- No live submission has been sent through the new code: it isn't deployed. Checkpoint A deploys it.
+- Sunstead's and Lincoln's forms need a Netlify "outgoing webhook" pointing at form-forward (Carone has
+  one since Dec 2). I add them at Checkpoint A with the new Netlify token, copying Carone's address so
+  the secret is never shown.
+- After that: one TEST-SWEEP submission per site **typed by a person on a phone** (three in all). A
+  machine-sent test lands in Netlify's spam folder and never reaches the alert, so I can't stand in.
+- Once Sunstead's hook works, switch off Netlify's built-in email notification for `sunstead-inquiry`
+  or each enquiry arrives twice.
+
+**Judgment calls to confirm**
+
+- The no-email sentence is not in the pack. It replaces one line only when the pack's line would be untrue.
+- Lincoln's crew and subcontractor alerts use the same approved text ("New quote request from your
+  website"), with the form named on the first line. Say if those two should have their own wording.
+- Migration: the finish migration now also allows the `other` class; its check row has `leads_allow_other` = true.

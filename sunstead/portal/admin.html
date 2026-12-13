@@ -3750,8 +3750,8 @@ window.SUNSTEAD_CONFIG = {
   var filter = 'all', query = '';
   var detail = { id: null, data: null, error: null };
   var FILTERS = [['all', 'All'], ['attention', 'Need you'], ['setup', 'Setup not finished'], ['core', 'Core'], ['autopilot', 'Autopilot'], ['front_desk', 'Front Desk']];
-  var CLASS_WORDS = { real: 'Lead', test: 'Test', spam: 'Spam', duplicate: 'Duplicate' };
-  var CLASS_TONE = { real: 's-lead', test: 'none', spam: 's-spam', duplicate: 'none' };
+  var CLASS_WORDS = { real: 'Lead', test: 'Test', spam: 'Spam', duplicate: 'Duplicate', other: 'Other form' };
+  var CLASS_TONE = { real: 's-lead', test: 'none', spam: 's-spam', duplicate: 'none', other: 'none' };
   var PAY_WORDS = { invoice_paid: ['Paid', 'ok'], invoice_failed: ['Failed', 'bad'], refund: ['Refunded', 'none'], dispute: ['Disputed', 'bad'] };
   var LINE_WORDS = { not_started: 'Not started', setting_up: 'Being set up', live: 'Answering calls' };
 
