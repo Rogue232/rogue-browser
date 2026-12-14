@@ -22,7 +22,8 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
   business that runs on quote requests."
 - Home's industry section (owner, Dec 14, 2026) is headed "Built for businesses customers find online
   first": its cards are Sunstead concept templates (card shops, med spas and jewelers among them), and the
-  heading must stay true of every card in it.
+  heading must stay true of every card in it. Home's meta description follows it ("Websites for businesses
+  customers find online first: …").
 - Tampa Bay appears as **home base** ("I run Sunstead Studio from Tampa Bay", the footer's "Tampa Bay,
   Florida") and in the **five local SEO pages** (Tampa barbershop, Tampa tattoo, Tampa Bay pressure washing,
   St. Petersburg small business, Tampa website management). Those five are search assets: leave them as they are.
@@ -427,7 +428,9 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
 ## Brand
 
 Cream `#faf3e3` / `#f4ead3`, card `#fffdf7`, ink `#292420`, muted `#6b655d`, teal action `#1d7f71`
-(hover `#165f55`), the four-colour stripe, Hanken Grotesk. Real photos in plain `<img>` tags. Every page
+(hover `#165f55`), the four-colour stripe, Hanken Grotesk. The logo is the half-sun mark from the Dec 14, 2026 logo kit: `LOGO` in
+`site-src/lib.mjs` (header and footer), the same paths in the five portal pages, and the favicons rendered from
+the kit's SVG. The sun-over-roofline mark is retired; don't bring it back. The share card is `og-image.jpg`. Real photos in plain `<img>` tags. Every page
 and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstudio.com. GA tag
 `G-FQL6ZLLMZ0` on every public page.
 

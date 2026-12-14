@@ -141,7 +141,7 @@ ${closeBand()}`;
     title: 'Websites for service businesses | Sunstead Studio',
     ogTitle: 'Sunstead Studio — Websites for service businesses',
     ogDescription: `We build your site, keep it working, and answer the calls you’d miss. Free preview before you pay — websites from ${P.onePager} with a plan.`,
-    description: `Websites for service businesses that run on calls and quote requests: a one-pager for ${P.onePager} or a website for ${P.website} one-time, then a plan from ${P.core} a month.`,
+    description: `Websites for businesses customers find online first: a one-pager for ${P.onePager} or a website for ${P.website} one-time, then a plan from ${P.core} a month.`,
     body,
     preload: '<link rel="preload" as="image" href="/img/tampa-bay-sunset-illustration.webp" imagesrcset="/img/tampa-bay-sunset-illustration-640.webp 640w, /img/tampa-bay-sunset-illustration.webp 1600w" imagesizes="(min-width: 1440px) 100vw, (min-width: 1200px) 1440px, 100vw" fetchpriority="high">\n',
   });

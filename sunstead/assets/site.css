@@ -113,7 +113,8 @@ html { scroll-padding-top: calc(var(--head) + 1.5rem); }
 .head-row { height: var(--head); display: flex; align-items: center; gap: var(--s-3); }
 .brand { display: inline-flex; align-items: center; gap: 0.625rem; margin-right: auto; color: var(--ink); text-decoration: none;
   font-size: 1.3125rem; line-height: 1; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; min-height: 2.75rem; }
-.brand svg { width: 1.875rem; height: 1.875rem; flex: none; }
+.brand svg { width: 3.25rem; height: 1.375rem; flex: none; position: relative; top: -0.375rem; }
+/* The half-sun's horizon line sits on the wordmark's baseline (measured at 1440 and 1920; -0.25rem on phones). */
 /* The 21px wordmark sits 3px lower than the 15px labels when both are centred in 44px; lifting it puts
    every word in the row on one baseline (1px for the 18px phone wordmark). */
 .brand span { position: relative; top: -3px; }
@@ -169,7 +170,7 @@ html { scroll-padding-top: calc(var(--head) + 1.5rem); }
 @media (max-width: 599px) {
   .head-row { gap: var(--s-1); }
   .brand { gap: var(--s-2); font-size: 1.125rem; }
-  .brand svg { width: 1.625rem; height: 1.625rem; }
+  .brand svg { width: 2.75rem; height: 1.1875rem; top: -0.25rem; }
   .brand span { top: -1px; }
   .head-row .head-cta--m { padding: 0 0.875rem; font-size: 0.875rem; }
   .head-cta--m .cta-long { display: none; }
@@ -711,7 +712,7 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 @media (min-width: 1024px) { .foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1280px) { .foot-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr) minmax(0, 1.4fr) minmax(0, 1.1fr); } .foot-brand { grid-column: auto; } }
 .foot-brand .brand { color: var(--bg); }
-.foot-brand .brand svg path[stroke="#292420"] { stroke: var(--bg); }
+.foot-brand .brand .mark-line { stroke: var(--bg); }
 .foot-brand p { margin-top: var(--s-4); color: #cfc7ba; max-width: 34ch; }
 .site-foot h2 { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; color: #cfc7ba; margin-bottom: var(--s-3); }
 .site-foot ul { display: grid; gap: 0; }
