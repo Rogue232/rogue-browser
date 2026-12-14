@@ -23,6 +23,8 @@ const confirm = require(lib('confirm.js'));
 const vulns = require(lib('vulns.js'));
 const money = require(lib('fleet-money.js'));
 const river = require(lib('fleet-river.js'));
+const fleetView = require(lib('fleet-view.js'));
+const billing = require(lib('pods/billing-status.js'));
 const replies = require(lib('gbp-replies.js'));
 const mail = require(lib('email.js'));
 
@@ -672,14 +674,54 @@ test('review replies: the three drafts match docs/gbp-reply-drafts.md word for w
   assert.ok(doc.includes('waiting for the owner\'s approval'));
 });
 
+/* ------------------------------------------------------------------ free accounts */
+test('free accounts: on a plan, never paying, never revenue, never billed; the client page says so and shows no rate as a charge', async () => {
+  const w = world();
+  const stripeCalls = [];
+  const stripe = async (method, p) => { stripeCalls.push(p); return { data: [], has_more: false }; };
+  const o = await fleetView.overview({ db: sb.db, now: w.now, env: {}, stripe });
+  assert.equal(o.counts.onPlan, 2); assert.equal(o.counts.comp, 2); assert.equal(o.counts.paying, 0);
+  assert.deepEqual(o.books, { cents: 0, plans: 0 }, 'a plan given for free is never counted as money coming in');
+  assert.equal(o.planMix.reduce((s, m) => s + m.cents, 0), 0); assert.equal(o.planMix.reduce((s, m) => s + m.count, 0), 2);
+  assert.equal(o.money.mrrCents, 0);
+
+  const list = await fleetView.clientsList({ db: sb.db, now: w.now });
+  const free = list.clients.filter((c) => c.accountType === 'comp');
+  assert.equal(free.length, 2);
+  for (const c of free) {
+    const d = await fleetView.dossier(c.key, { db: sb.db, now: w.now });
+    const price = d.locked.find((f) => f.key === 'price');
+    assert.equal(price.value.free, true); assert.match(price.where, /free account/i); assert.match(price.where, /Nothing is charged/);
+    assert.equal(d.locked.find((f) => f.key === 'plan').value.accountType, 'comp');
+    const bill = d.pods.find((p) => p.key === 'billing.status');
+    assert.equal(bill.applies, false, 'the billing check has nothing to ask Stripe about a free account');
+  }
+  assert.equal(billing.applies({ profileId: 'x', accountType: 'comp', stripeSubscriptionId: null, profile: { plan: 'core', plan_status: 'active' } }), 'A free account: nothing is billed');
+  assert.equal(billing.applies({ profileId: 'x', accountType: 'paid', stripeSubscriptionId: 'sub_1', profile: { plan: 'core', plan_status: 'active' } }), null);
+
+  // The daily billing check on the whole roster: nobody it applies to, nothing asked of Stripe about a client, no item, no email.
+  const before = w.fake.rows('risk_flags').length;
+  await fleetPods.runPod('billing.status', { now: w.now, deps: w.deps() });
+  assert.equal(w.fake.rows('risk_flags').length, before);
+  assert.equal(w.state.mail.length, 0); assert.equal(w.state.stripeCalls, 0, 'Stripe is not asked about a free account');
+  // The screen never prints a monthly rate for a free account.
+  const ui = fs.readFileSync(path.join(ROOT, 'portal', 'admin-fleet.js'), 'utf8');
+  assert.match(ui, /accountType === 'comp' \? ' · free account'/); assert.match(ui, /Free account: nothing is billed/);
+});
+
 /* ------------------------------------------------------------------ the proof */
-test('the proof script passes on recorded answers and asks nothing of a live site', async () => {
-  const hush = quiet();
-  const log = console.log; console.log = () => {};
-  let res;
-  try { res = await proof.runAll(); } finally { hush(); console.log = log; }
-  const bad = res.out.checks.filter((c) => !c.ok);
-  assert.deepEqual(bad, [], `failed: ${bad.map((c) => `${c.name} (${c.got})`).join('; ')}`);
-  assert.ok(res.out.checks.length >= 35);
-  assert.equal(res.state.live, false); assert.equal(res.state.siteRequests, 0, 'no request left this machine for a client\'s site');
+test('the proof script passes on recorded answers, asks nothing of a live site, and does not depend on the hour it starts', async () => {
+  for (const start of ['2026-12-14T06:45:00Z', '2026-12-14T10:20:00Z', '2026-12-17T23:50:00Z']) {
+    const hush = quiet();
+    const log = console.log; console.log = () => {};
+    let res;
+    try { res = await proof.runAll({ now: new Date(start) }); } finally { hush(); console.log = log; }
+    const bad = res.out.checks.filter((c) => !c.ok);
+    assert.deepEqual(bad, [], `started ${start}, failed: ${bad.map((c) => `${c.name} (${c.got})`).join('; ')}`);
+    assert.ok(res.out.checks.length >= 38);
+    assert.equal(res.state.live, false); assert.equal(res.state.siteRequests, 0, 'no request left this machine for a client\'s site');
+    assert.equal(res.out.money.paying, 0, 'there is no paying client: both accounts are free');
+    assert.equal(res.fake.rows('profiles').some((r) => r.id === proof.IDS.paying), false, 'the made-up paying account is removed again');
+  }
+  assert.equal(Date.name, 'Date', 'the proof puts the real clock back');
 });

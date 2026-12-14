@@ -986,17 +986,32 @@ pass" (3 checks), and with the mail service refusing the day 2 email it ends "Di
 stop switch and board; an in-memory database; a stand-in mail service, Stripe and Google; the three
 websites answered from a recording of what they returned on Dec 14. Nothing left this machine.)
 
-Passed: **35 of 35 checks**, on the test business, Carone and Lincoln. The account rows for Carone and
-Lincoln were **stand-ins made for the run**: I can't see whether production has them.
+Passed: **38 of 38 checks**, on the test business, Carone and Lincoln.
+
+**Corrected Dec 14, after you told me Carone and Lincoln are free accounts.** My first version of this
+proof set both up as paying $150 a month and simulated a failed payment on Lincoln. That was wrong: you
+give them their plan through Owner view → Clients → "Add a complimentary client", nothing is billed, and
+there is no paying client yet. The proof now sets both up as free accounts (the plan itself, Core, is my
+assumption: I can't see production) and checks what follows from that: the billing check applies to
+neither, 2 clients on a plan, both free, 0 paying, **$0 a month shown as $0**. The failed-payment step
+runs on one made-up paying account ("Made-up paying account (proof only)") that is added for that step
+and removed again, with a check that it is gone. The product code already treated a free account
+correctly (no charge date, no charge emails, never revenue); two Fleet labels printed "$150/mo" next to
+a free account and now say "free account" and "Free account: nothing is billed".
+
+A flaw this turned up in my own proof: two of its checks passed or failed depending on the hour of day
+it started (run-log rows are stamped with the real clock while the proof stepped a pretend one). Fixed,
+and run from 48 start times (every hour of a Monday and a Thursday): 0 with a failing check.
 
 | Step | Result |
 |---|---|
-| First hourly tick | All nine checks ran for every client they apply to. 69 run-log rows by the end |
+| First hourly tick | Every check ran for every client it applies to; Billing status applies to nobody (both clients are free). 66 run-log rows by the end |
 | Second tick, an hour on | Nothing ran (nothing was due) |
 | Third tick, six hours on | Only the checks whose time had come |
 | **Simulated failure A:** the Drill button | "[Drill]" item in the queue as *now*, one email to the studio inbox, never counted in health |
 | **Simulated failure B:** Carone's site answers 503 | Tried twice, *now* item, email "the website is down"; next run passes and the item closes itself |
-| **Simulated failure C:** Stripe says Lincoln's payment failed | *Now* item and one email; "Nothing is cut off automatically: what happens next is your call"; closes when Stripe says paid |
+| The books | 2 on a plan, 2 of them free, 0 paying: $0 a month, shown as $0. Stripe is asked nothing about a free account |
+| **Simulated failure C:** a payment fails on the made-up paying account | *Now* item and one email; "Nothing is cut off automatically: what happens next is your call"; closes when Stripe says paid; the made-up account and every row about it removed afterwards |
 | Stop switch | Lead recording stopped for Lincoln only: it didn't run, the others did, it ran again after resume |
 | Google reviews, with Google answered locally | Two made-up reviews: two drafts, the low one emailed at once, nothing posted |
 
@@ -1072,8 +1087,11 @@ for the form look; 24 runner starts a day. Every deploy also spends usage.
 
 - **Anything on the live site.** Needs Netlify usage restored, a working Netlify token, the deploy, and
   the finish migration run in Supabase.
-- **Whether Carone and Lincoln have account rows in production.** If they don't, they show on the
-  roster as sites with no account, and billing, reports and lead recording say so instead of running.
+- **How Carone and Lincoln are set up in production.** You told me they are free accounts. I can't see
+  which plan each one is on or whether both rows exist. If one has no account row, it shows on the roster
+  as a site with no account, and reports and lead recording say so instead of running.
+- **The failed-payment alert on a real client.** There is no paying client, so it can only be proven on
+  the made-up account here or by your real-card test.
 - **Money against real Stripe.** Tested with a stand-in. Live, it reads with `STRIPE_SECRET_KEY`.
 - **Google reviews and posting a reply.** Needs Google's Business Profile API approval, the three
   Google sign-in values in Netlify and each client's Manager invite.
@@ -1109,6 +1127,8 @@ for the form look; 24 runner starts a day. Every deploy also spends usage.
 - "Needs you" comes first on the Overview, before the numbers.
 - About four TEST-SWEEP emails a week reach the studio inbox, one per form owner.
 - A failed payment alerts you and cuts nothing off.
+- A free account shows "free account" where a rate would be, and is never in MRR, the plan-mix dollars
+  or the billing check.
 - Any admin stops or pauses; only the owner resumes.
 - A queue item with no account shows no client name.
 - Review-reply items are ordinary queue items that need the second press.

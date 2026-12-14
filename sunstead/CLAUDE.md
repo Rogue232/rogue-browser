@@ -121,6 +121,11 @@ answering at the end of the paid period.
 - Never promise lead volume, rankings or "more calls".
 - Never invent testimonials, results, review scores or client counts. Real clients may be named only for
   facts: Lincoln Welding & Fabrication, Carone Care Maintenance.
+- **Lincoln and Carone are free accounts, not paying subscribers** (owner, Dec 14, 2026). The owner gives
+  them their plan through Owner view → Clients → "Add a complimentary client" (`account_type: 'comp'`).
+  There were zero paying clients on that date. A free account is never billed, never counted in MRR or
+  revenue, never shown with a rate or a charge date, and never sent a charge, trial or payment email.
+  Never write, test or report them as paying; a failed-payment proof uses a made-up account and says so.
 - Never use the word "agency" anywhere (copy, code comments, alt text). One owner-approved exception: the About page "Built by someone who knows both sides of the job." section says "No agency bloat" — keep it verbatim.
 - Never print "ADA compliant". Build to WCAG AA and don't claim it.
 - No hype, urgency, countdowns or discounts. No talking down a visitor's current site.

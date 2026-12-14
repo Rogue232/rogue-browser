@@ -342,6 +342,37 @@ test('F5-D with no refund is the owner\'s decision, made on the client\'s page',
   assert.equal(mine().length, 1);
 });
 
+test('files on exit: after a paid month the files are unlocked; the offer ends 60 days after the cancellation, read from the record', async () => {
+  // A. Months in: the first plan charge was 50 days ago and the paid period runs 12 more days.
+  const end = Math.floor((NOW + 12 * DAY) / 1000);
+  const p = seed({ go_live_at: iso(NOW - 80 * DAY), trial_ends_at: iso(NOW - 50 * DAY) });
+  fake.rows('payments').push({ business_id: OWN, kind: 'invoice_paid', amount_cents: 15000, occurred_at: iso(NOW - 50 * DAY), stripe_object_id: 'in_1' });
+  await triggers.cancellation(p, { id: 'sub_1', status: 'active', cancel_at_period_end: true, current_period_end: end }, { source: 'the Cancel plan button in their dashboard', now: NOW });
+  let t = mine()[0].text;
+  clean(t);
+  assert.match(t, /Your complete site files are unlocked/);
+  assert.match(t, /within 7 days of your reply/);
+  assert.ok(t.includes(pack.day(Date.parse(p.cancelled_at) + 60 * DAY)), 'the offer ends 60 days after the cancellation on the record');
+  assert.doesNotMatch(t, /unlock for one month at your plan rate/, 'no charge for files once a month has been paid');
+
+  // B. In the first paid month: charged 5 days ago, cancelled, and the month they paid for runs out in 25 days.
+  fake.reset(); sent.length = 0;
+  const q = seed({ go_live_at: iso(NOW - 35 * DAY), trial_ends_at: iso(NOW - 5 * DAY) });
+  fake.rows('payments').push({ business_id: OWN, kind: 'invoice_paid', amount_cents: 15000, occurred_at: iso(NOW - 5 * DAY), stripe_object_id: 'in_2' });
+  const end2 = Math.floor((NOW + 25 * DAY) / 1000);
+  await triggers.cancellation(q, { id: 'sub_2', status: 'active', cancel_at_period_end: true, current_period_end: end2 }, { source: 'the Cancel plan button in their dashboard', now: NOW });
+  t = mine()[0].text;
+  clean(t);
+  assert.match(t, /Your complete site files are unlocked/, 'the month is paid for, so the files come with it');
+  assert.ok(t.includes(pack.day(Date.parse(q.cancelled_at) + 60 * DAY)));
+
+  // The three sentences themselves: unlocked, one month at the plan rate, and nothing said when the facts are missing.
+  const when = { monthly_rate: '$150', files_offer_expiry_date: 'February 14, 2027' };
+  assert.match(pack.filesLine({ paidMonthCompleted: false, ...when }), /unlock for one month at your plan rate of \$150\. Reply within 60 days of cancellation \(by February 14, 2027\)/);
+  assert.match(pack.filesLine({ paidMonthCompleted: true, ...when }), /expires 60 days after cancellation, on February 14, 2027/);
+  assert.equal(pack.filesLine({ paidMonthCompleted: true, monthly_rate: '$150' }), null, 'no date on the record, no promise');
+});
+
 test('cancelled inside the first 30 days (F5-B): waits for the refund, then states it, the files offer and the 60-day date', async () => {
   const ends = iso(NOW + 10 * DAY);
   const p = seed({ go_live_at: iso(NOW - 20 * DAY), trial_ends_at: ends });

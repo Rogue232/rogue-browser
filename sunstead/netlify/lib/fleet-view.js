@@ -149,7 +149,7 @@ async function dossier(key, { db = sb.db, now = new Date(), admin, queue = [] } 
   const locked = [
     { key: 'email', label: 'Contact email', value: c.email, where: 'Changed only by the client, in their portal → Account, after "Confirm it\'s you".' },
     { key: 'phone', label: 'Phone', value: c.phone, where: 'Changed by the client in their portal → Account.' },
-    { key: 'price', label: 'Quoted price', value: c.kind === 'account' ? { buildFeeCents: money$(c.buildFeeCents), build: c.build, rateCents: money$(c.rateCents), interval: c.billingInterval || (c.rateCents != null ? 'month' : null) } : null, where: 'The build fee is what Stripe charged. The monthly rate is locked on the account when the plan starts.' },
+    { key: 'price', label: 'Quoted price', value: c.kind === 'account' ? { buildFeeCents: money$(c.buildFeeCents), build: c.build, rateCents: money$(c.rateCents), interval: c.billingInterval || (c.rateCents != null ? 'month' : null), free: c.accountType === 'comp' } : null, where: c.accountType === 'comp' ? 'A free account: the plan was given through Owner view → Clients → Add a complimentary client. Nothing is charged and it is never counted as revenue.' : 'The build fee is what Stripe charged. The monthly rate is locked on the account when the plan starts.' },
     { key: 'domain', label: 'Domain', value: c.domain, where: 'Set on the client\'s page (Owner view → Clients). The domain is always registered in the client\'s name.' },
     { key: 'plan', label: 'Plan', value: c.kind === 'account' ? { plan: c.plan, name: c.planName, status: c.planStatus, accountType: c.accountType } : null, where: 'Changed only through Owner view → client → Plan, which asks first and writes the change to the log.' },
   ];

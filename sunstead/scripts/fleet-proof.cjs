@@ -10,9 +10,12 @@
 // loads a client's site over and over. `--live` asks the real sites instead, once, when you want that.
 // STAND-IN in this run (and said so in the report): the database (in memory, gone when this ends),
 // the mail service (answered here: nothing is sent to anyone), Stripe and Google (answered here), and
-// the account rows for Carone and Lincoln, which are made up for this run so the account-only checks
-// have something to read. Whether those two have accounts in the production database can't be seen
-// from this machine. The proof on the live site is the same code, read on Owner view → Fleet.
+// the account rows for Carone and Lincoln. Those two are FREE accounts (owner, Dec 14, 2026: their
+// plan is given free through Owner view; they are not paying subscribers), so their rows here are
+// written the way "Add a complimentary client" writes them and nothing about them is billed or
+// counted as revenue. The plan each is on is assumed for this run. Sunstead has no paying client
+// yet, so the failed-payment step uses one made-up paying account that exists only for that step.
+// The proof on the live site is the same code, read on Owner view → Fleet.
 //
 //   node scripts/fleet-proof.cjs            # the report, on recorded answers from the three sites
 //   node scripts/fleet-proof.cjs --live     # the same, asking the three live sites (about 40 small requests)
@@ -23,7 +26,7 @@ const ROOT = path.join(__dirname, '..');
 const lib = (f) => path.join(ROOT, 'netlify', 'lib', f);
 const { makeFakeDb } = require(path.join(ROOT, 'tests', 'helpers', 'fake-db.js'));
 
-const IDS = { carone: '11111111-1111-4111-8111-111111111111', lincoln: '22222222-2222-4222-8222-222222222222' };
+const IDS = { carone: '11111111-1111-4111-8111-111111111111', lincoln: '22222222-2222-4222-8222-222222222222', paying: '99999999-9999-4999-8999-999999999999' };
 const TEST_KEY = 'sunstead-autopilot-test';
 const DAY = 86400000;
 // Tables whose id is a counting number in the real database.
@@ -78,17 +81,27 @@ function setup({ now = new Date(), live = false } = {}) {
     return fake.db(method, p, opts);
   };
   const iso = (ms) => new Date(now.getTime() + ms).toISOString();
-  // Stand-in account rows. Plan, rate and dates are made up for this run.
+  // Stand-in account rows. Carone and Lincoln are FREE accounts (owner, Dec 14, 2026: their plan is
+  // given free through Owner view, they are not paying subscribers), so they are written here the
+  // way "Add a complimentary client" writes them: a plan, no Stripe customer, no subscription, no
+  // charge date. Which plan each is on is assumed (Core) for this run.
   const account = (key, name, domain, first) => ({
     id: IDS[key], is_admin: false, email: null, business_name: name, owner_first_name: first, phone: null, domain,
+    plan: 'core', plan_status: 'active', account_type: 'comp', locked_rate_cents: 15000, billing_interval: 'month', build: 'website', build_fee_cents: null,
+    go_live_at: iso(-45 * DAY), trial_ends_at: null, stripe_customer_id: null, stripe_subscription_id: null, created_at: iso(-60 * DAY),
+  });
+  // A made-up PAYING account. Sunstead has no paying client yet, so the failed-payment alert has
+  // nobody real to be proven on. This row exists only for that one step and is removed after it.
+  const payingStandIn = () => ({
+    id: IDS.paying, is_admin: false, email: null, business_name: 'Made-up paying account (proof only)', owner_first_name: null, phone: null, domain: null,
     plan: 'core', plan_status: 'active', account_type: 'paid', locked_rate_cents: 15000, billing_interval: 'month', build: 'website', build_fee_cents: 195000,
-    go_live_at: iso(-45 * DAY), trial_ends_at: iso(-15 * DAY), stripe_customer_id: `cus_standin_${key}`, stripe_subscription_id: `sub_standin_${key}`, created_at: iso(-60 * DAY),
+    go_live_at: iso(-45 * DAY), trial_ends_at: iso(-15 * DAY), stripe_customer_id: 'cus_standin_paying', stripe_subscription_id: 'sub_standin_paying', created_at: iso(-60 * DAY),
   });
   fake.rows('profiles').push(account('carone', 'Carone Care Maintenance', 'caronecarellc.com', 'Carlo'), account('lincoln', 'Lincoln Welding & Fabrication', 'lincolnfabfl.com', null));
   fake.rows('client_setup').push({ business_id: IDS.carone, site_url: 'https://caronecarellc.com', site_live_at: iso(-45 * DAY) }, { business_id: IDS.lincoln, site_url: 'https://lincolnfabfl.com', site_live_at: iso(-45 * DAY) });
   fake.rows('fleet_controls').push({ id: 1, paused: false });
 
-  const state = { mail: [], hosts: {}, outage: null, lincolnFailing: false, stripeCalls: 0, reviews: null, live, siteRequests: 0 };
+  const state = { mail: [], hosts: {}, outage: null, payingFailing: false, stripeCalls: 0, reviews: null, live, siteRequests: 0 };
   const realFetch = globalThis.fetch.bind(globalThis);
   const answer = (status, body) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'content-type': typeof body === 'string' ? 'text/plain' : 'application/json' } });
   globalThis.fetch = async (input, init = {}) => {
@@ -110,22 +123,37 @@ function setup({ now = new Date(), live = false } = {}) {
   const stripe = async (method, p) => {
     state.stripeCalls += 1;
     if (method !== 'GET') throw new Error('stand-in Stripe: the checks only ever read');
-    if (p.includes('sub_standin_carone')) return { id: 'sub_standin_carone', status: 'active', current_period_end: unix(12 * DAY), items: { data: [{ price }] }, latest_invoice: { id: 'in_standin_c1', status: 'paid', amount_paid: 15000 } };
-    if (p.includes('sub_standin_lincoln')) {
-      return state.lincolnFailing
-        ? { id: 'sub_standin_lincoln', status: 'past_due', current_period_end: unix(12 * DAY), items: { data: [{ price }] }, latest_invoice: { id: 'in_standin_l1', status: 'open', amount_due: 15000, attempt_count: 2, next_payment_attempt: unix(3 * DAY) } }
-        : { id: 'sub_standin_lincoln', status: 'active', current_period_end: unix(12 * DAY), items: { data: [{ price }] }, latest_invoice: { id: 'in_standin_l1', status: 'paid', amount_paid: 15000 } };
+    if (p.includes('sub_standin_paying')) {
+      return state.payingFailing
+        ? { id: 'sub_standin_paying', status: 'past_due', current_period_end: unix(12 * DAY), items: { data: [{ price }] }, latest_invoice: { id: 'in_standin_p1', status: 'open', amount_due: 15000, attempt_count: 2, next_payment_attempt: unix(3 * DAY) } }
+        : { id: 'sub_standin_paying', status: 'active', current_period_end: unix(12 * DAY), items: { data: [{ price }] }, latest_invoice: { id: 'in_standin_p1', status: 'paid', amount_paid: 15000 } };
     }
     throw Object.assign(new Error('No such subscription'), { status: 404 });
   };
   // The certificate date is read off the site's own connection; on recorded answers it is recorded too.
   const deps = (extraEnv = {}) => ({ stripe, traceWaitMs: 0, ...(live ? {} : { sslExpiry: async () => iso(26 * DAY) }), env: { ...process.env, STRIPE_SECRET_KEY: 'stand-in', ...extraEnv } });
-  return { fake, state, deps, now, iso };
+  return { fake, state, deps, now, iso, payingStandIn };
 }
 
 // The whole proof. Returns the facts; printing is separate.
+// The run moves time forward by hand (an hour later, six hours later). The run log stamps each row
+// with the clock, so the clock is moved with it: otherwise a check that ran "an hour later" is
+// stamped with the real time and looks due again whenever a check's hour falls in between, and the
+// result would depend on the time of day the proof is run.
 async function runAll({ now = new Date(), live = false } = {}) {
-  const { fake, state, deps, iso } = setup({ now, live });
+  const RealDate = Date;
+  const base = now.getTime() - RealDate.now();
+  const clock = { shift: 0 };
+  globalThis.Date = class extends RealDate {
+    constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + base + clock.shift); }
+    static now() { return RealDate.now() + base + clock.shift; }
+  };
+  try { return await runSteps({ now: new Date(now.getTime()), live, tick: clock }); }
+  finally { globalThis.Date = RealDate; }
+}
+
+async function runSteps({ now, live, tick }) {
+  const { fake, state, deps, iso, payingStandIn } = setup({ now, live });
   const fleetPods = require(lib('fleet-pods.js'));
   const pods = require(lib('pods.js'));
   const roster = require(lib('fleet-roster.js'));
@@ -135,7 +163,7 @@ async function runAll({ now = new Date(), live = false } = {}) {
   const openFlags = () => fake.rows('risk_flags').filter((f) => !f.resolved_at);
   const flag = (source) => fake.rows('risk_flags').find((f) => f.source_id === source) || null;
   const mailCount = () => state.mail.length;
-  const at = (ms) => new Date(now.getTime() + ms);
+  const at = (ms) => { tick.shift = ms; return new Date(now.getTime() + ms); };
   const out = { startedAt: now.toISOString(), steps: [] };
 
   // 1. Who is on the roster.
@@ -183,13 +211,14 @@ async function runAll({ now = new Date(), live = false } = {}) {
 
   // 4. Simulated failure A: the Drill button, on the test business.
   let before = mailCount();
+  const marksBefore = fake.rows('pod_runs').filter((r) => r.pod === 'form.test' && r.scope === 'all').length;
   const drill = await fleetPods.runPod('form.test', { clients, simulate: TEST_KEY, actor: 'local run', now: at(7 * 3600000), deps: deps() });
   const drillFlag = flag(`pod:form.test:${TEST_KEY}:drill`);
   const drillMail = state.mail.slice(before);
   out.drill = { result: drill.results.find((x) => x.client === TEST_KEY), flag: drillFlag && { title: drillFlag.title, tier: drillFlag.tier }, mail: drillMail.map((m) => ({ subject: m.subject, to: m.to, from: m.from })) };
   check('Drill: one item in the exception queue, marked [Drill], tier Now', drillFlag && !drillFlag.resolved_at && /^\[Drill\]/.test(drillFlag.title) && drillFlag.tier === 'now', drillFlag && `${drillFlag.title} (${drillFlag.tier})`);
   check('Drill: one alert email, marked [Drill], to the studio inbox only', drillMail.length === 1 && /^\[Drill\]/.test(drillMail[0].subject) && [].concat(drillMail[0].to).every((a) => String(a).toLowerCase() === String(mail.OWNER).toLowerCase()), drillMail.map((m) => m.subject).join(' | '));
-  check('Drill: the check itself was not run and the clock did not move', fake.rows('pod_runs').filter((r) => r.pod === 'form.test' && r.scope === 'all').length === 1 && fake.rows('pod_runs').some((r) => r.pod === 'form.test' && r.detail && r.detail.drill));
+  check('Drill: the check itself was not run and the clock did not move', fake.rows('pod_runs').filter((r) => r.pod === 'form.test' && r.scope === 'all').length === marksBefore && fake.rows('pod_runs').some((r) => r.pod === 'form.test' && r.detail && r.detail.drill));
 
   // 5. Simulated failure B: Carone's website answers 503 for one run, then comes back.
   const caroneBefore = (matrix['site.health'] || {}).carone;
@@ -212,21 +241,41 @@ async function runAll({ now = new Date(), live = false } = {}) {
   if (back && back.outcome === 'ok') check('Site answers again: the check closes its own item', backFlag && backFlag.resolved_at, backFlag && backFlag.resolved_by);
   else check('Site answers again: the outage is gone from the result', back && !/503/.test(back.summary), back && back.summary);
 
-  // 6. Simulated failure C: the stand-in Stripe says Lincoln's payment failed, then that it was paid.
-  state.lincolnFailing = true;
+  // 6. Free accounts and money. Carone and Lincoln are free accounts: the billing check does not run
+  //    for them, nothing about them is asked of Stripe, and they are not revenue.
+  const fleetView = require(lib('fleet-view.js'));
+  const billLog = fake.rows('pod_runs').filter((r) => r.pod === 'billing.status').map((r) => r.client_key || r.client);
+  const freeTwo = clients.filter((c) => ['carone', 'lincoln'].includes(c.key));
+  check('Carone and Lincoln are free accounts: the billing check does not apply to them', freeTwo.length === 2 && freeTwo.every((c) => c.accountType === 'comp' && /free account/i.test(String(require(lib('pods/billing-status.js')).applies(c)))) && !billLog.includes('carone') && !billLog.includes('lincoln'), freeTwo.map((c) => `${c.key}: ${c.accountType}`).join(', '));
+  let over = null;
+  try { over = await fleetView.overview({ db: require(lib('supabase.js')).db, now: at(8 * 3600000) }); } catch (e) { over = { error: e.message }; }
+  const books = over && over.books, counts = over && over.counts;
+  check('The books: 2 clients on a plan, both free, 0 paying, $0 a month (a real zero, shown as $0)', counts && counts.onPlan === 2 && counts.paying === 0 && counts.comp === 2 && books && books.cents === 0, counts ? `${counts.onPlan} on a plan, ${counts.comp} free, ${counts.paying} paying, ${books ? books.cents : '?'} cents a month` : (over && over.error));
+  out.money = { onPlan: counts && counts.onPlan, free: counts && counts.comp, paying: counts && counts.paying, monthCents: books && books.cents };
+
+  //    Simulated failure C: a made-up paying account (there is no real one yet) whose payment the
+  //    stand-in Stripe says failed, then says was paid. The account is removed again afterwards.
+  fake.rows('profiles').push(payingStandIn());
+  const withPaying = (await roster.roster({ db: require(lib('supabase.js')).db })).clients;
+  state.payingFailing = true;
   before = mailCount();
-  const bill = await fleetPods.runPod('billing.status', { clients, only: 'lincoln', actor: 'local run', now: at(9 * 3600000), deps: deps() });
-  const billRes = bill.results.find((x) => x.client === 'lincoln');
-  const payFlag = fake.rows('risk_flags').find((f) => f.kind === 'payment_failed' && f.source_id === 'in_standin_l1') || null;
+  const bill = await fleetPods.runPod('billing.status', { clients: withPaying, only: IDS.paying, actor: 'local run', now: at(9 * 3600000), deps: deps() });
+  const billRes = bill.results.find((x) => x.client === IDS.paying);
+  const payFlag = fake.rows('risk_flags').find((f) => f.kind === 'payment_failed' && f.source_id === 'in_standin_p1') || null;
   const payMail = state.mail.slice(before);
-  check('Failed payment (stand-in Stripe): one payment_failed item, tier Now', payFlag && !payFlag.resolved_at && payFlag.tier === 'now', payFlag && payFlag.title);
+  check('Failed payment (made-up paying account, stand-in Stripe): one payment_failed item, tier Now', payFlag && !payFlag.resolved_at && payFlag.tier === 'now', payFlag && payFlag.title);
   check('Failed payment: the studio inbox was emailed at once, and no client was', payMail.length === 1 && [].concat(payMail[0].to).every((a) => String(a).toLowerCase() === String(mail.OWNER).toLowerCase()), payMail.map((m) => m.subject).join(' | '));
-  state.lincolnFailing = false;
-  await fleetPods.runPod('billing.status', { clients, only: 'lincoln', actor: 'local run', now: at(9 * 3600000 + 60000), deps: deps() });
-  const paid = fake.rows('risk_flags').find((f) => f.kind === 'payment_failed' && f.source_id === 'in_standin_l1');
+  state.payingFailing = false;
+  await fleetPods.runPod('billing.status', { clients: withPaying, only: IDS.paying, actor: 'local run', now: at(9 * 3600000 + 60000), deps: deps() });
+  const paid = fake.rows('risk_flags').find((f) => f.kind === 'payment_failed' && f.source_id === 'in_standin_p1');
   check('Stripe says paid: the failed-payment item closes itself', paid && paid.resolved_at, paid && paid.resolved_by);
   check('The billing check only ever read from Stripe', state.stripeCalls > 0, `${state.stripeCalls} reads, 0 writes (the stand-in refuses anything but a read)`);
   out.payment = { result: billRes && { outcome: billRes.outcome, tier: billRes.tier, summary: billRes.summary }, mail: payMail.map((m) => m.subject), closed: !!(paid && paid.resolved_at) };
+  //    Take the made-up account and everything written about it out again, so what is left names
+  //    only the real roster.
+  const gone = (r) => [r.business_id, r.client_key, r.client, r.profile_id].includes(IDS.paying) || /Made-up paying account/.test(String(r.title || '') + String(r.detail || '') + String(r.summary || ''));
+  for (const t of ['profiles', 'risk_flags', 'pod_runs', 'audit_log']) { const rows = fake.rows(t); for (let k = rows.length - 1; k >= 0; k -= 1) if (rows[k].id === IDS.paying || gone(rows[k])) rows.splice(k, 1); }
+  check('The made-up paying account is gone again: the roster names only real businesses', !(await roster.roster({ db: require(lib('supabase.js')).db })).clients.some((c) => c.profileId === IDS.paying), '');
 
   // 7. The stop switch: stop one check for one client, with no deploy.
   await pods.setSwitch('lead.record', 'lincoln', true, { by: 'local run', reason: 'proof run' });
@@ -290,9 +339,9 @@ async function main() {
   console.log(`Fleet proof, local run, ${out.startedAt}`);
   console.log('Real: the scheduler, the nine checks, the queue, the alert emails\' text, the stop switch and the board.');
   console.log(out.end.live ? `Live: the three websites were asked for real (${out.end.siteRequests} requests).` : 'Recorded: the three websites. Nothing was asked of them; the answers are the ones they gave on Dec 14, 2026 (--live asks them for real).');
-  console.log('Stand-in: the database, the mail service (nothing was sent), Stripe, Google, and the ACCOUNT rows for Carone and Lincoln (made up for this run).');
+  console.log('Stand-in: the database, the mail service (nothing was sent), Stripe, Google, and the ACCOUNT rows for Carone and Lincoln (free accounts, as the owner set them up; the plan is assumed).');
   console.log('\nRoster');
-  for (const c of out.roster) console.log(`  ${c.key.padEnd(24)} ${c.business}  [${c.kind}${c.standIn ? ', stand-in account row' : ''}]`);
+  for (const c of out.roster) console.log(`  ${c.key.padEnd(24)} ${c.business}  [${c.kind}${c.standIn ? ', stand-in account row, free account' : ''}]`);
   console.log('\nFirst scheduler tick: every check, every client');
   for (const p of P) {
     console.log(`  ${p.name} (${p.schedule.toLowerCase()}; ${out.tick1.ms[p.key]} ms)`);
@@ -309,7 +358,9 @@ async function main() {
   console.log(`  down:  ${out.outage.down ? `${out.outage.down.outcome} [${out.outage.down.tier}] ${mask(out.outage.down.summary)}` : 'no result'}`);
   out.outage.mail.forEach((s) => console.log(`  email: "${mask(s)}"`));
   console.log(`  back:  ${out.outage.back ? `${out.outage.back.outcome} ${mask(out.outage.back.summary)}` : 'no result'}  (queue item ${out.outage.closed ? `closed by ${mask(out.outage.closedBy)}` : 'still open'})`);
-  console.log('\nSimulated failure C, the stand-in Stripe saying Lincoln\'s payment failed');
+  console.log('\nMoney');
+  console.log(`  ${out.money.onPlan} on a plan, ${out.money.free} of them free, ${out.money.paying} paying: $${((out.money.monthCents || 0) / 100).toFixed(0)} a month. The billing check does not run for a free account.`);
+  console.log('\nSimulated failure C, a failed payment (a made-up paying account, because there is no paying client yet; removed again afterwards)');
   console.log(`  ${out.payment.result ? `${out.payment.result.outcome} [${out.payment.result.tier}] ${mask(out.payment.result.summary)}` : 'no result'}`);
   out.payment.mail.forEach((s) => console.log(`  email: "${mask(s)}"`));
   console.log(`  after the stand-in says paid: item ${out.payment.closed ? 'closed' : 'STILL OPEN'}`);

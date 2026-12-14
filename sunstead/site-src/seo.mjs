@@ -338,14 +338,14 @@ export function ig() {
 
 export function igThanks() {
   const body = html`
-<section class="page-hero page-hero--text" aria-labelledby="h1">
+<section class="page-hero page-hero--text page-hero--next" aria-labelledby="h1">
   <div class="wrap">
     <div class="page-hero__text">
       <h1 id="h1">Got it, your request is in</h1>
       <p class="lead">Thanks for sending that over. Nick replies within one business day at the phone or email you gave.</p>
     </div>
     <h2 class="visually-hidden">What happens next</h2>
-    <ol class="steps" style="margin-top:3rem;max-width:47.5rem">
+    <ol class="steps steps--next">
       <li><div><h3>Nick looks at what you sent</h3><p>Your Instagram, your Google profile or your current site.</p></div></li>
       <li><div><h3>You get your preview or your findings</h3><p>A link to see your site on your phone, or what’s working and what needs fixing on the one you have.</p></div></li>
       <li><div><h3>You decide</h3><p>${PRICE_LINE} If it’s not for you, there’s no charge and no follow-up pitch.</p></div></li>

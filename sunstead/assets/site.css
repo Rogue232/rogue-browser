@@ -322,6 +322,12 @@ a .photo > img, a.photo > img, a .shot > img { transition: transform 400ms var(-
   .page-hero__grid--media { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s-8); }
 }
 .page-hero--text .page-hero__text { max-width: 51.25rem; }
+/* A text-only top block with nothing beside it (FAQ). From 1100px the heading sits left and its
+   paragraph right, on one baseline, so a wide screen is never half empty. */
+@media (min-width: 1100px) {
+  .page-hero--split .page-hero__text { max-width: none; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: clamp(3rem, 6vw, 7rem); align-items: end; }
+  .page-hero--split .page-hero__text .lead { margin-top: 0; max-width: 60ch; padding-bottom: 0.3em; }
+}
 
 /* ------------------------------------------------------------------ cards */
 .card { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; padding: var(--s-6); border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
@@ -491,6 +497,18 @@ dl.terms dd { color: var(--muted); }
 .steps p { color: var(--ink); }
 .steps .muted { color: var(--muted); }
 .steps--row { gap: var(--s-6); }
+/* "What happens next" pages (request received, after payment, the preview page). One column on a
+   phone. From 1100px the message and its buttons sit left and the steps or the preview card sit
+   right, so a wide screen is never half empty. */
+/* .page-hero--next in front keeps this above the list reset (ol[class] { margin: 0 }) */
+.page-hero--next .steps--next { margin-top: 3rem; max-width: 47.5rem; }
+@media (min-width: 1100px) {
+  .page-hero--next > .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; column-gap: clamp(3rem, 6vw, 7rem); align-items: start; }
+  .page-hero--next .page-hero__text { grid-column: 1; grid-row: 1; max-width: none; }
+  .page-hero--next .btn-row { grid-column: 1; grid-row: 2; }
+  .page-hero--next .steps--next, .page-hero--next .pv-card { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; max-width: none; }
+  .page-hero--next .steps--next { padding: clamp(1.5rem, 2.4vw, 2.25rem); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); }
+}
 @media (min-width: 960px) { .steps--row { grid-template-columns: repeat(4, minmax(0, 1fr)); } .steps--row > li { grid-template-columns: 1fr; } }
 .steps--big > li { padding-bottom: var(--s-6); border-bottom: 1px solid var(--line); }
 .steps--big > li:last-child { border-bottom: 0; padding-bottom: 0; }

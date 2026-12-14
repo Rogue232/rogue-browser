@@ -447,7 +447,7 @@ export const FAQ_GROUPS = [
 export function faq() {
   const all = FAQ_GROUPS.flatMap((g) => g.items);
   const body = html`
-<section class="page-hero page-hero--text" aria-labelledby="h1">
+<section class="page-hero page-hero--text page-hero--split" aria-labelledby="h1">
   <div class="wrap">
     <div class="page-hero__text">
       <h1 id="h1">Questions about Sunstead websites and plans</h1>
@@ -661,14 +661,14 @@ export function contact() {
 
 export function thanks() {
   const body = html`
-<section class="page-hero page-hero--text" aria-labelledby="h1">
+<section class="page-hero page-hero--text page-hero--next" aria-labelledby="h1">
   <div class="wrap">
     <div class="page-hero__text">
       <h1 id="h1">Thanks, your request is in</h1>
       <p class="lead">Nick replies within one business day at the email you gave. If it’s not in your inbox by then, check spam for a message from ${EMAIL}.</p>
     </div>
     <h2 class="visually-hidden">What happens next</h2>
-    <ol class="steps" style="margin-top:3rem;max-width:47.5rem">
+    <ol class="steps steps--next">
       <li><div><h3>Nick reads your request</h3><p>A site check comes back with what’s working and what needs fixing. A preview or a build request comes back with what we’d build and what we need from you.</p></div></li>
       <li><div><h3>You decide</h3><p>Nothing is billed until you choose a build. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. An ${AMBITIOUS.name} comes with its free quote first.</p></div></li>
     </ol>
@@ -688,14 +688,14 @@ export function thanks() {
 // account and its one-time sign-in link are emailed by the Stripe webhook.
 function welcomePage({ path, h1, lead, steps, title }) {
   const body = html`
-<section class="page-hero page-hero--text" aria-labelledby="h1">
+<section class="page-hero page-hero--text page-hero--next" aria-labelledby="h1">
   <div class="wrap">
     <div class="page-hero__text">
       <h1 id="h1">${h1}</h1>
       <p class="lead">${lead}</p>
     </div>
     <h2 class="visually-hidden">What happens next</h2>
-    <ol class="steps" style="margin-top:3rem;max-width:47.5rem">
+    <ol class="steps steps--next">
       ${steps.map(([h, p]) => `<li><div><h3>${h}</h3><p>${p}</p></div></li>`).join('\n      ')}
     </ol>
     <div class="btn-row">${btn('/portal/', 'Go to sign-in')}${btn('/', 'Back to the home page', 'secondary')}</div>
@@ -776,7 +776,7 @@ export const welcomeFilesWebsite = () => welcomeFilesPage('website');
 // buttons (Approve & launch, Request changes). A link that isn't active says so.
 export function previewPage() {
   const body = html`
-<section class="page-hero page-hero--text" aria-labelledby="h1">
+<section class="page-hero page-hero--text page-hero--next" aria-labelledby="h1">
   <div class="wrap">
     <div class="page-hero__text">
       <h1 id="h1" data-preview-title>Your free preview</h1>

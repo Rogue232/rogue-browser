@@ -118,7 +118,7 @@
     var okPods = d.pods.filter(function (p) { return p.state === 'ok'; }).length, live = d.pods.filter(function (p) { return p.state !== 'na'; }).length;
     var mrr = m.connected
       ? U.tile('Monthly recurring', money(m.mrrCents), null, { sub: 'Stripe · ' + plural(m.payingCount, 'paying plan') + (m.trialing.count ? ' · ' + m.trialing.count + ' not charged yet' : '') + (m.livemode === false ? ' · test mode' : ''), route: 'fleet/money' })
-      : U.tile('Monthly recurring', 'Not connected', null, { sub: 'Stripe can\'t be read here. On the accounts: ' + money(d.books.cents) + '/mo across ' + plural(d.books.plans, 'plan') + '.', route: 'fleet/money' });
+      : U.tile('Monthly recurring', 'Not connected', null, { sub: 'Stripe can\'t be read here. On the accounts: ' + money(d.books.cents) + '/mo across ' + plural(d.books.plans, 'paying plan') + '.', route: 'fleet/money' });
     var checks = d.pods.map(function (p) {
       var meta = p.schedule + ' · ' + (p.lastAt ? 'last run ' + ago(p.lastAt) : 'has not run yet') + (p.next ? ' · next ' + until(p.next) : (p.lastAt && p.dueNow ? ' · due now' : ''));
       var n = p.counts, bits = [];
@@ -156,7 +156,7 @@
   function clientLine(c) {
     var p = c.pods, bits = [];
     bits.push(KIND[c.kind] || 'Client');
-    if (c.planName) bits.push(c.planName + (c.rateCents ? ' · ' + money(c.rateCents) + '/mo' : '')); else if (c.kind === 'account') bits.push('No plan');
+    if (c.planName) bits.push(c.planName + (c.accountType === 'comp' ? ' · free account' : c.rateCents ? ' · ' + money(c.rateCents) + '/mo' : '')); else if (c.kind === 'account') bits.push('No plan');
     if (c.domain) bits.push(c.domain);
     var state = !p.total ? U.pill('No checks apply', 'none') : p.problem ? U.pill(plural(p.problem, 'problem'), 'bad') : p.never === p.total ? U.pill('Not checked yet', 'none') : U.pill(p.ok + ' of ' + p.total + ' fine', p.ok === p.total ? 'ok' : 'none');
     return U.row({ href: '#/fleet/clients/' + encodeURIComponent(c.key), name: c.business, meta: bits.join(' · '), right: (c.exceptions ? U.pill(plural(c.exceptions, 'exception'), 'pending') + ' ' : '') + state });
@@ -174,7 +174,9 @@
     if (f.key === 'price') {
       var parts = [];
       if (v.buildFeeCents != null) parts.push(money(v.buildFeeCents) + ' build' + (v.build ? ' (' + String(v.build).replace(/[_-]/g, ' ') + ')' : ''));
-      if (v.rateCents != null) parts.push(money(v.rateCents) + (v.interval === 'year' ? '/mo, billed yearly' : '/mo'));
+      // A free account is never shown with a rate as if it were charged.
+      if (v.free) parts.push('Free account: nothing is billed');
+      else if (v.rateCents != null) parts.push(money(v.rateCents) + (v.interval === 'year' ? '/mo, billed yearly' : '/mo'));
       return parts.length ? esc(parts.join(' · ')) : '<span class="muted">Not on file</span>';
     }
     if (f.key === 'plan') return v.name ? esc(v.name + (v.status && v.status !== 'active' ? ' (' + v.status + ')' : '') + (v.accountType === 'comp' ? ' · free account' : '')) : '<span class="muted">No plan</span>';
