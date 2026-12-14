@@ -163,6 +163,10 @@
   /* ---------------- setup checklist (onboarding) ---------------- */
   // Each step: { key, label, state: 'done' | 'waiting' | 'missing', detail }. 'waiting' is a step that
   // is ours or the client's to finish; it is never shown as done until the data says so.
+  var GBP_STEP_WORDS = {
+    not_started: 'Confirm your details', info_complete: 'Verify with Google', verification_pending: 'Google is verifying',
+    manager_invited: 'We are checking the Manager invite', connected: 'Done, we\'re managing it', live_on_site: 'Done, we\'re managing it', access_lost: 'Access stopped working'
+  };
   function setupChecklist(input) {
     input = input || {};
     var p = input.profile || {}, s = input.setup || {}, g = input.google || {}, health = input.lastCheck || null;
@@ -175,7 +179,12 @@
     steps.push({ key: 'domain', label: 'Domain connected', state: s.domain_connected_at ? 'done' : 'waiting',
       detail: s.domain_connected_at ? (p.domain || s.site_url || '') : 'Not connected yet' });
     var gbp = g.gbp_status || 'not_connected', ga4 = g.ga4_status || 'not_connected';
-    steps.push({ key: 'gbp', label: 'Google Business Profile access', state: gbp === 'connected' ? 'done' : gbp === 'error' ? 'missing' : 'waiting',
+    // input.gbpStatus is the Google profile card's status (portal/lib/gbp-core.js), when that card exists:
+    // the step then says where the client is in its three steps, and is done only once Sunstead has
+    // confirmed its Manager access.
+    var gs = input.gbpStatus;
+    if (gs) steps.push({ key: 'gbp', label: 'Google Business Profile', state: gs === 'connected' || gs === 'live_on_site' ? 'done' : gs === 'access_lost' ? 'missing' : 'waiting', detail: GBP_STEP_WORDS[gs] || GBP_STEP_WORDS.not_started });
+    else steps.push({ key: 'gbp', label: 'Google Business Profile access', state: gbp === 'connected' ? 'done' : gbp === 'error' ? 'missing' : 'waiting',
       detail: gbp === 'connected' ? 'Access granted' : gbp === 'error' ? 'Access stopped working' : gbp === 'pending' ? 'Invite sent, waiting for access' : 'Not granted yet' });
     steps.push({ key: 'ga4', label: 'Google Analytics access', state: ga4 === 'connected' ? 'done' : ga4 === 'error' ? 'missing' : 'waiting',
       detail: ga4 === 'connected' ? 'Access granted' : ga4 === 'error' ? 'Access stopped working' : ga4 === 'pending' ? 'Invite sent, waiting for access' : 'Not granted yet' });

@@ -377,7 +377,7 @@ nothing writes free text to a client, and no refund is ever issued by code.
 **The owner's part**
 
 1. The migration in Phases 2 + 3 step 1 now also makes `email_sends` and the record columns. Its check
-   row should read `new_tables_with_rls` = 4 and `email_fact_columns_added` = 14. Until it runs, payment
+   row should read `new_tables_with_rls` = 5 (4 until Phase 8 added `gbp_profiles`) and `email_fact_columns_added` = 14. Until it runs, payment
    and cancellation emails still go (unlogged), the clock skips, and the Emails panel says so.
 2. Read the sign-in email and the status-word choice above and say yes or change them.
 3. Open one of each on a phone once live (I can't see a real inbox from here).
@@ -628,3 +628,121 @@ Tests: `tests/google-numbers.test.js`, 11 tests. Suite: 397 tests, 396 pass (the
 
 - "Google access stopped working" is new on-screen wording, outside the email pack.
 - The preview page loses its page-view count in Sunstead's own GA4. The alternative was sending tokens.
+
+## Phase 8: Google Business Profile card and the two packs (built Dec 14, not deployed yet)
+
+**Pushback memo**
+
+- Where the plan is wrong: the spec's six statuses are ours, not the client's, so the client sees three
+  steps and we keep six behind them. Google makes the owner verify, so "we're managing it" can never
+  mean we made or verified the profile. "Confirmed on Sunstead's end" is, today, you accepting the
+  Manager invite and pressing a button, because the Business Profile API needs Google's approval first.
+  And "the Lincoln pack is the template" points at nothing on file: both packs are built from each
+  live site's facts, with every unknown asked, never guessed.
+- Overbuilt for zero paying clients: automatic site embeds (review button, map, `sameAs`), photo upload
+  and a description generator, for two profiles you could set up by email.
+- Cut or reordered: nothing writes to Google. Photo upload is cut from the form (Carone's site photos are
+  illustrative and must not go to Google; the pack says so). The description is a plain draft from the
+  client's own answers that they edit. The review button, map and schema go on a site by hand and are
+  then marked. Changes after connection use the existing change-request flow.
+
+**What shipped**
+
+- **Client portal → Home → "Google profile"**, and its page (`#/home/google`). Three steps:
+
+  | Step | Behind it | What the client reads |
+  | --- | --- | --- |
+  | 1. Confirm your details | Not started | "Check the details Google will show for your business. It takes about five minutes." |
+  | 2. Verify with Google | Info complete | "Your details are saved. Next, create or claim the profile on your own Google account and verify it with Google. Only you can do that part." |
+  | 2. Verify with Google | Verification pending | "Google is verifying your business. When that is done, add Sunstead as a Manager." |
+  | 2. Verify with Google | Manager invited | "Thanks. We are checking the Manager invite on our end. This changes to done once we have confirmed it." |
+  | 3. Done, we're managing it | Connected | "Sunstead has Manager access and keeps your profile accurate. You are the owner, and it stays yours." |
+  | 3. Done, we're managing it | Live on site | the same, plus "and your website links to it" |
+  | (if access breaks) | Access stopped working | "Our access to your profile stopped working. We have been alerted, and we will email you if we need you to add us again." |
+
+- **Step 1, the form**: name, category (36 trades or their own words), services, phone, website (their
+  domain, filled in), a storefront address **or** service areas, hours, description with "Write a draft
+  for me", the Google account that will own it, and whether a profile already exists. Pressing Confirm
+  early names each missing answer and saves nothing; an error clears as its answer is given.
+- **Step 2, the pack**: five steps (sign in, find or create, enter the details, verify, add us), every
+  answer with a Copy button, Google's own pages linked, and these sentences word for word:
+  "Choose Manager, not Owner. You stay the owner of your profile, and you can remove us at any time."
+  "Google decides how you verify: usually a short video of your work, sometimes a code by phone, email
+  or postcard. Only you can do this step. We can't verify for you." "Reviews come only from real
+  customers. We never write, buy or trade reviews, and we never ask you to."
+- **The expectation line**, on the page and in both packs: "The first 30 to 60 days are quiet for most
+  new or newly claimed profiles: Google is still checking the details and starting to show the profile.
+  We set it up correctly and keep it accurate. Where and how often Google shows it is Google's
+  decision, and nobody can promise that."
+- **Manager, never Owner; connected only on our end.** "I've added Sunstead as Manager" leaves the card
+  on step 2, emails the studio inbox once and puts one item in your exception queue. Owner view → the
+  client → Google profile → **Confirm manager access** restates what you are confirming and asks which
+  access Google shows: **Manager** flips the card to Done; **Owner** is refused and logged. A client has
+  no way to mark it: the function ignores the field, the table has no client write rule, and the page
+  has no such button (all three tested).
+- **Owner view → client → Google profile**: status, what is still needed from the client, the pack's
+  questions to ask them, Edit details (with "The client confirmed these exact details to me" for answers
+  that came by email), Place ID / Maps link / review link, and "Website links to it now". Once those are
+  saved the client's page shows "See it on Google" and "Copy your review link".
+- **Guardrails in code**: a service-area business is never asked for a street address and none is
+  stored; town lists in the name or description are refused; the studio's own address can't be entered
+  as the owning account; a correction to a managed profile must be complete and keeps it managed.
+- **The packs**: `client-site-kit/gbp/lincoln-pack.html` and `carone-pack.html`, written by
+  `node scripts/gbp-pack.cjs` from `netlify/lib/gbp-packs.js`. Each opens with the answers still needed:
+  Lincoln: hours, shop or yard address or none, the owning Google account, any earlier profile, own-job
+  photos. Carone: phone, real service areas, hours, the owning Google account, any earlier profile,
+  own-job photos (not the website's illustrative ones), and whether "LLC" belongs in the name.
+  How to send one: `client-site-kit/gbp/README.md`.
+- New: function `gbp-profile` (47 functions now), table `gbp_profiles` (section 8 of
+  `supabase/migration-finish-dec13.sql`), limit `client.gbp` (15 an hour, 40 a day per account).
+  ORCHESTRA station D4.13 is retagged as built in part and is in the registry.
+
+**Checked**
+
+- `tests/gbp.test.js`: 19 tests (steps and wording, validation, the function, "a client can't mark it
+  connected", the limit triggering at the 16th save in an hour, behaviour before the migration, the
+  owner's actions with the Owner refusal, the packs equal to the generator's output). Suite: 418 tests,
+  417 pass (the known snapshot test).
+- A real browser over the real handlers and a stand-in database, at **3440, 1920, 1440 and 390**:
+  242 of 242 checks. Client card, form, pack and done state; owner panel, both dialogs and the exception
+  item; both standalone packs. No sideways scroll, 44px tap targets and about 20px edges at 390, content
+  fills the width at 1920 and 3440, headline line-height at least 0.95, Copy answers "Copied", no script
+  errors. Screenshots eyeballed; four things they showed were fixed (stale errors after a fix, a button
+  crowding the paragraph above it, pack fields too narrow on a phone, 40px "Closed" tick rows).
+- Local Postgres 16 stand-in: the finish migration's check row reads `new_tables_with_rls` 5 and runs
+  twice cleanly; isolation proof **62 of 62** `true` on the production path and on a fresh install
+  (4 new rows: a client reads 0 Google profile rows, changes 0, can't add one; signed out reads 0);
+  0 of 53 public tables without row security.
+
+**Not proven, and what unblocks it**
+
+- Nothing here has touched Google or a real client. The first real proof is Lincoln or Carone going
+  through it: their answers, their verification with Google, their Manager invite.
+- The live card needs the deploy (the Netlify token) and the finish migration (now with section 8).
+- "Connected by a working daily pull" needs the Phase 6 Google sign-in plus Google's Business Profile
+  API approval. Until then Connected always comes from your Confirm press.
+
+**Only you can do**
+
+1. Send each pack by email and get the answers back (list above). Put them in Owner view → the client →
+   Google profile.
+2. The clients verify on their own Google accounts (Google's video, phone, email or postcard).
+3. Accept each Manager invite as the studio Google account, then **Confirm manager access** → Manager.
+4. Save each Place ID, Maps link and review link. Add the review button, map and `sameAs` to each site
+   by hand (a small patch like Phase 5's), then mark "Website links to it now".
+5. Ask Google for Business Profile API access for the Cloud project made in Phase 6.
+
+**Judgment calls to confirm**
+
+- All the on-screen sentences above are new wording, outside the email pack, including the note the
+  studio inbox gets ("Manager invite is sent") and the packs' "reply to the email this pack came with".
+- Suggested categories: Lincoln "Roofing contractor" (the site leads with metal roofing; "Metal
+  construction company" is the other fit), Carone "Pressure washing service". Each pack says it is the
+  client's call.
+- A service-area business is never asked for a street address at all (Google asks for one privately at
+  verification; that stays between them and Google).
+- The limit numbers (15 an hour, 40 a day) are mine.
+- The "Google access not connected" exception item from Phase 6 stays until a daily pull works, even
+  for a client whose profile you have confirmed by hand.
+- "The client confirmed these exact details to me" lets you confirm details on a client's behalf.
+- The tick rows in the existing hours form grew from 40px to 44px tall.

@@ -1,5 +1,6 @@
 /* Owner view: the exception queue (#/exceptions). One list, oldest first: failed payments, disputes and
-   refunds, change requests that failed two rounds, reports that need a note, missing Google access, sites
+   refunds, change requests that failed two rounds, reports that need a note, missing Google access, a
+   Google profile invite waiting to be confirmed, sites
    that are down, payments that didn't match an account, and Front Desk lines that didn't release.
    Built server-side by admin-console (netlify/lib/admin-console.js exceptionItems), so the queue, the
    badge in the menu and each client's row all count the same things. Resolving goes through
@@ -13,7 +14,7 @@
   var GROUPS = {
     money: { label: 'Payments', kinds: ['payment_failed', 'refund', 'dispute', 'unmatched_payment'] },
     sites: { label: 'Websites', kinds: ['site_down'] },
-    google: { label: 'Google access', kinds: ['google_missing'] },
+    google: { label: 'Google', kinds: ['google_missing', 'gbp_confirm'] },
     work: { label: 'Requests and reports', kinds: ['request_two_rounds', 'report_needs_note'] },
     lines: { label: 'Phone lines', kinds: ['teardown_failed'] }
   };
@@ -52,7 +53,8 @@
   }
   function item(x) {
     var g = groupOf(x.kind), acts = [];
-    if (x.businessId) acts.push('<a class="btn btn-ghost btn-sm" href="#/clients/' + esc(x.businessId) + '">Open client</a>');
+    if (x.kind === 'gbp_confirm') acts.push('<a class="btn btn-sm" href="#/clients/' + esc(x.businessId) + '">Confirm on their page</a>');
+    else if (x.businessId) acts.push('<a class="btn btn-ghost btn-sm" href="#/clients/' + esc(x.businessId) + '">Open client</a>');
     if (x.kind === 'unmatched_payment') acts.push('<a class="btn btn-sm" href="#/billing">Link it in Billing</a>');
     if (x.kind === 'google_missing') acts.push('<a class="btn btn-sm" href="#/clients/' + esc(x.businessId) + '">Add Google IDs</a>');
     if (x.resolve) acts.push('<button type="button" class="btn btn-sm" data-ex-resolve="' + esc(x.resolve.action) + '" data-id="' + esc(String(x.resolve.id)) + '">' + (x.resolve.action === 'incident_close' ? 'Close' : 'Mark resolved') + '</button>');

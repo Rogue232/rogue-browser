@@ -2,7 +2,7 @@
 
 Map version 2, December 8, 2026. Step 1 (Dec 7) was the map only. The Dec 7 portal and admin build
 added the stations listed in `netlify/lib/orchestra/registry.js` (D6.3, D7.3 to D7.6 in part, D8.0,
-D8.1, D11.2, D11.4); their headings below are tagged `[exists`. Everything still tagged `[to build]`
+D8.1, D11.2, D11.4), and the Dec 14 finish run added D4.13 in part; their headings below are tagged `[exists`. Everything still tagged `[to build]`
 does not exist yet.
 
 Sunstead runs as a company of stations. Every point in every process is a station: something wakes it
@@ -825,14 +825,14 @@ Fleet Pause stops every send dead.
 - **Code:** `netlify/lib/stations/onboarding/live-notify.js` `[to build]`
 
 ### D4.13 · gbp-checklist
-- **Trigger:** `site.wired`.
-- **Inputs:** the client's business facts.
-- **Task:** create the Google Business Profile checklist in the client's portal (category, hours, services, website link, the facts matching the site) and track it as the client ticks items off.
-- **Self-check:** every item matches the site's facts; nothing here needs monthly hand work (Rule Zero).
-- **Output:** checklist rows; completion goes into the value record.
-- **Gate:** automatic.
+- **Trigger:** the client's plan is active: the "Google profile" card is on the portal's Home (built Dec 14, 2026; the first trigger written here, `site.wired`, waits for D4.10).
+- **Inputs:** the client's business facts (prefilled from the account and, for Lincoln and Carone, from the pack built off their live site); the owner's confirmation.
+- **Task:** walk the client through three steps: **Confirm your details** (name, category, services, phone, website, storefront address or service areas, hours, description, the Google account that owns the profile), **Verify with Google** (a pack with every answer and a copy button, Google's own create and verify pages, and "add Sunstead as Manager, not Owner"), **Done, we're managing it**.
+- **Self-check:** a service-area business is never asked for and never stores a street address; town lists in the name or description are refused; the studio's own address can't be the owning account; nothing here needs monthly hand work (Rule Zero). The client can never mark the profile connected.
+- **Output:** one `gbp_profiles` row per business; one note to the studio inbox when the client says the Manager invite is sent; one item in the exception queue ("Confirm on their page"); the step on the setup checklist.
+- **Gate:** `OWNER` for one thing only: "Confirm manager access". The card says "Done, we're managing it" only after Nick has accepted the invite on Sunstead's end and confirmed it as **Manager**; a role of Owner is refused and logged. Everything else is automatic. Google's own verification is the client's and can never be done for them.
 - **Next:** none.
-- **Code:** `netlify/lib/stations/onboarding/gbp.js` `[to build]`
+- **Code:** `netlify/functions/gbp-profile.js`, `netlify/lib/gbp.js` `[exists]` (the browser half is `portal/views/google.js` on `portal/lib/gbp-core.js`; the owner half is the Google profile panel in `portal/admin-clients.js`; the packs come from `scripts/gbp-pack.cjs`). The review button, map and `sameAs` on a client's site are added by hand and then marked; syncing reviews and posts through Google's API is `[to build]` and waits for Google's approval.
 
 ### D4.14 · first-month-check-ins
 - **Trigger:** day 7, 14 and 28 after go-live (settings).

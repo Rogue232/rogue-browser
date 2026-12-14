@@ -1,7 +1,7 @@
 /* Owner view: the client list (#/clients, the admin home) and one client's page (#/clients/<id>).
    The list reads admin-console (plan, billing, site, leads this month, setup state, plan-rule usage) so a
    problem shows on the row without opening anything. The client page carries every tool needed to run a
-   client's plan: setup steps, Google IDs and pulls, the Front Desk line, plan-rule overrides, lead forms,
+   client's plan: setup steps, the Google profile, Google IDs and pulls, the Front Desk line, plan-rule overrides, lead forms,
    reports, the plan itself, notes, files, and that client's audit trail. Each change goes through
    admin-client / admin-account / admin-notes / files, which re-check is_admin and write an audit row. */
 (function () {
@@ -128,7 +128,7 @@
       statusLedger(d, month, fd) +
       '<div class="grid-main">' +
         '<div class="col">' + setupPanel(d) + emailsPanel(d) + changesPanel(d, month) + leadsPanel(d, month) + (e.calls ? callsPanel(d) : '') + reportsPanel(d) + '</div>' +
-        '<div class="col">' + planPanel(d) + previewsPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + googlePanel(d) + routesPanel(d) + signinPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
+        '<div class="col">' + planPanel(d) + previewsPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + gbpPanel(d) + googlePanel(d) + routesPanel(d) + signinPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
       '</div>';
     loadFiles(id);
   }
@@ -394,6 +394,112 @@
         '<div class="notice" id="gMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Save IDs</button><button class="btn btn-ghost btn-sm" type="button" data-act="google_pull">' + U.ic('refresh') + 'Pull numbers now</button></div></form>' });
   }
 
+  // The Google profile, from Sunstead's side. The client's card moves through three steps; the last
+  // one ("Done, we're managing it") needs the one thing only Sunstead can say: that the invite was
+  // accepted and the access on it is Manager. "Confirm manager access" asks that question in words.
+  var GBP_TONE = { not_started: 'none', info_complete: 'pending', verification_pending: 'pending', manager_invited: 'warn', connected: 'ok', live_on_site: 'ok', access_lost: 'bad' };
+  function gbpPanel(d) {
+    var g = d.gbp || {}, biz = d.profile.business_name || d.profile.email;
+    var sub = 'They create and verify the profile on their own Google account, then add the studio account as Manager. Their card says "Done" only once you confirm that here.';
+    if (!g.available) return U.panel({ id: 'gbpPanel', title: 'Google profile', sub: sub, body: '<p class="notice small">Not set up yet. Run supabase/migration-finish-dec13.sql in Supabase; until then the client sees no Google profile card.</p>' });
+    var has = !!g.details, confirmed = !!g.managerConfirmedAt, managed = g.step === 3 && g.status !== 'access_lost';
+    var kv = function (k, v) { return '<div><dt>' + esc(k) + '</dt><dd>' + v + '</dd></div>'; };
+    var said = function (at, yes) { return at ? esc(yes + ' ' + U.when(at)) : '<span class="muted">Not yet</span>'; };
+    var top = '';
+    if (g.status === 'manager_invited') top = '<div class="notice warn"><b>' + esc(biz) + ' says the Manager invite is sent.</b> Accept it signed in as ' + esc(g.managerEmail) + ', check the access says Manager, then confirm below. Their card waits on you.</div>';
+    else if (g.status === 'access_lost') top = '<div class="notice warn" role="alert"><b>Google stopped answering for this profile.</b> Check the studio account is still listed as a Manager under People and access.</div>';
+    var body = top + '<dl class="kv">' +
+      kv('Details', g.detailsConfirmedAt ? esc('Confirmed ' + U.when(g.detailsConfirmedAt) + (g.detailsConfirmedBy ? ' by ' + g.detailsConfirmedBy : ''))
+        : has ? 'A draft' + (g.prefilledBy ? esc(', filled in by ' + g.prefilledBy) : '') + '. <span class="muted">The client hasn\'t confirmed it.</span>' : '<span class="muted">Not started</span>') +
+      kv('Verification', said(g.verifyingAt, 'Client says started')) +
+      kv('Manager invite', said(g.managerAddedAt, 'Client says sent')) +
+      kv('Manager access', confirmed ? esc('Confirmed ' + U.when(g.managerConfirmedAt) + (g.managerConfirmedBy ? ' by ' + g.managerConfirmedBy : '')) : g.pulled ? 'Shown by the daily pull from Google' : '<span class="muted">Not confirmed</span>') +
+      kv('On their website', g.onSiteAt ? esc('Linked since ' + U.day(g.onSiteAt)) : '<span class="muted">Not linked yet</span>') + '</dl>';
+    if (has && g.missing.length) body += '<p class="small gbp-miss"><b>Still needed from the client:</b> ' + esc(g.missing.join(', ')) + '.</p>';
+    if (g.warnings && g.warnings.length) body += '<ul class="gbp-ask">' + g.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
+    if (g.pack && g.pack.ask && g.pack.ask.length && !g.detailsConfirmedAt) {
+      body += '<details class="gbp-pack"><summary>What to ask ' + esc(g.pack.business) + ' <span class="count">' + g.pack.ask.length + '</span></summary>' +
+        '<p class="small muted">Their pack is filled from ' + esc(g.pack.source) + '. Nothing below is on the site, so it is asked, never guessed.</p>' +
+        '<ul class="gbp-ask">' + g.pack.ask.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></details>';
+    }
+    var acts = '';
+    if (!confirmed && g.detailsConfirmedAt) acts += '<button type="button" class="btn btn-sm" data-act="gbp_confirm">Confirm manager access</button>';
+    if (g.pack && !has) acts += '<button type="button" class="btn btn-sm" data-act="gbp_pack">Start from the ' + esc(g.pack.business) + ' pack</button>';
+    acts += '<button type="button" class="btn btn-ghost btn-sm" data-act="gbp_edit">' + (has ? 'Edit details' : 'Fill in details') + '</button>';
+    if (confirmed) acts += '<button type="button" class="btn btn-ghost btn-sm" data-act="gbp_unconfirm">Take the confirmation back</button>';
+    body += '<div class="notice" id="gbpMsg" hidden></div><div class="actions">' + acts + '</div>';
+    if (!g.detailsConfirmedAt && has) body += '<p class="small muted gbp-hint">The client confirms the draft on their Google profile page. Manager access can be confirmed after that.</p>';
+    body += '<form class="form gbp-links" id="gbpLinksForm" novalidate><h3 class="group-head">The profile\'s links</h3>' +
+      '<div class="field"><label for="gbpPlace">Place ID</label><input id="gbpPlace" autocomplete="off" spellcheck="false" placeholder="ChIJ…" value="' + esc(g.placeId) + '"></div>' +
+      '<div class="row two"><div class="field"><label for="gbpMaps">Google Maps link</label><input id="gbpMaps" type="url" inputmode="url" autocomplete="off" spellcheck="false" value="' + esc(g.mapsUrl) + '"></div>' +
+      '<div class="field"><label for="gbpReview">Review link</label><input id="gbpReview" type="url" inputmode="url" autocomplete="off" spellcheck="false" value="' + esc(g.reviewUrl) + '"></div></div>' +
+      '<div class="notice" id="gbpLinksMsg" hidden></div><div class="actions"><button class="btn btn-ghost btn-sm" type="submit">Save links</button>' +
+      (managed && (g.mapsUrl || g.reviewUrl) ? '<button type="button" class="btn btn-ghost btn-sm" data-act="gbp_site" data-on="' + (g.onSiteAt ? '0' : '1') + '">' + (g.onSiteAt ? 'Website no longer links to it' : 'Website links to it now') + '</button>' : '') +
+      '</div><p class="small muted">The review button, map and business details go on their website by hand. Mark it once that is live.</p></form>';
+    return U.panel({ id: 'gbpPanel', title: 'Google profile', sub: sub, cls: 'gbp-owner', action: U.pill(g.word, GBP_TONE[g.status]), body: body });
+  }
+  // The details, filled in for the client. Saved as a draft they confirm in their portal, unless
+  // they confirmed these exact details to the owner outside it (the box says so, and the audit row keeps it).
+  function gbpEditDialog(d) {
+    var g = d.gbp, F = window.SSGbpForm, G = window.SSGbpCore, managed = !!g.managerConfirmedAt;
+    var start = g.details || G.prefill(d.profile, {});
+    SS.openDialog('<h2>Google profile details</h2><p class="muted dlg-lead">' + (managed
+        ? 'The profile is already managed. Saving here keeps this record in step with what is on Google.'
+        : 'Saved as a draft. ' + esc(d.profile.business_name || 'The client') + ' checks it and presses Confirm on their Google profile page.') + '</p>' +
+      '<form class="form dlg-form" id="gbpOwnerForm" data-gbp-form novalidate>' + F.html(start, { prefix: 'go' }) +
+      (managed || g.detailsConfirmedAt ? '' : '<label class="choice gbp-attest"><input type="checkbox" id="goConfirmed"><span><b>The client confirmed these exact details to me</b><small>Tick it only when they have, in writing. It skips their Confirm step, and the audit trail records that you said so.</small></span></label>') +
+      '<div class="notice warn" id="goMsg" role="alert" hidden></div>' +
+      '<div class="actions"><button class="btn btn-sm" type="submit">Save details</button><button type="button" class="btn btn-ghost btn-sm" data-no>Cancel</button></div></form>', function (dialog, close) {
+      dialog.classList.add('dialog-wide');
+      var form = dialog.querySelector('#gbpOwnerForm');
+      F.sync(form);
+      dialog.querySelector('[data-no]').addEventListener('click', function () { close(); });
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var btn = form.querySelector('button[type="submit"]'), box = dialog.querySelector('#goConfirmed'), msg = dialog.querySelector('#goMsg');
+        msg.hidden = true; F.showErrors(form, {});
+        U.busy(btn, true, 'Saving…');
+        var r = await SS.api('admin-client', { action: 'gbp_details', business_id: detail.id, details: F.read(form), confirmed: !!(box && box.checked) });
+        U.busy(btn, false);
+        if (!r.ok) {
+          if (r.data && r.data.fields) F.showErrors(form, r.data.fields);
+          U.showMsg(msg, (r.data && r.data.error) || 'That didn\'t save. Please try again.', 'warn');
+          return;
+        }
+        close();
+        U.toast(box && box.checked ? 'Saved and marked confirmed with the client' : 'Details saved', 'ok');
+        await reload();
+      });
+    });
+  }
+  // "Confirm manager access" restates what is being said and asks which access Google shows. An
+  // answer of Owner is sent too, so the refusal is on the audit trail; the server never accepts it.
+  function gbpConfirmDialog(d) {
+    var g = d.gbp, biz = d.profile.business_name || d.profile.email;
+    SS.openDialog('<h2>Confirm manager access</h2>' +
+      '<p class="muted dlg-lead">Confirming tells ' + esc(biz) + ' "Done, we\'re managing it". Do it only after these three, signed in as ' + esc(g.managerEmail) + ':</p>' +
+      '<ol class="dlg-list"><li>Open the invite from Google and accept it.</li><li>Open their Business Profile, then Business Profile settings, then People and access.</li><li>Read the access shown beside the studio account.</li></ol>' +
+      '<form class="form" id="gbpRoleForm" novalidate><fieldset class="gbp-role"><legend>Which access does Google show for the studio account?</legend>' +
+      '<label class="choice"><input type="radio" name="gbpRole" value="manager"><span><b>Manager</b><small>' + esc(biz) + ' stays the owner and can remove us at any time.</small></span></label>' +
+      '<label class="choice"><input type="radio" name="gbpRole" value="owner"><span><b>Owner</b><small>Not accepted. Sunstead never owns a client\'s profile.</small></span></label></fieldset>' +
+      '<div class="notice warn" id="gbpRoleMsg" role="alert" hidden></div>' +
+      '<div class="actions"><button class="btn btn-sm" type="submit">Confirm</button><button type="button" class="btn btn-ghost btn-sm" data-no>Cancel</button></div></form>', function (dialog, close) {
+      dialog.querySelector('[data-no]').addEventListener('click', function () { close(); });
+      dialog.querySelector('[data-no]').focus();
+      dialog.querySelector('#gbpRoleForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var picked = dialog.querySelector('input[name="gbpRole"]:checked'), msg = dialog.querySelector('#gbpRoleMsg'), btn = e.target.querySelector('button[type="submit"]');
+        if (!picked) { U.showMsg(msg, 'Pick the access Google shows: Manager or Owner.', 'warn'); dialog.querySelector('input[name="gbpRole"]').focus(); return; }
+        U.busy(btn, true, 'Saving…');
+        var r = await SS.api('admin-client', { action: 'gbp_manager', business_id: detail.id, role: picked.value });
+        U.busy(btn, false);
+        if (!r.ok) { U.showMsg(msg, (r.data && r.data.error) || 'That didn\'t save. Please try again.', 'warn'); return; }
+        close();
+        U.toast(biz + '\'s card now says "Done, we\'re managing it"', 'ok');
+        await reload();
+      });
+    });
+  }
   function routesPanel(d) {
     var rows = d.routes || [];
     return U.panel({ id: 'routePanel', title: 'Lead forms', sub: 'Which forms on their site file leads here, and where the instant alert goes. Test forms store submissions as tests, never as leads.',
@@ -552,6 +658,18 @@
         var c = h.data.check;
         U.toast((c.ok ? 'Site is up' : 'Site didn\'t answer') + (c.status_code ? ' (HTTP ' + c.status_code + ')' : '') + (c.response_ms != null ? ', ' + c.response_ms + ' ms' : '') + '.', c.ok ? 'ok' : 'warn');
         await reload();
+      } else if (a === 'gbp_edit') {
+        gbpEditDialog(detail.data);
+      } else if (a === 'gbp_confirm') {
+        gbpConfirmDialog(detail.data);
+      } else if (a === 'gbp_pack') {
+        await act({ action: 'gbp_details', from_pack: true }, b, 'Started from their pack. Check it, then ask them what is still missing.', $('gbpMsg'));
+      } else if (a === 'gbp_unconfirm') {
+        if (!(await U.ask('Take the confirmation back?', 'Their card returns to "Verify with Google", and the website is no longer marked as linking to the profile. Use it when the studio account lost its access or was confirmed by mistake.', 'Take it back'))) return;
+        await act({ action: 'gbp_manager', on: false }, b, 'Confirmation taken back', $('gbpMsg'));
+      } else if (a === 'gbp_site') {
+        var on = b.getAttribute('data-on') === '1';
+        await act({ action: 'gbp_on_site', on: on }, b, on ? 'Marked: their website links to the profile' : 'Marked: their website no longer links to it', $('gbpLinksMsg'));
       } else if (a === 'google_pull') {
         await act({ action: 'google_pull' }, b, 'Pulled from Google', $('gMsg'));
       } else if (a === 'line') {
@@ -577,6 +695,7 @@
     var btn = form.querySelector('button[type="submit"]');
     if (form.id === 'siteUrlForm') { await act({ action: 'setup', field: 'site_url', site_url: $('suUrl').value.trim() }, btn, 'Website address saved', $('setupMsg')); return; }
     if (form.id === 'gForm') { await act({ action: 'google', ga4_property_id: $('gGa4').value.trim(), gbp_location_id: $('gLoc').value.trim(), gbp_account_id: $('gAcct').value.trim() }, btn, 'Google IDs saved. They count as connected after the first successful pull.', $('gMsg')); return; }
+    if (form.id === 'gbpLinksForm') { await act({ action: 'gbp_links', place_id: $('gbpPlace').value.trim(), maps_url: $('gbpMaps').value.trim(), review_url: $('gbpReview').value.trim() }, btn, 'Links saved', $('gbpLinksMsg')); return; }
     if (form.id === 'factsForm') {
       await act({ action: 'client_facts', domain: $('cfDomain').value.trim(), domain_hold: $('cfHold').value, domain_renews_on: $('cfRenews').value, dns_guide_url: $('cfGuide').value.trim(),
         build_type: $('cfBuild').value, build_fee_paid_on: $('cfPaidOn').value, build_fee_dollars: $('cfFee').value.trim(), setup_fee_dollars: $('cfSetup').value.trim(),

@@ -1,6 +1,6 @@
 /* Home: this month at a glance. Leads first (form leads and, on Front Desk, phone leads, always
    separate), then visitors and reviews from Google, the changes left this month, the newest leads,
-   the latest report and the setup checklist. Every number is counted from stored rows by
+   the latest report, the setup checklist and the Google profile card. Every number is counted from stored rows by
    portal-data; a Google number that isn't connected says so instead of guessing. */
 (function () {
   'use strict';
@@ -106,6 +106,8 @@
 
   async function show() {
     var el = C.root('home'), st = C.state, p = st.profile, ent = st.ent;
+    // #/home/google is the Google profile page (portal/views/google.js); it draws in Home's place.
+    if (window.SSGoogle && window.SSGoogle.here()) { delete el.dataset.ready; return window.SSGoogle.show(el); }
     var month = P.monthOf();
     var biz = p.business_name ? esc(p.business_name) : 'your business';
     var top = C.head({ title: C.monthName(month), sub: ent.active ? 'What the website for ' + biz + ' brought in this month, and what Sunstead is working on.' : '' });
@@ -118,13 +120,16 @@
       return;
     }
     var history = st.history;
-    var right = changesPanel(d.allowance, history, st.readOnly) + setupPanel(d.setup) + sitePanel(p, d.setup);
+    // The Google profile card leads the column while it is waiting on the client, and sits last once it isn't.
+    var g = d.setup.gbp, gcard = window.SSGoogle ? window.SSGoogle.card(g) : '';
+    var theirMove = g && g.card && !g.card.done && !g.card.bad && g.card.status !== 'manager_invited';
+    var right = (theirMove ? gcard : '') + changesPanel(d.allowance, history, st.readOnly) + setupPanel(d.setup) + sitePanel(p, d.setup) + (theirMove ? '' : gcard);
     el.innerHTML = top + (d.numbers ? ledger(d.numbers, ent) : '') +
       '<div class="grid-main"><div class="col">' + leadsPanel(d.latestLeads || []) + (ent.reports ? reportPanel(d.latestReport) : '') + '</div><div class="col">' + right + '</div></div>';
   }
 
   // The changes panel reads the request list, which may arrive after the home numbers.
-  document.addEventListener('ss:history', function () { if (window.SSShell.current() === 'home' && C.root('home').dataset.ready) show(); });
+  document.addEventListener('ss:history', function () { if (window.SSShell.current() === 'home' && C.root('home').dataset.ready && !(window.SSGoogle && window.SSGoogle.here())) show(); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-start-plan]');
     if (b && !C.state.readOnly) SS.startCheckout(b.getAttribute('data-start-plan'), b);

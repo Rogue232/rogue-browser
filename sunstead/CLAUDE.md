@@ -255,6 +255,24 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   last four), and may never say a number that is neither the caller ID nor digits the caller spoke. Keep
   phone-number-shaped examples out of the prompt: she once read back the example digits as a caller's
   number. A test and the test-call grader both check this.
+- **Google profile (Dec 14, 2026):** every client with an active plan has a "Google profile" card on Home
+  with three steps: **Confirm your details**, **Verify with Google**, **Done, we're managing it**
+  (`portal/views/google.js`; the wording, the rules and the pack are `portal/lib/gbp-core.js`, shared by
+  the browser and `netlify/lib/gbp.js`; the form is `portal/lib/gbp-form.js`). The record is one
+  `gbp_profiles` row per business, written only by the server (`gbp-profile` for the client,
+  `admin-client` actions `gbp_details` / `gbp_links` / `gbp_manager` / `gbp_on_site` for the owner).
+  The rules: the client makes and verifies the profile on **their own** Google account (Google requires
+  it; never say or imply Sunstead verified it); the studio account is added as **Manager, never Owner**
+  (`gbp_manager` refuses an Owner role and logs it); the card says "Done" only after the owner presses
+  **Confirm manager access** on Sunstead's end (or a daily Business Profile pull works). A client can
+  never mark it themselves. A service-area business is never asked for and never stores a street address;
+  town lists in the name or description are refused; no fake reviews, ever. The expectation sentence
+  (first 30 to 60 days) is `EXPECT` in `gbp-core.js`. Lincoln's and Carone's packs are
+  `netlify/lib/gbp-packs.js` (site facts only, unknowns asked, never invented) and
+  `node scripts/gbp-pack.cjs` writes the pages to send them into `client-site-kit/gbp/` (a test fails if
+  the committed pages differ from the generator). The review button, map and `sameAs` go on a client's
+  site by hand, then the owner marks "Website links to it now". Limit: `client.gbp`, 15 an hour and 40 a
+  day per account.
 - **Autopilot engine (built dark):** `netlify/lib/autopilot.js` with `autopilot-tap` (signed WON / LOST /
   JOB DONE links in lead alerts), `autopilot-run` (day 2 and day 7, every 15 minutes) and
   `autopilot-reply` (a lead's reply stops the sequence). It runs only when `AUTOPILOT_ENABLED=on` and
@@ -301,7 +319,7 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   greeting must say the call is recorded. The admin two-step requirement is `app_settings.admin_mfa_required`:
   it stays `off` until the owner says they have enrolled and saved their backup codes. Every public table
   sits behind `mfa_ok()`: after creating a table, run `select public.enforce_mfa_policies();`.
-  The two-account proof is in `supabase/proof-trust-dec12/` (README first; 58 isolation rows since Dec 13); the snippet and privacy page
+  The two-account proof is in `supabase/proof-trust-dec12/` (README first; 62 isolation rows since Dec 14); the snippet and privacy page
   template for a client's own site are in `client-site-kit/` (never in the deploy zip).
 - **Monthly report:** `report-run` on the 1st builds every active client's report for the month that
   ended (`netlify/lib/stations/retention/value-report.js`); the portal shows it and offers the PDF
@@ -321,7 +339,7 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
 - **Orchestra (the automation map):** `ORCHESTRA.md` lists every process in the business as a station
   (trigger, inputs, task, self-check, output, gate, next), the seven owner exceptions, the deploy rails
   and the open decisions. The stations built so far are listed in `netlify/lib/orchestra/registry.js`
-  (as of Dec 8, 2026: D6.3, D7.3 to D7.6 in part, D8.0, D8.1, D11.2, D11.4); everything still marked
+  (as of Dec 14, 2026: D4.13 in part, D6.3, D7.3 to D7.6 in part, D8.0, D8.1, D11.2, D11.4); everything still marked
   "to build" doesn't exist. `ORCHESTRA.md` and the registry must agree (`tests/orchestra-registry.test.js`);
   when they disagree, the map is wrong and is fixed in the same commit.
 
@@ -368,8 +386,8 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (46 after the Dec 13 finish run: `preview`, `billing-guard-run`,
-  `plan-cancel`, `email-run` and `auth-recover` are new), including `form-forward` and `retell-webhook`.
+  the deploy lists every function (47 after the Dec 13 finish run: `preview`, `billing-guard-run`,
+  `plan-cancel`, `email-run`, `auth-recover` and `gbp-profile` are new), including `form-forward` and `retell-webhook`.
 - Never put `.env`, `scripts/`, `tests/`, `supabase/` or `client-site-kit/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,

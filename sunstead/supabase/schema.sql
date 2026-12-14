@@ -1781,11 +1781,41 @@ end $$;
 select public.enforce_mfa_policies();
 
 -- ---------------------------------------------------------------
+-- 8. gbp_profiles: the Google Business Profile card (netlify/lib/gbp.js)
+-- ---------------------------------------------------------------
+-- One row per business. details is what the client confirmed Google should show; a business that
+-- travels to its customers gives no street address (the server never stores one). verifying_at and
+-- manager_added_at are what the client tells us. manager_confirmed_at is written only once Sunstead
+-- has accepted the invite and seen that its access is Manager: the client's card says "Done, we're
+-- managing it" only then. Written by the server only; clients reach it through the gbp-profile function.
+create table if not exists public.gbp_profiles (
+  business_id           uuid primary key references public.profiles (id) on delete cascade,
+  details               jsonb not null default '{}'::jsonb,
+  prefilled_by          text,
+  details_confirmed_at  timestamptz,
+  details_confirmed_by  text,
+  verifying_at          timestamptz,
+  manager_added_at      timestamptz,
+  manager_confirmed_at  timestamptz,
+  manager_confirmed_by  text,
+  place_id              text,
+  maps_url              text,
+  review_url            text,
+  on_site_at            timestamptz,
+  updated_at            timestamptz not null default now(),
+  updated_by            text
+);
+alter table public.gbp_profiles enable row level security;
+drop policy if exists "admin reads gbp profiles" on public.gbp_profiles;
+create policy "admin reads gbp profiles" on public.gbp_profiles for select using (public.is_admin());
+select public.enforce_mfa_policies();
+
+-- ---------------------------------------------------------------
 -- Check: what the migration left in place (the result to paste back)
 -- ---------------------------------------------------------------
 select
   (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name in ('go_live_at', 'billing_interval')) as profile_columns_added,
-  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks', 'email_sends') and rowsecurity) as new_tables_with_rls,
+  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks', 'email_sends', 'gbp_profiles') and rowsecurity) as new_tables_with_rls,
   (select count(*) from information_schema.columns where table_schema = 'public' and ((table_name = 'profiles' and column_name in ('build_type', 'build_fee_cents', 'build_fee_paid_at', 'setup_fee_cents', 'files_only', 'domain_hold', 'cancelled_at', 'cancel_effective_at')) or (table_name = 'client_setup' and column_name in ('intake', 'dns_guide_url', 'dns_copied_at', 'review_url', 'files_url', 'domain_renews_at')))) as email_fact_columns_added,
   (select pg_get_constraintdef(oid) like '%other%' from pg_constraint where conname = 'leads_classification_check') as leads_allow_other,
   (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as public_tables_without_rls,

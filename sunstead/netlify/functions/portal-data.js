@@ -19,6 +19,7 @@ const { json, bearer } = require('../lib/http');
 const numbers = require('../lib/client-numbers');
 const P = require('../../portal/lib/plan-core.js');
 const R = require('../../portal/lib/report-core.js');
+const gbp = require('../lib/gbp');
 
 const VIEWS = ['home', 'leads', 'calls', 'analytics', 'reports', 'report'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,7 +51,10 @@ async function setupState(profile) {
   ]);
   const s = (setup && setup[0]) || {}, g = (google && google[0]) || {};
   const lastCheck = (checks && checks[0]) || null;
-  return { checklist: P.setupChecklist({ profile, setup: s, google: g, lastCheck }), lastCheck, google: { ga4: g.ga4_status || 'not_connected', gbp: g.gbp_status || 'not_connected' } };
+  // The Google profile card: its status and the client's next step. Absent until the table exists.
+  const card = P.isActive(profile) ? await gbp.clientView(profile).catch(() => ({ available: false })) : { available: false };
+  return { checklist: P.setupChecklist({ profile, setup: s, google: g, lastCheck, gbpStatus: card.available ? card.status : undefined }), lastCheck,
+    google: { ga4: g.ga4_status || 'not_connected', gbp: g.gbp_status || 'not_connected' }, gbp: card };
 }
 
 async function allowanceNow(profile) {

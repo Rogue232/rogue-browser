@@ -650,7 +650,7 @@ test('Security view data: the block list, every limit in words, the limits hit i
 test('every function that can send email is limited, admin-only, signed, or runs on a schedule', () => {
   const GUARD = {
     'account-delete.js': 'limit', 'account-security.js': 'limit', 'auth-login.js': 'lockout', 'auth-mfa.js': 'lockout', 'auth-recover.js': 'limit',
-    'files.js': 'limit', 'messages.js': 'limit', 'plan-cancel.js': 'limit', 'portal-signup.js': 'limit', 'preview.js': 'limit',
+    'files.js': 'limit', 'gbp-profile.js': 'limit', 'messages.js': 'limit', 'plan-cancel.js': 'limit', 'portal-signup.js': 'limit', 'preview.js': 'limit',
     'request-thread.js': 'limit', 'submit-request.js': 'limit', 'form-forward.js': 'limit', 'profile-created.js': 'secret',
     'admin-account.js': 'admin', 'admin-client.js': 'admin', 'admin-snapshot.js': 'admin', 'admin-update-request.js': 'admin', 'fleet-control.js': 'admin',
     'stripe-webhook.js': 'signed', 'retell-webhook.js': 'signed', 'autopilot-tap.js': 'signed', 'autopilot-reply.js': 'secret', 'fleet-sync.js': 'signed',
@@ -676,7 +676,7 @@ test('every function that can send email is limited, admin-only, signed, or runs
     else assert.match(src, PROOF[kind], `${f} should carry its ${kind} check`);
   }
   // The four client endpoints and the data-request endpoints name their own bucket.
-  for (const [f, bucket] of Object.entries({ 'messages.js': 'client.message', 'submit-request.js': 'client.request', 'request-thread.js': 'client.reply', 'files.js': 'client.files', 'account-export.js': 'account.export', 'account-delete.js': 'account.delete', 'plan-cancel.js': 'plan.cancel', 'auth-recover.js': 'auth.recover', 'portal-signup.js': 'auth.signup', 'form-forward.js': 'form.alert' })) {
+  for (const [f, bucket] of Object.entries({ 'messages.js': 'client.message', 'submit-request.js': 'client.request', 'request-thread.js': 'client.reply', 'files.js': 'client.files', 'gbp-profile.js': 'client.gbp', 'account-export.js': 'account.export', 'account-delete.js': 'account.delete', 'plan-cancel.js': 'plan.cancel', 'auth-recover.js': 'auth.recover', 'portal-signup.js': 'auth.signup', 'form-forward.js': 'form.alert' })) {
     assert.ok(fs.readFileSync(path.join(dir, f), 'utf8').includes(`'${bucket}'`), `${f} uses ${bucket}`);
   }
 });

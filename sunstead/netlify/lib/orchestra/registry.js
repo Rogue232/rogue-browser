@@ -8,6 +8,7 @@
 // the map). `dark` names the environment switch a station waits for before it sends anything.
 
 const STATIONS = [
+  { id: 'D4.13', name: 'gbp-checklist', files: ['netlify/functions/gbp-profile.js', 'netlify/lib/gbp.js'], parts: 'the three-step card, the packs and the owner\'s Manager confirmation; the site embeds are added by hand and the Google API sync stays to build' },
   { id: 'D6.3', name: 'call-summary-routing', files: ['netlify/functions/retell-webhook.js', 'netlify/lib/stations/frontdesk/call-record.js'] },
   { id: 'D7.3', name: 'payment-recorded', files: ['netlify/functions/stripe-webhook.js', 'netlify/lib/stations/billing/billing-events.js'] },
   { id: 'D7.4', name: 'dunning', files: ['netlify/lib/stations/billing/billing-events.js'], parts: 'recording and the exception-queue flag; the client emails are to build' },

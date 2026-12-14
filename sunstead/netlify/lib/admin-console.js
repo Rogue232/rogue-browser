@@ -9,6 +9,8 @@ const P = require('../../portal/lib/plan-core.js');
 const numbers = require('./client-numbers');
 const previews = require('./previews');
 const mailer = require('./mailer');
+const gbp = require('./gbp');
+const G = require('../../portal/lib/gbp-core.js');
 
 const DAY = 86400000;
 const GOOGLE_GRACE_DAYS = 14; // Google access should be granted within two weeks of going live
@@ -103,7 +105,7 @@ function missingGoogle(conn) {
 
 // The exception queue: one list, oldest first. Each item names the client, what is wrong, since when,
 // and where to fix it.
-function exceptionItems({ clients, flags, incidents, setups, conns, unmatched, teardowns, now }) {
+function exceptionItems({ clients, flags, incidents, setups, conns, unmatched, teardowns, gbps = {}, now }) {
   const name = (id) => { const c = clients.find((x) => x.id === id); return c ? (c.business_name || c.email) : 'Unknown client'; };
   const items = [];
   for (const f of flags) {
@@ -124,6 +126,14 @@ function exceptionItems({ clients, flags, incidents, setups, conns, unmatched, t
     items.push({ id: `google:${c.id}`, kind: 'google_missing', label: 'Google access missing', businessId: c.id, business: c.business_name || c.email,
       title: `${c.business_name || c.email}: ${missing.join(' and ')} not connected`, detail: 'Their report can\'t show visitors, calls from Google or reviews until access is granted.', since: due });
   }
+  // A client who says they added Sunstead as Manager is waiting on us: accept the invite, check the
+  // role, confirm. Their card stays on "Verify with Google" until that is done.
+  for (const c of clients) {
+    const g = gbps[c.id];
+    if (!g || c.is_admin || G.status(g, conns[c.id]) !== 'manager_invited') continue;
+    items.push({ id: `gbp:${c.id}`, kind: 'gbp_confirm', label: 'Google profile', businessId: c.id, business: c.business_name || c.email,
+      title: `${c.business_name || c.email} says Sunstead was added as Manager`, detail: 'Accept the invite as the studio Google account, check the access says Manager, then confirm it on their page.', since: g.manager_added_at });
+  }
   for (const u of unmatched) {
     items.push({ id: `unmatched:${u.id}`, kind: 'unmatched_payment', label: 'Payment not matched', businessId: null, business: u.email || 'Unknown payer',
       title: `A ${u.mode === 'subscription' ? 'plan' : 'one-time'} payment didn't match an account`, detail: `Paid with ${u.email || 'an unknown email'}. Link it to a client in Billing.`, since: u.created_at, amountCents: u.amount_cents });
@@ -142,7 +152,7 @@ async function overview(now = new Date()) {
   const read = reader(missing);
   const month = P.monthOf(now), start = numbers.monthStartUtc(month);
   const since2d = new Date(now.getTime() - 3 * DAY).toISOString();
-  const [clients, setupRows, connRows, incidents, flags, leads, checks, reqs, overrides, unmatched, teardowns, previewRows] = await Promise.all([
+  const [clients, setupRows, connRows, incidents, flags, leads, checks, reqs, overrides, unmatched, teardowns, previewRows, gbpRead] = await Promise.all([
     readProfiles(read, 'order=created_at.desc&limit=5000'),
     read('client_setup', 'select=*&limit=5000'),
     read('google_connections', 'select=*&limit=5000'),
@@ -155,19 +165,23 @@ async function overview(now = new Date()) {
     read('unmatched_payments', 'select=id,email,mode,amount_cents,created_at&resolved_account_id=is.null&order=created_at.asc&limit=200'),
     read('vendor_teardowns', 'select=*&ok=eq.false&resolved_at=is.null&limit=200'),
     read('previews', 'select=*&order=created_at.desc&limit=300'),
+    // The Google profile table arrives with the finish migration; until then the checklist reads as before.
+    sb.db('GET', `${gbp.TABLE}?select=business_id,details_confirmed_at,verifying_at,manager_added_at,manager_confirmed_at,on_site_at&limit=5000`).then((rows) => ({ ok: true, rows: rows || [] }), () => ({ ok: false, rows: [] })),
   ]);
   if (missing.has('profiles')) throw new Error('profiles could not be read');
+  const gbps = {}; gbpRead.rows.forEach((g) => { gbps[g.business_id] = g; });
+  const gbpStatus = (id) => (gbpRead.ok ? G.status(gbps[id], conns[id]) : undefined);
   const by = (rows, key = 'business_id') => rows.reduce((m, r) => { (m[r[key]] = m[r[key]] || []).push(r); return m; }, {});
   const setups = {}; setupRows.forEach((s) => { setups[s.business_id] = s; });
   const conns = {}; connRows.forEach((c) => { conns[c.business_id] = c; });
   const leadsBy = by(leads), checkBy = by(checks), reqBy = by(reqs, 'account_id'), ovBy = by(overrides), flagBy = by(flags), incBy = by(incidents);
-  const queue = exceptionItems({ clients, flags, incidents, setups, conns, unmatched, teardowns, now });
+  const queue = exceptionItems({ clients, flags, incidents, setups, conns, unmatched, teardowns, gbps, now });
   const queueBy = by(queue.filter((q) => q.businessId), 'businessId');
 
   const rows = clients.filter((c) => !c.is_admin).map((c) => {
     const setup = setups[c.id] || {}, conn = conns[c.id] || {}, lastCheck = (checkBy[c.id] || [])[0] || null;
     const incident = (incBy[c.id] || []).find((i) => i.kind === 'site_down') || null;
-    const checklist = P.setupChecklist({ profile: c, setup, google: conn, lastCheck });
+    const checklist = P.setupChecklist({ profile: c, setup, google: conn, lastCheck, gbpStatus: gbpStatus(c.id) });
     const ent = P.entitlements(c);
     const allowance = ent.active ? P.allowance({ requests: reqBy[c.id] || [], overrides: ovBy[c.id] || [], month, now }) : null;
     const open = (reqBy[c.id] || []).filter((r) => P.OPEN[r.status]).length;
@@ -238,6 +252,7 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
   const allowance = P.allowance({ requests: reqs, overrides, month, now });
   const invoices = await stripeInvoices(profile.stripe_customer_id, env, fetchImpl);
   const emails = await emailRows(id);
+  const gbpRow = await gbp.read(id).catch(() => ({ available: false, row: null }));
   // The facts the emails are filled from (migration-finish-dec13 section 7): null until it has run.
   const facts = await sb.db('GET', `profiles?select=build_type,build_fee_cents,build_fee_paid_at,setup_fee_cents,files_only,domain_hold,cancelled_at,cancel_effective_at&id=eq.${id}`).then((r) => (r && r[0]) || null).catch(() => null);
   const lc = numbers.leadCounts(monthLeads, [month]);
@@ -249,7 +264,8 @@ async function client(id, { now = new Date(), env = process.env, fetchImpl = fet
   };
   return {
     profile, entitlements: ent, setup, google: conn, line,
-    checklist: P.setupChecklist({ profile, setup, google: conn || {}, lastCheck }),
+    checklist: P.setupChecklist({ profile, setup, google: conn || {}, lastCheck, gbpStatus: gbpRow.available ? G.status(gbpRow.row, conn) : undefined }),
+    gbp: gbp.ownerView(profile, gbpRow.row, conn, gbpRow.available),
     billing: billingOf(profile, flags, now, setup), site: siteOf(setup, lastCheck, openIncident), checks,
     allowance: { ...allowance, queued: allowance.queued.map((q) => ({ id: q.id, title: q.title, month: P.requestMonth(q) })), line: P.allowanceLine(allowance) },
     overrides, requests: reqs, leads, month, leadCounts: lc[month], callCounts: ent.calls ? cc[month] : null, calls: ent.calls ? calls : [], reports, payments, invoices,

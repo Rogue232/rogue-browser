@@ -39,6 +39,7 @@ const LIMITS = {
   'client.request': { label: 'Change requests from a client', account: [[10, HOUR], [30, DAY]] },
   'client.reply': { label: 'Replies and approvals on a change request', account: [[20, HOUR], [60, DAY]] },
   'client.files': { label: 'File uploads from a client', account: [[30, HOUR], [100, DAY]] },
+  'client.gbp': { label: 'Google profile saves and "Manager added" notes from a client', account: [[15, HOUR], [40, DAY]] },
   'form.alert': { label: 'Lead alerts to one owner (the submission is always kept)', key: [[30, HOUR], [100, DAY]], sender: [[5, HOUR]] },
   'form.spam_note': { label: '"Held as spam" notes to the studio inbox, per form', key: [[10, HOUR]] },
   'signup.notice': { label: '"New signup" notes to the studio inbox', key: [[5, HOUR]] },
