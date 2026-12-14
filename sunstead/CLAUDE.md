@@ -20,6 +20,9 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 - Named trades are **examples, never the limit**. The real qualifier is a business that runs on calls and
   quote requests. Pattern: "HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service
   business that runs on quote requests."
+- Home's industry section (owner, Dec 14, 2026) is headed "Built for businesses customers find online
+  first": its cards are Sunstead concept templates (card shops, med spas and jewelers among them), and the
+  heading must stay true of every card in it.
 - Tampa Bay appears as **home base** ("I run Sunstead Studio from Tampa Bay", the footer's "Tampa Bay,
   Florida") and in the **five local SEO pages** (Tampa barbershop, Tampa tattoo, Tampa Bay pressure washing,
   St. Petersburg small business, Tampa website management). Those five are search assets: leave them as they are.

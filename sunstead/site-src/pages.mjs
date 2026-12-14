@@ -20,22 +20,24 @@ export function home() {
   // Industry cards (Dec 14, 2026): each card is the first screen of a Sunstead concept template, captured
   // with Playwright at 2x (desktop 1440x900, phone 390x844) and saved as WebP in /img/industries/. The
   // templates and their approved hero images are shown as they are: nothing regenerated or recoloured.
-  // Slab Season spans two columns and shows its desktop and phone screens side by side on its own black.
-  // Light and dark heroes alternate after it; with six light heroes and four dark ones, one light pair
-  // (NorthPeak beside Ridgeline) is the fewest possible (owner's pick, Dec 14). No real clients here:
-  // Lincoln and Carone keep their own "Two sites we built" section.
+  // Slab Season spans two columns (the full width on phones) and shows its desktop and phone screens side
+  // by side on its own black. Order (owner, Dec 14): Fairway leads, then Ridgeline, with NorthPeak directly
+  // under Ridgeline at every column count. The rest alternate light and dark; with six light heroes and four
+  // dark, one same-tone pair is unavoidable, so each column count puts it in the bottom row (3 columns has
+  // none). The list is the phone order; `at` gives the place at 3, 4 and 6 columns (CSS order, see site.css).
+  // No real clients here: Lincoln and Carone keep their own "Two sites we built" section.
   const industries = [
-    { slug: 'card-shops', name: 'Card shops', wide: true, alt: 'Slab Season home page on desktop and phone, a Sunstead concept site for a card shop' },
-    { slug: 'hvac', name: 'HVAC', alt: 'NorthPeak Heating & Air home page, a Sunstead concept site for an HVAC company' },
-    { slug: 'roofing', name: 'Roofing', alt: 'Ridgeline Roofing Co. home page, a Sunstead concept site for a roofer' },
-    { slug: 'plumbing', name: 'Plumbing', alt: 'Copper Line Plumbing home page, a Sunstead concept site for a plumber' },
-    { slug: 'auto-repair', name: 'Auto repair', alt: 'Torque & Co. Auto home page, a Sunstead concept site for an auto repair shop' },
-    { slug: 'lawn-care', name: 'Lawn care', alt: 'Fairway Lawn Co. home page, a Sunstead concept site for a lawn care company' },
-    { slug: 'med-spas', name: 'Med spas', alt: 'Lumière Med Spa home page, a Sunstead concept site for a med spa' },
-    { slug: 'tattoo', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/', alt: 'Blackline Tattoo Co. home page, a Sunstead concept site for a tattoo shop' },
-    { slug: 'pet-grooming', name: 'Pet grooming and daycare', alt: 'The Pampered Pup home page, a Sunstead concept site for a dog groomer and daycare' },
-    { slug: 'martial-arts', name: 'Martial arts gyms', alt: 'Ironhouse Fight Club home page, a Sunstead concept site for a martial arts gym' },
-    { slug: 'jewelers', name: 'Jewelers', alt: 'Hartwell Jewelers home page, a Sunstead concept site for a jeweler' },
+    { slug: 'card-shops', name: 'Card shops', wide: true, at: [0, 0, 0], alt: 'Slab Season home page on desktop and phone, a Sunstead concept site for a card shop' },
+    { slug: 'lawn-care', name: 'Lawn care', at: [1, 1, 1], alt: 'Fairway Lawn Co. home page, a Sunstead concept site for a lawn care company' },
+    { slug: 'roofing', name: 'Roofing', at: [2, 2, 2], alt: 'Ridgeline Roofing Co. home page, a Sunstead concept site for a roofer' },
+    { slug: 'plumbing', name: 'Plumbing', at: [3, 3, 3], alt: 'Copper Line Plumbing home page, a Sunstead concept site for a plumber' },
+    { slug: 'hvac', name: 'HVAC', at: [5, 6, 8], alt: 'NorthPeak Heating & Air home page, a Sunstead concept site for an HVAC company' },
+    { slug: 'auto-repair', name: 'Auto repair', at: [4, 4, 4], alt: 'Torque & Co. Auto home page, a Sunstead concept site for an auto repair shop' },
+    { slug: 'tattoo', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/', at: [6, 5, 6], alt: 'Blackline Tattoo Co. home page, a Sunstead concept site for a tattoo shop' },
+    { slug: 'med-spas', name: 'Med spas', at: [7, 7, 5], alt: 'Lumière Med Spa home page, a Sunstead concept site for a med spa' },
+    { slug: 'martial-arts', name: 'Martial arts gyms', at: [9, 8, 9], alt: 'Ironhouse Fight Club home page, a Sunstead concept site for a martial arts gym' },
+    { slug: 'pet-grooming', name: 'Pet grooming and daycare', at: [8, 9, 7], alt: 'The Pampered Pup home page, a Sunstead concept site for a dog groomer and daycare' },
+    { slug: 'jewelers', name: 'Jewelers', at: [10, 10, 10], alt: 'Hartwell Jewelers home page, a Sunstead concept site for a jeweler' },
   ];
   // Phones (below 700px) get the phone screen; everything wider gets the desktop screen.
   const shot = (t) => {
@@ -49,8 +51,8 @@ export function home() {
       + `<div class="ind-label"><h3>${t.name}</h3><span class="ind-tag" aria-hidden="true">Concept</span></div>`;
   };
   const industryCard = (t) => {
-    const cls = `ind-card${t.wide ? ' ind-card--wide' : ''}`;
-    return t.href ? `<li class="${cls}"><a class="ind-link" href="${t.href}">${shot(t)}</a></li>` : `<li class="${cls}">${shot(t)}</li>`;
+    const li = `<li class="ind-card${t.wide ? ' ind-card--wide' : ''}" style="--o3:${t.at[0]};--o4:${t.at[1]};--o6:${t.at[2]}">`;
+    return t.href ? `${li}<a class="ind-link" href="${t.href}">${shot(t)}</a></li>` : `${li}${shot(t)}</li>`;
   };
   const body = html`
 <section class="hero" aria-labelledby="hero-h">
@@ -89,7 +91,7 @@ export function home() {
 <section class="section" aria-labelledby="trades-h">
   <div class="wrap wrap--full">
     <div class="head">
-      <h2 id="trades-h">Built for businesses that run on calls and quote requests</h2>
+      <h2 id="trades-h">Built for businesses customers find online first</h2>
       <p>HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service business that runs on quote requests, anywhere in the United States. People find you by searching for a service and a town, so each site puts your services and towns in writing and a call or quote request one tap away.</p>
     </div>
     <ul class="ind-grid">${industries.map(industryCard)}</ul>
