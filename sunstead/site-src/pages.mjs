@@ -199,7 +199,7 @@ export function plans() {
     ['Daily automatic site check', 1], ['Titles, descriptions and schema for each service and town', 1], ['Sitemap submitted to Google', 1],
     ['Google Business Profile set up correctly', 1], ['Quote requests forwarded to your email as they come in', 1], ['Monthly lead count', 1],
     ['Up to 2 small updates a month', 1], ['Hosting', 1],
-    ['Reply email to every new lead within a minute', 2], ['Quote follow-ups on day 2 and day 7', 2], ['Review request when a job is done', 2],
+    ['Reply email to every new lead within a minute', 2], ['Quote follow-ups on day\u00a02 and day\u00a07', 2], ['Review request when a job is done', 2],
     ['Won and lost counts in your report', 2],
     ['AI phone line for missed calls', 3], ['Email summary of every answered call', 3],
   ];
@@ -285,7 +285,7 @@ ${section(fd, {
       <div><dt>Free month</dt><dd>${FIRST_CHARGE_PLANS} ${FD_BILLING}</dd></div>
       <div><dt>Annual billing</dt><dd>${ANNUAL} That’s ${P.coreYear} a year for Core and ${P.autopilotYear} for Autopilot.</dd></div>
       <div><dt>Changing plans</dt><dd>The new rate starts on your next billing cycle. If you move off Front Desk, phone answering ends at the end of the period you’ve paid for.</dd></div>
-      <div><dt>Refund</dt><dd>Cancel before your first monthly charge date, which is within 30 days of your site going live, and your build fee is refunded.</dd></div>
+      <div><dt>Refund</dt><dd>Cancel within 30 days of your site going live and your build fee is refunded.</dd></div>
       <div><dt>Your domain</dt><dd>100% yours, forever: we register the one you pick, in your name, and if you ever leave it transfers back to you free.</dd></div>
       <div><dt>Your website</dt><dd>Built and run as part of your plan: that’s how the price works. ${FILES_RULE}</dd></div>
       <div><dt>How leads are counted</dt><dd>${LEADS_RULE}</dd></div>
@@ -426,14 +426,14 @@ export const FAQ_GROUPS = [
       { q: 'Does any plan send text messages?', a: ['No. Alerts, replies, follow-ups and review requests all go out by email. Front Desk answers phone calls and emails you a summary of each one.'] },
       { q: 'How does the AI phone line work?', a: ['You keep your number. When you don’t pick up, after hours, when you’re busy or when nobody answers, the call forwards to your Front Desk line and the phone agent answers it using your business details. After each call you get an email summary.'] },
       { q: 'How are leads counted?', a: [LEADS_RULE] },
-      { q: 'Can you promise me more leads?', a: ['No. What we can tell you is what each plan does: Core keeps your site working and set up to be found, Autopilot answers and follows up every request, and Front Desk answers the calls you miss. Your monthly report shows what came in.'] },
+      { q: 'Can you promise me more leads?', a: ['No. What we can tell you is what each plan does: Core keeps your site working and set up to be found, Autopilot replies to every new lead and follows up, and Front Desk answers the calls you miss. Your monthly report shows what came in.'] },
     ],
   },
   {
     title: 'Ownership and cancelling', items: [
       { q: 'Do I own my domain?', a: ['Yes. Your domain is always yours.'] },
       { q: 'Do I own my website?', a: [OWN_WEBSITE] },
-      { q: 'What if I cancel?', a: [`Cancel before your first monthly charge date, which is within 30 days of your site going live, and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal. Your site stays online through the end of the period you’ve paid for. ${FILES_RULE} The <a href="/terms.html">terms</a> have the details.`] },
+      { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal. Your site stays online through the end of the period you’ve paid for. ${FILES_RULE} The <a href="/terms.html">terms</a> have the details.`] },
     ],
   },
   {
@@ -669,8 +669,8 @@ export function thanks() {
     </div>
     <h2 class="visually-hidden">What happens next</h2>
     <ol class="steps steps--next">
-      <li><div><h3>Nick reads your request</h3><p>A site check comes back with what’s working and what needs fixing. A preview or a build request comes back with what we’d build and what we need from you.</p></div></li>
-      <li><div><h3>You decide</h3><p>Nothing is billed until you choose a build. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. An ${AMBITIOUS.name} comes with its free quote first.</p></div></li>
+      <li><div><h3>Nick reads your request</h3><p>A site check comes back with what’s working and what needs fixing. If you asked for a preview or a build, Nick replies with what we’d build and what we need from you, then builds your free preview.</p></div></li>
+      <li><div><h3>You decide</h3><p>Nothing is charged until you approve your preview. A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. An ${AMBITIOUS.name} comes with its free quote first.</p></div></li>
     </ol>
     <div class="btn-row">${btn('/plans/', 'See the plans', 'secondary')}${btn('/', 'Back to the home page', 'secondary')}</div>
   </div>
@@ -703,9 +703,9 @@ function welcomePage({ path, h1, lead, steps, title }) {
 </section>`;
   return page({ path, current: '', title, description: 'Payment received. What happens next, and how to sign in to your Sunstead dashboard.', body, noindex: true });
 }
-const SIGN_IN_STEP = ['Check your email for your sign-in link', `We’ve emailed you a one-time link to your Sunstead dashboard. Not there in a few minutes? Check spam for a message from ${EMAIL}, or open the sign-in page and choose “Forgot your password?”.`];
+const SIGN_IN_STEP = ['Check your email for your sign-in link', `We’ve emailed you a one-time link to your Sunstead dashboard. Not there in a few minutes? Check spam for a message from ${EMAIL}, or open the sign-in page and use “Forgot your password?” to get a new link by email.`];
 const LEAD = 'Payment received. Stripe emails your receipt separately.';
-const LIVE_STEP = ['Your site goes live', 'We point your domain at the site you approved. It’s live within 1 hour.'];
+const LIVE_STEP = ['Your site goes live', 'We point your domain at the site you approved. It’s live within 1\u00a0hour.'];
 const FREE_MONTH_STEP = ['Your plan starts with a free month', 'The free month starts when your site goes live. Your first monthly charge lands about day 31 after that, and we’ll email you the exact date a few days before. Your dashboard shows your leads, your monthly report and your change requests.'];
 const PHONE_STEP = ['Your phone line is set up next', `Nick sets up call forwarding with your carrier and runs live test calls before the line answers real calls. Front Desk has no free month: ${P.frontDesk} a month starts the day your line goes live.`];
 const SEND_STEP = ['Send us what you have', 'Your logo if you have one, photos of your work, and your services list with the areas you serve. Reply to our email or add them in your dashboard. It doesn’t need to be perfect.'];
@@ -713,14 +713,14 @@ const SEND_STEP = ['Send us what you have', 'Your logo if you have one, photos o
 export function welcome() {
   return welcomePage({
     path: '/welcome/', title: 'You’re in | Sunstead Studio',
-    h1: 'You’re in. Your site is being launched — live within 1 hour.', lead: LEAD,
+    h1: 'You’re in. Your site is being launched\u00a0— live within 1\u00a0hour.', lead: LEAD,
     steps: [LIVE_STEP, SIGN_IN_STEP, FREE_MONTH_STEP],
   });
 }
 export function welcomeFrontDesk() {
   return welcomePage({
     path: '/welcome/front-desk/', title: 'You’re in | Sunstead Studio',
-    h1: 'You’re in. Your site is being launched — live within 1 hour.', lead: LEAD,
+    h1: 'You’re in. Your site is being launched\u00a0— live within 1\u00a0hour.', lead: LEAD,
     steps: [LIVE_STEP, SIGN_IN_STEP, PHONE_STEP],
   });
 }
@@ -755,7 +755,7 @@ function welcomeFilesPage(slug) {
   const b = BUILD_PAGES[slug];
   return welcomePage({
     path: `/welcome/files/${slug}/`, title: 'Your build-only site is confirmed | Sunstead Studio',
-    h1: `Your build-only ${b.word} is confirmed.`, lead: `Paid in full at ${b.noPlan}. Stripe emails your receipt separately.`,
+    h1: `Your <span class="nowrap">build-only</span> <span class="nowrap">${b.word}</span> is confirmed.`, lead: `Paid in full at ${b.noPlan}. Stripe emails your receipt separately.`,
     steps: [
       SEND_STEP,
       reviewStep(b, ' Two revision rounds are included.'),
@@ -794,15 +794,15 @@ export function previewPage() {
 
 export function notFound() {
   const body = html`
-<section class="page-hero page-hero--text" aria-labelledby="h1">
+<section class="page-hero page-hero--text page-hero--next" aria-labelledby="h1">
   <div class="wrap">
     <div class="page-hero__text">
       <h1 id="h1">This page isn’t here</h1>
-      <p class="lead">The address may have changed when the site was rebuilt. These pages are:</p>
+      <p class="lead">The address may have changed when the site was rebuilt. One of these should get you where you were going.</p>
     </div>
-    <ul class="checks" style="margin-top:2rem">
-      <li><a href="/">Home</a></li><li><a href="/plans/">Plans and prices</a></li><li><a href="/how-it-works/">How it works</a></li>
-      <li><a href="/faq/">Questions</a></li><li><a href="/about/">About</a></li><li><a href="/contact/">Get your free site check</a></li>
+    <ul class="link-list">
+      <li><a class="text-link" href="/">Home</a></li><li><a class="text-link" href="/plans/">Plans and prices</a></li><li><a class="text-link" href="/how-it-works/">How it works</a></li>
+      <li><a class="text-link" href="/faq/">Questions</a></li><li><a class="text-link" href="/about/">About</a></li><li><a class="text-link" href="/contact/">Get your free site check</a></li>
     </ul>
   </div>
 </section>`;

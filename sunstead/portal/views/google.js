@@ -38,9 +38,10 @@
     return r.data;
   }
   async function send(body, btn) {
-    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+    var was = btn && !btn.children.length ? btn.textContent : null;
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); if (was) btn.textContent = 'Saving…'; }
     var r = await SS.api('gbp-profile', body);
-    if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+    if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); if (was) btn.textContent = was; }
     if (r.ok) { st.data = r.data; C.forget('home'); }
     return r;
   }
@@ -151,16 +152,21 @@
     var label = btn.querySelector('[data-copy-label]') || btn, was = btn.dataset.was || label.textContent;
     btn.dataset.was = was;
     label.textContent = ok ? 'Copied' : 'Select and copy it by hand';
+    if (ok && window.SSShell && window.SSShell.toast) window.SSShell.toast('Copied');
     clearTimeout(btn._t);
     btn._t = setTimeout(function () { label.textContent = was; }, 2200);
   }
 
+  // The profile form is long: typing marks it unsaved, and Cancel or closing the tab asks first.
+  function unsaved() { var f = document.getElementById('gbpForm'); return !!(f && f.dataset.dirty); }
+  document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('#gbpForm'); if (f) f.dataset.dirty = '1'; });
+  window.addEventListener('beforeunload', function (e) { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('click', async function (e) {
     var b = e.target.closest('.gp-copy[data-copy]');
     if (b) { copy(b.getAttribute('data-copy'), b); return; }
     if (!here() || C.state.readOnly) return;
     if (e.target.closest('[data-gbp-edit]')) { st.editing = true; draw(root()); root().querySelector('#gForm1').scrollIntoView({ block: 'start' }); return; }
-    if (e.target.closest('[data-gbp-cancel]')) { st.editing = false; draw(root()); return; }
+    if (e.target.closest('[data-gbp-cancel]')) { if (unsaved() && !window.confirm('Leave without saving your changes?')) return; st.editing = false; draw(root()); return; }
     if ((b = e.target.closest('[data-gbp-act]'))) {
       var r = await send({ action: b.getAttribute('data-gbp-act') }, b);
       if (!r.ok) { window.SSShell.toast((r.data && r.data.error) || 'That didn\'t save. Please try again.', 'warn'); return; }

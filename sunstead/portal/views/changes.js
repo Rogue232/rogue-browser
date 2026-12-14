@@ -218,7 +218,7 @@
     if (!r.ok) {
       var first = window.SSEditors.showErrors(holder, r.errors);
       formErr('Almost there: check the highlighted parts.');
-      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (first) first.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
       return;
     }
     window.SSEditors.showErrors(holder, {});
@@ -228,7 +228,7 @@
       window.SSEditors.summary(st.type, r.details) +
       '<div class="actions"><button type="button" class="btn" id="confirmSend">Send request</button><button type="button" class="btn btn-ghost" id="editAgain">Change something</button></div>';
     box.hidden = false; holder.hidden = true; document.getElementById('edActions').hidden = true;
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    box.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
     document.getElementById('confirmSend').focus({ preventScroll: true });
   }
   function editAgain() {
@@ -346,7 +346,7 @@
     var t = e.target;
     var f = t.closest('[data-chfilter]'); if (f) { st.filter = f.getAttribute('data-chfilter'); showList(C.root('changes')); return; }
     var ty = t.closest('.type-card[data-type]');
-    if (ty) { st.type = ty.getAttribute('data-type'); st.token = null; drawForm().then(function () { var form = document.getElementById('reqForm'); form.scrollIntoView({ behavior: 'smooth', block: 'start' }); var first = form.querySelector('input:not([type=file]),select,textarea'); if (first) first.focus({ preventScroll: true }); }); return; }
+    if (ty) { st.type = ty.getAttribute('data-type'); st.token = null; drawForm().then(function () { var form = document.getElementById('reqForm'); form.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' }); var first = form.querySelector('input:not([type=file]),select,textarea'); if (first) first.focus({ preventScroll: true }); }); return; }
     if (t.closest('[data-another]')) { e.preventDefault(); st.done = null; showNew(C.root('changes')); window.scrollTo(0, 0); return; }
     if (t.closest('#confirmSend')) { var r = st.reviewing; if (r) submit(st.type, JSON.parse(JSON.stringify(r.details)), r.files, t.closest('#confirmSend')); return; }
     if (t.closest('#editAgain')) { editAgain(); return; }

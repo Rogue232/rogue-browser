@@ -38,8 +38,8 @@
         hint('Exactly as on your sign or paperwork. No towns or services added.') + err('name') + '</div>' +
       '<div class="row two"><div class="field"><label for="' + p + 'Cat">Primary category</label><select id="' + p + 'Cat" name="category" data-gb-cat>' + catOptions + '</select>' +
         hint('The trade that brings in most of your work. Google\'s own list has the final wording.') + err('category') + '</div>' +
-        '<div class="field" data-gb-other' + (cat === 'other' ? '' : ' hidden') + '><label for="' + p + 'CatO">Your category</label><input id="' + p + 'CatO" name="category_other" maxlength="' + G.MAX.category + '" value="' + esc(d.category_other || '') + '"></div></div>' +
-      '<fieldset class="field gb-set"><legend class="label">Services</legend>' + hint('Tick the ones you offer and add any that are missing. Just the service: no towns.') +
+        '<div class="field" data-gb-other' + (cat === 'other' ? '' : ' hidden') + '><label for="' + p + 'CatO">Your category</label><input id="' + p + 'CatO" name="category_other" autocomplete="off" maxlength="' + G.MAX.category + '" value="' + esc(d.category_other || '') + '"></div></div>' +
+      '<fieldset class="field gb-set"><legend class="label">Services</legend>' + hint(((d.services || []).length ? 'Tick the ones you offer and add any that are missing.' : 'Add each service you offer.') + ' Just the service: no towns.') +
         tickList('svc', d.services || [], 'Add a service', 'e.g. Driveway cleaning') + err('services') + '</fieldset>' +
       '<div class="row two"><div class="field"><label for="' + p + 'Phone">Phone</label><input id="' + p + 'Phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(d.phone || '') + '">' + hint('The number customers call.') + err('phone') + '</div>' +
         '<div class="field"><label for="' + p + 'Site">Website</label><input id="' + p + 'Site" name="website" inputmode="url" autocomplete="url" spellcheck="false" value="' + esc(String(d.website || '').replace(/^https?:\/\//, '')) + '">' + err('website') + '</div></div>' +
@@ -59,7 +59,7 @@
         radio('hours_mode', 'set', 'Show these hours', h.mode) + radio('hours_mode', 'none', 'Don\'t show hours', h.mode, 'For work by appointment.') + '</div>' + err('hours') +
         '<div data-gb-hours' + (h.mode === 'set' ? '' : ' hidden') + '>' + R.DAYS.map(function (day) {
           var s = reg[day] || {}, closed = s.closed === true;
-          return '<div class="hrs-day" data-day="' + day + '"><span class="hrs-name">' + R.DAY_NAMES[day] + '</span><div class="hrs-slot"><label class="chk"><input type="checkbox" name="' + day + '.closed"' + (closed ? ' checked' : '') + ' data-gb-closed> Closed</label>' +
+          return '<div class="hrs-day" data-day="' + day + '"><span class="hrs-name">' + R.DAY_NAMES[day] + '</span><div class="hrs-slot"><label class="chk"><input type="checkbox" name="' + day + '.closed"' + (closed ? ' checked' : '') + ' data-gb-closed aria-label="' + R.DAY_NAMES[day] + ' closed"> Closed</label>' +
             '<span class="hrs-times"' + (closed ? ' hidden' : '') + '>' + timeInput(day + '.open', s.open, R.DAY_NAMES[day] + ' opens') + '<span aria-hidden="true">to</span>' + timeInput(day + '.close', s.close, R.DAY_NAMES[day] + ' closes') + '</span></div>' + err('hours.' + day) + '</div>';
         }).join('') + '<button type="button" class="btn btn-ghost btn-sm" data-gb-copy-mon>Copy Monday to Tuesday–Friday</button></div></fieldset>' +
       '<div class="field"><label for="' + p + 'Desc">Description</label><textarea id="' + p + 'Desc" name="description" rows="5" maxlength="' + G.MAX.description + '" data-gb-desc>' + esc(d.description || '') + '</textarea>' +
@@ -68,7 +68,7 @@
         hint('Yours, not ours: the profile belongs to this account. Use one the business will keep.') + err('owner_google_email') + '</div>' +
       '<fieldset class="field gb-set"><legend class="label">Is your business already on Google?</legend><div class="choices" role="radiogroup">' +
         Object.keys(G.EXISTING).map(function (k) { return radio('has_existing', k, G.EXISTING[k], d.has_existing); }).join('') + '</div>' + err('has_existing') +
-        '<div class="field" data-gb-existing' + (d.has_existing === 'yes' ? '' : ' hidden') + '><label for="' + p + 'Ex">Its link on Google Maps <span class="muted">(optional)</span></label><input id="' + p + 'Ex" name="existing_url" inputmode="url" spellcheck="false" value="' + esc(d.existing_url || '') + '">' + err('existing_url') + '</div></fieldset>';
+        '<div class="field" data-gb-existing' + (d.has_existing === 'yes' ? '' : ' hidden') + '><label for="' + p + 'Ex">Its link on Google Maps <span class="muted">(optional)</span></label><input id="' + p + 'Ex" name="existing_url" autocomplete="off" inputmode="url" spellcheck="false" value="' + esc(d.existing_url || '') + '">' + err('existing_url') + '</div></fieldset>';
   }
 
   function val(holder, name) { var el = holder.querySelector('[name="' + name + '"]'); return el ? el.value : ''; }

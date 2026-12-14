@@ -76,8 +76,10 @@ export function faqFromHtml(html) {
 // Dec 12, 2026: FAQ gained the build-only (design and files only) answers; LINEUP now quotes them, matched
 // word for word to https://sunsteadstudio.com/plans/ on the owner's say-so.
 // Dec 13, 2026: the free-preview order, the day-31 first charge, annual billing and the site-files rule.
+// Dec 14, 2026: two FAQ answers reworded, no fact changed ("Cancel within 30 days of your site going live", "replies to
+// every new lead"); LINEUP already says both that way.
 // The sheet is updated in this file only: the live line keeps its Dec 12 sheet until the owner says to ship it.
-export const FAQ_FINGERPRINT = 'c70a8adfffc04613';
+export const FAQ_FINGERPRINT = '5bcba754aa3b63ae';
 export function faqFingerprint(faq) {
   return createHash('sha256').update(JSON.stringify(faq.map(({ q, a }) => [q, a]))).digest('hex').slice(0, 16);
 }

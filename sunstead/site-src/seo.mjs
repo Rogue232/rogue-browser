@@ -5,7 +5,7 @@ import { P, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, SEO
 
 const PRICE_LINE = `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.core} a month.`;
 const OWN = { q: 'Do I own my website?', a: [OWN_WEBSITE] };
-const CANCEL = { q: 'What if I cancel?', a: [`Cancel before your first monthly charge date, which is within 30 days of your site going live, and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal: cancel from your dashboard or by emailing ${EMAIL}, and your site stays online through the end of the period you’ve paid for.`] };
+const CANCEL = { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal: cancel from your dashboard or by emailing ${EMAIL}, and your site stays online through the end of the period you’ve paid for.`] };
 
 function compactForm({ source, nameLabel, button, website = false }) {
   return html`<form class="form" name="sunstead-inquiry" method="POST" action="/ig/thanks/" data-netlify="true" netlify-honeypot="bot-field" id="form">
@@ -100,7 +100,7 @@ export const barbershop = () => landing({
   description: 'Websites for Tampa barbershops and independent barbers: prices, barbers and a Book button that works at midnight. Free preview first.',
   h1: 'Websites for Tampa barbershops and barbers',
   intro: [
-    'If your Booksy or Square profile is booking you fine, a website doesn’t replace it. It sits in front of it: the site is what shows up on Google, holds your prices and your barbers in one place, and sends people into the booking app you already use, including the ones looking for a cut at midnight.',
+    'If your Booksy or Square profile is booking you fine, a website doesn’t replace it. It sits in front of it: the site is the page you own, with your prices and your barbers in one place, and it sends people into the booking app you already use, including the ones looking for a cut at midnight.',
     `See a free preview of yours first. ${PRICE_LINE}`,
   ],
   form: { source: 'barbershop-websites-tampa', nameLabel: 'Shop or barber name', button: 'Get my free preview' },
@@ -139,7 +139,7 @@ export const tattoo = () => landing({
   description: 'Websites for Tampa tattoo shops and artists: artist pages, flash, deposit policy and booking requests in one place. Free preview first.',
   h1: 'Websites for Tampa tattoo shops and artists',
   intro: [
-    'DMs work until a flash drop buries the booking questions, a client no-shows because the deposit policy lived in a story, and the aftercare instructions are in a highlight nobody can find. A site puts your artists, your flash and your booking rules in one place that Google can find too.',
+    'DMs work until a flash drop buries the booking questions, a client <span class="nowrap">no-shows</span> because the deposit policy lived in a story, and the aftercare instructions are in a highlight nobody can find. A site puts your artists, your flash and your booking rules in one place that Google can find too.',
     `See a free preview of yours first. ${PRICE_LINE}`,
   ],
   form: { source: 'tattoo-shop-websites-tampa', nameLabel: 'Shop or artist name', button: 'Get my free preview' },
@@ -151,7 +151,7 @@ export const tattoo = () => landing({
     ['A booking request form that asks the right questions', 'which artist, placement, approximate size and a reference photo'],
     ['Your deposit policy in plain words', 'on the page, next to the form, where a client reads it before they book'],
     ['An aftercare page', 'one link to send instead of typing the same instructions every week'],
-    ['Hours and walk-in policy', 'stated once, kept current, matching your Google profile'],
+    ['Walk-ins and shop hours', 'whether you take them and when, said once so nobody drives over to find out'],
   ],
   sections: [
     { title: 'Getting found on Google', paras: [
@@ -172,13 +172,13 @@ export const pressureWashing = () => landing({
   areas: ['Tampa', 'Brandon', 'Riverview', 'Wesley Chapel', 'St. Petersburg', 'Clearwater', 'Largo'],
   title: 'Pressure Washing Websites in Tampa Bay | Quotes Built In',
   description: 'Websites for Tampa Bay pressure washing crews: before-and-afters, your service area, and a quote form that takes photos. Free preview first.',
-  h1: 'Websites for Tampa Bay pressure washing businesses',
+  h1: 'Websites for Tampa\u00a0Bay pressure washing businesses',
   intro: [
     'A site puts your before-and-afters where people can see them, your services and areas in writing, and a quote form that asks for the address and the photos up front, so the first message from a customer already has the job in it.',
     `See a free preview of yours first. ${PRICE_LINE}`,
   ],
   form: { source: 'pressure-washing-websites-tampa', nameLabel: 'Business name', button: 'Get my free preview' },
-  photo: 'florida-pool-home-hvac-roofing-website', photoAlt: 'A Florida home with a lit pool and pavers at dusk',
+  photo: 'pressure-washing-house-siding-website', photoAlt: 'A worker in a yellow rain jacket and face shield pressure washing the siding of a house',
   listTitle: 'What’s on it', listIntro: 'Built from the jobs you’ve already photographed.',
   list: [
     ['Before-and-after galleries', 'your best driveways, roofs and pool cages paired up so a customer can compare them in seconds'],
@@ -197,7 +197,7 @@ export const pressureWashing = () => landing({
   ],
   faq: [
     { q: 'Can customers send photos with a quote request?', a: ['Yes. The quote form on your site can take photos of the job along with the address and the service they want, so your first look at the job is the actual driveway.'] },
-    { q: 'Can the site answer leads while I’m on a job?', a: [`On Autopilot (${P.autopilot} a month), every new quote request gets a reply email in your name within a minute, and two follow-ups go out on day 2 and day 7 until you mark the job won or lost. On Front Desk (${P.frontDesk} a month), an AI phone line answers the calls you miss and emails you a summary of each one.`] },
+    { q: 'Can the site answer leads while I’m on a job?', a: [`On Autopilot (${P.autopilot} a month), every new lead gets a reply email in your name within a minute, and two follow-ups go out on day 2 and day 7 until you mark the job won or lost. On Front Desk (${P.frontDesk} a month), an AI phone line answers the calls you miss and emails you a summary of each one.`] },
     OWN, CANCEL,
   ],
 });
@@ -207,7 +207,7 @@ export const stPete = () => landing({
   areas: ['St. Petersburg', 'Gulfport', 'Pinellas Park', 'Seminole'],
   title: 'Small Business Websites in St. Petersburg, FL | Sunstead',
   description: `Websites for St. Pete service businesses. See a free preview first, then ${P.onePager} one-time for a one-pager or ${P.website} for a website, then your plan.`,
-  h1: 'Websites for St. Petersburg small businesses, preview first',
+  h1: 'Websites for St.\u00a0Petersburg small businesses, preview first',
   intro: [
     'We build a free preview of your website first, with your photos, your services and your prices. If you like it, you choose a build and a plan. If you don’t, you’ve spent nothing.',
     PRICE_LINE,
@@ -222,7 +222,7 @@ export const stPete = () => landing({
     ['Your photos and prices', 'the work you’ve already posted, organized where a customer can find it at 11pm'],
   ],
   sections: [
-    { title: 'Three steps, no sales call', html: `<ol class="steps"><li><div><h3>You send the form</h3><p>We work from your Instagram and your Google profile and build a preview of your site. It costs you nothing.</p></div></li><li><div><h3>You see your site</h3><p>Yours, not a template with somebody else’s business in it. Ask for changes until it sounds like you.</p></div></li><li><div><h3>You decide</h3><p>Want it live? Pay the build fee and it goes live on your own domain on your plan. Don’t want it? The preview goes away. Nothing is billed until you say yes.</p></div></li></ol>` },
+    { title: 'Three steps, no sales call', html: `<ol class="steps"><li><div><h3>You send the form</h3><p>We work from your Instagram and your Google profile and build a preview of your site. It costs you nothing.</p></div></li><li><div><h3>You see your site</h3><p>Yours, not a template with somebody else’s business in it. Tell us what to change and we’ll revise it. Two rounds are included.</p></div></li><li><div><h3>You decide</h3><p>Want it live? Pay the build fee and it goes live on your own domain on your plan. Don’t want it? The preview goes away. Nothing is charged until you approve the preview.</p></div></li></ol>` },
     { title: 'Who this fits in St. Pete', paras: [
       'St. Pete’s service economy runs on small, owner-run shops: salons and barbers along Central Avenue and in the Grand Central District, tattoo studios, mobile detailers crossing the bridges all day, and home-service crews, from pressure washing to lawn care to junk removal, working St. Pete, Gulfport, Pinellas Park and Seminole.',
       'It fits less well if you need an online store with hundreds of products or a custom booking system built from scratch. We’ll tell you that on the first exchange rather than sell you the wrong thing.',
@@ -306,9 +306,9 @@ export function ig() {
 <section class="section" aria-labelledby="how-h">
   <div class="wrap">
     <div class="head"><h2 id="how-h">Three steps, no sales call</h2></div>
-    <ol class="steps steps--row">
+    <ol class="steps steps--row steps--row3">
       <li><div><h3>You send the form</h3><p>We look at your Instagram and your Google profile and build a preview of your site. It costs you nothing.</p></div></li>
-      <li><div><h3>You see your site</h3><p>Yours, with your photos, services and prices. Ask for changes until it sounds like you.</p></div></li>
+      <li><div><h3>You see your site</h3><p>Yours, with your photos, services and prices. Tell us what to change and we’ll revise it. Two rounds are included.</p></div></li>
       <li><div><h3>You decide</h3><p>Want it live? Pay the build fee and choose your plan. Don’t want it? The preview goes away.</p></div></li>
     </ol>
   </div>
@@ -342,13 +342,13 @@ export function igThanks() {
   <div class="wrap">
     <div class="page-hero__text">
       <h1 id="h1">Got it, your request is in</h1>
-      <p class="lead">Thanks for sending that over. Nick replies within one business day at the phone or email you gave.</p>
+      <p class="lead">Thanks for sending that over. Nick replies within one business day: by email, or with a call if a phone number is all you left.</p>
     </div>
     <h2 class="visually-hidden">What happens next</h2>
     <ol class="steps steps--next">
       <li><div><h3>Nick looks at what you sent</h3><p>Your Instagram, your Google profile or your current site.</p></div></li>
       <li><div><h3>You get your preview or your findings</h3><p>A link to see your site on your phone, or what’s working and what needs fixing on the one you have.</p></div></li>
-      <li><div><h3>You decide</h3><p>${PRICE_LINE} If it’s not for you, there’s no charge and no follow-up pitch.</p></div></li>
+      <li><div><h3>You decide</h3><p>${PRICE_LINE} If it’s not for you, there’s no charge and no <span class="nowrap">follow-up</span> pitch.</p></div></li>
     </ol>
     <div class="btn-row">${btn('/plans/', 'See the plans', 'secondary')}<a class="btn btn--secondary" href="${INSTAGRAM}" rel="noopener">Follow on Instagram</a></div>
   </div>

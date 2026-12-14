@@ -184,18 +184,14 @@ function footer(local = false) {
       <div>
         <h2>Prices</h2>
         <ul class="foot-prices">
-          <li><a href="/plans/#builds">One-pager</a><span>${P.onePager} one-time</span></li>
-          <li><a href="/plans/#builds">Website</a><span>${P.website} one-time</span></li>
+          <li><a href="/plans/#builds">One-pager</a><span>${P.onePager} one-time, with a plan</span></li>
+          <li><a href="/plans/#builds">Website</a><span>${P.website} one-time, with a plan</span></li>
           <li><a href="/plans/#builds">${AMBITIOUS.name}</a><span>Free quote</span></li>
           <li><a href="/plans/#core">Core</a><span>${P.core}/mo</span></li>
           <li><a href="/plans/#autopilot">Autopilot</a><span>${P.autopilot}/mo</span></li>
-          <li><a href="/plans/#front-desk">Front Desk</a><span>${P.frontDesk}/mo</span></li>
+          <li><a href="/plans/#front-desk">Front Desk</a><span>${P.frontDesk}/mo + ${P.phoneSetup} setup</span></li>
         </ul>
       </div>
-      <nav aria-label="Websites by trade and town">
-        <h2>Websites by trade and town</h2>
-        <ul>${SEO_PAGES.map((p) => `<li><a href="${p.href}">${p.label}</a></li>`)}</ul>
-      </nav>
     </div>
     <div class="foot-base">
       <p>© ${YEAR} Sunstead Studio</p>

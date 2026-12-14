@@ -55,7 +55,7 @@
     var v = visible();
     if (!calls.length) return '<div class="calls-empty">' + C.empty(line && line.front_desk_status === 'live' ? 'No calls yet' : 'Your line isn\'t answering yet',
       line && line.front_desk_status === 'live' ? 'When your line answers a missed call, it shows up here with a summary and the full conversation.' : 'Calls show up here as soon as your Front Desk line goes live.') + '</div>';
-    if (!v.length) return '<div class="calls-empty">' + C.empty('No calls match', query ? 'Nothing in the names, numbers, summaries or transcripts matches “' + query + '”.' : 'No calls in this filter.') + '</div>';
+    if (!v.length) return '<div class="calls-empty">' + C.empty('No calls match', query ? 'Nothing in the names, numbers, summaries or transcripts matches “' + SS.esc(query) + '”.' : 'No calls in this filter.') + '</div>';
     return '<ul class="call-list" role="list">' + v.map(function (c) {
       var n = matchCount(c);
       return '<li><a class="call-item' + (c.id === openId ? ' is-open' : '') + (c.tag === 'Spam' ? ' is-spam' : '') + '" href="#/calls/' + esc(c.id) + '"' + (c.id === openId ? ' aria-current="true"' : '') + '>' +

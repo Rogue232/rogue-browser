@@ -172,8 +172,8 @@ test('after payment: each kind of preview lands on the page that says what happe
   assert.match(read('welcome/build/website/index.html'), new RegExp(`within ${previews.REVIEW_DAYS.website_launch} business days`));
   assert.match(read('welcome/files/website/index.html'), new RegExp(`within ${previews.REVIEW_DAYS.website_launch} business days`));
   assert.match(read('welcome/files/website/index.html'), /\$3,350/);
-  assert.match(read('welcome/index.html'), /live within 1 hour/);
-  assert.doesNotMatch(read('welcome/build/website/index.html'), /live within 1 hour/);
+  assert.match(read('welcome/index.html'), /live within 1\shour/);
+  assert.doesNotMatch(read('welcome/build/website/index.html'), /live within 1\shour/);
   // None of them, nor the preview page, is in the sitemap or open to indexing.
   const sitemap = read('sitemap.xml');
   assert.doesNotMatch(sitemap, /\/welcome\/|\/preview\//);

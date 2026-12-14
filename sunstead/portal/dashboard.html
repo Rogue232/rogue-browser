@@ -69,7 +69,7 @@ code{font-size:.88em}
 .btn-ghost:hover{background:var(--cream-2);color:var(--ink);border-color:var(--ink)}
 .btn-sm{min-height:2.5rem;padding:0 0.875rem;font-size:.9375rem}
 .btn-block{width:100%}
-.btn[disabled],.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed;transform:none}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.7;cursor:not-allowed;transform:none}
 .btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn-danger:hover{background:#8f3f16;border-color:#8f3f16;color:#fff}
 .btn-teal{background:var(--teal-ink);border-color:var(--teal-ink)}
@@ -1110,7 +1110,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .intent-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:0.25rem 0.5rem;margin:0;font-size:.9375rem;line-height:1.5}
 .intent-line:empty{margin-top:-1.25rem}
 .intent-line.ok,.intent-line.bad,.intent-line.pending{padding:0.75rem 1rem;border-radius:var(--r-sm);border:1px solid var(--line)}
-.intent-line.pending{color:var(--muted)}
+.intent-line.pending{color:var(--ink-2)}
 .intent-line.holding,.intent-line.holding:empty{min-height:calc(2.90625rem + 2px);margin-top:0}
 .intent-line.ok{background:var(--action-wash);border-color:color-mix(in oklab,var(--action) 30%,transparent);color:var(--action-ink)}
 .intent-line.bad{background:var(--sun-wash);border-color:rgba(232,106,44,.35);color:var(--sun-ink)}
@@ -1419,6 +1419,46 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .gbp-attest{margin-top:0.25rem}
 .dialog.dialog-wide{max-width:52rem}
 @media (prefers-reduced-motion:reduce){.gbp-pack summary::after{transition:none}}
+
+/* ---- Dec 14 audit fixes ---- */
+/* a tile that goes somewhere is a link */
+a.tile{color:inherit;text-decoration:none}
+.linkbtn:hover{text-decoration-thickness:2px}
+.seg button:hover,.seg-btn:hover{background:color-mix(in oklab,var(--ink) 6%,transparent)}
+.seg button[aria-pressed="true"]:hover,.seg-btn[aria-pressed="true"]:hover{background:var(--paper)}
+/* a drawer or list that scrolls doesn't drag the page behind it */
+.side,.palette-list{overscroll-behavior:contain}
+/* 44px targets the coarse-pointer rule missed */
+.palette-close{min-width:2.75rem;min-height:2.75rem}
+.ed-remove{width:2.75rem;height:2.75rem}
+/* the health line links to the queue when something is waiting */
+.fl-health .link{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:2.75rem;white-space:nowrap}
+/* left and right safe areas (both pages set viewport-fit=cover) */
+@media (min-width:900px){.topbar{padding-left:max(clamp(1.25rem,3vw,2rem),env(safe-area-inset-left));padding-right:max(clamp(1.25rem,3vw,2rem),env(safe-area-inset-right))}}
+@media (max-width:899px){
+  .topbar{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+  /* the closed drawer is out of the Tab order, not only out of sight */
+  .side{visibility:hidden;transition:transform .32s var(--ease-drawer),visibility 0s linear .32s}
+  .side-open .side{visibility:visible;transition:transform .32s var(--ease-drawer)}
+  .side{padding-left:max(0.75rem,env(safe-area-inset-left))}
+  .bottom-nav{padding-left:max(0.375rem,env(safe-area-inset-left));padding-right:max(0.375rem,env(safe-area-inset-right))}
+  /* a row of filters scrolls sideways on a phone instead of dropping its last option onto a second line */
+  .seg-filter,.list-tools .seg-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .seg-filter::-webkit-scrollbar{display:none}
+  /* the last option fades at the edge, so a cut-off filter reads as one you can scroll */
+  .seg-filter{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 1.5rem),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 1.5rem),transparent)}
+  .seg-filter.at-end{-webkit-mask-image:none;mask-image:none}
+  /* a filter that scrolls must not widen the panel or grid cell it sits in */
+  .fl-filters>*,.col>*,.fl-body>*{min-width:0;max-width:100%}
+  .fl-health{flex-wrap:wrap}
+  .fl-health .link{margin-left:1.5rem}
+}
+/* stacked (under 1080px): what is waiting on the owner comes before the reference panels */
+@media (max-width:1079px){
+  .fl-two:has(#flCEx)>.col,.grid-main:has(#suspPanel li)>.col{display:contents}
+  #flCEx,#suspPanel:has(li){order:-1}
+}
+.tier-key .tk{display:inline-flex;align-items:center;gap:inherit;white-space:nowrap}
 </style>
 <title>Your dashboard · Sunstead</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FQL6ZLLMZ0"></script>
@@ -2869,9 +2909,29 @@ window.SUNSTEAD_CONFIG = {
     return { ok: res.ok, status: res.status, data: data };
   }
 
+  // A filter row that scrolls sideways on a phone fades at its right edge until it is scrolled to the end
+  // (or fits), so a cut-off option reads as "there is more".
+  var segQueued = false;
+  function segEdges() {
+    segQueued = false;
+    [].forEach.call(document.querySelectorAll('.seg-filter'), function (el) { el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2); });
+  }
+  function queueSeg() { if (!segQueued) { segQueued = true; requestAnimationFrame(segEdges); } }
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.classList && e.target.classList.contains('seg-filter')) queueSeg(); }, true);
+  window.addEventListener('resize', queueSeg);
+  if (window.MutationObserver) new MutationObserver(queueSeg).observe(document.documentElement, { childList: true, subtree: true });
+
   // Simple modal. Returns { close }. Escape, a click outside and the × all close it; onClose (optional)
   // runs once it has closed, however that happened. A field the mount focuses keeps the focus.
-  var closeCurrent = null;
+  var closeCurrent = null, atOpen = {};
+  // Typed something into the dialog? Escape and a stray click outside ask before they throw it away.
+  function typed() {
+    var d = document.querySelector('#scrim .dialog'); if (!d) return false;
+    return [].some.call(d.querySelectorAll('textarea, input:not([type=checkbox]):not([type=radio]):not([type=password]):not([type=hidden])'), function (f) {
+      var k = f.id || f.name; return f.value !== '' && f.value !== (k && k in atOpen ? atOpen[k] : f.defaultValue);
+    });
+  }
+  function sure() { return !typed() || window.confirm('Close this and lose what you typed?'); }
   function openDialog(html, onMount, onClose) {
     var scrim = document.getElementById('scrim');
     if (!scrim) {
@@ -2882,8 +2942,8 @@ window.SUNSTEAD_CONFIG = {
     // Pages ship the scrim in their HTML, so wire it on first use, not only when it is created here.
     if (!scrim.dataset.wired) {
       scrim.dataset.wired = '1';
-      scrim.addEventListener('click', function (e) { if (e.target === scrim && closeCurrent) closeCurrent(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeCurrent && scrim.classList.contains('open')) closeCurrent(); });
+      scrim.addEventListener('click', function (e) { if (e.target === scrim && closeCurrent && sure()) closeCurrent(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeCurrent && scrim.classList.contains('open') && sure()) closeCurrent(); });
     }
     // Opening a dialog over another one closes the first (its onClose runs).
     if (closeCurrent) closeCurrent(true);
@@ -2899,9 +2959,22 @@ window.SUNSTEAD_CONFIG = {
       var first = dialog.querySelector('a, button:not(.x), input, select, textarea');
       if (first) first.focus();
     }
+    atOpen = {};
+    [].forEach.call(dialog.querySelectorAll('textarea, input'), function (f) { var k = f.id || f.name; if (k) atOpen[k] = f.value; });
+    // Tab stays inside the dialog, and the page behind it can't be reached or read out while it is open.
+    dialog.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = [].filter.call(dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (n) { return !n.disabled && n.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && (document.activeElement === f[0] || !dialog.contains(document.activeElement))) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    var behind = [].filter.call(document.body.children, function (n) { return n !== scrim && !n.contains(scrim) && n.id !== 'toasts' && !n.inert && !/^(SCRIPT|STYLE)$/.test(n.tagName); });
+    behind.forEach(function (n) { n.inert = true; });
     function close(replaced) {
       if (closeCurrent !== close) return;
       closeCurrent = null;
+      behind.forEach(function (n) { n.inert = false; });
       if (replaced !== true) {
         scrim.classList.remove('open');
         scrim.innerHTML = '';
@@ -3667,9 +3740,11 @@ window.SUNSTEAD_CONFIG = {
     document.dispatchEvent(new CustomEvent('ss:view', { detail: { view: key } }));
   }
 
+  // A route may carry a sub-path ("fleet/money"): the first part names the view, the rest is the view's own.
   function go(key, opts) {
-    if (!viewFor(key)) key = LEGACY[key] && viewFor(LEGACY[key]) ? LEGACY[key] : HOME;
-    if (location.hash === '#/' + key) { show(key, opts); return; }
+    var base = String(key || '').split(/[/?]/)[0];
+    if (!viewFor(base)) { base = LEGACY[base] && viewFor(LEGACY[base]) ? LEGACY[base] : HOME; key = base; }
+    if (location.hash === '#/' + key) { show(base, opts); return; }
     location.hash = '#/' + key;
   }
 
@@ -3692,6 +3767,8 @@ window.SUNSTEAD_CONFIG = {
     $('shell').classList.remove('side-open'); $('sideScrim').hidden = true;
     $('openSide').setAttribute('aria-expanded', 'false');
     if ($('bottomMore')) $('bottomMore').setAttribute('aria-expanded', 'false');
+    // focus never stays on a link inside the closed drawer
+    if ($('sideNav').contains(document.activeElement) && $('openSide').offsetParent) $('openSide').focus();
   }
 
   /* ---------------- toasts ---------------- */
@@ -4238,8 +4315,8 @@ window.SUNSTEAD_CONFIG = {
         hint('Exactly as on your sign or paperwork. No towns or services added.') + err('name') + '</div>' +
       '<div class="row two"><div class="field"><label for="' + p + 'Cat">Primary category</label><select id="' + p + 'Cat" name="category" data-gb-cat>' + catOptions + '</select>' +
         hint('The trade that brings in most of your work. Google\'s own list has the final wording.') + err('category') + '</div>' +
-        '<div class="field" data-gb-other' + (cat === 'other' ? '' : ' hidden') + '><label for="' + p + 'CatO">Your category</label><input id="' + p + 'CatO" name="category_other" maxlength="' + G.MAX.category + '" value="' + esc(d.category_other || '') + '"></div></div>' +
-      '<fieldset class="field gb-set"><legend class="label">Services</legend>' + hint('Tick the ones you offer and add any that are missing. Just the service: no towns.') +
+        '<div class="field" data-gb-other' + (cat === 'other' ? '' : ' hidden') + '><label for="' + p + 'CatO">Your category</label><input id="' + p + 'CatO" name="category_other" autocomplete="off" maxlength="' + G.MAX.category + '" value="' + esc(d.category_other || '') + '"></div></div>' +
+      '<fieldset class="field gb-set"><legend class="label">Services</legend>' + hint(((d.services || []).length ? 'Tick the ones you offer and add any that are missing.' : 'Add each service you offer.') + ' Just the service: no towns.') +
         tickList('svc', d.services || [], 'Add a service', 'e.g. Driveway cleaning') + err('services') + '</fieldset>' +
       '<div class="row two"><div class="field"><label for="' + p + 'Phone">Phone</label><input id="' + p + 'Phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(d.phone || '') + '">' + hint('The number customers call.') + err('phone') + '</div>' +
         '<div class="field"><label for="' + p + 'Site">Website</label><input id="' + p + 'Site" name="website" inputmode="url" autocomplete="url" spellcheck="false" value="' + esc(String(d.website || '').replace(/^https?:\/\//, '')) + '">' + err('website') + '</div></div>' +
@@ -4259,7 +4336,7 @@ window.SUNSTEAD_CONFIG = {
         radio('hours_mode', 'set', 'Show these hours', h.mode) + radio('hours_mode', 'none', 'Don\'t show hours', h.mode, 'For work by appointment.') + '</div>' + err('hours') +
         '<div data-gb-hours' + (h.mode === 'set' ? '' : ' hidden') + '>' + R.DAYS.map(function (day) {
           var s = reg[day] || {}, closed = s.closed === true;
-          return '<div class="hrs-day" data-day="' + day + '"><span class="hrs-name">' + R.DAY_NAMES[day] + '</span><div class="hrs-slot"><label class="chk"><input type="checkbox" name="' + day + '.closed"' + (closed ? ' checked' : '') + ' data-gb-closed> Closed</label>' +
+          return '<div class="hrs-day" data-day="' + day + '"><span class="hrs-name">' + R.DAY_NAMES[day] + '</span><div class="hrs-slot"><label class="chk"><input type="checkbox" name="' + day + '.closed"' + (closed ? ' checked' : '') + ' data-gb-closed aria-label="' + R.DAY_NAMES[day] + ' closed"> Closed</label>' +
             '<span class="hrs-times"' + (closed ? ' hidden' : '') + '>' + timeInput(day + '.open', s.open, R.DAY_NAMES[day] + ' opens') + '<span aria-hidden="true">to</span>' + timeInput(day + '.close', s.close, R.DAY_NAMES[day] + ' closes') + '</span></div>' + err('hours.' + day) + '</div>';
         }).join('') + '<button type="button" class="btn btn-ghost btn-sm" data-gb-copy-mon>Copy Monday to Tuesday–Friday</button></div></fieldset>' +
       '<div class="field"><label for="' + p + 'Desc">Description</label><textarea id="' + p + 'Desc" name="description" rows="5" maxlength="' + G.MAX.description + '" data-gb-desc>' + esc(d.description || '') + '</textarea>' +
@@ -4268,7 +4345,7 @@ window.SUNSTEAD_CONFIG = {
         hint('Yours, not ours: the profile belongs to this account. Use one the business will keep.') + err('owner_google_email') + '</div>' +
       '<fieldset class="field gb-set"><legend class="label">Is your business already on Google?</legend><div class="choices" role="radiogroup">' +
         Object.keys(G.EXISTING).map(function (k) { return radio('has_existing', k, G.EXISTING[k], d.has_existing); }).join('') + '</div>' + err('has_existing') +
-        '<div class="field" data-gb-existing' + (d.has_existing === 'yes' ? '' : ' hidden') + '><label for="' + p + 'Ex">Its link on Google Maps <span class="muted">(optional)</span></label><input id="' + p + 'Ex" name="existing_url" inputmode="url" spellcheck="false" value="' + esc(d.existing_url || '') + '">' + err('existing_url') + '</div></fieldset>';
+        '<div class="field" data-gb-existing' + (d.has_existing === 'yes' ? '' : ' hidden') + '><label for="' + p + 'Ex">Its link on Google Maps <span class="muted">(optional)</span></label><input id="' + p + 'Ex" name="existing_url" autocomplete="off" inputmode="url" spellcheck="false" value="' + esc(d.existing_url || '') + '">' + err('existing_url') + '</div></fieldset>';
   }
 
   function val(holder, name) { var el = holder.querySelector('[name="' + name + '"]'); return el ? el.value : ''; }
@@ -4452,9 +4529,10 @@ window.SUNSTEAD_CONFIG = {
     return r.data;
   }
   async function send(body, btn) {
-    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+    var was = btn && !btn.children.length ? btn.textContent : null;
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); if (was) btn.textContent = 'Saving…'; }
     var r = await SS.api('gbp-profile', body);
-    if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+    if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); if (was) btn.textContent = was; }
     if (r.ok) { st.data = r.data; C.forget('home'); }
     return r;
   }
@@ -4565,16 +4643,21 @@ window.SUNSTEAD_CONFIG = {
     var label = btn.querySelector('[data-copy-label]') || btn, was = btn.dataset.was || label.textContent;
     btn.dataset.was = was;
     label.textContent = ok ? 'Copied' : 'Select and copy it by hand';
+    if (ok && window.SSShell && window.SSShell.toast) window.SSShell.toast('Copied');
     clearTimeout(btn._t);
     btn._t = setTimeout(function () { label.textContent = was; }, 2200);
   }
 
+  // The profile form is long: typing marks it unsaved, and Cancel or closing the tab asks first.
+  function unsaved() { var f = document.getElementById('gbpForm'); return !!(f && f.dataset.dirty); }
+  document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('#gbpForm'); if (f) f.dataset.dirty = '1'; });
+  window.addEventListener('beforeunload', function (e) { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('click', async function (e) {
     var b = e.target.closest('.gp-copy[data-copy]');
     if (b) { copy(b.getAttribute('data-copy'), b); return; }
     if (!here() || C.state.readOnly) return;
     if (e.target.closest('[data-gbp-edit]')) { st.editing = true; draw(root()); root().querySelector('#gForm1').scrollIntoView({ block: 'start' }); return; }
-    if (e.target.closest('[data-gbp-cancel]')) { st.editing = false; draw(root()); return; }
+    if (e.target.closest('[data-gbp-cancel]')) { if (unsaved() && !window.confirm('Leave without saving your changes?')) return; st.editing = false; draw(root()); return; }
     if ((b = e.target.closest('[data-gbp-act]'))) {
       var r = await send({ action: b.getAttribute('data-gbp-act') }, b);
       if (!r.ok) { window.SSShell.toast((r.data && r.data.error) || 'That didn\'t save. Please try again.', 'warn'); return; }
@@ -4927,7 +5010,7 @@ window.SUNSTEAD_CONFIG = {
     var v = visible();
     if (!calls.length) return '<div class="calls-empty">' + C.empty(line && line.front_desk_status === 'live' ? 'No calls yet' : 'Your line isn\'t answering yet',
       line && line.front_desk_status === 'live' ? 'When your line answers a missed call, it shows up here with a summary and the full conversation.' : 'Calls show up here as soon as your Front Desk line goes live.') + '</div>';
-    if (!v.length) return '<div class="calls-empty">' + C.empty('No calls match', query ? 'Nothing in the names, numbers, summaries or transcripts matches “' + query + '”.' : 'No calls in this filter.') + '</div>';
+    if (!v.length) return '<div class="calls-empty">' + C.empty('No calls match', query ? 'Nothing in the names, numbers, summaries or transcripts matches “' + SS.esc(query) + '”.' : 'No calls in this filter.') + '</div>';
     return '<ul class="call-list" role="list">' + v.map(function (c) {
       var n = matchCount(c);
       return '<li><a class="call-item' + (c.id === openId ? ' is-open' : '') + (c.tag === 'Spam' ? ' is-spam' : '') + '" href="#/calls/' + esc(c.id) + '"' + (c.id === openId ? ' aria-current="true"' : '') + '>' +
@@ -5526,7 +5609,7 @@ window.SUNSTEAD_CONFIG = {
     if (!r.ok) {
       var first = window.SSEditors.showErrors(holder, r.errors);
       formErr('Almost there: check the highlighted parts.');
-      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (first) first.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'center' });
       return;
     }
     window.SSEditors.showErrors(holder, {});
@@ -5536,7 +5619,7 @@ window.SUNSTEAD_CONFIG = {
       window.SSEditors.summary(st.type, r.details) +
       '<div class="actions"><button type="button" class="btn" id="confirmSend">Send request</button><button type="button" class="btn btn-ghost" id="editAgain">Change something</button></div>';
     box.hidden = false; holder.hidden = true; document.getElementById('edActions').hidden = true;
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    box.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
     document.getElementById('confirmSend').focus({ preventScroll: true });
   }
   function editAgain() {
@@ -5654,7 +5737,7 @@ window.SUNSTEAD_CONFIG = {
     var t = e.target;
     var f = t.closest('[data-chfilter]'); if (f) { st.filter = f.getAttribute('data-chfilter'); showList(C.root('changes')); return; }
     var ty = t.closest('.type-card[data-type]');
-    if (ty) { st.type = ty.getAttribute('data-type'); st.token = null; drawForm().then(function () { var form = document.getElementById('reqForm'); form.scrollIntoView({ behavior: 'smooth', block: 'start' }); var first = form.querySelector('input:not([type=file]),select,textarea'); if (first) first.focus({ preventScroll: true }); }); return; }
+    if (ty) { st.type = ty.getAttribute('data-type'); st.token = null; drawForm().then(function () { var form = document.getElementById('reqForm'); form.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' }); var first = form.querySelector('input:not([type=file]),select,textarea'); if (first) first.focus({ preventScroll: true }); }); return; }
     if (t.closest('[data-another]')) { e.preventDefault(); st.done = null; showNew(C.root('changes')); window.scrollTo(0, 0); return; }
     if (t.closest('#confirmSend')) { var r = st.reviewing; if (r) submit(st.type, JSON.parse(JSON.stringify(r.details)), r.files, t.closest('#confirmSend')); return; }
     if (t.closest('#editAgain')) { editAgain(); return; }
@@ -6178,7 +6261,8 @@ window.SUNSTEAD_CONFIG = {
     var rows = [], plan = SS.planOf(p.plan), now = Date.now();
     var status = p.account_type === 'comp' && P.isActive(p) ? 'Complimentary' : { active: 'Active', pending: 'Payment not finished', inactive: 'Not active', none: 'No plan yet' }[p.plan_status] || 'No plan yet';
     rows.push(['Status', esc(status)]);
-    if (plan) rows.push(['Monthly rate', SS.money(p.locked_rate_cents || plan.cents) + '/mo' + (p.locked_rate_cents && p.locked_rate_cents !== plan.cents ? ' <span class="muted">(your locked rate)</span>' : '')]);
+    if (plan && p.account_type === 'comp' && P.isActive(p)) rows.push(['Monthly rate', 'Nothing is billed: your plan is complimentary']);
+    else if (plan) rows.push(['Monthly rate', SS.money(p.locked_rate_cents || plan.cents) + '/mo' + (p.locked_rate_cents && p.locked_rate_cents !== plan.cents ? ' <span class="muted">(your locked rate)</span>' : '')]);
     var paid = P.isActive(p) && p.account_type !== 'comp' && plan;
     var yearly = paid && p.billing_interval === 'year';
     if (yearly) rows.push(['Billed', 'Yearly: ' + SS.money((p.locked_rate_cents || plan.cents) * 10) + ' a year']);
@@ -6202,7 +6286,8 @@ window.SUNSTEAD_CONFIG = {
   function show() {
     var el = C.root('plan'), st = C.state, p = st.profile, ro = st.readOnly;
     var plan = SS.planOf(p.plan), active = P.isActive(p);
-    var out = C.head({ title: 'Plan & billing', sub: 'Month to month. Your domain is always yours. Payments go through Stripe: Sunstead never sees your card.' });
+    var comp = p.account_type === 'comp' && active, yearly = active && !comp && p.billing_interval === 'year';
+    var out = C.head({ title: 'Plan & billing', sub: (comp ? 'Your plan is complimentary: nothing is billed.' : yearly ? 'Billed once a year.' : 'Month to month.') + ' Your domain is always yours.' + (comp ? '' : ' Payments go through Stripe: Sunstead never sees your card.') });
 
     if (active && plan) {
       var actions = '';
@@ -6213,11 +6298,11 @@ window.SUNSTEAD_CONFIG = {
       if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card or see invoices</button>';
       if (!ro && paying && !ending) actions += '<button class="btn btn-ghost" type="button" data-plan-cancel>Cancel plan</button>';
       out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
-        '<p class="pn-price"><b>' + SS.money(p.locked_rate_cents || plan.cents) + '</b><span>/mo</span></p></div>' +
+        '<p class="pn-price"><b>' + (comp ? SS.money(0) : SS.money((p.locked_rate_cents || plan.cents) * (yearly ? 10 : 1))) + '</b><span>' + (yearly ? '/yr' : '/mo') + '</span></p></div>' +
         '<div class="pn-body"><div><h3>What\'s included</h3>' + perks(plan.perks) + '</div><div><h3>Billing</h3>' + billingFacts(p) +
         (actions ? '<div class="actions">' + actions + '</div>' : '') +
         (st.ent.legacy ? '<p class="small muted">You\'re on an earlier plan at a locked rate. It works like Core. To change it, email <a class="link" href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>.</p>' : '') +
-        '<p class="small muted">A new rate starts on your next billing cycle.' + (plan.key === 'front_desk' ? ' Moving down from Front Desk ends phone answering at the end of the paid period.' : '') + '</p></div></div></section>';
+        '<p class="small muted">' + (comp ? '' : 'If you move to another plan, the new rate starts on your next billing cycle.') + (plan.key === 'front_desk' ? ' Moving down from Front Desk ends phone answering at the end of the paid period.' : '') + '</p></div></div></section>';
       var ups = SS.upgradeTargets(p.plan);
       if (ups.length && p.account_type !== 'comp') {
         out += C.panel({ id: 'planUp', title: ups.length === 1 ? 'The plan above yours' : 'Plans above yours', sub: 'Each one includes everything in the plan before it.',
@@ -6338,11 +6423,11 @@ window.SUNSTEAD_CONFIG = {
   function form(p, ro) {
     var dis = ro ? ' disabled' : '';
     return '<form class="form" id="profForm" novalidate>' +
-      '<div class="row two"><div class="field"><label for="pBiz">Business name</label><input id="pBiz" value="' + esc(p.business_name || '') + '" autocomplete="organization" required' + dis + '></div>' +
-      '<div class="field"><label for="pFirst">Your first name</label><input id="pFirst" value="' + esc(p.owner_first_name || '') + '" autocomplete="given-name" required' + dis + '></div></div>' +
+      '<div class="row two"><div class="field"><label for="pBiz">Business name</label><input id="pBiz" name="business_name" value="' + esc(p.business_name || '') + '" autocomplete="organization" required' + dis + '></div>' +
+      '<div class="field"><label for="pFirst">Your first name</label><input id="pFirst" name="first_name" value="' + esc(p.owner_first_name || '') + '" autocomplete="given-name" required' + dis + '></div></div>' +
       '<div class="row two"><div class="field"><label for="pEmail">Sign-in email</label><input id="pEmail" type="email" autocomplete="email" spellcheck="false" value="' + esc(p.email || '') + '" disabled><span class="hint">' + (ro ? 'The owner changes it under Security.' : 'Change it under Security, below.') + '</span></div>' +
-      '<div class="field"><label for="pPhone">Phone</label><input id="pPhone" type="tel" value="' + esc(p.phone || '') + '" autocomplete="tel"' + dis + '></div></div>' +
-      '<div class="field"><label for="pDomain">Website</label><input id="pDomain" value="' + esc(p.domain || '') + '" placeholder="yourbusiness.com" autocomplete="url" spellcheck="false"' + dis + '></div>' +
+      '<div class="field"><label for="pPhone">Phone</label><input id="pPhone" name="phone" type="tel" value="' + esc(p.phone || '') + '" autocomplete="tel"' + dis + '></div></div>' +
+      '<div class="field"><label for="pDomain">Website</label><input id="pDomain" name="website" inputmode="url" value="' + esc(p.domain || '') + '" placeholder="yourbusiness.com" autocomplete="url" spellcheck="false"' + dis + '></div>' +
       '<div class="notice" id="profMsg" role="status" hidden></div>' +
       (ro ? '' : '<div class="actions"><button class="btn" type="submit" id="profBtn">Save details</button></div>') + '</form>';
   }
@@ -6353,7 +6438,12 @@ window.SUNSTEAD_CONFIG = {
     var msg = document.getElementById('profMsg'), btn = document.getElementById('profBtn');
     var say = function (t, cls) { msg.className = 'notice ' + (cls || ''); msg.textContent = t; msg.hidden = false; };
     var patch = { business_name: document.getElementById('pBiz').value.trim(), owner_first_name: document.getElementById('pFirst').value.trim(), phone: document.getElementById('pPhone').value.trim() || null, domain: document.getElementById('pDomain').value.trim() || null };
-    if (!patch.business_name || !patch.owner_first_name) { say('Add your business name and your first name.', 'warn'); return; }
+    ['pBiz', 'pFirst'].forEach(function (id) { document.getElementById(id).removeAttribute('aria-invalid'); });
+    if (!patch.business_name || !patch.owner_first_name) {
+      say('Add your business name and your first name.', 'warn');
+      var miss = document.getElementById(patch.business_name ? 'pFirst' : 'pBiz'); miss.setAttribute('aria-invalid', 'true'); miss.focus();
+      return;
+    }
     btn.disabled = true; btn.textContent = 'Saving…';
     var r = await SS.client.from('profiles').update(patch).eq('id', C.state.profile.id).select().maybeSingle();
     btn.disabled = false; btn.textContent = 'Save details';
@@ -6476,7 +6566,7 @@ window.SUNSTEAD_CONFIG = {
     if (!el.dataset.ready) {
       el.innerHTML = C.head({ title: 'Account', sub: 'Your details, setup, sign-in security, your data and your files.' }) +
         '<div class="grid-main"><div class="col">' + C.panel({ id: 'accDetails', title: 'Your details', body: form(p, st.readOnly) }) + '</div>' +
-        '<div class="col">' + C.panel({ id: 'accSetup', title: 'Setup', body: '<div id="accSetupBody">' + C.skeleton(4) + '</div>' }) + '</div></div>' +
+        '<div class="col">' + C.panel({ id: 'accSetup', title: 'Getting set up', body: '<div id="accSetupBody">' + C.skeleton(4) + '</div>' }) + '</div></div>' +
         (st.readOnly ? '' : '<div class="grid-main acc-trust"><div class="col">' + C.panel({ id: 'accSecurity', title: 'Security', sub: 'How you sign in.', body: '<div id="accSecBody">' + C.skeleton(3) + '</div>' }) + '</div>' +
           '<div class="col">' + C.panel({ id: 'accData', title: 'Your data', sub: 'Your leads belong to your business.', body: '<div id="accDataBody">' + C.skeleton(2) + '</div>' }) + '</div></div>') +
         '<div id="filesRoot"></div>';

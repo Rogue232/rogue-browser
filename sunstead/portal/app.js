@@ -118,9 +118,29 @@
     return { ok: res.ok, status: res.status, data: data };
   }
 
+  // A filter row that scrolls sideways on a phone fades at its right edge until it is scrolled to the end
+  // (or fits), so a cut-off option reads as "there is more".
+  var segQueued = false;
+  function segEdges() {
+    segQueued = false;
+    [].forEach.call(document.querySelectorAll('.seg-filter'), function (el) { el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2); });
+  }
+  function queueSeg() { if (!segQueued) { segQueued = true; requestAnimationFrame(segEdges); } }
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.classList && e.target.classList.contains('seg-filter')) queueSeg(); }, true);
+  window.addEventListener('resize', queueSeg);
+  if (window.MutationObserver) new MutationObserver(queueSeg).observe(document.documentElement, { childList: true, subtree: true });
+
   // Simple modal. Returns { close }. Escape, a click outside and the × all close it; onClose (optional)
   // runs once it has closed, however that happened. A field the mount focuses keeps the focus.
-  var closeCurrent = null;
+  var closeCurrent = null, atOpen = {};
+  // Typed something into the dialog? Escape and a stray click outside ask before they throw it away.
+  function typed() {
+    var d = document.querySelector('#scrim .dialog'); if (!d) return false;
+    return [].some.call(d.querySelectorAll('textarea, input:not([type=checkbox]):not([type=radio]):not([type=password]):not([type=hidden])'), function (f) {
+      var k = f.id || f.name; return f.value !== '' && f.value !== (k && k in atOpen ? atOpen[k] : f.defaultValue);
+    });
+  }
+  function sure() { return !typed() || window.confirm('Close this and lose what you typed?'); }
   function openDialog(html, onMount, onClose) {
     var scrim = document.getElementById('scrim');
     if (!scrim) {
@@ -131,8 +151,8 @@
     // Pages ship the scrim in their HTML, so wire it on first use, not only when it is created here.
     if (!scrim.dataset.wired) {
       scrim.dataset.wired = '1';
-      scrim.addEventListener('click', function (e) { if (e.target === scrim && closeCurrent) closeCurrent(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeCurrent && scrim.classList.contains('open')) closeCurrent(); });
+      scrim.addEventListener('click', function (e) { if (e.target === scrim && closeCurrent && sure()) closeCurrent(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeCurrent && scrim.classList.contains('open') && sure()) closeCurrent(); });
     }
     // Opening a dialog over another one closes the first (its onClose runs).
     if (closeCurrent) closeCurrent(true);
@@ -148,9 +168,22 @@
       var first = dialog.querySelector('a, button:not(.x), input, select, textarea');
       if (first) first.focus();
     }
+    atOpen = {};
+    [].forEach.call(dialog.querySelectorAll('textarea, input'), function (f) { var k = f.id || f.name; if (k) atOpen[k] = f.value; });
+    // Tab stays inside the dialog, and the page behind it can't be reached or read out while it is open.
+    dialog.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = [].filter.call(dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (n) { return !n.disabled && n.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && (document.activeElement === f[0] || !dialog.contains(document.activeElement))) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    var behind = [].filter.call(document.body.children, function (n) { return n !== scrim && !n.contains(scrim) && n.id !== 'toasts' && !n.inert && !/^(SCRIPT|STYLE)$/.test(n.tagName); });
+    behind.forEach(function (n) { n.inert = true; });
     function close(replaced) {
       if (closeCurrent !== close) return;
       closeCurrent = null;
+      behind.forEach(function (n) { n.inert = false; });
       if (replaced !== true) {
         scrim.classList.remove('open');
         scrim.innerHTML = '';

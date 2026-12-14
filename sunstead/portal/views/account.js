@@ -16,11 +16,11 @@
   function form(p, ro) {
     var dis = ro ? ' disabled' : '';
     return '<form class="form" id="profForm" novalidate>' +
-      '<div class="row two"><div class="field"><label for="pBiz">Business name</label><input id="pBiz" value="' + esc(p.business_name || '') + '" autocomplete="organization" required' + dis + '></div>' +
-      '<div class="field"><label for="pFirst">Your first name</label><input id="pFirst" value="' + esc(p.owner_first_name || '') + '" autocomplete="given-name" required' + dis + '></div></div>' +
+      '<div class="row two"><div class="field"><label for="pBiz">Business name</label><input id="pBiz" name="business_name" value="' + esc(p.business_name || '') + '" autocomplete="organization" required' + dis + '></div>' +
+      '<div class="field"><label for="pFirst">Your first name</label><input id="pFirst" name="first_name" value="' + esc(p.owner_first_name || '') + '" autocomplete="given-name" required' + dis + '></div></div>' +
       '<div class="row two"><div class="field"><label for="pEmail">Sign-in email</label><input id="pEmail" type="email" autocomplete="email" spellcheck="false" value="' + esc(p.email || '') + '" disabled><span class="hint">' + (ro ? 'The owner changes it under Security.' : 'Change it under Security, below.') + '</span></div>' +
-      '<div class="field"><label for="pPhone">Phone</label><input id="pPhone" type="tel" value="' + esc(p.phone || '') + '" autocomplete="tel"' + dis + '></div></div>' +
-      '<div class="field"><label for="pDomain">Website</label><input id="pDomain" value="' + esc(p.domain || '') + '" placeholder="yourbusiness.com" autocomplete="url" spellcheck="false"' + dis + '></div>' +
+      '<div class="field"><label for="pPhone">Phone</label><input id="pPhone" name="phone" type="tel" value="' + esc(p.phone || '') + '" autocomplete="tel"' + dis + '></div></div>' +
+      '<div class="field"><label for="pDomain">Website</label><input id="pDomain" name="website" inputmode="url" value="' + esc(p.domain || '') + '" placeholder="yourbusiness.com" autocomplete="url" spellcheck="false"' + dis + '></div>' +
       '<div class="notice" id="profMsg" role="status" hidden></div>' +
       (ro ? '' : '<div class="actions"><button class="btn" type="submit" id="profBtn">Save details</button></div>') + '</form>';
   }
@@ -31,7 +31,12 @@
     var msg = document.getElementById('profMsg'), btn = document.getElementById('profBtn');
     var say = function (t, cls) { msg.className = 'notice ' + (cls || ''); msg.textContent = t; msg.hidden = false; };
     var patch = { business_name: document.getElementById('pBiz').value.trim(), owner_first_name: document.getElementById('pFirst').value.trim(), phone: document.getElementById('pPhone').value.trim() || null, domain: document.getElementById('pDomain').value.trim() || null };
-    if (!patch.business_name || !patch.owner_first_name) { say('Add your business name and your first name.', 'warn'); return; }
+    ['pBiz', 'pFirst'].forEach(function (id) { document.getElementById(id).removeAttribute('aria-invalid'); });
+    if (!patch.business_name || !patch.owner_first_name) {
+      say('Add your business name and your first name.', 'warn');
+      var miss = document.getElementById(patch.business_name ? 'pFirst' : 'pBiz'); miss.setAttribute('aria-invalid', 'true'); miss.focus();
+      return;
+    }
     btn.disabled = true; btn.textContent = 'Saving…';
     var r = await SS.client.from('profiles').update(patch).eq('id', C.state.profile.id).select().maybeSingle();
     btn.disabled = false; btn.textContent = 'Save details';
@@ -154,7 +159,7 @@
     if (!el.dataset.ready) {
       el.innerHTML = C.head({ title: 'Account', sub: 'Your details, setup, sign-in security, your data and your files.' }) +
         '<div class="grid-main"><div class="col">' + C.panel({ id: 'accDetails', title: 'Your details', body: form(p, st.readOnly) }) + '</div>' +
-        '<div class="col">' + C.panel({ id: 'accSetup', title: 'Setup', body: '<div id="accSetupBody">' + C.skeleton(4) + '</div>' }) + '</div></div>' +
+        '<div class="col">' + C.panel({ id: 'accSetup', title: 'Getting set up', body: '<div id="accSetupBody">' + C.skeleton(4) + '</div>' }) + '</div></div>' +
         (st.readOnly ? '' : '<div class="grid-main acc-trust"><div class="col">' + C.panel({ id: 'accSecurity', title: 'Security', sub: 'How you sign in.', body: '<div id="accSecBody">' + C.skeleton(3) + '</div>' }) + '</div>' +
           '<div class="col">' + C.panel({ id: 'accData', title: 'Your data', sub: 'Your leads belong to your business.', body: '<div id="accDataBody">' + C.skeleton(2) + '</div>' }) + '</div></div>') +
         '<div id="filesRoot"></div>';

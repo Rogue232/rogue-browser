@@ -69,7 +69,7 @@ code{font-size:.88em}
 .btn-ghost:hover{background:var(--cream-2);color:var(--ink);border-color:var(--ink)}
 .btn-sm{min-height:2.5rem;padding:0 0.875rem;font-size:.9375rem}
 .btn-block{width:100%}
-.btn[disabled],.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed;transform:none}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.7;cursor:not-allowed;transform:none}
 .btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn-danger:hover{background:#8f3f16;border-color:#8f3f16;color:#fff}
 .btn-teal{background:var(--teal-ink);border-color:var(--teal-ink)}
@@ -1110,7 +1110,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .intent-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:0.25rem 0.5rem;margin:0;font-size:.9375rem;line-height:1.5}
 .intent-line:empty{margin-top:-1.25rem}
 .intent-line.ok,.intent-line.bad,.intent-line.pending{padding:0.75rem 1rem;border-radius:var(--r-sm);border:1px solid var(--line)}
-.intent-line.pending{color:var(--muted)}
+.intent-line.pending{color:var(--ink-2)}
 .intent-line.holding,.intent-line.holding:empty{min-height:calc(2.90625rem + 2px);margin-top:0}
 .intent-line.ok{background:var(--action-wash);border-color:color-mix(in oklab,var(--action) 30%,transparent);color:var(--action-ink)}
 .intent-line.bad{background:var(--sun-wash);border-color:rgba(232,106,44,.35);color:var(--sun-ink)}
@@ -1419,6 +1419,46 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .gbp-attest{margin-top:0.25rem}
 .dialog.dialog-wide{max-width:52rem}
 @media (prefers-reduced-motion:reduce){.gbp-pack summary::after{transition:none}}
+
+/* ---- Dec 14 audit fixes ---- */
+/* a tile that goes somewhere is a link */
+a.tile{color:inherit;text-decoration:none}
+.linkbtn:hover{text-decoration-thickness:2px}
+.seg button:hover,.seg-btn:hover{background:color-mix(in oklab,var(--ink) 6%,transparent)}
+.seg button[aria-pressed="true"]:hover,.seg-btn[aria-pressed="true"]:hover{background:var(--paper)}
+/* a drawer or list that scrolls doesn't drag the page behind it */
+.side,.palette-list{overscroll-behavior:contain}
+/* 44px targets the coarse-pointer rule missed */
+.palette-close{min-width:2.75rem;min-height:2.75rem}
+.ed-remove{width:2.75rem;height:2.75rem}
+/* the health line links to the queue when something is waiting */
+.fl-health .link{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:2.75rem;white-space:nowrap}
+/* left and right safe areas (both pages set viewport-fit=cover) */
+@media (min-width:900px){.topbar{padding-left:max(clamp(1.25rem,3vw,2rem),env(safe-area-inset-left));padding-right:max(clamp(1.25rem,3vw,2rem),env(safe-area-inset-right))}}
+@media (max-width:899px){
+  .topbar{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+  /* the closed drawer is out of the Tab order, not only out of sight */
+  .side{visibility:hidden;transition:transform .32s var(--ease-drawer),visibility 0s linear .32s}
+  .side-open .side{visibility:visible;transition:transform .32s var(--ease-drawer)}
+  .side{padding-left:max(0.75rem,env(safe-area-inset-left))}
+  .bottom-nav{padding-left:max(0.375rem,env(safe-area-inset-left));padding-right:max(0.375rem,env(safe-area-inset-right))}
+  /* a row of filters scrolls sideways on a phone instead of dropping its last option onto a second line */
+  .seg-filter,.list-tools .seg-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .seg-filter::-webkit-scrollbar{display:none}
+  /* the last option fades at the edge, so a cut-off filter reads as one you can scroll */
+  .seg-filter{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 1.5rem),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 1.5rem),transparent)}
+  .seg-filter.at-end{-webkit-mask-image:none;mask-image:none}
+  /* a filter that scrolls must not widen the panel or grid cell it sits in */
+  .fl-filters>*,.col>*,.fl-body>*{min-width:0;max-width:100%}
+  .fl-health{flex-wrap:wrap}
+  .fl-health .link{margin-left:1.5rem}
+}
+/* stacked (under 1080px): what is waiting on the owner comes before the reference panels */
+@media (max-width:1079px){
+  .fl-two:has(#flCEx)>.col,.grid-main:has(#suspPanel li)>.col{display:contents}
+  #flCEx,#suspPanel:has(li){order:-1}
+}
+.tier-key .tk{display:inline-flex;align-items:center;gap:inherit;white-space:nowrap}
 </style>
 <style>
 </style>
@@ -3016,9 +3056,29 @@ window.SUNSTEAD_CONFIG = {
     return { ok: res.ok, status: res.status, data: data };
   }
 
+  // A filter row that scrolls sideways on a phone fades at its right edge until it is scrolled to the end
+  // (or fits), so a cut-off option reads as "there is more".
+  var segQueued = false;
+  function segEdges() {
+    segQueued = false;
+    [].forEach.call(document.querySelectorAll('.seg-filter'), function (el) { el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2); });
+  }
+  function queueSeg() { if (!segQueued) { segQueued = true; requestAnimationFrame(segEdges); } }
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.classList && e.target.classList.contains('seg-filter')) queueSeg(); }, true);
+  window.addEventListener('resize', queueSeg);
+  if (window.MutationObserver) new MutationObserver(queueSeg).observe(document.documentElement, { childList: true, subtree: true });
+
   // Simple modal. Returns { close }. Escape, a click outside and the × all close it; onClose (optional)
   // runs once it has closed, however that happened. A field the mount focuses keeps the focus.
-  var closeCurrent = null;
+  var closeCurrent = null, atOpen = {};
+  // Typed something into the dialog? Escape and a stray click outside ask before they throw it away.
+  function typed() {
+    var d = document.querySelector('#scrim .dialog'); if (!d) return false;
+    return [].some.call(d.querySelectorAll('textarea, input:not([type=checkbox]):not([type=radio]):not([type=password]):not([type=hidden])'), function (f) {
+      var k = f.id || f.name; return f.value !== '' && f.value !== (k && k in atOpen ? atOpen[k] : f.defaultValue);
+    });
+  }
+  function sure() { return !typed() || window.confirm('Close this and lose what you typed?'); }
   function openDialog(html, onMount, onClose) {
     var scrim = document.getElementById('scrim');
     if (!scrim) {
@@ -3029,8 +3089,8 @@ window.SUNSTEAD_CONFIG = {
     // Pages ship the scrim in their HTML, so wire it on first use, not only when it is created here.
     if (!scrim.dataset.wired) {
       scrim.dataset.wired = '1';
-      scrim.addEventListener('click', function (e) { if (e.target === scrim && closeCurrent) closeCurrent(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeCurrent && scrim.classList.contains('open')) closeCurrent(); });
+      scrim.addEventListener('click', function (e) { if (e.target === scrim && closeCurrent && sure()) closeCurrent(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeCurrent && scrim.classList.contains('open') && sure()) closeCurrent(); });
     }
     // Opening a dialog over another one closes the first (its onClose runs).
     if (closeCurrent) closeCurrent(true);
@@ -3046,9 +3106,22 @@ window.SUNSTEAD_CONFIG = {
       var first = dialog.querySelector('a, button:not(.x), input, select, textarea');
       if (first) first.focus();
     }
+    atOpen = {};
+    [].forEach.call(dialog.querySelectorAll('textarea, input'), function (f) { var k = f.id || f.name; if (k) atOpen[k] = f.value; });
+    // Tab stays inside the dialog, and the page behind it can't be reached or read out while it is open.
+    dialog.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = [].filter.call(dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (n) { return !n.disabled && n.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && (document.activeElement === f[0] || !dialog.contains(document.activeElement))) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    var behind = [].filter.call(document.body.children, function (n) { return n !== scrim && !n.contains(scrim) && n.id !== 'toasts' && !n.inert && !/^(SCRIPT|STYLE)$/.test(n.tagName); });
+    behind.forEach(function (n) { n.inert = true; });
     function close(replaced) {
       if (closeCurrent !== close) return;
       closeCurrent = null;
+      behind.forEach(function (n) { n.inert = false; });
       if (replaced !== true) {
         scrim.classList.remove('open');
         scrim.innerHTML = '';
@@ -3814,9 +3887,11 @@ window.SUNSTEAD_CONFIG = {
     document.dispatchEvent(new CustomEvent('ss:view', { detail: { view: key } }));
   }
 
+  // A route may carry a sub-path ("fleet/money"): the first part names the view, the rest is the view's own.
   function go(key, opts) {
-    if (!viewFor(key)) key = LEGACY[key] && viewFor(LEGACY[key]) ? LEGACY[key] : HOME;
-    if (location.hash === '#/' + key) { show(key, opts); return; }
+    var base = String(key || '').split(/[/?]/)[0];
+    if (!viewFor(base)) { base = LEGACY[base] && viewFor(LEGACY[base]) ? LEGACY[base] : HOME; key = base; }
+    if (location.hash === '#/' + key) { show(base, opts); return; }
     location.hash = '#/' + key;
   }
 
@@ -3839,6 +3914,8 @@ window.SUNSTEAD_CONFIG = {
     $('shell').classList.remove('side-open'); $('sideScrim').hidden = true;
     $('openSide').setAttribute('aria-expanded', 'false');
     if ($('bottomMore')) $('bottomMore').setAttribute('aria-expanded', 'false');
+    // focus never stays on a link inside the closed drawer
+    if ($('sideNav').contains(document.activeElement) && $('openSide').offsetParent) $('openSide').focus();
   }
 
   /* ---------------- toasts ---------------- */
@@ -4027,9 +4104,11 @@ window.SUNSTEAD_CONFIG = {
   }
   function tile(label, value, change, opts) {
     opts = opts || {};
-    return '<div class="tile' + (opts.route ? ' is-link' : '') + '"' + (opts.route ? ' data-go="' + esc(opts.route) + '" role="link" tabindex="0"' : '') + '>' +
+    // a tile that goes somewhere is a real link: the keyboard, a middle click and "open in new tab" all work
+    var tag = opts.route ? 'a' : 'div';
+    return '<' + tag + ' class="tile' + (opts.route ? ' is-link' : '') + '"' + (opts.route ? ' href="#/' + esc(opts.route) + '"' : '') + '>' +
       '<span class="tile-label">' + esc(label) + '</span><b class="tile-value">' + esc(value) + '</b>' +
-      (change ? '<span class="chip ' + (change.dir || 'flat') + '">' + esc(change.text) + '</span>' : '') + (opts.sub ? '<span class="tile-sub">' + esc(opts.sub) + '</span>' : '') + '</div>';
+      (change ? '<span class="chip ' + (change.dir || 'flat') + '">' + esc(change.text) + '</span>' : '') + (opts.sub ? '<span class="tile-sub">' + esc(opts.sub) + '</span>' : '') + '</' + tag + '>';
   }
   function avatar(name, tone) { return '<span class="avatar' + (tone ? ' ' + tone : '') + '" aria-hidden="true">' + esc(A.initials(name)) + '</span>'; }
   function pill(text, cls) { return '<span class="pill ' + (cls || '') + '">' + esc(text) + '</span>'; }
@@ -4136,7 +4215,7 @@ window.SUNSTEAD_CONFIG = {
       });
     });
   }
-  function showMsg(el, text, cls) { if (!el) return; el.className = 'notice ' + (cls || ''); el.textContent = text; el.hidden = false; }
+  function showMsg(el, text, cls) { if (!el) return; el.className = 'notice ' + (cls || ''); el.setAttribute('role', cls === 'warn' ? 'alert' : 'status'); el.textContent = text; el.hidden = false; }
 
   /* ======================= data ======================= */
   async function load() {
@@ -4231,12 +4310,6 @@ window.SUNSTEAD_CONFIG = {
   }
 
   /* ======================= wiring ======================= */
-  document.addEventListener('click', function (e) {
-    var go = e.target.closest('[data-go]'); if (go) { window.SSShell.go(go.getAttribute('data-go')); }
-  });
-  document.addEventListener('keydown', function (e) {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-go]')) { e.preventDefault(); window.SSShell.go(e.target.getAttribute('data-go')); }
-  });
   document.addEventListener('submit', function (e) { var f = e.target.closest('[data-link-form]'); if (f) { e.preventDefault(); linkPayment(f); } });
   $('signOut').addEventListener('click', async function () { await SS.client.auth.signOut(); location.replace('/portal/index.html'); });
 
@@ -4521,8 +4594,8 @@ window.SUNSTEAD_CONFIG = {
         hint('Exactly as on your sign or paperwork. No towns or services added.') + err('name') + '</div>' +
       '<div class="row two"><div class="field"><label for="' + p + 'Cat">Primary category</label><select id="' + p + 'Cat" name="category" data-gb-cat>' + catOptions + '</select>' +
         hint('The trade that brings in most of your work. Google\'s own list has the final wording.') + err('category') + '</div>' +
-        '<div class="field" data-gb-other' + (cat === 'other' ? '' : ' hidden') + '><label for="' + p + 'CatO">Your category</label><input id="' + p + 'CatO" name="category_other" maxlength="' + G.MAX.category + '" value="' + esc(d.category_other || '') + '"></div></div>' +
-      '<fieldset class="field gb-set"><legend class="label">Services</legend>' + hint('Tick the ones you offer and add any that are missing. Just the service: no towns.') +
+        '<div class="field" data-gb-other' + (cat === 'other' ? '' : ' hidden') + '><label for="' + p + 'CatO">Your category</label><input id="' + p + 'CatO" name="category_other" autocomplete="off" maxlength="' + G.MAX.category + '" value="' + esc(d.category_other || '') + '"></div></div>' +
+      '<fieldset class="field gb-set"><legend class="label">Services</legend>' + hint(((d.services || []).length ? 'Tick the ones you offer and add any that are missing.' : 'Add each service you offer.') + ' Just the service: no towns.') +
         tickList('svc', d.services || [], 'Add a service', 'e.g. Driveway cleaning') + err('services') + '</fieldset>' +
       '<div class="row two"><div class="field"><label for="' + p + 'Phone">Phone</label><input id="' + p + 'Phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(d.phone || '') + '">' + hint('The number customers call.') + err('phone') + '</div>' +
         '<div class="field"><label for="' + p + 'Site">Website</label><input id="' + p + 'Site" name="website" inputmode="url" autocomplete="url" spellcheck="false" value="' + esc(String(d.website || '').replace(/^https?:\/\//, '')) + '">' + err('website') + '</div></div>' +
@@ -4542,7 +4615,7 @@ window.SUNSTEAD_CONFIG = {
         radio('hours_mode', 'set', 'Show these hours', h.mode) + radio('hours_mode', 'none', 'Don\'t show hours', h.mode, 'For work by appointment.') + '</div>' + err('hours') +
         '<div data-gb-hours' + (h.mode === 'set' ? '' : ' hidden') + '>' + R.DAYS.map(function (day) {
           var s = reg[day] || {}, closed = s.closed === true;
-          return '<div class="hrs-day" data-day="' + day + '"><span class="hrs-name">' + R.DAY_NAMES[day] + '</span><div class="hrs-slot"><label class="chk"><input type="checkbox" name="' + day + '.closed"' + (closed ? ' checked' : '') + ' data-gb-closed> Closed</label>' +
+          return '<div class="hrs-day" data-day="' + day + '"><span class="hrs-name">' + R.DAY_NAMES[day] + '</span><div class="hrs-slot"><label class="chk"><input type="checkbox" name="' + day + '.closed"' + (closed ? ' checked' : '') + ' data-gb-closed aria-label="' + R.DAY_NAMES[day] + ' closed"> Closed</label>' +
             '<span class="hrs-times"' + (closed ? ' hidden' : '') + '>' + timeInput(day + '.open', s.open, R.DAY_NAMES[day] + ' opens') + '<span aria-hidden="true">to</span>' + timeInput(day + '.close', s.close, R.DAY_NAMES[day] + ' closes') + '</span></div>' + err('hours.' + day) + '</div>';
         }).join('') + '<button type="button" class="btn btn-ghost btn-sm" data-gb-copy-mon>Copy Monday to Tuesday–Friday</button></div></fieldset>' +
       '<div class="field"><label for="' + p + 'Desc">Description</label><textarea id="' + p + 'Desc" name="description" rows="5" maxlength="' + G.MAX.description + '" data-gb-desc>' + esc(d.description || '') + '</textarea>' +
@@ -4551,7 +4624,7 @@ window.SUNSTEAD_CONFIG = {
         hint('Yours, not ours: the profile belongs to this account. Use one the business will keep.') + err('owner_google_email') + '</div>' +
       '<fieldset class="field gb-set"><legend class="label">Is your business already on Google?</legend><div class="choices" role="radiogroup">' +
         Object.keys(G.EXISTING).map(function (k) { return radio('has_existing', k, G.EXISTING[k], d.has_existing); }).join('') + '</div>' + err('has_existing') +
-        '<div class="field" data-gb-existing' + (d.has_existing === 'yes' ? '' : ' hidden') + '><label for="' + p + 'Ex">Its link on Google Maps <span class="muted">(optional)</span></label><input id="' + p + 'Ex" name="existing_url" inputmode="url" spellcheck="false" value="' + esc(d.existing_url || '') + '">' + err('existing_url') + '</div></fieldset>';
+        '<div class="field" data-gb-existing' + (d.has_existing === 'yes' ? '' : ' hidden') + '><label for="' + p + 'Ex">Its link on Google Maps <span class="muted">(optional)</span></label><input id="' + p + 'Ex" name="existing_url" autocomplete="off" inputmode="url" spellcheck="false" value="' + esc(d.existing_url || '') + '">' + err('existing_url') + '</div></fieldset>';
   }
 
   function val(holder, name) { var el = holder.querySelector('[name="' + name + '"]'); return el ? el.value : ''; }
@@ -5717,7 +5790,8 @@ window.SUNSTEAD_CONFIG = {
 
 </script>
 <script data-src="/portal/admin-exceptions.js">
-/* Owner view: the exception queue (#/exceptions). One list, oldest first: failed payments, disputes and
+/* Owner view: the exception queue (#/exceptions). One list, most urgent tier first and oldest first
+   inside each tier: failed payments, disputes and
    refunds, change requests that failed two rounds, reports that need a note, missing Google access, a
    Google profile invite waiting to be confirmed, sites
    that are down, payments that didn't match an account, and Front Desk lines that didn't release.
@@ -5745,6 +5819,10 @@ window.SUNSTEAD_CONFIG = {
     lines: { label: 'Phone lines', kinds: ['teardown_failed'] }
   };
   function groupOf(kind) { for (var k in GROUPS) if (GROUPS[k].kinds.indexOf(kind) !== -1) return k; return 'other'; }
+  // Everything else (a check that found a problem, a held first charge, an Autopilot send) has its own tab, so the tabs add up to All.
+  var OTHER = 'Checks and other', RANK = { now: 0, today: 1, digest: 2 };
+  // The filter lives in the address, so a reload, Back and a copied link keep it.
+  function fromHash() { var m = /[?&]show=([a-z]+)/.exec(location.hash); return m && (GROUPS[m[1]] || m[1] === 'other') ? m[1] : 'all'; }
   var TONE = { money: 'bad', sites: 'bad', google: 'pending', work: 'pending', lines: 'bad', other: 'none' };
   function age(iso) {
     if (!iso) return '';
@@ -5756,19 +5834,25 @@ window.SUNSTEAD_CONFIG = {
 
   function render() {
     window.SSShell.setSub(null);
-    var all = (U.state.console.exceptions || []).slice();
+    // What was emailed at once comes first, then today's digest, then Monday's list; oldest first inside each.
+    var all = (U.state.console.exceptions || []).map(function (x, i) { return [x, i]; }).sort(function (a, b) {
+      var ra = a[0].tier in RANK ? RANK[a[0].tier] : 3, rb = b[0].tier in RANK ? RANK[b[0].tier] : 3; return ra - rb || a[1] - b[1];
+    }).map(function (p) { return p[0]; });
+    filter = fromHash();
     if (U.state.consoleError) {
       $('exceptionsRoot').innerHTML = U.head(null, 'Exception queue', null, null, 'exTitle') + '<div class="notice warn" role="alert"><b>The queue didn\'t load.</b> ' + esc(U.state.consoleError) + '</div>';
       return;
     }
-    var counts = { all: all.length }; Object.keys(GROUPS).forEach(function (g) { counts[g] = all.filter(function (x) { return groupOf(x.kind) === g; }).length; });
+    var counts = { all: all.length }; Object.keys(GROUPS).concat('other').forEach(function (g) { counts[g] = all.filter(function (x) { return groupOf(x.kind) === g; }).length; });
+    if (filter !== 'all' && !counts[filter]) filter = 'all';
     var shown = all.filter(function (x) { return filter === 'all' || groupOf(x.kind) === filter; });
     var tabs = [['all', 'All']].concat(Object.keys(GROUPS).filter(function (g) { return counts[g] || filter === g; }).map(function (g) { return [g, GROUPS[g].label]; }));
+    if (counts.other) tabs.push(['other', OTHER]);
     var shownFlash = flash;
     $('exceptionsRoot').innerHTML =
-      U.head(null, 'Exception queue', 'Everything that needs you, oldest first. Fix it here or on the client\'s page; each fix is written to their audit trail.', null, 'exTitle') +
+      U.head(null, 'Exception queue', 'Everything that needs you: what was emailed to you at once comes first, then today\'s digest, then Monday\'s list. Fix it here or on the client\'s page; each fix is written to their audit trail.', null, 'exTitle') +
       U.intentLine('exIntent', shownFlash) +
-      (all.length ? '<p class="tier-key">' + tier('now') + '<span>emailed to you at once</span>' + tier('today') + '<span>in today\'s digest</span>' + tier('digest') + '<span>in Monday\'s list</span></p>' : '') +
+      (all.length ? '<p class="tier-key"><span class="tk">' + tier('now') + '<span>emailed to you at once</span></span><span class="tk">' + tier('today') + '<span>in today\'s digest</span></span><span class="tk">' + tier('digest') + '<span>in Monday\'s list</span></span></p>' : '') +
       (all.length > 1 ? '<div class="seg-filter" role="group" aria-label="Show exceptions">' + tabs.map(function (t) {
         return '<button type="button" aria-pressed="' + (filter === t[0]) + '" data-ex-filter="' + t[0] + '">' + esc(t[1]) + ' <span class="count">' + counts[t[0]] + '</span></button>';
       }).join('') + '</div>' : '') +
@@ -5789,7 +5873,7 @@ window.SUNSTEAD_CONFIG = {
     if (x.kind === 'google_missing') acts.push('<a class="btn btn-sm" href="#/clients/' + esc(x.businessId) + '">Add Google IDs</a>');
     if (x.pod) acts.push('<a class="btn btn-ghost btn-sm" href="#/fleet/pods/' + esc(encodeURIComponent(x.pod)) + '">' + (x.pod === 'gbp.reviews' ? 'Open the draft' : 'Open the check') + '</a>');
     // A careful item says so on the button: the three dots mean a sentence comes first.
-    if (x.resolve) acts.push('<button type="button" class="btn btn-sm" data-ex-resolve="' + esc(x.resolve.action) + '" data-id="' + esc(String(x.resolve.id)) + '">' + (x.resolve.action === 'incident_close' ? 'Close' : x.careful ? 'Mark resolved…' : 'Mark resolved') + '</button>');
+    if (x.resolve) acts.push('<button type="button" class="btn btn-sm" data-ex-resolve="' + esc(x.resolve.action) + '" data-id="' + esc(String(x.resolve.id)) + '" aria-label="' + (x.resolve.action === 'incident_close' ? 'Close' : 'Mark resolved') + ': ' + esc(title(x)) + (x.business ? ', ' + esc(x.business) : '') + '">' + (x.resolve.action === 'incident_close' ? 'Close' : x.careful ? 'Mark resolved…' : 'Mark resolved') + '</button>');
     return '<li class="xq-item xq-' + g + '">' +
       '<div class="xq-when"><b>' + esc(age(x.since)) + '</b><span>' + esc(U.day(x.since)) + '</span></div>' +
       '<div class="xq-main"><div class="xq-tags">' + tier(x.tier) + U.pill(x.label, TONE[g]) + (x.business ? '<span class="xq-biz">' + esc(x.business) + '</span>' : '') + (x.amountCents ? '<span class="xq-biz">' + esc(SS.money(x.amountCents)) + '</span>' : '') + '</div>' +
@@ -5799,7 +5883,7 @@ window.SUNSTEAD_CONFIG = {
   async function resolve(btn) {
     var action = btn.getAttribute('data-ex-resolve'), id = btn.getAttribute('data-id'), x = (U.state.console.exceptions || []).filter(function (e) { return e.resolve && String(e.resolve.id) === id; })[0];
     flash = null;
-    var r = await U.intent(btn, 'admin-client', { action: action, id: id, business_id: x && x.businessId }, { title: 'Close this item?', yes: 'Yes, close it' });
+    var r = await U.intent(btn, 'admin-client', { action: action, id: id, business_id: x && x.businessId }, action === 'incident_close' ? { title: 'Close this item?', yes: 'Yes, close it' } : { title: 'Mark this resolved?', yes: 'Yes, mark it resolved' });
     if (r.cancelled) return;
     if (!r.ok) { flash = { kind: 'bad', text: (r.data && r.data.error) || 'That didn\'t save. Please try again.' }; render(); return; }
     flash = { kind: 'ok', text: (action === 'incident_close' ? 'Closed' : 'Resolved') + (x ? ': ' + title(x) : '') + '. It is in the audit trail.' };
@@ -5811,7 +5895,7 @@ window.SUNSTEAD_CONFIG = {
   window.addEventListener('hashchange', function () { if (window.SSShell.current() !== 'exceptions') flash = null; });
   document.addEventListener('click', function (e) {
     if (!e.target.closest('#exceptionsRoot')) return;
-    var f = e.target.closest('[data-ex-filter]'); if (f) { filter = f.getAttribute('data-ex-filter'); render(); var nb = document.querySelector('[data-ex-filter="' + filter + '"]'); if (nb) nb.focus(); return; }
+    var f = e.target.closest('[data-ex-filter]'); if (f) { filter = f.getAttribute('data-ex-filter'); history.replaceState(null, '', '#/exceptions' + (filter === 'all' ? '' : '?show=' + filter)); render(); var nb = document.querySelector('[data-ex-filter="' + filter + '"]'); if (nb) nb.focus(); return; }
     var b = e.target.closest('[data-ex-resolve]'); if (b) resolve(b);
   });
 
@@ -6010,7 +6094,10 @@ window.SUNSTEAD_CONFIG = {
     var root = $('fleetRoot'); if (!root) return;
     // What the last press did stays on screen until you leave the screen or press something else.
     if (F.flash && F.flash.hash !== location.hash) F.flash = null;
+    // a reply being edited survives the redraw that follows any other press
+    var keep = {}; [].forEach.call(root.querySelectorAll('textarea[id^="rv"]'), function (t) { if (t.value !== t.defaultValue) keep[t.id] = t.value; });
     root.innerHTML = strip() + tabs(cur) + U.intentLine('flIntent', F.flash) + '<div class="fl-body">' + body + '</div>';
+    Object.keys(keep).forEach(function (id) { var t = $(id); if (t) t.value = keep[id]; });
     U.confirmLine('flIntent', F.flash);
     var ap = $('autopilotRoot'); if (ap) ap.hidden = !(cur === 'pods' && !route().key);
     window.SSShell.badge('fleet', F.head && F.head.pause.readable && F.head.pause.paused ? 1 : 0);
@@ -6029,7 +6116,7 @@ window.SUNSTEAD_CONFIG = {
       var meta = p.schedule + ' · ' + (p.lastAt ? 'last run ' + ago(p.lastAt) : 'has not run yet') + (p.next ? ' · next ' + until(p.next) : (p.lastAt && p.dueNow ? ' · due now' : ''));
       var n = p.counts, bits = [];
       if (n.problem) bits.push(plural(n.problem, 'problem')); if (n.failed) bits.push(n.failed + ' broke'); if (n.dark) bits.push(n.dark + ' not connected');
-      return U.row({ href: '#/fleet/pods/' + encodeURIComponent(p.key), name: p.name, meta: meta + (bits.length ? ' · ' + bits.join(', ') : ''), right: U.pill(p.stopped ? 'Stopped' : p.stateWords, TONE[p.state] || 'none'), avatarHtml: '' });
+      return U.row({ href: '#/fleet/pods/' + encodeURIComponent(p.key), name: p.name, meta: meta + (bits.length ? ' · ' + bits.join(', ') : ''), right: U.pill(p.stopped ? 'Stopped' : (WORD[p.state] || p.stateWords), TONE[p.state] || 'none'), avatarHtml: '' });
     });
     var first = q.first.map(function (x) {
       return '<li class="item"><a class="item-main" href="#/exceptions"><b>' + esc(x.title) + '</b><span class="item-meta">' + esc('since ' + U.day(x.since)) + '</span></a><span class="item-side">' + tier(x.tier) + '</span></li>';
@@ -6037,12 +6124,12 @@ window.SUNSTEAD_CONFIG = {
     var mix = d.planMix.map(function (p) { return '<div><dt>' + esc(p.name || 'Older plan') + '</dt><dd>' + p.count + (p.cents ? ' <span class="muted">' + esc(money(p.cents)) + '/mo</span>' : '') + '</dd></div>'; });
     var acts = (d.activity.rows || []).map(riverRow);
     return U.head(null, 'Fleet', 'Every client, every check, and what needs you. Read just now from the accounts, the run log, Stripe and the audit log.', '<button type="button" class="btn btn-ghost btn-sm" data-fl-refresh>Refresh</button>', 'fleetTitle') +
-      '<section class="fl-health fl-health-' + esc(d.health.key) + '" aria-label="System health"><span class="dot ' + (HEALTH[d.health.key] || '') + '" aria-hidden="true"></span><div><b>' + esc(d.health.words) + '</b><span>' + esc(d.health.why) + '</span></div></section>' +
+      '<section class="fl-health fl-health-' + esc(d.health.key) + '" aria-label="System health"><span class="dot ' + (HEALTH[d.health.key] || '') + '" aria-hidden="true"></span><div><b>' + esc(d.health.words) + '</b><span>' + esc(d.health.why) + '</span></div>' + (q.total ? '<a class="link small" href="#/exceptions">Open the queue</a>' : '') + '</section>' +
       '<section class="tiles" aria-label="Fleet numbers">' +
         U.tile('Clients', String(c.clients), null, { sub: plural(c.onPlan, 'on a plan', 'on a plan') + (c.comp ? ' (' + c.comp + ' free)' : '') + ' · ' + plural(c.sites, 'site') + ' run' + (c.sitesNoAccount ? ', ' + c.sitesNoAccount + ' with no account yet' : ''), route: 'fleet/clients' }) +
         mrr +
         U.tile('Waiting on you', String(q.total), null, { sub: q.total ? q.now + ' now · ' + q.today + ' today · ' + q.digest + ' digest' : 'The exception queue is empty', route: 'exceptions' }) +
-        U.tile('Checks', live ? okPods + ' of ' + live + ' fine' : 'None yet', null, { sub: plural(d.pods.length, 'check') + ' on a schedule, plus Autopilot', route: 'fleet/pods' }) +
+        U.tile('Checks', live ? okPods + ' of ' + live + ' fine' : 'None yet', null, { sub: plural(d.pods.length, 'check') + ' on a schedule' + (d.pods.length > live ? ' (' + (d.pods.length - live) + ' with no client to check yet)' : '') + ', plus Autopilot', route: 'fleet/pods' }) +
       '</section>' +
       // What needs the owner comes first, on every screen size; the checks follow it.
       '<div class="grid-main fl-two"><div class="col">' +
@@ -6098,7 +6185,7 @@ window.SUNSTEAD_CONFIG = {
       return '<li class="item item-wrap item-one"><div class="item-main"><b><a class="link-plain" href="#/fleet/pods/' + encodeURIComponent(p.key) + '">' + esc(p.name) + '</a></b>' +
         '<span class="item-meta">' + esc((p.summary || (p.applies ? 'Has not run yet.' : '')) + (p.at ? ' · ' + ago(p.at) : '')) + '</span></div>' +
         '<span class="item-side">' + (p.outcome === 'problem' ? tier(p.tier) : '') + U.pill(WORD[p.outcome] || p.outcome, TONE[p.outcome] || 'none') + '</span>' +
-        (can ? '<div class="item-acts"><button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '">Run now</button></div>' : '') + '</li>';
+        (can ? '<div class="item-acts"><button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '" aria-label="Run now: ' + esc(p.name || p.key) + '">Run now</button></div>' : '') + '</li>';
     }).join('');
     var ex = d.exceptions.map(function (x) { return '<li class="item"><a class="item-main" href="#/exceptions"><b>' + esc(x.title) + '</b><span class="item-meta">' + esc(x.label + ' · since ' + U.day(x.since)) + '</span></a><span class="item-side">' + tier(x.tier) + '</span></li>'; }).join('');
     var hist = (d.history.rows || []).map(riverRow).join('');
@@ -6144,10 +6231,10 @@ window.SUNSTEAD_CONFIG = {
     var per = p.clients.map(function (c) {
       var acts = '';
       if (c.applies) {
-        if (!c.stopped) acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '">Run now</button>';
+        if (!c.stopped) acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '" aria-label="Run now: ' + esc(c.business) + '">Run now</button>';
         if (!c.stopped && p.key === 'form.test') acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '" data-full="1">Send the test email now</button>';
-        acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-drill="' + esc(p.key) + '" data-client="' + esc(c.key) + '" data-name="' + esc(c.business) + '">Drill</button>';
-        if (p.stop.readable && !stopAll) acts += c.stopped ? (d.canResume ? '<button type="button" class="btn btn-ghost btn-sm" data-fl-resume="' + esc(p.key) + '" data-scope="' + esc(c.key) + '">Resume</button>' : '') : '<button type="button" class="btn btn-ghost btn-sm" data-fl-stop="' + esc(p.key) + '" data-scope="' + esc(c.key) + '">Stop for them</button>';
+        acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-drill="' + esc(p.key) + '" data-client="' + esc(c.key) + '" data-name="' + esc(c.business) + '" aria-label="Drill: ' + esc(c.business) + '">Drill</button>';
+        if (p.stop.readable && !stopAll) acts += c.stopped ? (d.canResume ? '<button type="button" class="btn btn-ghost btn-sm" data-fl-resume="' + esc(p.key) + '" data-scope="' + esc(c.key) + '" aria-label="Resume: ' + esc(c.business) + '">Resume</button>' : '') : '<button type="button" class="btn btn-ghost btn-sm" data-fl-stop="' + esc(p.key) + '" data-scope="' + esc(c.key) + '" aria-label="Stop for them: ' + esc(c.business) + '">Stop for them</button>';
       }
       return '<li class="item item-wrap"><div class="item-main"><b>' + esc(c.business) + '</b><span class="item-meta">' + esc((c.summary || 'Has not run yet.') + (c.at ? ' · ' + ago(c.at) : '')) + '</span></div>' +
         '<span class="item-side">' + (c.outcome === 'problem' ? tier(c.tier) : '') + U.pill(WORD[c.outcome] || c.outcome, TONE[c.outcome] || 'none') + '</span>' + (acts ? '<div class="item-acts">' + acts + '</div>' : '') + '</li>';
@@ -6171,7 +6258,7 @@ window.SUNSTEAD_CONFIG = {
     var rows = d.held.map(function (h) {
       return '<li class="item item-wrap"><div class="item-main"><b>' + esc((h.name || 'No name') + ' → ' + h.business) + '</b><span class="item-meta">' + esc(U.when(h.at) + ' · held because: ' + (h.why || 'spam score')) + '</span>' +
         (h.message ? '<p class="held-msg">' + esc(h.message) + '</p>' : '') + '<span class="item-meta">' + esc([h.email, h.phone, h.service].filter(Boolean).join(' · ')) + '</span></div>' +
-        '<div class="item-acts"><button type="button" class="btn btn-sm" data-fl-spam="rescue" data-id="' + esc(h.id) + '">Not spam: send it on</button><button type="button" class="btn btn-ghost btn-sm" data-fl-spam="keep" data-id="' + esc(h.id) + '">It is spam</button></div></li>';
+        '<div class="item-acts"><button type="button" class="btn btn-sm" data-fl-spam="rescue" data-id="' + esc(h.id) + '" aria-label="Not spam: send it on, from ' + esc(h.name || 'no name') + '">Not spam: send it on</button><button type="button" class="btn btn-ghost btn-sm" data-fl-spam="keep" data-id="' + esc(h.id) + '" aria-label="It is spam, from ' + esc(h.name || 'no name') + '">It is spam</button></div></li>';
     }).join('');
     return U.panel({ id: 'flHeld', title: 'Held as spam, not looked at yet', sub: 'From the last 30 days. Nothing here reached a client. "Not spam" counts it as a lead and emails it to them now, after showing you exactly what will be sent.',
       body: !d.heldReadable ? '<p class="muted">The lead list can\'t be read.</p>' : rows ? '<ul class="items">' + rows + '</ul>' : '<p class="muted">Nothing is waiting to be looked at.</p>' });
@@ -6183,7 +6270,7 @@ window.SUNSTEAD_CONFIG = {
         (r.comment ? '<p class="held-msg">' + esc(r.comment) + '</p>' : '<span class="item-meta">No words, only the rating.</span>') +
         '<label class="sr-only" for="rv' + esc(String(r.id)) + '">Reply to post</label><textarea id="rv' + esc(String(r.id)) + '" rows="3" maxlength="1500">' + esc(r.draft || '') + '</textarea>' +
         (r.status === 'failed' ? '<span class="item-meta">Last try failed: ' + esc(r.error || 'no reason given') + '</span>' : '') + '</div>' +
-        '<div class="item-acts"><button type="button" class="btn btn-sm" data-fl-review="approve" data-id="' + esc(String(r.id)) + '">Approve and post</button><button type="button" class="btn btn-ghost btn-sm" data-fl-review="skip" data-id="' + esc(String(r.id)) + '">Don\'t reply</button></div></li>';
+        '<div class="item-acts"><button type="button" class="btn btn-sm" data-fl-review="approve" data-id="' + esc(String(r.id)) + '" aria-label="Approve and post: reply to ' + esc(r.reviewer || 'a customer') + ', ' + esc(r.business) + '">Approve and post</button><button type="button" class="btn btn-ghost btn-sm" data-fl-review="skip" data-id="' + esc(String(r.id)) + '" aria-label="Don\'t reply to ' + esc(r.reviewer || 'a customer') + ', ' + esc(r.business) + '">Don\'t reply</button></div></li>';
     }).join('');
     return U.panel({ id: 'flReviews', title: 'Replies waiting for you', sub: 'Drafted from fixed texts. Nothing is posted until you approve that exact wording, and you are shown what will be posted first.',
       body: !d.reviewsReadable ? '<p class="muted">The reviews table isn\'t there yet (finish migration, section 10).</p>' : (rows ? '<ul class="items">' + rows + '</ul>' : '<p class="muted">No reply is waiting.</p>') +
@@ -6194,6 +6281,8 @@ window.SUNSTEAD_CONFIG = {
   var OUT = { held: ['Held', 'pending'], gated: ['Gated', 'pending'], dry_run: ['Not sent (switched off)', 'none'], refused: ['Refused', 'bad'], failed: ['Failed', 'bad'] };
   function riverRow(r) {
     var o = OUT[r.outcome];
+    // a check that ran and found something is a problem, not a failed check: the pill says the same as the line
+    if (r.outcome === 'failed' && /found a problem/i.test(r.label || '')) o = ['Problem', 'bad'];
     return '<li><time datetime="' + esc(r.at) + '">' + esc(U.when(r.at)) + '</time><div><b>' + esc(r.label) + (r.business ? ' <span class="river-biz">' + esc(r.business) + '</span>' : '') + '</b>' + (r.detail ? '<span>' + esc(r.detail) + '</span>' : '') + '</div>' +
       '<span class="river-side">' + (o ? U.pill(o[0], o[1]) : '') + '</span></li>';
   }
@@ -6247,7 +6336,7 @@ window.SUNSTEAD_CONFIG = {
     var card = function (r) {
       var scan = r.source === 'scan', acts = '';
       if (r.status === 'open') acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-vuln="fix" data-id="' + esc(String(r.id)) + '">Fix applied</button>';
-      if (scan) acts += '<button type="button" class="btn btn-sm" data-fl-vuln="rescan" data-id="' + esc(String(r.id)) + '">Scan again</button>';
+      if (scan) acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-vuln="rescan" data-id="' + esc(String(r.id)) + '" aria-label="Scan again: ' + esc(r.title || 'this item') + '">Scan again</button>';
       else acts += '<button type="button" class="btn btn-sm" data-fl-vuln="verify" data-id="' + esc(String(r.id)) + '" data-title="' + esc(r.title) + '">Verify the fix</button>';
       return '<li class="vuln vuln-' + esc(r.severity) + '"><div class="vuln-top"><span class="sev sev-' + esc(r.severity) + ' has"><b>' + esc(w[r.severity] || r.severity) + '</b></span>' + U.pill(STATUS[r.status][0], STATUS[r.status][1]) + '</div>' +
         '<h3>' + esc(r.title) + '</h3>' +
@@ -6429,11 +6518,13 @@ window.SUNSTEAD_CONFIG = {
 
   function controlCard(s) {
     var st = standing(s), ready = s.tables.switches && s.stop.readable;
+    // The red button is for when something is sending. When nothing can send, Stop is still there, quietly.
+    var sending = ['Running', 'Held', 'Test business only'].indexOf(st.pill[0]) !== -1;
     var btn = '';
     if (ready) {
       btn = s.stop.all
         ? (s.canResume ? '<button type="button" class="btn" data-ap="resume" data-scope="all">Resume Autopilot</button>' : '<button type="button" class="btn btn-ghost" disabled>Only the owner can resume</button>')
-        : '<button type="button" class="btn btn-danger" data-ap="stop" data-scope="all">Stop Autopilot for everyone</button>';
+        : '<button type="button" class="btn ' + (sending ? 'btn-danger' : 'btn-ghost') + '" data-ap="stop" data-scope="all">Stop Autopilot for everyone</button>';
     }
     return '<section class="card fleet-controls' + (st.stopped ? ' is-paused' : '') + '" aria-labelledby="apTitle">' +
       U.cardHead('Autopilot', 'Autopilot', null, U.pill(st.pill[0], st.pill[1]), 'apTitle') +
@@ -6442,6 +6533,7 @@ window.SUNSTEAD_CONFIG = {
       (st.fix ? '<p class="small muted">' + esc(st.fix) + '</p>' : '') +
       '<p class="small muted">Autopilot emails a lead an instant reply, a follow-up on day 2 and day 7, and a review request when a job is marked done. Email only. Stop holds all of those from the next send on, with no deploy; lead alerts to the business owner keep going. ' + esc(LATE) + '</p>' +
       (btn ? '<div class="actions" style="margin-top:0.875rem">' + btn + '</div>' : '') +
+      (btn && !sending && !s.stop.all ? '<p class="small muted">Nothing is sending right now. Stopping it here also keeps it stopped if Autopilot is switched on later.</p>' : '') +
       '<p class="notice warn" id="apErr" hidden></p></div>' + who(s) + '</div></section>';
   }
 
@@ -6455,8 +6547,8 @@ window.SUNSTEAD_CONFIG = {
       var act = '';
       if (canSwitch && !s.stop.all) {
         act = b.stopped
-          ? (s.canResume ? '<button type="button" class="btn btn-ghost btn-sm" data-ap="resume" data-scope="' + esc(b.key) + '" data-name="' + esc(b.business) + '">Resume</button>' : '')
-          : '<button type="button" class="btn btn-ghost btn-sm" data-ap="stop" data-scope="' + esc(b.key) + '" data-name="' + esc(b.business) + '">Stop</button>';
+          ? (s.canResume ? '<button type="button" class="btn btn-ghost btn-sm" data-ap="resume" data-scope="' + esc(b.key) + '" data-name="' + esc(b.business) + '" aria-label="Resume: ' + esc(b.business) + '">Resume</button>' : '')
+          : '<button type="button" class="btn btn-ghost btn-sm" data-ap="stop" data-scope="' + esc(b.key) + '" data-name="' + esc(b.business) + '" aria-label="Stop: ' + esc(b.business) + '">Stop</button>';
       }
       var meta = [b.test ? 'Test business: every email goes to the studio inbox' : 'Client', b.reviewLink ? 'Review link saved' : 'No review link: review requests can\'t send'].join(' · ');
       return U.row({ name: b.business, meta: meta, right: right + act });
@@ -6544,8 +6636,11 @@ window.SUNSTEAD_CONFIG = {
       var st = RUN[r.outcome] || [r.outcome, 'none'];
       return '<li><span class="ap-when">' + esc(U.when(r.at)) + '</span><span>' + esc(r.summary || '') + '</span>' + U.pill(st[0], st[1]) + '</li>';
     });
+    // The activation test leaves one made-up failure behind on purpose. That is not an alarm.
+    var testNames = s.businesses.filter(function (b) { return b.test; }).map(function (b) { return '(' + b.business + ')'; });
+    var fromTest = s.problems.length > 0 && s.problems.every(function (p) { return testNames.some(function (n) { return String(p.title || '').indexOf(n) !== -1; }); });
     var problems = s.problems.length
-      ? '<p class="notice warn">' + esc(plural(s.problems.length, 'Autopilot problem is', 'Autopilot problems are')) + ' waiting in <a href="#/exceptions">Exceptions</a>: ' + esc(s.problems.slice(0, 3).map(function (p) { return p.title; }).join('; ')) + (s.problems.length > 3 ? '…' : '') + '</p>'
+      ? '<p class="notice' + (fromTest ? '' : ' warn') + '">' + esc(fromTest ? plural(s.problems.length, 'made-up failure from the activation test is', 'made-up failures from the activation test are') : plural(s.problems.length, 'Autopilot problem is', 'Autopilot problems are')) + ' waiting in <a href="#/exceptions">Exceptions</a>: ' + esc(s.problems.slice(0, 3).map(function (p) { return p.title; }).join('; ')) + (s.problems.length > 3 ? '…' : '') + '</p>'
       : '';
     return '<section class="card ap-sends" aria-labelledby="apRecTitle">' + U.cardHead('Autopilot', 'What it sent', 'The last 30 days. "Not confirmed" is a send that was cut off part-way: it is never re-sent by a machine.', null, 'apRecTitle') +
       problems +
@@ -6605,6 +6700,9 @@ window.SUNSTEAD_CONFIG = {
     var again = document.querySelector('[data-ap="' + (what === 'stop' ? 'resume' : 'stop') + '"][data-scope="' + scope + '"]'); if (again) again.focus();
   }
 
+  // The test takes about a minute and has to stay open: leaving the page asks first.
+  window.addEventListener('beforeunload', function (e) { if (P.running) { e.preventDefault(); e.returnValue = ''; } });
+
   async function runTest() {
     var yes = await U.ask('Run the activation test?',
       'It sends 8 emails, all to the studio inbox, for the test business only. No client and no real lead is emailed. As part of the check it stops and resumes Autopilot for the test business, and it leaves one made-up failure in Exceptions on purpose, so you can see the alert arrive. It takes about a minute: keep this page open.',
@@ -6626,7 +6724,7 @@ window.SUNSTEAD_CONFIG = {
     else P.testError = 'The test stopped part-way' + (P.test ? ' (stage ' + (P.test.stage + 1) + ' of ' + P.test.stages.length + ' didn\'t answer)' : '') + '. An unfinished test counts as not passed. Check that Autopilot isn\'t left stopped for the test business, then run it again.';
     await Promise.all([load(), check()]);
     render();
-    var card = $('apTestTitle'); if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    var card = $('apTestTitle'); if (card) card.scrollIntoView({ block: 'start', behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') });
     U.toast(P.test && P.test.finished && P.test.ok ? 'The activation test passed.' : 'The activation test did not pass.');
   }
 

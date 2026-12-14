@@ -1117,7 +1117,7 @@ for the form look; 24 runner starts a day. Every deploy also spends usage.
    unset: `FORM_FORWARD_SECRET`, `STRIPE_WEBHOOK_SECRET`, `PROFILE_WEBHOOK_SECRET`.
 5. Press **Drill** once on the live site, see the email arrive, close its item.
 6. Have Carone's home page slimmed (photos out of the HTML): it is 6.6 MB before any photo file loads.
-7. Save Lincoln's alert address (Owner view → client → Lead form routes).
+7. Save Lincoln's alert address (Owner view → client → Lead forms).
 8. Read the alert email and the confirmation sentences once on a phone and say yes or change them.
 
 **Judgment calls to confirm**
@@ -1133,3 +1133,376 @@ for the form look; 24 runner starts a day. Every deploy also spends usage.
 - A queue item with no account shows no client name.
 - Review-reply items are ordinary queue items that need the second press.
 - The map gained one station (D0.21, the checks) and marks D0.7 and D11.5 as built in part.
+
+## Phase 11: truth and QA pass (Dec 14, not deployed yet)
+
+**Pushback memo (given before the phase)**
+1. *Wrong:* checkout, the webhook and the sign-in link can't be proven live from here. A pass below means
+   "passes on this machine against stand-ins"; the live proof is your real-card test (hand-back, part 4).
+2. *Overbuilt:* four-width screenshots of every surface is hundreds of images for zero paying clients.
+   Every page is measured by script at all four widths; the screens that changed are looked at on sheets.
+3. *Cut / reordered:* the text scan first, then the logic, then the design audits, then the widths.
+   Nothing in this phase sent a request to any of the three live sites.
+
+### 1. Truth scan
+
+A script reads everything a visitor, a client or a caller can be shown (245 files: the built pages and
+their FAQ schema, the portal, the functions, the email pack and Maya's sheet) and lists every match.
+
+| Item | Result | Evidence |
+| --- | --- | --- |
+| Stale prices | PASS | Every dollar figure shown is a locked price. The old $250 / $500 / $100 / $130 survive only as the text the Terms build replaces, and the build stops if they ever reach the page. |
+| Old timelines | PASS | Hits are code comments and the owner's own "open more than 48 hours" count. |
+| Texting promises | PASS | The FAQ answers "Does any plan send text messages?" with no. Everything else is a code comment. |
+| Lead-generation claims | PASS | The FAQ answers "Can you promise me more leads?" with no; the spam filter's own pattern list. |
+| Placeholder numbers | PASS | None on a shipped surface. |
+| "every quote request" | PASS, after fixes | The exact phrase was gone, but the audits found near-misses the exact phrase didn't match (table below). Fixed, and the scan widened. |
+| Pay before preview | PASS | The only hits are the tattoo page's "deposit policy", which is the shop's own policy, not ours. |
+| Maya's live prompt | **FAIL, owner action** | Still says "Every quote request lands in your email the second it comes in" and "first charge 30 days after go-live". The corrected sheet waits for "ship Maya". |
+
+**Near-misses the audits caught, now fixed**
+
+| Where | Was | Now |
+| --- | --- | --- |
+| Pressure washing page, FAQ and its schema | "every new quote request gets a reply email" | "every new lead gets a reply email" (the plan card's wording) |
+| FAQ, "Can you promise me more leads?" | "Autopilot answers and follows up every request" | "Autopilot replies to every new lead and follows up" |
+| Plans refund line, FAQ "What if I cancel?", the five local pages | "Cancel before your first monthly charge date, which is within 30 days of your site going live…" | "Cancel within 30 days of your site going live and your build fee is refunded." (the Terms and About wording). The old sentence read as if the charge itself came inside 30 days, and was wrong for Front Desk, whose first charge date is the phone go-live. |
+| Contact thank-you page | "Nothing is billed until you choose a build" | "Nothing is charged until you approve your preview"; step 1 now says the free preview comes first |
+| St. Pete page and /ig/ steps | "Ask for changes until it sounds like you"; "Nothing is billed until you say yes" | "Tell us what to change and we'll revise it. Two rounds are included."; "Nothing is charged until you approve the preview." |
+| /ig/ thank-you page | "replies … at the phone or email you gave" | "replies … by email, or with a call if a phone number is all you left" |
+| Welcome pages | "…choose “Forgot your password?”." | "…use “Forgot your password?” to get a new link by email." |
+| Footer prices, every page | "$950 one-time", "$1,950 one-time", Front Desk "$550/mo" | "…one-time, with a plan"; "$550/mo + $350 setup" |
+| Barbershop page | "the site is what shows up on Google" | "the site is the page you own" (no ranking flavour) |
+
+The scan gained five patterns ("every (new) (quote) request", "follows up every", "billed / charged
+until you choose", the old charge-date sentence, "at the phone or email", "changes until" and
+"unlimited revisions"). Result: nothing on any page, email or screen; two hits in code comments. Maya's
+FAQ fingerprint was updated for the two reworded answers (no fact changed; her prepared sheet already says
+both that way).
+
+### 2. Every surface at 3440, 1920, 1440 and 390
+
+**Public pages** (27: the 12 main pages, the 5 local pages, the welcome, files and preview pages), each
+measured by script on a local copy: sideways scroll, photos on first paint, 44px targets, the 20px phone
+edge, headline line-height, a narrow centre column, broken images and script errors.
+
+| Width | Result |
+| --- | --- |
+| 390 | 27 of 27 |
+| 1440 | 27 of 27 |
+| 1920 | 27 of 27 (the 404 page went narrow after its links changed; fixed, re-measured) |
+| 3440 | 27 of 27 (same) |
+
+After the last fix, the nine pages that changed most (404, Plans, /ig/, St. Pete, pressure washing, the
+contact thank-you, a welcome page, the preview page, contact) were measured again at all four widths: 9 of
+9 each. Every request to anything but this machine was refused and counted. Local SEO check on the 14
+sitemap pages: unique titles, descriptions, canonicals, one h1, valid JSON-LD, Open Graph, image alt and
+sizes, private pages kept out of the index: **no problems**.
+
+**Owner view and client portal** (stand-in data; every request off this machine refused)
+
+| Run | 390 | 1440 | 1920 | 3440 |
+| --- | --- | --- | --- | --- |
+| Fleet, on the proof's data (proof itself: 38 of 38) | 89 of 89 | 78 of 78 | 49 of 49 | 49 of 49 |
+| Autopilot activation test and kill switch | 200 of 200 across the four widths | | | |
+| Client portal (plan, cancel, files, emails) | 155 of 155 across the widths | | | |
+| Preview bar / owner previews / go-live | 74 of 74 / 54 of 54 / 88 of 88 | | | |
+| Earlier phases' screens (three runs) | pass | | | |
+
+Two runs failed on the first pass after the fixes, and both were read before being changed: the Autopilot
+run still expected the old alarm sentence for the test's own made-up failure (the screen now labels it as
+the test's), and the Fleet run caught a real fault at 390: the new scrolling filter row widened its panel
+by 24px. Fixed in the CSS, then both runs passed. Looked at on sheets: the footer at 1440 and 390, the 404
+page, the Plans Front Desk block, the St. Pete steps at 1440 and 390, Fleet Overview, the exception queue,
+Activity and a client's Fleet page at 390.
+
+### 3. Logic
+
+`npm test`: 492 tests, 491 pass. The one failure is the date-dependent snapshot test reported in earlier
+phases ("snapshot: owner-only; "take" writes one row per day…"); it fails on this machine's date, not on
+the code. Stripe and email are stand-ins: no Stripe key, mail key or form secret exists in this session.
+
+| Path | Result | Tests that prove it |
+| --- | --- | --- |
+| Checkout | PASS (stand-ins) | "checkout: one session with the build, the plan, the Terms box and the buyer…"; "checkout: Front Desk adds the $350 setup, yearly is 10x the monthly rate, build-only has no plan"; "checkout: a Stripe price that disagrees with the catalog stops the checkout; nothing is charged" |
+| Webhook | PASS (stand-ins) | "a forged event is rejected before anything happens"; "payment on a yearly preview…"; "payment on a build-only preview…"; "a live client, end to end in Stripe events: the reminder once, the cancellation, the refund, then the confirmation" |
+| Sign-in link | PASS (stand-ins) | "payment is the signup: … consent and a sign-in link"; "an email that already has an account: no second account…"; the two "separate links" tests |
+| Form alerts | PASS (stand-ins) | spam held; 30 an hour per form, 5 an hour per sender; "lead alerts: the "held as spam" notes stop at 10 an hour per form…". **Not proven:** the Netlify-form leg in a real browser (one human submission, owner list item 16). |
+| Cancel | PASS | "Cancel plan, before any monthly charge…"; "Cancel plan, with a paid period running…"; "Cancel plan: only the account owner…"; F5-A, F5-B, F5-D and the Front Desk case |
+| Refund | PASS | "cancelled inside the first 30 days (F5-B): waits for the refund, then states it, the files offer and the 60-day date"; F5-D |
+| Files unlock | PASS | "files on exit: after a paid month the files are unlocked; the offer ends 60 days after the cancellation, read from the record" |
+| Annual | PASS | "payment on a yearly preview: billed yearly, the locked rate stays the monthly rate"; "#20 free month ending: … annual is held for the owner" |
+| Build-only | PASS | "build-only (design and files only): the build, no plan, and an email that says so"; the checkout and webhook tests above |
+| Abuse limits | PASS | "every limit in the list was exercised, and the list is the one the owner sees"; block list; the cancel limit (5 a day, the sixth refused). Thresholds: the table in Phase 7. |
+
+### 4. Design audits: Impeccable polish, Unslop, Web Interface Guidelines
+
+Four read-only audits, none touching a live site: the portal and owner view (Impeccable and Unslop, 17
+findings), the local, welcome, thank-you and preview pages (30), the 12 main pages at four widths (16 plus
+7 contradictions between pages), and a code audit against the Web Interface Guidelines (40 rule breaks in
+19 files, plus 4 bugs). The wording findings are in part 1. The rest:
+
+**Fixed, public site**
+- The footer column "Websites by trade and town" is gone from every page (your rule: no city-list
+  footers). The footer is three columns; the address is no longer italic.
+- 404: six 22px links became a two-column card of 44px links, beside the heading on wide screens.
+- St. Pete's steps no longer inherit the running-text indent; three-step rows use three columns.
+- FAQ headings on phones and the case-study tags got their missing space.
+- Plans: the Front Desk block now reads in the same order as Core and Autopilot.
+- Phone: the quote form no longer hangs 4px past the edge; stacked buttons are the same width.
+- Place names and units no longer split: "Tampa Bay", "St. Petersburg", "1 hour", "day 7", "build-only",
+  "follow-up", "no-shows".
+- The pressure washing page's hero is now a worker pressure washing house siding (it was a pool home).
+- The tattoo page no longer repeats the barbershop page's "Hours and walk-in policy" bullet.
+- An inactive preview link now has a button to ask for a new one, and the page no longer ends short.
+- Quote form choices have a hover state; a disabled button looks disabled.
+- Preview bar: hover states, left and right safe areas, a focused link never hides under the bar.
+
+**Fixed, owner view and client portal**
+- Plan page: a yearly plan says "Billed once a year" and shows $X/yr, not "Month to month" and /mo; a free
+  account shows $0 and "Nothing is billed"; "A new rate starts…" only speaks about moving plans.
+- Exception queue: Now first, then Today, then Digest, oldest first inside each. A "Checks and other" tab
+  makes the tabs add up to All. The filter stays in the address. Each "Mark resolved" says which item, and
+  its question now reads "Mark this resolved?".
+- Autopilot: when nothing can send, the stop button is grey with a line saying it also holds Autopilot if
+  it is switched on later. The test's own made-up failure is labelled as such, not as an alarm. Leaving
+  the page during the one-minute test asks first.
+- Fleet: the health line links to the queue; the Checks tile says how many checks have no client yet;
+  the check list uses the same state words as the rest of the Fleet; a row that "found a problem" no
+  longer wears a "Failed" pill.
+- Three Fleet tiles opened Clients home instead of their screen (a real bug). Tiles are now links.
+- On a phone, "Waiting on you" comes first on a client's Fleet page, and "New accounts to check" first on
+  Security when there is one.
+- Filter rows scroll sideways on a phone with a fade at the edge, instead of dropping one option onto a
+  second line.
+- Dialogs keep Tab inside and make the page behind unreachable; Escape or a stray click asks before it
+  throws away something typed.
+- The Calls search put the typed words into the page unescaped. Escaped now.
+- A review reply being edited survives a refresh or a press elsewhere.
+- Save errors and confirmations are read out by screen readers; repeated buttons carry the client's name
+  for them; the seven "Closed" boxes in the hours form say which day.
+- The Google profile form asks before Cancel or closing the tab throws away changes; its Save shows
+  "Saving…"; "Copied" is announced.
+- Account form: field names, and the empty field gets the focus. "Setup" is "Getting set up", as on Home.
+- The closed phone menu is out of the Tab order; left and right safe areas; 44px close buttons.
+
+**Left, and why**
+- St. Pete's pelican photo is soft at wide widths: a sharper file is needed; none is on disk.
+- Terms and Privacy line length: the legal pages stay as they are until the lawyer review.
+- Carone's screenshot narrower than Lincoln's, equal-height cards, Home trades captions, full stops in
+  headlines: taste, not rules; your wording stays.
+- Privacy says follow-ups stop "when you reply or the job is settled"; the sales pages say "until you mark
+  the job won or lost". Both are true; Privacy is legal text, left for the lawyer review.
+- "Within 30 days" beside "about day 31": that is the locked rule (refund inside 30 days, charge day 31).
+- Code audit items left: filters in the address on four more screens, Intl number and time formats, a
+  `<dialog>` rewrite (the current dialog now traps focus), the client-list search rebuilding the list on
+  each key, the toast as a button. None breaks a page; each is listed for later.
+
+### 5. Judgment calls to confirm
+- The footer's trade-and-town column is removed everywhere. Say so and it comes back.
+- The refund sentence everywhere is the Terms one: "Cancel within 30 days of your site going live and
+  your build fee is refunded."
+- /ig/ keeps one "Phone or email" field; the reply line now says email first. Email-only is your call.
+- The pressure washing hero photo changed.
+- Autopilot's "Stop for everyone" is grey, not red, while nothing can send.
+- The exception queue is ordered by urgency first, age second.
+
+### 6. Skills used
+Design: Impeccable polish, Unslop, the Web Interface Guidelines, Emil Kowalski's design engineering (motion
+and press states), UI UX Pro Max (targets, phone layout), frontend-design and the taste skill (photo and
+layout calls). Copy: the copywriting skill's point-edit rule (change only what breaks a rule, keep your
+sentences). SEO: the local check above. Wireflow: not used; no new image was needed (the replacement photo
+was already in the site's own folder).
+
+
+## Hand-back (Dec 14, 2026)
+
+**The state in one paragraph.** Everything in Phases 0 to 11 is built, tested on this machine and pushed
+to the branch. **None of it since the Stripe-links deploy is live**, and the three live sites are
+**down** (Netlify `503 usage_exceeded`, since about 05:40 UTC Dec 14). Two things only you can do stand
+between this and live: restore usage in Netlify → Billing / Usage, and give the environment a working
+Netlify token. Then it is one deploy, three SQL files, and the test script in part 4.
+
+### 1. Phase by phase
+
+Each phase's full pushback memo, what shipped, the checks and the judgment calls are in its own section
+above. This is the index.
+
+| Phase | The pushback, in a line | What shipped |
+|---|---|---|
+| 0 Audit | The plan assumed more was live than was | Status table; Carone's form found broken since Dec 3 |
+| 1 Site, Terms, Privacy | Legal edits kept to the listed, exact changes | Free-preview order on every page; one charge date; files rule; annual; build-only |
+| 2 + 3 Checkout and preview | Yearly billing and per-preview pricing are early for zero paying clients | One checkout made by the site, preview bar, Approve / Request changes, nine after-payment pages, Mark live sets the one date |
+| 4 Emails | F7 to F9 and the digests have no reader yet | Pack v3.6, 27 templates, triggers from the record, Cancel plan button |
+| 5 Lead alerts | A class for non-quote forms exists only because Lincoln has three forms | One alert standard for Sunstead, Carone, Lincoln; Carone's form fixed and live Dec 13 |
+| 6 GA4 | The IDs you sent are tag IDs; the daily pull needs a Google sign-in only you can make | Tags on all three sites (Lincoln's waits for the deploy); real portal numbers; preview page carries no tag |
+| 7 Trust and abuse | Fake-account detection while signup is closed is early | Limits on every email-sending endpoint, block list in Owner view, spam scoring, honeypots, data-request limits |
+| 8 Google Business Profile | Automatic embeds and photo upload cut | The card in three states; Lincoln and Carone packs |
+| 9 Autopilot test | A one-button test for a feature nobody has bought | Activation test on the test business, stop switch, exceptions |
+| 10 Fleet | Seven screens and nine checks for two free clients | Fleet on real data, nine checks with schedule, run log, stop switch and alert; tiers; board; money; activity |
+| 11 Truth and QA | A local pass is not a live pass | The greps, four-width checks, logic tests and audits in the section above |
+
+**Reordered:** the Checkpoint A deploy moved to the end (the Netlify token stopped working; you said
+you'd add a key when needed). **Changed after your correction:** Carone and Lincoln are free accounts,
+so every proof and report that showed them paying was redone.
+
+### 2. RUNNING / BUILT-DARK / SPEC / MOCKUP
+
+RUNNING = live and doing its job. BUILT-DARK = built and tested here, not switched on; the last column
+is what switches it on. SPEC = written down, not built. MOCKUP = a picture only.
+
+| System | Status | What turns it on, or the evidence |
+|---|---|---|
+| sunsteadstudio.com, the version deployed with the 8 Stripe links | RUNNING, **down right now** | Netlify usage restored |
+| caronecarellc.com: fixed quote form, lead alert, GA4 tag `G-FG87ZVBRTR` | RUNNING, **down right now** | Netlify usage restored |
+| lincolnfabfl.com | RUNNING, **down right now**; its forms still reach the studio inbox only | Netlify usage; then the Lincoln patch (tag `G-F8J51JHYLX`, alert route) with the deploy |
+| The 8 Stripe Payment Links | RUNNING in Stripe, unproven with a real card | Your real-card test |
+| Demo phone line (Maya) | RUNNING, **with two stale sentences** ("every quote request", "30 days after go-live") | Say "ship Maya" and I push the prepared fact sheet |
+| This run's public site (prices, Terms and Privacy alignment, wide-screen layouts) | BUILT-DARK | The deploy |
+| Checkout made by the site, preview bar and page, Approve / Request changes, after-payment pages | BUILT-DARK | Deploy, `migration-finish-dec13.sql`, real-card test |
+| Mark live (one charge date, Stripe set to the same second), hold guard | BUILT-DARK | Deploy; add `customer.subscription.trial_will_end` to the Stripe webhook |
+| Annual billing (10x, charged at the same date, locked rate kept) | BUILT-DARK | Deploy; one yearly real-card test |
+| Build-only path (no plan, no charge date, files page) | BUILT-DARK | Deploy |
+| Email pack v3.6 and its triggers; Cancel plan button | BUILT-DARK | Deploy; Stripe's own trial email off |
+| Lead-alert standard on Sunstead's own form | BUILT-DARK | Deploy, `FORM_FORWARD_SECRET`, the form webhook; then switch Netlify's built-in notice off |
+| Limits, block list, spam scoring, honeypots, data-request limits | BUILT-DARK | Deploy and the finish migration |
+| Two-account trust proof (78 rows) | BUILT-DARK | You run the proof SQL and paste the rows back |
+| Google numbers in the portal (GA4 daily pull) | BUILT-DARK | Viewer access, the three `GOOGLE_OAUTH_*` values, each property's number |
+| Google Business Profile card and review monitoring | BUILT-DARK | Google's Business Profile API approval, Manager invites, "Confirm manager access" |
+| Review replies drafted for approval | BUILT-DARK | You approve the three drafts and decide on replying in a client's name |
+| Autopilot | BUILT-DARK, and stays off | `AUTOPILOT_ENABLED`, `AUTOPILOT_LINK_SECRET`, the activation test, your approval of four lead-facing emails, the lawyer's answers |
+| Fleet: nine checks, tiers, board, money, activity, Fleet Pause | BUILT-DARK | Deploy and the finish migration; the first hourly tick starts the run log |
+| Spam-folder check | BUILT-DARK | `NETLIFY_API_TOKEN` in Netlify |
+| Monthly report emails | BUILT-DARK | `REPORTS_EMAIL` and your note on a zero-lead month |
+| Admin two-step requirement | BUILT-DARK, by your choice | You enroll, then say switch it on |
+| Texting of any kind | Not built, on purpose | Email only |
+| A list of other people allowed to act for a client | SPEC | Not built; the Fleet says so on each client page |
+| Automatic Google embeds on client sites, photo upload to Google | SPEC | Cut in Phase 8 |
+| The Dec 1 Fleet app with made-up clients | MOCKUP, not in this codebase | Replaced by the Fleet above, which shows only real rows |
+
+### 3. Only you can do these
+
+In the order that unblocks the most.
+
+**To get the sites back and this run live**
+1. **Netlify → Billing / Usage: restore capacity.** All three sites answer 503 until you do.
+2. **A new Netlify personal access token** in the environment's Network secrets (I will show the secure
+   form once, when you say the usage is fixed). Never paste it into chat.
+3. **Supabase SQL**, in this order, pasting back each last result row: the Dec 6 migrations (autopilot,
+   fleet, vendors) if never run, the Dec 12 trust migration, `supabase/migration-finish-dec13.sql`
+   (expect `new_tables_with_rls` = 11 and `fleet_rules_in_place` = 3), then the trust proof (78 rows).
+4. Supabase → Authentication: "Allow new users to sign up" off; email rate limit low.
+5. Netlify environment values, straight into Netlify: `FORM_FORWARD_SECRET`, `STRIPE_WEBHOOK_SECRET`,
+   `PROFILE_WEBHOOK_SECRET` (if the scan shows them unset), `NETLIFY_API_TOKEN`, the three
+   `GOOGLE_OAUTH_*`, and a Resend key that can read delivery.
+
+**Stripe**
+6. Webhook: add `customer.subscription.trial_will_end`. Billing emails: Stripe's own trial-ending email off.
+   Public details: Terms and Privacy addresses filled in. Front Desk Payment Link: add the 30-day hold.
+7. **One real-card test payment** (part 4), then refund yourself.
+8. **Approve deactivating the four old links** after that test passes (keep the $130 price):
+   `plink_1UiNfS2OAFCAfHDMIXibTYvx`, `plink_1UiNhU2OAFCAfHDMOwaFGJOM`, `plink_1UiNil2OAFCAfHDMFMHH4ECO`,
+   `plink_1UiNdZ2OAFCAfHDMpL36bxQw`.
+9. Stripe two-step sign-in migration. Delete the unusable `mk_` key.
+
+**Your clients**
+10. **Confirm how Carone and Lincoln are set up in production**: both as complimentary accounts, and
+    which plan each is on. If either has no account row, add it with Owner view → Clients → "Add a
+    complimentary client".
+11. **Carlo's consent and Terms acceptance** (Carone), and the same from Lincoln, recorded in their accounts.
+12. Lincoln and Carone **Google verification taps**, Manager invites, then "Confirm manager access".
+13. GA4: add the studio account as Viewer on both properties; data retention 14 months.
+14. Save Lincoln's alert address (Owner view → client → Lead forms) and settle the crew and
+    subcontractor alert wording.
+15. Have Carone's 6.6 MB home page slimmed.
+16. One TEST-SWEEP form submission per site, from a phone (the browser leg I am not allowed to fake).
+
+**Paper and people**
+17. **Mailbox Form 1583** for the Lutz address.
+18. **Your admin two-step sign-in enrollment.**
+19. **Lawyer review** of the Terms, Privacy, the Autopilot emails and the review-reply question. Nothing
+    here is legal approval.
+20. Email active clients about the material Terms change 14 days ahead (today that is nobody paying;
+    Carone and Lincoln should still be told).
+21. Look at the Nov 15 enquiry sitting in Sunstead's Netlify spam folder.
+22. "Ship Maya" when you want her two stale sentences fixed.
+
+### 4. Test script: you, as a made-up customer
+
+Do this after the deploy and the SQL. Use a personal email address that has never had a Sunstead
+account. Each step says what you should see; if you don't, stop and tell me the step number.
+
+1. **Ask.** On your phone open sunsteadstudio.com → "Get your free site check". Fill it in as a made-up
+   business ("TEST Nick's Plumbing"), choose a website with Core. Send.
+   *See:* the thank-you page. Within a minute, an alert in the studio inbox from notifications@, reply-to
+   your personal address, with "You can reply to this email to reach the customer directly." No card was
+   asked for.
+2. **Send yourself a preview.** Owner view → Previews → new preview: your personal email, any preview
+   address, Website, Core, monthly, ready. Open the send box and copy the client link.
+   *See:* the sentences the client will read, with $1,950 and $150/mo, first month free. No price is typed
+   by hand anywhere.
+3. **Look, then ask for a change.** Open the link on your phone. Press Request changes, write a line, send.
+   *See:* an email in the studio inbox, reply-to your personal address. Nothing charged.
+4. **Approve and pay.** Press Approve & launch. Tick the Terms box. Pay with your real card.
+   *See:* Stripe shows $1,950 today and Core at $150 a month not charged yet. Then the page "You're in."
+5. **Sign in.** Open the sign-in link email on your phone.
+   *See:* the dashboard. Plan & billing says "First month free: starts the day your site goes live" and
+   shows **no charge date**. Owner view → the client says "Paid, not live yet".
+6. **Go live.** Owner view → the client → Mark live. Read the question, confirm.
+   *See:* one date, 30 days out, the same on the client's Plan & billing, in the "your site is live"
+   email, and in Stripe as the subscription's trial end (same second). Press Mark live again: nothing changes.
+7. **Lead trace, on a real client's form, as a test.** Your made-up customer has no website, so trace a
+   lead where a real form is. On your phone open caronecarellc.com and send the quote form with
+   "TEST-SWEEP" in the name.
+   *See:* the studio inbox gets "[TEST-SWEEP] Form probe — Carone Care Maintenance", saying it was NOT
+   forwarded to the owner. Carlo gets nothing. Owner view → Carone → Leads shows it stored as a test and
+   the lead count unchanged. Fleet → Pods → Form test shows the trace. Do the same on lincolnfabfl.com.
+8. **Portal numbers.** Sign in as the made-up customer → Home and Analytics.
+   *See:* 0 leads and 0 calls, which is the true number, and Google numbers saying "Not connected" until
+   the Google sign-in is set. No made-up figure anywhere. (To see a counted lead: put the made-up
+   customer's preview site on Netlify with a form, add that form's name under Owner view → the client →
+   Lead forms with your personal address as the alert address, and send it once with a normal name. The
+   alert reaches that address with reply-to the sender, and Leads shows 1.)
+9. **Maya.** Call the demo line from the site header. Ask what a website costs, whether the first month
+   is free, whether you text customers, and whether you find leads.
+   *See:* $1,950 with a plan, first month free on Core and Autopilot, email only, "we catch leads, we
+   don't produce them". The summary and transcript arrive in the studio inbox. (Until you say "ship
+   Maya" she still says "every quote request" and "30 days after go-live".)
+10. **Cancel inside the 30 days.** Client dashboard → Plan & billing → Cancel plan → confirm it's you.
+    *See:* the plan stops today; you (the owner) get an email at once; the client email waits. Refund
+    the $1,950 in Stripe.
+    *See:* now the client email goes: the refund amount and date, files for one month at $150, the offer
+    ending 60 days after the cancellation, the domain stays theirs.
+11. **Clean up.** As the made-up customer: Account → Your data → Delete your account. It is removed 60
+    days later; there is no one-press delete for an account that has paid, on purpose. Fleet → Activity
+    shows every step above, in order, and nothing in it can be edited.
+
+Two more, if you have ten minutes: repeat steps 2 to 5 with **yearly** (Stripe should show $1,500 a
+year, not charged yet) and with **build-only** (Approve & pay, $3,350, no plan, no charge date, the
+files page).
+
+### 5. Cut, deferred or unverifiable
+
+**Cut (said in each memo)**
+- Automatic Google embeds on client sites, photo upload to Google, lead events in GA4, a per-client tag
+  field in Owner view, a list of other authorised contacts, any texting.
+
+**Deferred**
+- The deploy and all live verification (Netlify usage, then the token).
+- Maya's fact sheet (waits for "ship Maya").
+- Autopilot for any real client (waits for you).
+- Deactivating the four old Stripe links (waits for your OK after the real-card test).
+- Carrying the client-site patches into the clients' own source folders.
+
+**Unverifiable from here, and what proves it**
+- Anything on the live sites: they are down, and my own rule after the outage is that no test of mine
+  touches them. One status check when you say usage is back.
+- Stripe end to end (checkout, webhook, trial end, refund): I have no Stripe access by design. Proven by
+  stand-ins here and by your real-card test.
+- The sign-in link arriving in a real inbox, and any email's delivery: no mail key in this session.
+- The Netlify-form leg of a lead alert in a real browser: I was refused permission to disguise a test
+  browser past Netlify's spam filter, and I did not work around it. One human submission proves it.
+- Google: the daily pull has never talked to Google; reviews need Google's approval.
+- The row rules in production: proven on a local Postgres copy; your proof SQL proves the real one.
+- A failed payment on a real client: there is no paying client. Proven on a made-up account, removed after.
+- Legal: nothing here is approved by a lawyer.

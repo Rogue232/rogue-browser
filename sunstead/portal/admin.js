@@ -50,9 +50,11 @@
   }
   function tile(label, value, change, opts) {
     opts = opts || {};
-    return '<div class="tile' + (opts.route ? ' is-link' : '') + '"' + (opts.route ? ' data-go="' + esc(opts.route) + '" role="link" tabindex="0"' : '') + '>' +
+    // a tile that goes somewhere is a real link: the keyboard, a middle click and "open in new tab" all work
+    var tag = opts.route ? 'a' : 'div';
+    return '<' + tag + ' class="tile' + (opts.route ? ' is-link' : '') + '"' + (opts.route ? ' href="#/' + esc(opts.route) + '"' : '') + '>' +
       '<span class="tile-label">' + esc(label) + '</span><b class="tile-value">' + esc(value) + '</b>' +
-      (change ? '<span class="chip ' + (change.dir || 'flat') + '">' + esc(change.text) + '</span>' : '') + (opts.sub ? '<span class="tile-sub">' + esc(opts.sub) + '</span>' : '') + '</div>';
+      (change ? '<span class="chip ' + (change.dir || 'flat') + '">' + esc(change.text) + '</span>' : '') + (opts.sub ? '<span class="tile-sub">' + esc(opts.sub) + '</span>' : '') + '</' + tag + '>';
   }
   function avatar(name, tone) { return '<span class="avatar' + (tone ? ' ' + tone : '') + '" aria-hidden="true">' + esc(A.initials(name)) + '</span>'; }
   function pill(text, cls) { return '<span class="pill ' + (cls || '') + '">' + esc(text) + '</span>'; }
@@ -159,7 +161,7 @@
       });
     });
   }
-  function showMsg(el, text, cls) { if (!el) return; el.className = 'notice ' + (cls || ''); el.textContent = text; el.hidden = false; }
+  function showMsg(el, text, cls) { if (!el) return; el.className = 'notice ' + (cls || ''); el.setAttribute('role', cls === 'warn' ? 'alert' : 'status'); el.textContent = text; el.hidden = false; }
 
   /* ======================= data ======================= */
   async function load() {
@@ -254,12 +256,6 @@
   }
 
   /* ======================= wiring ======================= */
-  document.addEventListener('click', function (e) {
-    var go = e.target.closest('[data-go]'); if (go) { window.SSShell.go(go.getAttribute('data-go')); }
-  });
-  document.addEventListener('keydown', function (e) {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-go]')) { e.preventDefault(); window.SSShell.go(e.target.getAttribute('data-go')); }
-  });
   document.addEventListener('submit', function (e) { var f = e.target.closest('[data-link-form]'); if (f) { e.preventDefault(); linkPayment(f); } });
   $('signOut').addEventListener('click', async function () { await SS.client.auth.signOut(); location.replace('/portal/index.html'); });
 

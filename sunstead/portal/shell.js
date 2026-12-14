@@ -159,9 +159,11 @@
     document.dispatchEvent(new CustomEvent('ss:view', { detail: { view: key } }));
   }
 
+  // A route may carry a sub-path ("fleet/money"): the first part names the view, the rest is the view's own.
   function go(key, opts) {
-    if (!viewFor(key)) key = LEGACY[key] && viewFor(LEGACY[key]) ? LEGACY[key] : HOME;
-    if (location.hash === '#/' + key) { show(key, opts); return; }
+    var base = String(key || '').split(/[/?]/)[0];
+    if (!viewFor(base)) { base = LEGACY[base] && viewFor(LEGACY[base]) ? LEGACY[base] : HOME; key = base; }
+    if (location.hash === '#/' + key) { show(base, opts); return; }
     location.hash = '#/' + key;
   }
 
@@ -184,6 +186,8 @@
     $('shell').classList.remove('side-open'); $('sideScrim').hidden = true;
     $('openSide').setAttribute('aria-expanded', 'false');
     if ($('bottomMore')) $('bottomMore').setAttribute('aria-expanded', 'false');
+    // focus never stays on a link inside the closed drawer
+    if ($('sideNav').contains(document.activeElement) && $('openSide').offsetParent) $('openSide').focus();
   }
 
   /* ---------------- toasts ---------------- */

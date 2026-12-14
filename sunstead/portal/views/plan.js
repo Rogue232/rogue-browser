@@ -33,7 +33,8 @@
     var rows = [], plan = SS.planOf(p.plan), now = Date.now();
     var status = p.account_type === 'comp' && P.isActive(p) ? 'Complimentary' : { active: 'Active', pending: 'Payment not finished', inactive: 'Not active', none: 'No plan yet' }[p.plan_status] || 'No plan yet';
     rows.push(['Status', esc(status)]);
-    if (plan) rows.push(['Monthly rate', SS.money(p.locked_rate_cents || plan.cents) + '/mo' + (p.locked_rate_cents && p.locked_rate_cents !== plan.cents ? ' <span class="muted">(your locked rate)</span>' : '')]);
+    if (plan && p.account_type === 'comp' && P.isActive(p)) rows.push(['Monthly rate', 'Nothing is billed: your plan is complimentary']);
+    else if (plan) rows.push(['Monthly rate', SS.money(p.locked_rate_cents || plan.cents) + '/mo' + (p.locked_rate_cents && p.locked_rate_cents !== plan.cents ? ' <span class="muted">(your locked rate)</span>' : '')]);
     var paid = P.isActive(p) && p.account_type !== 'comp' && plan;
     var yearly = paid && p.billing_interval === 'year';
     if (yearly) rows.push(['Billed', 'Yearly: ' + SS.money((p.locked_rate_cents || plan.cents) * 10) + ' a year']);
@@ -57,7 +58,8 @@
   function show() {
     var el = C.root('plan'), st = C.state, p = st.profile, ro = st.readOnly;
     var plan = SS.planOf(p.plan), active = P.isActive(p);
-    var out = C.head({ title: 'Plan & billing', sub: 'Month to month. Your domain is always yours. Payments go through Stripe: Sunstead never sees your card.' });
+    var comp = p.account_type === 'comp' && active, yearly = active && !comp && p.billing_interval === 'year';
+    var out = C.head({ title: 'Plan & billing', sub: (comp ? 'Your plan is complimentary: nothing is billed.' : yearly ? 'Billed once a year.' : 'Month to month.') + ' Your domain is always yours.' + (comp ? '' : ' Payments go through Stripe: Sunstead never sees your card.') });
 
     if (active && plan) {
       var actions = '';
@@ -68,11 +70,11 @@
       if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card or see invoices</button>';
       if (!ro && paying && !ending) actions += '<button class="btn btn-ghost" type="button" data-plan-cancel>Cancel plan</button>';
       out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
-        '<p class="pn-price"><b>' + SS.money(p.locked_rate_cents || plan.cents) + '</b><span>/mo</span></p></div>' +
+        '<p class="pn-price"><b>' + (comp ? SS.money(0) : SS.money((p.locked_rate_cents || plan.cents) * (yearly ? 10 : 1))) + '</b><span>' + (yearly ? '/yr' : '/mo') + '</span></p></div>' +
         '<div class="pn-body"><div><h3>What\'s included</h3>' + perks(plan.perks) + '</div><div><h3>Billing</h3>' + billingFacts(p) +
         (actions ? '<div class="actions">' + actions + '</div>' : '') +
         (st.ent.legacy ? '<p class="small muted">You\'re on an earlier plan at a locked rate. It works like Core. To change it, email <a class="link" href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>.</p>' : '') +
-        '<p class="small muted">A new rate starts on your next billing cycle.' + (plan.key === 'front_desk' ? ' Moving down from Front Desk ends phone answering at the end of the paid period.' : '') + '</p></div></div></section>';
+        '<p class="small muted">' + (comp ? '' : 'If you move to another plan, the new rate starts on your next billing cycle.') + (plan.key === 'front_desk' ? ' Moving down from Front Desk ends phone answering at the end of the paid period.' : '') + '</p></div></div></section>';
       var ups = SS.upgradeTargets(p.plan);
       if (ups.length && p.account_type !== 'comp') {
         out += C.panel({ id: 'planUp', title: ups.length === 1 ? 'The plan above yours' : 'Plans above yours', sub: 'Each one includes everything in the plan before it.',

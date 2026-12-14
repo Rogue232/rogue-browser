@@ -193,7 +193,8 @@ test('success pages: the wording the owner asked for, and accurate next steps fo
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const launch = read('welcome/index.html'), fd = read('welcome/front-desk/index.html'), files = read('welcome/files/index.html');
   for (const pg of [launch, fd]) {
-    assert.match(pg, /You’re in\. Your site is being launched — live within 1 hour\./);
+    // the dash and the unit are held to their words with non-breaking spaces: same wording
+    assert.match(pg, /You’re in\. Your site is being launched\s— live within 1\shour\./);
     assert.match(pg, /Check your email for your sign-in link/);
     assert.match(pg, /Site by Sunstead Studio/);
   }

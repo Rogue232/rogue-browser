@@ -63,7 +63,7 @@
     '.bar{background:#faf3e3;border-top:1px solid #dccfb3;box-shadow:0 -.5em 1.6em rgba(41,36,32,.13);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(0);opacity:1;transition:transform .26s cubic-bezier(.23,1,.32,1),opacity .2s ease}',
     '.bar.is-in{transform:translateY(100%);opacity:0}',
     '.stripe{height:4px;background:linear-gradient(90deg,#2ca6be 0 25%,#2fb3a1 25% 50%,#f2c230 50% 75%,#e86a2c 75% 100%)}',
-    '.in{display:flex;align-items:center;gap:1em 1.6em;padding:.9em clamp(20px,3vw,6em)}',
+    '.in{display:flex;align-items:center;gap:1em 1.6em;padding:.9em max(clamp(20px,3vw,6em),env(safe-area-inset-right,0px)) .9em max(clamp(20px,3vw,6em),env(safe-area-inset-left,0px))}',
     '.txt{flex:1 1 auto;min-width:0;display:grid;gap:.1em}',
     '.top{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.4em}',
     'p{margin:0}',
@@ -77,6 +77,8 @@
     '.btn{appearance:none;font:inherit;font-weight:600;font-size:1em;line-height:1.2;min-height:max(44px,2.9em);padding:.55em 1.25em;border-radius:.6em;border:1px solid #1d7f71;background:#1d7f71;color:#fff;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.5em;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,transform .14s cubic-bezier(.23,1,.32,1)}',
     '.btn.ghost{background:#fffdf7;color:#292420;border-color:#c9bb9c}',
     '.btn:active{transform:scale(.97)}',
+    '.btn,.x,.more{touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    '@media (hover:hover) and (pointer:fine){.btn:not([disabled]):hover{background:#165f55;border-color:#165f55}.btn.ghost:not([disabled]):hover{background:#f4ecd8;border-color:#a8977a}.x:hover{background:#efe6d0}.more:hover{text-decoration-thickness:2px}}',
     '.btn[disabled]{opacity:.62;cursor:default;transform:none}',
     '.x{appearance:none;flex:none;width:44px;height:44px;min-width:2.4em;min-height:2.4em;border-radius:50%;border:1px solid transparent;background:none;color:#57504a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:inherit}',
     '.x svg{width:1.05em;height:1.05em}',
@@ -129,6 +131,8 @@
     if (basePad === null) basePad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     var h = bar && !bar.hidden ? Math.ceil(bar.getBoundingClientRect().height) : 0;
     document.body.style.paddingBottom = (basePad + h) + 'px';
+    // a link focused at the foot of the page scrolls clear of the bar
+    document.documentElement.style.scrollPaddingBottom = h ? h + 'px' : '';
   }
 
   function mount() {
@@ -273,14 +277,14 @@
   function start() {
     call('GET').then(function (r) {
       if (!r.ok) {
-        if (r.status === 404) cardSay('This preview link isn’t active', 'It may have been replaced by a newer one. Reply to our email and we’ll send you the current link.');
+        if (r.status === 404) cardSay('This preview link isn’t active', 'It may have been replaced by a newer one. Reply to our email and we’ll send you the current link, or ask for a new one here.', [SITE + '/contact/', 'Ask for a new link']);
         else cardSay('Your preview didn’t load', r.data.error || 'Please refresh the page in a moment.');
         return; // on a client's preview: draw nothing
       }
       var v = r.data;
       if (!v.open) {
         if (v.status === 'paid') cardSay('This preview is approved and paid', 'Check your inbox for your one-time sign-in link, or sign in to your dashboard.', [SITE + '/portal/', 'Go to sign-in']);
-        else cardSay('This preview link isn’t active', 'Reply to our email and we’ll send you the current link.');
+        else cardSay('This preview link isn’t active', 'Reply to our email and we’ll send you the current link, or ask for a new one here.', [SITE + '/contact/', 'Ask for a new link']);
         return;
       }
       fillCard(v);

@@ -104,7 +104,10 @@
     var root = $('fleetRoot'); if (!root) return;
     // What the last press did stays on screen until you leave the screen or press something else.
     if (F.flash && F.flash.hash !== location.hash) F.flash = null;
+    // a reply being edited survives the redraw that follows any other press
+    var keep = {}; [].forEach.call(root.querySelectorAll('textarea[id^="rv"]'), function (t) { if (t.value !== t.defaultValue) keep[t.id] = t.value; });
     root.innerHTML = strip() + tabs(cur) + U.intentLine('flIntent', F.flash) + '<div class="fl-body">' + body + '</div>';
+    Object.keys(keep).forEach(function (id) { var t = $(id); if (t) t.value = keep[id]; });
     U.confirmLine('flIntent', F.flash);
     var ap = $('autopilotRoot'); if (ap) ap.hidden = !(cur === 'pods' && !route().key);
     window.SSShell.badge('fleet', F.head && F.head.pause.readable && F.head.pause.paused ? 1 : 0);
@@ -123,7 +126,7 @@
       var meta = p.schedule + ' · ' + (p.lastAt ? 'last run ' + ago(p.lastAt) : 'has not run yet') + (p.next ? ' · next ' + until(p.next) : (p.lastAt && p.dueNow ? ' · due now' : ''));
       var n = p.counts, bits = [];
       if (n.problem) bits.push(plural(n.problem, 'problem')); if (n.failed) bits.push(n.failed + ' broke'); if (n.dark) bits.push(n.dark + ' not connected');
-      return U.row({ href: '#/fleet/pods/' + encodeURIComponent(p.key), name: p.name, meta: meta + (bits.length ? ' · ' + bits.join(', ') : ''), right: U.pill(p.stopped ? 'Stopped' : p.stateWords, TONE[p.state] || 'none'), avatarHtml: '' });
+      return U.row({ href: '#/fleet/pods/' + encodeURIComponent(p.key), name: p.name, meta: meta + (bits.length ? ' · ' + bits.join(', ') : ''), right: U.pill(p.stopped ? 'Stopped' : (WORD[p.state] || p.stateWords), TONE[p.state] || 'none'), avatarHtml: '' });
     });
     var first = q.first.map(function (x) {
       return '<li class="item"><a class="item-main" href="#/exceptions"><b>' + esc(x.title) + '</b><span class="item-meta">' + esc('since ' + U.day(x.since)) + '</span></a><span class="item-side">' + tier(x.tier) + '</span></li>';
@@ -131,12 +134,12 @@
     var mix = d.planMix.map(function (p) { return '<div><dt>' + esc(p.name || 'Older plan') + '</dt><dd>' + p.count + (p.cents ? ' <span class="muted">' + esc(money(p.cents)) + '/mo</span>' : '') + '</dd></div>'; });
     var acts = (d.activity.rows || []).map(riverRow);
     return U.head(null, 'Fleet', 'Every client, every check, and what needs you. Read just now from the accounts, the run log, Stripe and the audit log.', '<button type="button" class="btn btn-ghost btn-sm" data-fl-refresh>Refresh</button>', 'fleetTitle') +
-      '<section class="fl-health fl-health-' + esc(d.health.key) + '" aria-label="System health"><span class="dot ' + (HEALTH[d.health.key] || '') + '" aria-hidden="true"></span><div><b>' + esc(d.health.words) + '</b><span>' + esc(d.health.why) + '</span></div></section>' +
+      '<section class="fl-health fl-health-' + esc(d.health.key) + '" aria-label="System health"><span class="dot ' + (HEALTH[d.health.key] || '') + '" aria-hidden="true"></span><div><b>' + esc(d.health.words) + '</b><span>' + esc(d.health.why) + '</span></div>' + (q.total ? '<a class="link small" href="#/exceptions">Open the queue</a>' : '') + '</section>' +
       '<section class="tiles" aria-label="Fleet numbers">' +
         U.tile('Clients', String(c.clients), null, { sub: plural(c.onPlan, 'on a plan', 'on a plan') + (c.comp ? ' (' + c.comp + ' free)' : '') + ' · ' + plural(c.sites, 'site') + ' run' + (c.sitesNoAccount ? ', ' + c.sitesNoAccount + ' with no account yet' : ''), route: 'fleet/clients' }) +
         mrr +
         U.tile('Waiting on you', String(q.total), null, { sub: q.total ? q.now + ' now · ' + q.today + ' today · ' + q.digest + ' digest' : 'The exception queue is empty', route: 'exceptions' }) +
-        U.tile('Checks', live ? okPods + ' of ' + live + ' fine' : 'None yet', null, { sub: plural(d.pods.length, 'check') + ' on a schedule, plus Autopilot', route: 'fleet/pods' }) +
+        U.tile('Checks', live ? okPods + ' of ' + live + ' fine' : 'None yet', null, { sub: plural(d.pods.length, 'check') + ' on a schedule' + (d.pods.length > live ? ' (' + (d.pods.length - live) + ' with no client to check yet)' : '') + ', plus Autopilot', route: 'fleet/pods' }) +
       '</section>' +
       // What needs the owner comes first, on every screen size; the checks follow it.
       '<div class="grid-main fl-two"><div class="col">' +
@@ -192,7 +195,7 @@
       return '<li class="item item-wrap item-one"><div class="item-main"><b><a class="link-plain" href="#/fleet/pods/' + encodeURIComponent(p.key) + '">' + esc(p.name) + '</a></b>' +
         '<span class="item-meta">' + esc((p.summary || (p.applies ? 'Has not run yet.' : '')) + (p.at ? ' · ' + ago(p.at) : '')) + '</span></div>' +
         '<span class="item-side">' + (p.outcome === 'problem' ? tier(p.tier) : '') + U.pill(WORD[p.outcome] || p.outcome, TONE[p.outcome] || 'none') + '</span>' +
-        (can ? '<div class="item-acts"><button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '">Run now</button></div>' : '') + '</li>';
+        (can ? '<div class="item-acts"><button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '" aria-label="Run now: ' + esc(p.name || p.key) + '">Run now</button></div>' : '') + '</li>';
     }).join('');
     var ex = d.exceptions.map(function (x) { return '<li class="item"><a class="item-main" href="#/exceptions"><b>' + esc(x.title) + '</b><span class="item-meta">' + esc(x.label + ' · since ' + U.day(x.since)) + '</span></a><span class="item-side">' + tier(x.tier) + '</span></li>'; }).join('');
     var hist = (d.history.rows || []).map(riverRow).join('');
@@ -238,10 +241,10 @@
     var per = p.clients.map(function (c) {
       var acts = '';
       if (c.applies) {
-        if (!c.stopped) acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '">Run now</button>';
+        if (!c.stopped) acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '" aria-label="Run now: ' + esc(c.business) + '">Run now</button>';
         if (!c.stopped && p.key === 'form.test') acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-run="' + esc(p.key) + '" data-client="' + esc(c.key) + '" data-full="1">Send the test email now</button>';
-        acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-drill="' + esc(p.key) + '" data-client="' + esc(c.key) + '" data-name="' + esc(c.business) + '">Drill</button>';
-        if (p.stop.readable && !stopAll) acts += c.stopped ? (d.canResume ? '<button type="button" class="btn btn-ghost btn-sm" data-fl-resume="' + esc(p.key) + '" data-scope="' + esc(c.key) + '">Resume</button>' : '') : '<button type="button" class="btn btn-ghost btn-sm" data-fl-stop="' + esc(p.key) + '" data-scope="' + esc(c.key) + '">Stop for them</button>';
+        acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-drill="' + esc(p.key) + '" data-client="' + esc(c.key) + '" data-name="' + esc(c.business) + '" aria-label="Drill: ' + esc(c.business) + '">Drill</button>';
+        if (p.stop.readable && !stopAll) acts += c.stopped ? (d.canResume ? '<button type="button" class="btn btn-ghost btn-sm" data-fl-resume="' + esc(p.key) + '" data-scope="' + esc(c.key) + '" aria-label="Resume: ' + esc(c.business) + '">Resume</button>' : '') : '<button type="button" class="btn btn-ghost btn-sm" data-fl-stop="' + esc(p.key) + '" data-scope="' + esc(c.key) + '" aria-label="Stop for them: ' + esc(c.business) + '">Stop for them</button>';
       }
       return '<li class="item item-wrap"><div class="item-main"><b>' + esc(c.business) + '</b><span class="item-meta">' + esc((c.summary || 'Has not run yet.') + (c.at ? ' · ' + ago(c.at) : '')) + '</span></div>' +
         '<span class="item-side">' + (c.outcome === 'problem' ? tier(c.tier) : '') + U.pill(WORD[c.outcome] || c.outcome, TONE[c.outcome] || 'none') + '</span>' + (acts ? '<div class="item-acts">' + acts + '</div>' : '') + '</li>';
@@ -265,7 +268,7 @@
     var rows = d.held.map(function (h) {
       return '<li class="item item-wrap"><div class="item-main"><b>' + esc((h.name || 'No name') + ' → ' + h.business) + '</b><span class="item-meta">' + esc(U.when(h.at) + ' · held because: ' + (h.why || 'spam score')) + '</span>' +
         (h.message ? '<p class="held-msg">' + esc(h.message) + '</p>' : '') + '<span class="item-meta">' + esc([h.email, h.phone, h.service].filter(Boolean).join(' · ')) + '</span></div>' +
-        '<div class="item-acts"><button type="button" class="btn btn-sm" data-fl-spam="rescue" data-id="' + esc(h.id) + '">Not spam: send it on</button><button type="button" class="btn btn-ghost btn-sm" data-fl-spam="keep" data-id="' + esc(h.id) + '">It is spam</button></div></li>';
+        '<div class="item-acts"><button type="button" class="btn btn-sm" data-fl-spam="rescue" data-id="' + esc(h.id) + '" aria-label="Not spam: send it on, from ' + esc(h.name || 'no name') + '">Not spam: send it on</button><button type="button" class="btn btn-ghost btn-sm" data-fl-spam="keep" data-id="' + esc(h.id) + '" aria-label="It is spam, from ' + esc(h.name || 'no name') + '">It is spam</button></div></li>';
     }).join('');
     return U.panel({ id: 'flHeld', title: 'Held as spam, not looked at yet', sub: 'From the last 30 days. Nothing here reached a client. "Not spam" counts it as a lead and emails it to them now, after showing you exactly what will be sent.',
       body: !d.heldReadable ? '<p class="muted">The lead list can\'t be read.</p>' : rows ? '<ul class="items">' + rows + '</ul>' : '<p class="muted">Nothing is waiting to be looked at.</p>' });
@@ -277,7 +280,7 @@
         (r.comment ? '<p class="held-msg">' + esc(r.comment) + '</p>' : '<span class="item-meta">No words, only the rating.</span>') +
         '<label class="sr-only" for="rv' + esc(String(r.id)) + '">Reply to post</label><textarea id="rv' + esc(String(r.id)) + '" rows="3" maxlength="1500">' + esc(r.draft || '') + '</textarea>' +
         (r.status === 'failed' ? '<span class="item-meta">Last try failed: ' + esc(r.error || 'no reason given') + '</span>' : '') + '</div>' +
-        '<div class="item-acts"><button type="button" class="btn btn-sm" data-fl-review="approve" data-id="' + esc(String(r.id)) + '">Approve and post</button><button type="button" class="btn btn-ghost btn-sm" data-fl-review="skip" data-id="' + esc(String(r.id)) + '">Don\'t reply</button></div></li>';
+        '<div class="item-acts"><button type="button" class="btn btn-sm" data-fl-review="approve" data-id="' + esc(String(r.id)) + '" aria-label="Approve and post: reply to ' + esc(r.reviewer || 'a customer') + ', ' + esc(r.business) + '">Approve and post</button><button type="button" class="btn btn-ghost btn-sm" data-fl-review="skip" data-id="' + esc(String(r.id)) + '" aria-label="Don\'t reply to ' + esc(r.reviewer || 'a customer') + ', ' + esc(r.business) + '">Don\'t reply</button></div></li>';
     }).join('');
     return U.panel({ id: 'flReviews', title: 'Replies waiting for you', sub: 'Drafted from fixed texts. Nothing is posted until you approve that exact wording, and you are shown what will be posted first.',
       body: !d.reviewsReadable ? '<p class="muted">The reviews table isn\'t there yet (finish migration, section 10).</p>' : (rows ? '<ul class="items">' + rows + '</ul>' : '<p class="muted">No reply is waiting.</p>') +
@@ -288,6 +291,8 @@
   var OUT = { held: ['Held', 'pending'], gated: ['Gated', 'pending'], dry_run: ['Not sent (switched off)', 'none'], refused: ['Refused', 'bad'], failed: ['Failed', 'bad'] };
   function riverRow(r) {
     var o = OUT[r.outcome];
+    // a check that ran and found something is a problem, not a failed check: the pill says the same as the line
+    if (r.outcome === 'failed' && /found a problem/i.test(r.label || '')) o = ['Problem', 'bad'];
     return '<li><time datetime="' + esc(r.at) + '">' + esc(U.when(r.at)) + '</time><div><b>' + esc(r.label) + (r.business ? ' <span class="river-biz">' + esc(r.business) + '</span>' : '') + '</b>' + (r.detail ? '<span>' + esc(r.detail) + '</span>' : '') + '</div>' +
       '<span class="river-side">' + (o ? U.pill(o[0], o[1]) : '') + '</span></li>';
   }
@@ -341,7 +346,7 @@
     var card = function (r) {
       var scan = r.source === 'scan', acts = '';
       if (r.status === 'open') acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-vuln="fix" data-id="' + esc(String(r.id)) + '">Fix applied</button>';
-      if (scan) acts += '<button type="button" class="btn btn-sm" data-fl-vuln="rescan" data-id="' + esc(String(r.id)) + '">Scan again</button>';
+      if (scan) acts += '<button type="button" class="btn btn-ghost btn-sm" data-fl-vuln="rescan" data-id="' + esc(String(r.id)) + '" aria-label="Scan again: ' + esc(r.title || 'this item') + '">Scan again</button>';
       else acts += '<button type="button" class="btn btn-sm" data-fl-vuln="verify" data-id="' + esc(String(r.id)) + '" data-title="' + esc(r.title) + '">Verify the fix</button>';
       return '<li class="vuln vuln-' + esc(r.severity) + '"><div class="vuln-top"><span class="sev sev-' + esc(r.severity) + ' has"><b>' + esc(w[r.severity] || r.severity) + '</b></span>' + U.pill(STATUS[r.status][0], STATUS[r.status][1]) + '</div>' +
         '<h3>' + esc(r.title) + '</h3>' +

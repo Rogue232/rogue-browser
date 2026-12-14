@@ -36,11 +36,13 @@
 
   function controlCard(s) {
     var st = standing(s), ready = s.tables.switches && s.stop.readable;
+    // The red button is for when something is sending. When nothing can send, Stop is still there, quietly.
+    var sending = ['Running', 'Held', 'Test business only'].indexOf(st.pill[0]) !== -1;
     var btn = '';
     if (ready) {
       btn = s.stop.all
         ? (s.canResume ? '<button type="button" class="btn" data-ap="resume" data-scope="all">Resume Autopilot</button>' : '<button type="button" class="btn btn-ghost" disabled>Only the owner can resume</button>')
-        : '<button type="button" class="btn btn-danger" data-ap="stop" data-scope="all">Stop Autopilot for everyone</button>';
+        : '<button type="button" class="btn ' + (sending ? 'btn-danger' : 'btn-ghost') + '" data-ap="stop" data-scope="all">Stop Autopilot for everyone</button>';
     }
     return '<section class="card fleet-controls' + (st.stopped ? ' is-paused' : '') + '" aria-labelledby="apTitle">' +
       U.cardHead('Autopilot', 'Autopilot', null, U.pill(st.pill[0], st.pill[1]), 'apTitle') +
@@ -49,6 +51,7 @@
       (st.fix ? '<p class="small muted">' + esc(st.fix) + '</p>' : '') +
       '<p class="small muted">Autopilot emails a lead an instant reply, a follow-up on day 2 and day 7, and a review request when a job is marked done. Email only. Stop holds all of those from the next send on, with no deploy; lead alerts to the business owner keep going. ' + esc(LATE) + '</p>' +
       (btn ? '<div class="actions" style="margin-top:0.875rem">' + btn + '</div>' : '') +
+      (btn && !sending && !s.stop.all ? '<p class="small muted">Nothing is sending right now. Stopping it here also keeps it stopped if Autopilot is switched on later.</p>' : '') +
       '<p class="notice warn" id="apErr" hidden></p></div>' + who(s) + '</div></section>';
   }
 
@@ -62,8 +65,8 @@
       var act = '';
       if (canSwitch && !s.stop.all) {
         act = b.stopped
-          ? (s.canResume ? '<button type="button" class="btn btn-ghost btn-sm" data-ap="resume" data-scope="' + esc(b.key) + '" data-name="' + esc(b.business) + '">Resume</button>' : '')
-          : '<button type="button" class="btn btn-ghost btn-sm" data-ap="stop" data-scope="' + esc(b.key) + '" data-name="' + esc(b.business) + '">Stop</button>';
+          ? (s.canResume ? '<button type="button" class="btn btn-ghost btn-sm" data-ap="resume" data-scope="' + esc(b.key) + '" data-name="' + esc(b.business) + '" aria-label="Resume: ' + esc(b.business) + '">Resume</button>' : '')
+          : '<button type="button" class="btn btn-ghost btn-sm" data-ap="stop" data-scope="' + esc(b.key) + '" data-name="' + esc(b.business) + '" aria-label="Stop: ' + esc(b.business) + '">Stop</button>';
       }
       var meta = [b.test ? 'Test business: every email goes to the studio inbox' : 'Client', b.reviewLink ? 'Review link saved' : 'No review link: review requests can\'t send'].join(' · ');
       return U.row({ name: b.business, meta: meta, right: right + act });
@@ -151,8 +154,11 @@
       var st = RUN[r.outcome] || [r.outcome, 'none'];
       return '<li><span class="ap-when">' + esc(U.when(r.at)) + '</span><span>' + esc(r.summary || '') + '</span>' + U.pill(st[0], st[1]) + '</li>';
     });
+    // The activation test leaves one made-up failure behind on purpose. That is not an alarm.
+    var testNames = s.businesses.filter(function (b) { return b.test; }).map(function (b) { return '(' + b.business + ')'; });
+    var fromTest = s.problems.length > 0 && s.problems.every(function (p) { return testNames.some(function (n) { return String(p.title || '').indexOf(n) !== -1; }); });
     var problems = s.problems.length
-      ? '<p class="notice warn">' + esc(plural(s.problems.length, 'Autopilot problem is', 'Autopilot problems are')) + ' waiting in <a href="#/exceptions">Exceptions</a>: ' + esc(s.problems.slice(0, 3).map(function (p) { return p.title; }).join('; ')) + (s.problems.length > 3 ? '…' : '') + '</p>'
+      ? '<p class="notice' + (fromTest ? '' : ' warn') + '">' + esc(fromTest ? plural(s.problems.length, 'made-up failure from the activation test is', 'made-up failures from the activation test are') : plural(s.problems.length, 'Autopilot problem is', 'Autopilot problems are')) + ' waiting in <a href="#/exceptions">Exceptions</a>: ' + esc(s.problems.slice(0, 3).map(function (p) { return p.title; }).join('; ')) + (s.problems.length > 3 ? '…' : '') + '</p>'
       : '';
     return '<section class="card ap-sends" aria-labelledby="apRecTitle">' + U.cardHead('Autopilot', 'What it sent', 'The last 30 days. "Not confirmed" is a send that was cut off part-way: it is never re-sent by a machine.', null, 'apRecTitle') +
       problems +
@@ -212,6 +218,9 @@
     var again = document.querySelector('[data-ap="' + (what === 'stop' ? 'resume' : 'stop') + '"][data-scope="' + scope + '"]'); if (again) again.focus();
   }
 
+  // The test takes about a minute and has to stay open: leaving the page asks first.
+  window.addEventListener('beforeunload', function (e) { if (P.running) { e.preventDefault(); e.returnValue = ''; } });
+
   async function runTest() {
     var yes = await U.ask('Run the activation test?',
       'It sends 8 emails, all to the studio inbox, for the test business only. No client and no real lead is emailed. As part of the check it stops and resumes Autopilot for the test business, and it leaves one made-up failure in Exceptions on purpose, so you can see the alert arrive. It takes about a minute: keep this page open.',
@@ -233,7 +242,7 @@
     else P.testError = 'The test stopped part-way' + (P.test ? ' (stage ' + (P.test.stage + 1) + ' of ' + P.test.stages.length + ' didn\'t answer)' : '') + '. An unfinished test counts as not passed. Check that Autopilot isn\'t left stopped for the test business, then run it again.';
     await Promise.all([load(), check()]);
     render();
-    var card = $('apTestTitle'); if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    var card = $('apTestTitle'); if (card) card.scrollIntoView({ block: 'start', behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') });
     U.toast(P.test && P.test.finished && P.test.ok ? 'The activation test passed.' : 'The activation test did not pass.');
   }
 
