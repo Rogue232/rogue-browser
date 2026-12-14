@@ -165,6 +165,7 @@
 
   async function show() {
     render();
+    if (window.SSAutopilot) window.SSAutopilot.show();   // Fleet → Autopilot, in its own root below this one
     try { await Promise.all([load(), resumeRight()]); } catch (e) { F.error = e.message; F.loaded = true; }
     if (window.SSShell.current() === 'fleet') render();
     watch();

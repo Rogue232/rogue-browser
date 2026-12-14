@@ -149,10 +149,15 @@ declare
     jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.gbp_profiles', 'want', '0'),
     jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.gbp_profiles set manager_confirmed_at = now() returning 1) select count(*) from u', 'want', '0'),
     jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with i as (insert into public.gbp_profiles (business_id, manager_confirmed_at) values ({B}, now()) returning 1) select count(*) from i', 'want', 'refused'),
-    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.gbp_profiles', 'want', '0'));
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.gbp_profiles', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.pod_switches', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.pod_switches set stopped = false returning 1) select count(*) from u', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with i as (insert into public.pod_runs (pod, outcome) values (''autopilot.activation'', ''ok'') returning 1) select count(*) from i', 'want', 'refused'),
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.pod_runs', 'want', '0'));
   has_dec13 boolean := to_regclass('public.previews') is not null and to_regclass('public.rate_events') is not null
     and to_regclass('public.ip_blocks') is not null and to_regclass('public.email_sends') is not null
-    and to_regclass('public.gbp_profiles') is not null;
+    and to_regclass('public.gbp_profiles') is not null and to_regclass('public.pod_switches') is not null
+    and to_regclass('public.pod_runs') is not null;
 begin
   select id into a from auth.users where lower(email) = 'delivered+sunstead-proof-a@resend.dev';
   select id into b from auth.users where lower(email) = 'delivered+sunstead-proof-b@resend.dev';
@@ -188,6 +193,9 @@ begin
         values ('F1', 'proof-isolation', a, 'delivered+sunstead-proof-a@resend.dev', 'PROOF', 'sent');
       insert into public.gbp_profiles (business_id, details, details_confirmed_at) values (a, '{"name":"PROOF Client A"}'::jsonb, now())
         on conflict (business_id) do update set manager_confirmed_at = null;
+      insert into public.pod_switches (pod, scope, stopped, reason) values ('proof.pod', 'all', true, 'PROOF: seeded for the isolation check')
+        on conflict (pod, scope) do update set stopped = true;
+      insert into public.pod_runs (pod, outcome, summary) values ('proof.pod', 'failed', 'PROOF: seeded for the isolation check');
       acc := acc || sunstead_proof.check(a, b, dec13, jsonb_array_length(acc), sim_files, false);
       -- Nothing Client A tried changed their own money fields or the seeded rows (read as the database owner).
       got := (select concat_ws(',', (trial_ends_at is null or trial_ends_at < now() + interval '5 years')::text, coalesce(account_type, ''), (select count(*) from public.ip_blocks where ip = '203.0.113.1')::text, (select status from public.previews where token = '0123456789abcdef0123456789abcdef'),

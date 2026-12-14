@@ -31,7 +31,7 @@ Supabase → SQL editor → new query, twice, in this order. Each ends with one 
 1. All of `supabase/migration-trust-dec12.sql` → Run. Expect `public_tables_without_rls` = 0,
    `admin_two_step_required` = off and `client_read_policies` = 2.
 2. All of `supabase/migration-finish-dec13.sql` → Run. Expect `profile_columns_added` = 2,
-   `new_tables_with_rls` = 5, `email_fact_columns_added` = 14, `leads_allow_other` = true,
+   `new_tables_with_rls` = 7, `email_fact_columns_added` = 14, `leads_allow_other` = true,
    `public_tables_without_rls` = 0 and `profile_guard_is_allowlist` = true.
    `paid_plans_without_go_live_date` is a count to act on, not a pass or fail: each one is a paying
    client with no go-live date yet (Owner view → that client → Setup → Mark live).
@@ -56,14 +56,15 @@ row counts).
 
 ## Step 3: the isolation check
 
-SQL editor → paste `proof-2-isolation.sql` → Run. Paste the whole result: 62 rows, one per check, each
+SQL editor → paste `proof-2-isolation.sql` → Run. Paste the whole result: 66 rows, one per check, each
 showing who was signed in, the exact query, what should happen, what did, and `pass`. Every row should
 say `true`. It changes nothing that stays: every check runs inside a block that undoes itself.
 
-Twenty-five of the rows, just before the last one, are the Dec 13 and Dec 14 checks: a client (or a
-signed-out visitor) reads nothing from the previews, the email log, the limit counters, the block list
-or the Google profile records, can't write to any of them (so a client can never mark their own Google
-profile connected), and can't change their own charge date, go-live date, plan, rate, account type or
+Twenty-nine of the rows, just before the last one, are the Dec 13 and Dec 14 checks: a client (or a
+signed-out visitor) reads nothing from the previews, the email log, the limit counters, the block list,
+the Google profile records, the stop switches or the run log, can't write to any of them (so a client
+can never mark their own Google profile connected, release a stop switch, or add a passing Autopilot
+activation run), and can't change their own charge date, go-live date, plan, rate, account type or
 Stripe customer, while their phone number still saves. If the finish migration hasn't run you get 38
 rows instead, one of them saying the Dec 13 checks were skipped: run step 0.2 and repeat.
 
@@ -127,10 +128,12 @@ substitute for your run on the real database.
 
 - Production path (the schema as it was before Dec 12, then both migrations): both check rows as
   listed in step 0; the finish migration run a second time ends clean.
-- Step 3: 62 of 62 rows `true`, on the production path and on a fresh install from `schema.sql`
-  (re-run Dec 14 with the four Google profile checks: a client can't read, change or add a
-  `gbp_profiles` row, so only Sunstead's server can say a profile is connected).
-- Tables without Row Level Security: 0 of 53 public tables, on both.
+- Step 3: 66 of 66 rows `true`, on the production path and on a fresh install from `schema.sql`
+  (re-run Dec 14 with the four Google profile checks and the four stop-switch and run-log checks: a
+  client can't read, change or add a `gbp_profiles` row, can't read or release a stop switch, and
+  can't add a passing activation run).
+- Tables without Row Level Security: 0 of 55 public tables, on both (0 of 58 once
+  `migration-autopilot-dec6.sql` has run; its own check row reads 3, 0, true, true).
 - Step 6: every count 0, last column `true`.
 
 ### What each check means, in short

@@ -28,7 +28,7 @@ create table if not exists public.autopilot_leads (
   next_step text check (next_step in ('instant','day2','day7')),
   next_due_at timestamptz,
   sequence_stopped_at timestamptz,
-  stop_reason text,                          -- won | lost | done | reply | finished | no_email
+  stop_reason text,                          -- won | lost | done | reply | finished | no_email | lead_stopped | expired | test_closed
   review_requested_at timestamptz
 );
 create index if not exists autopilot_leads_due_idx on public.autopilot_leads (next_due_at) where next_step is not null;
@@ -43,7 +43,8 @@ create table if not exists public.autopilot_sends (
   business_key text not null,
   kind text not null check (kind in ('instant','day2','day7','review')),
   to_address text not null,
-  status text not null default 'sending' check (status in ('sending','sent','held','failed')),
+  status text not null default 'sending' check (status in ('sending','sent','held','failed','unknown')),
+  claimed_at timestamptz,                    -- when this attempt was claimed; a send left "sending" was cut off
   attempts integer not null default 0,
   provider_id text,
   error text,
@@ -58,7 +59,7 @@ create table if not exists public.autopilot_events (
   created_at timestamptz not null default now(),
   lead_id uuid references public.autopilot_leads (id) on delete cascade,
   business_key text not null,
-  kind text not null check (kind in ('lead','won','lost','done','reply')),
+  kind text not null check (kind in ('lead','won','lost','done','reply','stop','skipped')),
   detail text
 );
 create index if not exists autopilot_events_business_idx on public.autopilot_events (business_key, created_at);
@@ -103,3 +104,28 @@ create policy "autopilot_events admin read" on public.autopilot_events for selec
 
 -- The view runs with the caller's rights, so only admins see rows.
 alter view public.autopilot_monthly set (security_invoker = true);
+
+-- Dec 14, 2026 (the activation build). For a database that ran this file before that date: a send
+-- cut off mid-way is marked 'unknown' (never re-sent by a machine), each claim is stamped, and two
+-- more things are logged: the lead pressed their own stop link ('stop'), a step came due too late and
+-- was skipped ('skipped'). stop_reason also takes lead_stopped | expired | test_closed.
+alter table public.autopilot_sends add column if not exists claimed_at timestamptz;
+alter table public.autopilot_sends drop constraint if exists autopilot_sends_status_check;
+alter table public.autopilot_sends add constraint autopilot_sends_status_check check (status in ('sending','sent','held','failed','unknown'));
+alter table public.autopilot_events drop constraint if exists autopilot_events_kind_check;
+alter table public.autopilot_events add constraint autopilot_events_kind_check check (kind in ('lead','won','lost','done','reply','stop','skipped'));
+
+-- The two-step sign-in rule covers these tables too (the function exists once the Dec 12 trust
+-- migration has run; before it, this does nothing).
+do $$ begin
+  if to_regprocedure('public.enforce_mfa_policies()') is not null then
+    perform public.enforce_mfa_policies();
+  end if;
+end $$;
+
+-- Check: the result to paste back. Expect 3, 0, true, true.
+select
+  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('autopilot_leads', 'autopilot_sends', 'autopilot_events') and rowsecurity) as autopilot_tables_with_rls,
+  (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as public_tables_without_rls,
+  (select pg_get_constraintdef(oid) like '%unknown%' from pg_constraint where conname = 'autopilot_sends_status_check') as sends_allow_unknown,
+  (select pg_get_constraintdef(oid) like '%skipped%' from pg_constraint where conname = 'autopilot_events_kind_check') as events_allow_skipped;

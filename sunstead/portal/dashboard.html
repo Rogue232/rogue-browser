@@ -1021,6 +1021,52 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .fleet-dl div{display:grid;gap:0.25rem;min-width:0}
 .fleet-dl dt{font-size:.86rem;color:var(--ink-3)}
 .fleet-dl dd{margin:0;font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums}
+/* Owner view: Fleet → Autopilot (admin-autopilot.js) */
+.ap-root{margin-top:1.25rem}
+.ap-root:empty{display:none}
+.ap-root .notice{margin:0 0 1rem}
+.ap-root .fleet-controls .notice{margin:0.875rem 0 0}
+.ap-root .rrow-right{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;justify-content:flex-end}
+.ap-h{font-size:.9375rem;font-weight:500;margin:1.125rem 0 0.5rem}
+.ap-top{display:grid;gap:1.25rem 2.5rem}
+@media (min-width:1000px){.ap-top{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.ap-top .fleet-line{max-width:none}
+.ap-who .ap-h{margin-top:0}
+.ap-who>.small{margin-top:0.75rem}
+.ap-sub{margin:-0.5rem 0 1rem;max-width:78ch}
+.ap-root .ck-note .ck-mark{border-style:solid;color:var(--ink-3)}
+@media (min-width:1200px){.ap-sends .rlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem}.ap-sends .rlist>li:nth-child(2){border-top:0}}
+.ap-dl{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+@media (min-width:560px){.ap-dl{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ap-stages{list-style:none;margin:0 0 0.5rem;padding:0;display:grid;gap:0.5rem}
+@media (min-width:900px){.ap-stages{grid-template-columns:repeat(5,minmax(0,1fr));gap:0.75rem}}
+.ap-stages li{display:grid;grid-template-columns:1.5rem minmax(0,1fr);gap:0.625rem;align-items:start;padding:0.75rem 0.875rem;border:1px solid var(--line);border-radius:var(--r-sm);font-size:.9375rem;color:var(--ink-3)}
+.ap-stages .ap-n{width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-3);font-size:.8125rem;font-weight:500;font-variant-numeric:tabular-nums}
+.ap-stages .ap-n .ic{width:0.875rem;height:0.875rem;stroke-width:2.6}
+.ap-stages .is-done{color:var(--ink-2)}
+.ap-stages .is-done .ap-n{background:var(--action);border-color:var(--action);color:#fff}
+.ap-stages .is-now{border-color:var(--action);color:var(--ink);background:var(--action-wash)}
+.ap-stages .is-bad{border-color:rgba(232,106,44,.45);background:var(--sun-wash);color:var(--sun-ink)}
+.ap-stages .is-bad .ap-n{border-color:rgba(232,106,44,.6);color:var(--sun-ink);font-weight:600}
+.ap-stages .is-bad .ck-detail{color:var(--sun-ink)}
+.ap-stages .is-now .ap-n{border-color:var(--action);color:var(--action-ink,var(--action))}
+.ap-more{border-top:1px solid var(--line);margin-top:0.75rem}
+.ap-more summary{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;min-height:2.75rem;padding:0.5rem 0;cursor:pointer;list-style:none;font-size:.9375rem;font-weight:500;color:var(--ink-2)}
+.ap-more summary::-webkit-details-marker{display:none}
+.ap-more summary::after{content:"";flex:none;width:0.5rem;height:0.5rem;margin-right:0.25rem;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s ease-out}
+.ap-more[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.ap-more summary:hover{color:var(--ink)}
+.ap-more>ul,.ap-more>ol{padding-bottom:0.5rem}
+.ap-mail{margin:0;padding:0 0 0 1.5rem;display:grid;gap:0.625rem;font-size:.9375rem}
+.ap-mail b{font-weight:500;overflow-wrap:anywhere}
+.ap-mail .ck-detail,.ap-root .checklist .ck-detail{overflow-wrap:anywhere}
+.ap-runs{list-style:none;margin:0;padding:0;display:grid;font-size:.9375rem}
+.ap-runs li{display:grid;grid-template-columns:8.5rem minmax(0,1fr) auto;gap:0.75rem;align-items:baseline;padding:0.625rem 0;border-top:1px solid var(--line)}
+.ap-runs li:first-child{border-top:0}
+.ap-when{color:var(--ink-3);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.ap-runs li{grid-template-columns:minmax(0,1fr) auto}.ap-when{grid-column:1/-1}}
+.ap-hosts{margin-top:0.75rem}
+@media (prefers-reduced-motion:reduce){.ap-more summary::after{transition:none}}
 .fleet-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
 .fleet-table th,.fleet-table td{text-align:right;padding:0.625rem 0.5rem;border-top:1px solid var(--line);white-space:nowrap}
 .fleet-table th:first-child{text-align:left;font-weight:500}

@@ -6,6 +6,10 @@
 // The button is there because email security scanners open every link in an email. A GET that
 // changed anything would let a scanner mark a lead won, or send a review request, by itself.
 // A link with a forged or altered signature is refused before anything is read or written.
+//
+// The same function serves the lead's own link under each follow-up (a = stop): "Stop follow-ups".
+// Same rule: GET shows one button, POST does it. It works even while Autopilot is stopped or switched
+// off, because stopping is never the thing that is off.
 const autopilot = require('../lib/autopilot');
 
 const WORD = { won: 'won', lost: 'lost', done: 'job done' };
@@ -13,7 +17,7 @@ const BUTTON = { won: 'Mark as won', lost: 'Mark as lost', done: 'Mark as job do
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function page(statusCode, title, body) {
+function page(statusCode, title, body, small) {
   return {
     statusCode,
     headers: {
@@ -36,7 +40,7 @@ button:hover{background:#165f55}
 button:focus-visible{outline:3px solid #292420;outline-offset:2px}
 small{display:block;margin-top:32px;color:#6b655d;font-size:.875rem}
 </style></head>
-<body><main>${body}<small>Sent by Sunstead Studio for your website’s lead follow-up.</small></main></body></html>`,
+<body><main>${body}<small>${small || 'Sent by Sunstead Studio for your website’s lead follow-up.'}</small></main></body></html>`,
   };
 }
 
@@ -52,12 +56,35 @@ function formParams(event) {
   return { l: p.get('l'), a: p.get('a'), e: p.get('e'), s: p.get('s') };
 }
 
+// The lead's own link. Says whose follow-ups stop, never anything else about the request.
+const LEAD_NOTE = 'You got this link in a follow-up email about a request you sent from a business’s website.';
+async function leadStop(method, params, check) {
+  if (method === 'GET') {
+    return page(200, 'Stop follow-ups', `<h1>Stop follow-up emails about your request?</h1>
+<p>You won’t get any more automatic follow-ups about it. The business can still answer you if you write to them.</p>
+<form method="post" action="/.netlify/functions/autopilot-tap">
+<input type="hidden" name="l" value="${esc(params.l)}"><input type="hidden" name="a" value="${esc(params.a)}">
+<input type="hidden" name="e" value="${esc(params.e)}"><input type="hidden" name="s" value="${esc(params.s)}">
+<button type="submit">Stop follow-ups</button>
+</form>`, LEAD_NOTE);
+  }
+  let r;
+  try { r = await autopilot.stopByLead(check.leadId); } catch (e) {
+    console.error('[autopilot-tap] could not record stop', e.message);
+    return page(503, 'Try again', '<h1>That didn’t go through.</h1><p>Nothing was changed. Go back and press the button again in a minute.</p>', LEAD_NOTE);
+  }
+  if (!r.found) return page(404, 'Not found', '<h1>We couldn’t find that request.</h1><p>Nothing was changed.</p>', LEAD_NOTE);
+  const from = r.owner && r.owner.business ? ` from ${esc(r.owner.business)}` : '';
+  return page(200, 'Follow-ups stopped', `<h1>Follow-ups stopped.</h1><p>${r.already ? 'They had already stopped.' : `You won’t get any more automatic follow-ups${from} about this request.`}</p>`, LEAD_NOTE);
+}
+
 exports.handler = async (event) => {
   const method = event.httpMethod;
   if (method !== 'GET' && method !== 'POST') return page(405, 'Not allowed', '<h1>Not allowed.</h1>');
   const params = method === 'GET' ? (event.queryStringParameters || {}) : formParams(event);
   const check = autopilot.verifyTap(params);
   if (!check.ok) return refused(check.reason);
+  if (check.action === 'stop') return leadStop(method, params, check);
   if (!autopilot.enabled()) return refused('off');
 
   if (method === 'GET') {
@@ -90,6 +117,8 @@ exports.handler = async (event) => {
     'no-link': 'No review link is set up for this business yet, so no review request went out.',
     'no-email': 'There’s no email address for this customer, so no review request went out.',
     failed: 'The review request didn’t send. Tap the button again in a few minutes to retry.',
+    gave_up: 'The review request didn’t send after three tries. Sunstead has been told and will fix it.',
+    stopped: 'Follow-up emails are paused by Sunstead right now, so no review request went out. Tap the button again later.',
   }[r.review] || '';
   return page(200, 'Marked as job done', `<h1>Marked as job done — follow-ups stopped.</h1><p>${esc(review)}</p>`);
 };

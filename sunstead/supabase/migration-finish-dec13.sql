@@ -252,11 +252,48 @@ create policy "admin reads gbp profiles" on public.gbp_profiles for select using
 select public.enforce_mfa_policies();
 
 -- ---------------------------------------------------------------
+-- 9. pod_switches and pod_runs: the kill switch and the run log (netlify/lib/pods.js)
+-- ---------------------------------------------------------------
+-- A "pod" is something that runs by itself (Autopilot's follow-ups first). pod_switches is its kill
+-- switch: a row with stopped = true stops that pod for everyone (scope 'all') or for one business,
+-- from the next run on, with no deploy. pod_runs is what each run did. The latest row of pod
+-- 'autopilot.activation' is the activation gate: no real client's follow-ups go out unless it says ok.
+-- Written by the server only; admins read.
+create table if not exists public.pod_switches (
+  pod       text not null,
+  scope     text not null default 'all',
+  stopped   boolean not null default true,
+  reason    text,
+  by_email  text,
+  at        timestamptz not null default now(),
+  primary key (pod, scope)
+);
+create table if not exists public.pod_runs (
+  id           bigserial primary key,
+  pod          text not null,
+  scope        text not null default 'all',
+  business_id  uuid references public.profiles (id) on delete set null,
+  started_at   timestamptz not null default now(),
+  finished_at  timestamptz,
+  outcome      text not null check (outcome in ('ok','problem','failed','stopped','skipped','dark','running')),
+  summary      text,
+  detail       jsonb
+);
+create index if not exists pod_runs_pod_idx on public.pod_runs (pod, started_at desc);
+alter table public.pod_switches enable row level security;
+alter table public.pod_runs enable row level security;
+drop policy if exists "admin reads pod switches" on public.pod_switches;
+create policy "admin reads pod switches" on public.pod_switches for select using (public.is_admin());
+drop policy if exists "admin reads pod runs" on public.pod_runs;
+create policy "admin reads pod runs" on public.pod_runs for select using (public.is_admin());
+select public.enforce_mfa_policies();
+
+-- ---------------------------------------------------------------
 -- Check: what the migration left in place (the result to paste back)
 -- ---------------------------------------------------------------
 select
   (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name in ('go_live_at', 'billing_interval')) as profile_columns_added,
-  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks', 'email_sends', 'gbp_profiles') and rowsecurity) as new_tables_with_rls,
+  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks', 'email_sends', 'gbp_profiles', 'pod_switches', 'pod_runs') and rowsecurity) as new_tables_with_rls,
   (select count(*) from information_schema.columns where table_schema = 'public' and ((table_name = 'profiles' and column_name in ('build_type', 'build_fee_cents', 'build_fee_paid_at', 'setup_fee_cents', 'files_only', 'domain_hold', 'cancelled_at', 'cancel_effective_at')) or (table_name = 'client_setup' and column_name in ('intake', 'dns_guide_url', 'dns_copied_at', 'review_url', 'files_url', 'domain_renews_at')))) as email_fact_columns_added,
   (select pg_get_constraintdef(oid) like '%other%' from pg_constraint where conname = 'leads_classification_check') as leads_allow_other,
   (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as public_tables_without_rls,

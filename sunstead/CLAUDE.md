@@ -279,6 +279,27 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   `AUTOPILOT_LINK_SECRET` are set in Netlify AND the business's row in `netlify/lib/form-owners.js` has
   `autopilot: true`. Today only the test business has it. Never switch it on for a real client without
   the owner's say-so. Email only: there is no SMS code path, and none may be added.
+- **Autopilot's switches and its gate (Dec 14, 2026):** Owner view → Fleet → Autopilot
+  (`portal/admin-autopilot.js`, function `autopilot-admin`).
+  **Stop** is one press, for everyone or one business, with no deploy: any admin stops, only the owner
+  resumes (`pod_switches`, read through `netlify/lib/pods.js`). The engine reads the switch before
+  every email and **sends nothing when it can't read it**. Stopped means: a new lead gets the plain
+  alert and no sequence, due follow-ups wait, a review request is not sent.
+  **The activation test** (`netlify/lib/autopilot-activation.js`; the same routine locally with
+  `node scripts/autopilot-activation.cjs`) runs made-up leads through the real form handler, engine
+  and tap function on the test business, 31 checks and 8 emails, every one to the studio inbox, and
+  leaves one made-up failure in the exception queue on purpose. **It is the gate in code:** a business
+  that isn't the test business sends nothing unless the *latest* run on this site passed (an unfinished
+  run counts as not passed), and held follow-ups put one item a day in the owner's queue. Not sellable
+  until it has passed on the live site.
+  **Late steps are skipped, never sent late:** the instant reply after 1 day, a follow-up after 3 days
+  (`LATE_MS`). **Every follow-up carries the lead's own signed stop link**, which works even while
+  Autopilot is stopped or off. **Problems are never silent:** a send that fails three times, a send cut
+  off part-way (marked `unknown`, never re-sent by a machine), a missing review link, an unreadable
+  switch and a closed gate each put one `risk_flags` item (`autopilot:…`) in the exception queue and
+  email the studio inbox once. The four emails a lead receives are in `docs/autopilot-emails.md`,
+  waiting for the owner's approval; a test fails if the code and that file differ. The run log is
+  `pod_runs`; `pod_switches` and `pod_runs` are shared with the Fleet pods.
 - **Per-client vendor costs:** `netlify/lib/vendors.js`. When a Front Desk subscription ends (or moves
   to a lower plan), `stripe-webhook` releases the client's Retell number, agent and LLM in the same run,
   retries once, and flags an orphan-number risk in the admin view and by email if it still fails. Each
@@ -319,7 +340,7 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   greeting must say the call is recorded. The admin two-step requirement is `app_settings.admin_mfa_required`:
   it stays `off` until the owner says they have enrolled and saved their backup codes. Every public table
   sits behind `mfa_ok()`: after creating a table, run `select public.enforce_mfa_policies();`.
-  The two-account proof is in `supabase/proof-trust-dec12/` (README first; 62 isolation rows since Dec 14); the snippet and privacy page
+  The two-account proof is in `supabase/proof-trust-dec12/` (README first; 66 isolation rows since Dec 14); the snippet and privacy page
   template for a client's own site are in `client-site-kit/` (never in the deploy zip).
 - **Monthly report:** `report-run` on the 1st builds every active client's report for the month that
   ended (`netlify/lib/stations/retention/value-report.js`); the portal shows it and offers the PDF
@@ -386,8 +407,8 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (47 after the Dec 13 finish run: `preview`, `billing-guard-run`,
-  `plan-cancel`, `email-run`, `auth-recover` and `gbp-profile` are new), including `form-forward` and `retell-webhook`.
+  the deploy lists every function (48 after the Dec 13 finish run: `preview`, `billing-guard-run`,
+  `plan-cancel`, `email-run`, `auth-recover`, `gbp-profile` and `autopilot-admin` are new), including `form-forward` and `retell-webhook`.
 - Never put `.env`, `scripts/`, `tests/`, `supabase/` or `client-site-kit/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,

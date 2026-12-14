@@ -140,7 +140,7 @@ test('test business: alert carries three signed links, the lead gets an instant 
   assert.equal(instant[0].replyTo, 'hello@sunsteadstudio.com');
   assert.match(instant[0].text, /^Hi Dana,/);
   assert.match(instant[0].text, /Water heater replacement/);
-  assert.match(instant[0].text, /Nick\nSunstead Test Plumbing$/);
+  assert.match(instant[0].text, /Nick\nSunstead Test Plumbing\n\n--\nSent for Sunstead Test Plumbing by Sunstead Studio, 26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559$/);
   const after = fake.rows('autopilot_leads')[0];
   assert.equal(after.next_step, 'day2');
   assert.equal(fake.rows('autopilot_sends').filter((s) => s.kind === 'instant' && s.status === 'sent').length, 1);
@@ -379,4 +379,305 @@ test('email only: no text-message code path anywhere in the Autopilot engine', (
     const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
     assert.doesNotMatch(src, /\bsms\b|twilio|send_?text|textMessage|messaging_service/i, f);
   }
+});
+
+/* ======================= Phase 9: stop switch, late steps, the lead's stop link, exceptions ======================= */
+
+const pods = require(lib('pods.js'));
+const owner = () => businessByKey(TEST_BIZ);
+const problems = () => sent.filter((m) => /^Autopilot/.test(m.subject) && m.to === email.OWNER);
+const openFlags = () => fake.rows('risk_flags').filter((f) => !f.resolved_at);
+const stopLinkIn = (text) => (text.match(/Stop them here:\n(\S+)/) || [])[1];
+// A lead row put straight in the table: the sequence is at `step`, due `dueAgo` ms before `now`.
+async function leadAt(step, dueAgo, now = Date.now(), over = {}) {
+  const rows = await sb.db('POST', 'autopilot_leads', {
+    body: { created_at: new Date(now - 8 * DAY).toISOString(), business_key: TEST_BIZ, business_name: 'Sunstead Test Plumbing', is_test: true, lead_name: 'Dana Reyes', lead_email: 'dana@customer.example', service: 'Water heater', next_step: step, next_due_at: new Date(now - dueAgo).toISOString(), ...over },
+    prefer: 'return=representation',
+  });
+  return rows[0];
+}
+// Breaks one table for the length of a test, the way a missing table or an outage would.
+async function withBroken(table, status, body) {
+  const real = sb.db;
+  sb.db = async (m, p, o) => {
+    if (p.split('?')[0] === table) throw Object.assign(new Error(`${table} unavailable`), { status });
+    return real(m, p, o);
+  };
+  try { return await body(); } finally { sb.db = real; }
+}
+
+test('stop switch: stopped for everyone, a new lead gets a plain alert and no sequence, and due follow-ups wait', async () => {
+  const lead = await newTestLead();
+  const t0 = Date.parse(lead.created_at);
+  await pods.setSwitch(autopilot.POD, 'all', true, { by: 'owner' });
+  sent = [];
+  await forward(post(testLead({ name: 'Second Person', email: 'second@customer.example' })));
+  assert.equal(fake.rows('autopilot_leads').length, 1, 'no new sequence while stopped');
+  assert.doesNotMatch(sent[0].text, /WON|autopilot-tap/, 'the owner\'s alert is the plain one');
+  assert.equal(leadEmails().length, 0);
+  assert.equal(fake.rows('leads').length, 2, 'the lead itself is still stored');
+
+  let r = await autopilot.runDue({ now: new Date(t0 + 3 * DAY) });
+  assert.equal(r.stopped, true);
+  assert.equal(r.checked, 0);
+  assert.equal(leadEmails().length, 0);
+  assert.equal(fake.rows('autopilot_leads')[0].next_step, 'day2', 'still due');
+
+  await pods.setSwitch(autopilot.POD, 'all', false, { by: 'owner' });
+  r = await autopilot.runDue({ now: new Date(t0 + 3 * DAY) });
+  assert.equal(r.sent, 1, 'it goes out at the first run after the resume');
+});
+
+test('stop switch: stopped for one business, its steps wait and are counted as waiting', async () => {
+  const lead = await newTestLead();
+  const t0 = Date.parse(lead.created_at);
+  await pods.setSwitch(autopilot.POD, TEST_BIZ, true, { by: 'owner' });
+  const r = await autopilot.runDue({ now: new Date(t0 + 3 * DAY) });
+  assert.equal(r.stopped, false);
+  assert.equal(r.waiting, 1);
+  assert.equal(r.sent, 0);
+  assert.equal(await autopilot.sendStep(fake.rows('autopilot_leads')[0], owner(), 'day2', new Date(t0 + 3 * DAY)), 'stopped');
+  assert.equal(leadEmails().length, 1, 'only the instant reply from before the stop');
+});
+
+test('stop switch: when it can\'t be read, nothing is sent (it never guesses) and the owner is told at most four times a day', async () => {
+  const lead = await newTestLead();
+  const t0 = Date.parse(lead.created_at);
+  sent = [];
+  await withBroken('pod_switches', 500, async () => {
+    const quiet = new Date(Date.UTC(2026, 11, 20, 13, 5));
+    let r = await autopilot.runDue({ now: quiet });
+    assert.equal(r.stopped, true);
+    assert.equal(r.unreadable, true);
+    assert.equal(r.sent, 0);
+    assert.equal(sent.length, 0, 'outside the reporting window: silent');
+    const loud = new Date(Date.UTC(2026, 11, 20, 12, 5));
+    r = await autopilot.runDue({ now: loud });
+    assert.equal(r.unreadable, true);
+    assert.equal(problems().length, 1);
+    assert.match(problems()[0].subject, /sending nothing: its stop switch can't be read/);
+    assert.equal(openFlags()[0].source_id, 'autopilot:switch:2026-12-20');
+    await autopilot.runDue({ now: new Date(Date.UTC(2026, 11, 20, 18, 5)) });
+    assert.equal(problems().length, 1, 'the same day is one item and one email');
+    assert.equal(await autopilot.sendStep(lead, owner(), 'day2', new Date(t0 + 3 * DAY)), 'stopped');
+    await forward(post(testLead({ name: 'While Broken', email: 'broken@customer.example' })));
+    assert.equal(fake.rows('autopilot_leads').length, 1, 'no sequence starts while the switch is unreadable');
+  });
+  assert.equal(leadEmails().length, 0);
+});
+
+test('late: a follow-up more than 3 days late is skipped and logged, never sent late; 2 days late still goes', async () => {
+  const now = Date.now();
+  const late = await leadAt('day2', 3 * DAY + 60000, now);
+  const fine = await leadAt('day2', 2 * DAY, now, { lead_email: 'ontime@customer.example' });
+  const r = await autopilot.runDue({ now: new Date(now) });
+  assert.equal(r.late, 1);
+  assert.equal(r.sent, 1);
+  assert.deepEqual(leadEmails().map((m) => m.to), ['ontime@customer.example']);
+  const row = fake.rows('autopilot_leads').find((l) => l.id === late.id);
+  assert.equal(row.next_step, 'day7', 'the sequence moves on to day 7');
+  assert.equal(row.sequence_stopped_at, null);
+  assert.deepEqual(fake.rows('autopilot_events').filter((e) => e.lead_id === late.id).map((e) => `${e.kind}:${e.detail}`), ['skipped:day2']);
+  assert.equal(fake.rows('autopilot_sends').filter((s) => s.lead_id === late.id).length, 0);
+  assert.equal(fake.rows('autopilot_leads').find((l) => l.id === fine.id).next_step, 'day7');
+});
+
+test('late: the instant reply is dropped after 1 day, and a day 7 that runs out closes the sequence as expired', async () => {
+  const now = Date.now();
+  const a = await leadAt('instant', DAY + 60000, now, { created_at: new Date(now - DAY - 60000).toISOString() });
+  const b = await leadAt('day7', 3 * DAY + 60000, now, { lead_email: 'old@customer.example' });
+  const r = await autopilot.runDue({ now: new Date(now) });
+  assert.equal(r.late, 2);
+  assert.equal(leadEmails().length, 0);
+  assert.equal(fake.rows('autopilot_leads').find((l) => l.id === a.id).next_step, 'day2');
+  const done = fake.rows('autopilot_leads').find((l) => l.id === b.id);
+  assert.equal(done.next_step, null);
+  assert.equal(done.stop_reason, 'expired');
+  assert.ok(done.sequence_stopped_at);
+});
+
+test('late beats stopped: a stopped business\'s overdue steps drain instead of filling the queue forever', async () => {
+  const now = Date.now();
+  await pods.setSwitch(autopilot.POD, TEST_BIZ, true, { by: 'owner' });
+  await leadAt('day7', 4 * DAY, now);
+  await leadAt('day2', DAY, now, { lead_email: 'recent@customer.example' });
+  const r = await autopilot.runDue({ now: new Date(now) });
+  assert.equal(r.late, 1, 'the one past its limit is dropped');
+  assert.equal(r.waiting, 1, 'the recent one waits for the resume');
+  assert.equal(leadEmails().length, 0);
+});
+
+test('the scheduled run writes a run-log row when it did something, and none when it did nothing', async () => {
+  const lead = await newTestLead();
+  const t0 = Date.parse(lead.created_at);
+  await autopilot.runDue({ now: new Date(t0 + DAY) });
+  assert.equal(fake.rows('pod_runs').length, 0, 'an idle run leaves no row');
+  await autopilot.runDue({ now: new Date(t0 + 3 * DAY) });
+  const rows = fake.rows('pod_runs');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].pod, 'autopilot');
+  assert.equal(rows[0].outcome, 'ok');
+  assert.match(rows[0].summary, /^1 sent, 0 held, 0 failed, 0 skipped as too late$/);
+});
+
+test('lead stop link: in both follow-ups, GET changes nothing, POST stops day 7, and the owner\'s status is untouched', async () => {
+  const lead = await newTestLead();
+  const t0 = Date.parse(lead.created_at);
+  assert.equal(stopLinkIn(leadEmails()[0].text), undefined, 'the instant reply carries no stop link');
+  await autopilot.runDue({ now: new Date(t0 + 3 * DAY) });
+  const link = stopLinkIn(leadEmails().at(-1).text);
+  assert.match(link, /^https:\/\/sunsteadstudio\.com\/\.netlify\/functions\/autopilot-tap\?l=[0-9a-f-]{36}&a=stop&e=\d+&s=/);
+
+  const g = await tapGet(link);
+  assert.equal(g.statusCode, 200);
+  assert.match(g.body, /Stop follow-up emails about your request\?/);
+  assert.match(g.body, /<button type="submit">Stop follow-ups<\/button>/);
+  assert.doesNotMatch(g.body, /Dana|Water heater|Sunstead Test Plumbing/, 'the page shows nothing about the request to whoever opens the link');
+  assert.equal(fake.rows('autopilot_leads')[0].next_step, 'day7', 'opening the link changes nothing');
+
+  const p = await tapPost(link);
+  assert.equal(p.statusCode, 200);
+  assert.match(p.body, /Follow-ups stopped\./);
+  const row = fake.rows('autopilot_leads')[0];
+  assert.equal(row.stop_reason, 'lead_stopped');
+  assert.equal(row.next_step, null);
+  assert.equal(row.status, 'open', 'the lead is not marked won or lost');
+  assert.deepEqual(fake.rows('autopilot_events').map((e) => e.kind), ['lead', 'stop']);
+  const count = leadEmails().length;
+  await autopilot.runDue({ now: new Date(t0 + 8 * DAY) });
+  assert.equal(leadEmails().length, count, 'day 7 never goes');
+  assert.match((await tapPost(link)).body, /They had already stopped\./);
+});
+
+test('lead stop link: works while Autopilot is stopped or switched off, and its signature opens nothing else', async () => {
+  const lead = await newTestLead();
+  const link = autopilot.stopLink(lead.id);
+  const q = query(link);
+  for (const action of ['won', 'lost', 'done']) {
+    const forged = `https://sunsteadstudio.com/.netlify/functions/autopilot-tap?${new URLSearchParams({ ...q, a: action })}`;
+    assert.equal((await tapPost(forged)).statusCode, 403, `a stop link can't be turned into ${action}`);
+  }
+  const owned = linksIn(sent.find((m) => /New quote request/.test(m.subject)).text).WON;
+  assert.equal((await tapPost(`https://sunsteadstudio.com/.netlify/functions/autopilot-tap?${new URLSearchParams({ ...query(owned), a: 'stop' })}`)).statusCode, 403, 'and an owner link can\'t be turned into a stop');
+  assert.equal(fake.rows('autopilot_leads')[0].status, 'open');
+  assert.equal(fake.rows('autopilot_leads')[0].next_step, 'day2');
+
+  await pods.setSwitch(autopilot.POD, 'all', true, { by: 'owner' });
+  process.env.AUTOPILOT_ENABLED = '';
+  const p = await tapPost(link);
+  assert.equal(p.statusCode, 200);
+  assert.equal(fake.rows('autopilot_leads')[0].stop_reason, 'lead_stopped', 'stopping is never the thing that is switched off');
+});
+
+test('exceptions: three failed tries give up, with one item in the owner\'s queue and one email, never a fourth try', async () => {
+  const now = Date.now();
+  const lead = await leadAt('instant', 1000, now, { created_at: new Date(now - 1000).toISOString() });
+  const boom = async () => { throw new Error('mail service said 500'); };
+  const got = [];
+  for (let i = 0; i < 4; i += 1) got.push(await autopilot.sendStep(fake.rows('autopilot_leads')[0], owner(), 'instant', new Date(now), { sender: boom }));
+  assert.deepEqual(got, ['failed', 'failed', 'gave_up', 'skipped']);
+  const send = fake.rows('autopilot_sends').find((s) => s.lead_id === lead.id && s.kind === 'instant');
+  assert.equal(send.status, 'failed');
+  assert.equal(send.attempts, 3);
+  assert.match(send.error, /mail service said 500/);
+  assert.equal(openFlags().length, 1);
+  assert.equal(openFlags()[0].source_id, `autopilot:${lead.id}:instant:failed`);
+  assert.equal(openFlags()[0].kind, 'other');
+  assert.equal(problems().length, 1);
+  assert.equal(problems()[0].from, email.ALERT_FROM);
+  assert.match(problems()[0].subject, /the instant reply to Dana Reyes didn't send \(Sunstead Test Plumbing\)/);
+  assert.match(problems()[0].text, /Tried 3 times and stopped\./);
+  assert.match(problems()[0].text, /portal\/admin\.html#\/exceptions/);
+  assert.match(problems()[0].text, /Owner view → Fleet → Autopilot → Stop\./);
+  assert.equal(leadEmails().length, 0, 'nothing reached the lead');
+  assert.equal(fake.rows('autopilot_leads')[0].next_step, 'day2', 'the rest of the sequence carries on');
+  assert.equal(await autopilot.raise(`${lead.id}:instant:failed`, { title: 'again', detail: 'again' }), false, 'the same problem raised again adds nothing');
+  assert.equal(problems().length, 1);
+});
+
+test('exceptions: when the queue itself can\'t be written, the email still goes and says so', async () => {
+  await withBroken('risk_flags', 500, async () => {
+    assert.equal(await autopilot.raise('queue-down', { title: 'Autopilot: something broke', detail: 'Detail.', business: 'Sunstead Test Plumbing' }), true);
+  });
+  assert.equal(problems().length, 1);
+  assert.match(problems()[0].text, /could not be added to your exception queue, so this email is the only record/);
+});
+
+test('exceptions: a send cut off part-way is marked not confirmed, raised once, and never sent again', async () => {
+  const t = Date.now();
+  const lead = await leadAt('day2', 1000, t, { created_at: new Date(t - 2 * DAY - 1000).toISOString() });
+  await sb.db('POST', 'autopilot_sends', { body: { lead_id: lead.id, business_key: TEST_BIZ, kind: 'day2', to_address: lead.lead_email, status: 'sending', claimed_at: new Date(Date.now() - 20 * 60000).toISOString() } });
+  let r = await autopilot.runDue({ now: new Date() });
+  assert.equal(r.cut, 1);
+  assert.equal(r.sent, 0);
+  assert.equal(fake.rows('autopilot_sends')[0].status, 'unknown');
+  assert.equal(leadEmails().length, 0, 'not sent a second time');
+  assert.equal(openFlags()[0].source_id, `autopilot:${lead.id}:day2:cut`);
+  assert.match(problems()[0].subject, /the day 2 follow-up may not have been sent/);
+  assert.equal(fake.rows('pod_runs').at(-1).outcome, 'problem');
+  assert.equal(fake.rows('autopilot_leads')[0].next_step, 'day7', 'the sequence moves on; day 7 still goes on its day');
+  r = await autopilot.runDue({ now: new Date() });
+  assert.equal(r.cut, 0);
+  assert.equal(problems().length, 1);
+  assert.equal(leadEmails().length, 0);
+});
+
+test('exceptions: a send claimed a minute ago is left alone (it may still be on its way)', async () => {
+  const lead = await leadAt('day2', 1000);
+  await sb.db('POST', 'autopilot_sends', { body: { lead_id: lead.id, business_key: TEST_BIZ, kind: 'day2', to_address: lead.lead_email, status: 'sending', claimed_at: new Date(Date.now() - 60000).toISOString() } });
+  const r = await autopilot.runDue({ now: new Date() });
+  assert.equal(r.cut, 0);
+  assert.equal(fake.rows('autopilot_sends')[0].status, 'sending');
+  assert.equal(openFlags().length, 0);
+});
+
+test('JOB DONE with no review link on file: no email to the customer, one item for the owner', async () => {
+  const lead = await newTestLead();
+  const { forms } = require(lib('form-owners.js'));
+  const keep = forms[TEST_BIZ].reviewUrl;
+  delete forms[TEST_BIZ].reviewUrl;
+  try {
+    sent = [];
+    const r = await autopilot.applyTap(lead.id, 'done');
+    assert.equal(r.review, 'no-link');
+    await autopilot.applyTap(lead.id, 'done');
+  } finally { forms[TEST_BIZ].reviewUrl = keep; }
+  assert.equal(leadEmails().length, 0);
+  assert.equal(openFlags().length, 1);
+  assert.equal(openFlags()[0].source_id, `autopilot:nolink:${TEST_BIZ}`);
+  assert.equal(problems().length, 1, 'pressing it twice is still one email');
+});
+
+test('JOB DONE while Autopilot is stopped: the status is recorded, no review request goes, and the page says why', async () => {
+  await newTestLead();
+  const done = linksIn(sent.find((m) => /New quote request/.test(m.subject)).text)['JOB DONE'];
+  await pods.setSwitch(autopilot.POD, 'all', true, { by: 'owner' });
+  const p = await tapPost(done);
+  assert.match(p.body, /Marked as job done — follow-ups stopped\./);
+  assert.match(p.body, /paused by Sunstead right now, so no review request went out/);
+  assert.equal(fake.rows('autopilot_leads')[0].status, 'done');
+  assert.equal(fake.rows('autopilot_leads')[0].review_requested_at, null);
+  assert.equal(leadEmails().filter((m) => /Thanks for choosing/.test(m.subject)).length, 0);
+  await pods.setSwitch(autopilot.POD, 'all', false, { by: 'owner' });
+  assert.match((await tapPost(done)).body, /sent one review request/, 'pressing it again after the resume sends it');
+});
+
+test('pods: a switch that was never set reads as running; a missing table reads as unreadable, never as running', async () => {
+  let s = await pods.switches('autopilot');
+  assert.equal(s.ok, true);
+  assert.equal(pods.stoppedFor(s, TEST_BIZ), null);
+  await pods.setSwitch('autopilot', TEST_BIZ, true, { by: 'owner', reason: 'r' });
+  await pods.setSwitch('site.health', 'all', true, { by: 'owner' });
+  s = await pods.switches('autopilot');
+  assert.equal(pods.stoppedFor(s, TEST_BIZ), 'scope');
+  assert.equal(pods.stoppedFor(s, 'someone-else'), null, 'another pod\'s stop and another business\'s stop don\'t leak');
+  await pods.setSwitch('autopilot', 'all', true, { by: 'owner' });
+  assert.equal(pods.stoppedFor(await pods.switches('autopilot'), 'someone-else'), 'all');
+  await withBroken('pod_switches', 404, async () => {
+    const broken = await pods.switches('autopilot');
+    assert.equal(broken.ok, false);
+    assert.equal(broken.missing, true);
+    assert.equal(pods.stoppedFor(broken, TEST_BIZ), 'unreadable');
+  });
+  assert.equal(pods.stoppedFor(null, TEST_BIZ), 'unreadable');
 });

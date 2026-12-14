@@ -22,11 +22,25 @@ async function sendEmail(msg) {
     try { state = await fleet.pauseState(); } catch (e) { state = null; }
     if (state && state.paused) {
       const row = await fleet.hold(msg);
+      tell(msg, { held: true });
       return { held: true, id: row && row.id };
     }
   }
-  return deliver(msg);
+  try {
+    const r = await deliver(msg);
+    tell(msg, { id: r && r.id });
+    return r;
+  } catch (e) {
+    tell(msg, { error: String(e.message || e).slice(0, 200) });
+    throw e;
+  }
 }
+
+// Watchers (the Autopilot activation test): told about each email after it was sent, held or refused,
+// so a test run can report exactly what left. A watcher can't change or stop a send.
+const watchers = new Set();
+function watch(fn) { watchers.add(fn); return () => watchers.delete(fn); }
+function tell(msg, result) { for (const fn of watchers) { try { fn(msg, result); } catch { /* a watcher never breaks a send */ } } }
 
 async function deliver({ to, subject, text, replyTo, from }) {
   const key = process.env.RESEND_API_KEY;
@@ -371,6 +385,18 @@ ${pack.ADDRESS}`,
 Link it in the admin view: ${siteUrl()}/portal/admin.html`,
     };
   },
+  // Autopilot: something needs a person (a send gave up, a send was cut off, a missing review link,
+  // an unreadable stop switch). One email per problem, to the studio inbox only.
+  autopilotProblem({ title, detail, business, queued = true }) {
+    return {
+      subject: title,
+      text: `${detail}
+
+${queued ? 'It is in your exception queue' : 'It could not be added to your exception queue, so this email is the only record'}: ${siteUrl()}/portal/admin.html#/exceptions
+
+To stop Autopilot${business ? ` for ${business}, or for everyone,` : ''} at once: Owner view → Fleet → Autopilot → Stop.`,
+    };
+  },
 };
 
-module.exports = { sendEmail, deliver, templates, quote, OWNER, ALERT_FROM, siteUrl };
+module.exports = { sendEmail, deliver, watch, templates, quote, OWNER, ALERT_FROM, siteUrl };

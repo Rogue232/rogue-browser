@@ -377,7 +377,7 @@ nothing writes free text to a client, and no refund is ever issued by code.
 **The owner's part**
 
 1. The migration in Phases 2 + 3 step 1 now also makes `email_sends` and the record columns. Its check
-   row should read `new_tables_with_rls` = 5 (4 until Phase 8 added `gbp_profiles`) and `email_fact_columns_added` = 14. Until it runs, payment
+   row should read `new_tables_with_rls` = 7 (4 until Phase 8 added `gbp_profiles`, 5 until Phase 9 added `pod_switches` and `pod_runs`) and `email_fact_columns_added` = 14. Until it runs, payment
    and cancellation emails still go (unlogged), the clock skips, and the Emails panel says so.
 2. Read the sign-in email and the status-word choice above and say yes or change them.
 3. Open one of each on a phone once live (I can't see a real inbox from here).
@@ -746,3 +746,156 @@ Tests: `tests/google-numbers.test.js`, 11 tests. Suite: 397 tests, 396 pass (the
   for a client whose profile you have confirmed by hand.
 - "The client confirmed these exact details to me" lets you confirm details on a client's behalf.
 - The tick rows in the existing hours form grew from 40px to 44px tall.
+
+## Phase 9: Autopilot activation test, kill switch, exceptions (built Dec 14, not deployed yet)
+
+**Pushback memo (given before building)**
+
+1. *Where the plan is wrong.* A live activation can't happen from here: production has no Autopilot
+   tables and no switches, and I can't deploy. And "approved templates" don't exist yet: the email pack
+   (v3.6) covers Sunstead's emails to its clients, not the four emails a client's customer receives.
+2. *What is overbuilt for zero paying clients.* A one-button activation test for a feature nobody has
+   bought. Built anyway, because "not sellable until this passes" needs a pass or fail that can be
+   repeated and that the code itself obeys.
+3. *What I cut or reordered.* No screen to switch Autopilot ON for a client: on stays a row in the code
+   plus your say-so, off is one button. Reply-to-stop needs inbound email, which isn't set up, so every
+   follow-up carries a signed stop link instead. Bounce and complaint handling is not built.
+
+**State**
+
+| Part | State |
+|---|---|
+| Engine (instant reply, day 2, day 7, review request, WON / LOST / JOB DONE) | BUILT-DARK |
+| Stop switch, activation gate, late-step rule, lead stop link, exceptions | BUILT-DARK (new) |
+| Activation test, run locally over stand-ins | RAN, passed (below) |
+| Activation test on the live site | NOT RUN: needs the deploy, two SQL files and two settings |
+| The four lead-facing email texts | WAITING for your approval (`docs/autopilot-emails.md`) |
+
+**What shipped**
+
+- **Stop switch (kill switch).** Owner view → Fleet → Autopilot → **Stop Autopilot for everyone**, or
+  **Stop** beside one business. One press and a confirmation that restates the effect; no deploy, no
+  setting to change. Any admin can stop; only the owner can resume (the server refuses anyone else and
+  logs it). The engine reads the switch before every email. If it can't read it, it sends nothing and
+  tells you (one queue item a day, at most four emails a day).
+  Stopped means: a new lead gets the plain alert and no sequence; follow-ups that are due wait; JOB
+  DONE records the status but sends no review request and the owner's page says why.
+- **The gate, in code.** A business that isn't the test business sends nothing unless the *latest*
+  activation run on this site passed. A run that never finished counts as not passed. A later failed
+  run closes the gate again. Held follow-ups put one item a day in your queue, so it is never silent.
+- **Late steps are skipped, never sent late.** The instant reply after 1 day, a follow-up after 3 days.
+  Each skip is logged. This also stops a stopped business from filling the queue for everyone else.
+- **The lead's own stop link** under both follow-ups. It opens a page with one button (so an email
+  scanner opening the link changes nothing); pressing it stops that request's follow-ups. It works
+  while Autopilot is stopped or switched off. Its signature can't be turned into WON, LOST or JOB
+  DONE, and theirs can't be turned into a stop.
+- **Exceptions alert.** Each of these puts one item in the exception queue and emails the studio inbox
+  once (the same problem raised again adds nothing; if the queue can't be written, the email still
+  goes and says it is the only record): a send that failed three times (it stops trying); a send cut
+  off part-way (marked "not confirmed", never re-sent by a machine); JOB DONE with no review link on
+  file; the stop switch unreadable; the gate holding a client's follow-ups.
+- **A footer under every email to a lead**: who it was sent for, Sunstead Studio, the mailing address.
+- **Run log and switches as shared tables** (`pod_runs`, `pod_switches`, section 9 of the finish
+  migration; `netlify/lib/pods.js`). Phase 10's pods use the same two tables.
+- **The panel.** Fleet → Autopilot shows one status ("Not set up", "Off", "Stopped", "Test business
+  only", "Held", "Running"), who has it, the activation test with its readiness list, and what was
+  sent in the last 30 days. With no tables it says "No numbers yet", never a zero nobody counted.
+- New: function `autopilot-admin` (48 functions now), `netlify/lib/pods.js`,
+  `netlify/lib/autopilot-activation.js`, `scripts/autopilot-activation.cjs`,
+  `portal/admin-autopilot.js`, `docs/autopilot-emails.md`.
+
+**Exactly what ran** (`node scripts/autopilot-activation.cjs`: the real form handler, engine and tap
+function; an in-memory database; a stand-in mail service; nothing left this machine)
+
+Passed: **31 of 31 checks, 8 emails, all to the studio inbox**. The only outside service called was the
+mail service, 8 times. No text message path exists (a test greps for one).
+
+| Stage | What was checked |
+|---|---|
+| A new request | A test request through the form handler; owner alert sent with signed WON, LOST and JOB DONE links; the lead on file as a test lead; instant reply in the business's name, logged once |
+| Day 2 and day 7 | Day 2 due two days on, in business hours; sent when the clock reached it, with the stop link; can't go twice; day 7 due and sent; sequence finished |
+| Won, job done, stop, reply | JOB DONE link shows a button and changes nothing; pressing it sends one review request with the review link; pressing again sends none; an altered signature gets 403; WON stops follow-ups; the lead's stop link stops them; a reply stops them (recorded in the engine only: inbound email isn't set up) |
+| Kill switch and a failed send | Stop pressed: nothing sent, the step stays due; a request arriving while stopped starts no follow-ups; resumed: the waiting step goes out; three failed tries give `failed, failed, gave_up`; the failure is in the exception queue; the studio inbox was emailed; that lead's other follow-ups carry on |
+| What left, and clean-up | Every email went to the studio inbox and nowhere else; mail service and database were the only outside services; all test leads closed |
+
+The eight emails, in order: the owner alert; the form-forward copy; the instant reply; the day 2
+follow-up; the day 7 follow-up; the review request; the instant reply sent after the resume; the
+exception alert. One exception is left in the queue on purpose ("the instant reply to Activation Test
+… F didn't send") so you can see the alert arrive.
+
+The test is proven to fail when the engine is broken: with the stop switch ignored it ends "Did not
+pass" (3 checks), and with the mail service refusing the day 2 email it ends "Did not pass".
+
+**Thresholds**
+
+| Rule | Number |
+|---|---|
+| Tries before a send is given up | 3 |
+| A send still "sending" is called cut off after | 15 minutes |
+| Instant reply skipped when late by more than | 1 day |
+| Day 2 or day 7 skipped when late by more than | 3 days |
+| Unreadable-switch alert | one queue item a day, at most 4 emails a day |
+| Gate-held alert | one queue item and one email a day |
+| Follow-up check | every 15 minutes (unchanged) |
+| Activation runs before the form flood guard holds the alert | more than 5 an hour |
+
+**Checked**
+
+- `tests/autopilot-activation.test.js` (24 tests) and 20 new tests in `tests/autopilot.test.js`. Suite:
+  458 tests, 457 pass (the known snapshot test).
+- A real browser over the real `autopilot-admin` function and engine, at **3440, 1920, 1440 and 390**:
+  200 of 200 checks. Not set up (production today), ready, the run with its dialog, passed, stopped,
+  resumed, one business stopped, an admin who isn't the owner, a failed run, the lead's stop page and
+  the JOB DONE page. No sideways scroll, 44px targets and about 20px edges at 390, the page fills the
+  width at 1920 and 3440, no script errors. Screenshots eyeballed; they showed six things, all fixed:
+  a half-empty stretched card, a status pill that wrapped under its heading, a business reading "On"
+  while nothing could send, zeros shown with no tables to count, a failed stage shown with a tick, and
+  "Resume it first" printed for a switch that couldn't be read.
+- The screenshots also exposed a real clean-up bug: on a failed run, a lead that should never have
+  been created was left with a follow-up due. Fixed, and a test now checks nothing is left to send
+  after a failed run.
+- Local Postgres 16 stand-in: the finish migration's check row reads `new_tables_with_rls` **7** and
+  runs twice cleanly; the Autopilot migration's new check row reads 3, 0, true, true, twice; isolation
+  proof **66 of 66** `true` on the production path and on a fresh install (4 new rows: a client reads
+  0 stop switches, changes 0, and can't add a passing activation run; signed out reads 0 runs);
+  0 of 58 public tables without row security.
+
+**Not proven, and what unblocks it**
+
+- **The live activation.** It needs, in order: the deploy (the Netlify token); the finish migration
+  and `migration-autopilot-dec6.sql` run in Supabase; `AUTOPILOT_ENABLED=on` and
+  `AUTOPILOT_LINK_SECRET` set in Netlify and a redeploy. Then Owner view → Fleet → Autopilot → **Run
+  the activation test**. Until that passes on the live site, Autopilot is not sellable, and the code
+  holds any client's Autopilot emails.
+- **Real delivery.** The local run proves the logic, not that an email lands in an inbox or how it
+  looks on a phone. The live run sends the 8 real emails to the studio inbox.
+- **A reply stopping follow-ups.** Needs inbound email at Resend (`AUTOPILOT_REPLY_DOMAIN`,
+  `AUTOPILOT_INBOUND_SECRET`). Without it a reply reaches the business owner and stops nothing; the
+  stop link, WON, LOST and JOB DONE do.
+- **Fleet Pause holding Autopilot emails** needs `migration-fleet-dec6.sql`. The Stop button doesn't.
+- Bounces and spam complaints are not handled.
+
+**Only you can do**
+
+1. Read `docs/autopilot-emails.md` and approve or change the four texts (the footer and the stop line
+   are new wording).
+2. After the deploy: run the two SQL files and paste back the check rows (finish migration:
+   `new_tables_with_rls` = 7; Autopilot migration: 3, 0, true, true).
+3. Set `AUTOPILOT_ENABLED` and `AUTOPILOT_LINK_SECRET` in Netlify, redeploy, press Run the activation
+   test, and check the 8 emails in the studio inbox. Close the made-up exception afterwards.
+4. Decide whether to set up inbound email for reply-stops.
+5. Ask the lawyer the three questions at the end of `docs/autopilot-emails.md`.
+
+**Judgment calls to confirm**
+
+- The footer names Sunstead and its mailing address on emails sent in a client's name.
+- The stop line: "Don't want follow-ups about this request? Stop them here:". Only on the two
+  follow-ups; the instant reply and the review request carry none.
+- The late limits (1 day, 3 days, 3 days) and the three tries.
+- Fail closed: when the switch can't be read, nothing is sent.
+- Stopped means a new lead gets no sequence at all, even after the resume.
+- Any admin stops, only the owner resumes (the Fleet Pause rule).
+- The gate reads the latest run only, so re-running a test that then fails holds clients' emails.
+- A lead pressing their stop link does not notify the business owner.
+- The made-up failure is left in your queue on purpose after every run.
+- The test uses the studio inbox as every test lead's address.
