@@ -192,6 +192,10 @@ function footer(local = false) {
           <li><a href="/plans/#front-desk">Front Desk</a><span>${P.frontDesk}/mo + ${P.phoneSetup} setup</span></li>
         </ul>
       </div>
+      <nav aria-label="Websites by trade">
+        <h2>Websites by trade</h2>
+        <ul>${SEO_PAGES.filter((p) => !p.href.includes('st-petersburg')).map((p) => `<li><a href="${p.href}">${p.label}</a></li>`)}</ul>
+      </nav>
     </div>
     <div class="foot-base">
       <p>© ${YEAR} Sunstead Studio</p>

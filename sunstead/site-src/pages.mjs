@@ -17,20 +17,41 @@ const LEADS_RULE = 'Form submissions count as leads. On Front Desk, answered cal
 
 // ====================================================================== HOME
 export function home() {
-  // trade-* photos: Pexels License (free for commercial use), cropped 4:5, Dec 12, 2026. Pavel Danilyuk
-  // (barbershop), Antonio Lorenzana Bermejo, José Andrés Pacheco Cortes, Fabio Teixeira, Anıl Karakaya.
-  // Lawn care: the owner's free-license Pexels photo, mower and shirt marks softened.
-  // Tattoo and auto detailing keep their earlier photos (owner, Dec 12).
-  const trades = [
-    { photo: 'trade-barbershop', alt: 'A barber trimming a client’s beard in a barbershop chair', name: 'Barbershops', href: '/barbershop-websites-tampa/' },
-    { photo: 'tattoo-artist-tattoo-shop-website', alt: 'A tattoo artist in blue gloves working on an arm', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/' },
-    { photo: 'trade-pressure-washing', alt: 'A worker in high-visibility gear pressure washing stone steps', name: 'Pressure washing and home services', href: '/pressure-washing-websites-tampa/' },
-    { photo: 'trade-hvac', alt: 'An HVAC technician working on an open outdoor air conditioning unit', name: 'HVAC' },
-    { photo: 'trade-lawn-care', alt: 'A lawn care worker on a riding mower striping a backyard lawn', name: 'Lawn care' },
-    { photo: 'trade-welding', alt: 'A fabricator cutting steel with sparks flying across the shop', name: 'Welding and fabrication' },
-    { photo: 'trade-plumbing', alt: 'A plumber’s hands tightening a brass pipe fitting', name: 'Plumbing' },
-    { photo: 'auto-detailing-machine-polish-website', alt: 'A detailer machine-polishing the door of a red sports car', name: 'Auto detailing' },
+  // Industry cards (Dec 14, 2026): each card is the first screen of a Sunstead concept template, captured
+  // with Playwright at 2x (desktop 1440x900, phone 390x844) and saved as WebP in /img/industries/. The
+  // templates and their approved hero images are shown as they are: nothing regenerated or recoloured.
+  // Slab Season spans two columns and shows its desktop and phone screens side by side on its own black.
+  // Light and dark heroes alternate after it; with six light heroes and four dark ones, one light pair
+  // (NorthPeak beside Ridgeline) is the fewest possible (owner's pick, Dec 14). No real clients here:
+  // Lincoln and Carone keep their own "Two sites we built" section.
+  const industries = [
+    { slug: 'card-shops', name: 'Card shops', wide: true, alt: 'Slab Season home page on desktop and phone, a Sunstead concept site for a card shop' },
+    { slug: 'hvac', name: 'HVAC', alt: 'NorthPeak Heating & Air home page, a Sunstead concept site for an HVAC company' },
+    { slug: 'roofing', name: 'Roofing', alt: 'Ridgeline Roofing Co. home page, a Sunstead concept site for a roofer' },
+    { slug: 'plumbing', name: 'Plumbing', alt: 'Copper Line Plumbing home page, a Sunstead concept site for a plumber' },
+    { slug: 'auto-repair', name: 'Auto repair', alt: 'Torque & Co. Auto home page, a Sunstead concept site for an auto repair shop' },
+    { slug: 'lawn-care', name: 'Lawn care', alt: 'Fairway Lawn Co. home page, a Sunstead concept site for a lawn care company' },
+    { slug: 'med-spas', name: 'Med spas', alt: 'Lumière Med Spa home page, a Sunstead concept site for a med spa' },
+    { slug: 'tattoo', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/', alt: 'Blackline Tattoo Co. home page, a Sunstead concept site for a tattoo shop' },
+    { slug: 'pet-grooming', name: 'Pet grooming and daycare', alt: 'The Pampered Pup home page, a Sunstead concept site for a dog groomer and daycare' },
+    { slug: 'martial-arts', name: 'Martial arts gyms', alt: 'Ironhouse Fight Club home page, a Sunstead concept site for a martial arts gym' },
+    { slug: 'jewelers', name: 'Jewelers', alt: 'Hartwell Jewelers home page, a Sunstead concept site for a jeweler' },
   ];
+  // Phones (below 700px) get the phone screen; everything wider gets the desktop screen.
+  const shot = (t) => {
+    const d = (f) => `/img/industries/${f}.webp`;
+    const pic = t.wide
+      ? `<source media="(max-width: 699px)" srcset="${d('card-shops-wide-phone-600')} 600w, ${d('card-shops-wide-phone')} 1200w" sizes="calc(100vw - 2.5rem)" width="1200" height="600">`
+        + `<img src="${d('card-shops-wide-1000')}" srcset="${d('card-shops-wide-1000')} 1000w, ${d('card-shops-wide')} 2000w" sizes="(min-width: 2200px) 33vw, (min-width: 1100px) 50vw, 66vw" width="2000" height="606"`
+      : `<source media="(max-width: 699px)" srcset="${d(t.slug + '-phone-360')} 360w, ${d(t.slug + '-phone')} 540w" sizes="calc(50vw - 1.625rem)" width="540" height="1169">`
+        + `<img src="${d(t.slug + '-desktop-720')}" srcset="${d(t.slug + '-desktop-720')} 720w, ${d(t.slug + '-desktop')} 1440w" sizes="(min-width: 2200px) 17vw, (min-width: 1100px) 25vw, 33vw" width="1440" height="900"`;
+    return `<div class="ind-frame"><picture>${pic} alt="${esc(t.alt)}" loading="lazy" decoding="async"></picture></div>`
+      + `<div class="ind-label"><h3>${t.name}</h3><span class="ind-tag" aria-hidden="true">Concept</span></div>`;
+  };
+  const industryCard = (t) => {
+    const cls = `ind-card${t.wide ? ' ind-card--wide' : ''}`;
+    return t.href ? `<li class="${cls}"><a class="ind-link" href="${t.href}">${shot(t)}</a></li>` : `<li class="${cls}">${shot(t)}</li>`;
+  };
   const body = html`
 <section class="hero" aria-labelledby="hero-h">
   <div class="hero__art">${img('tampa-bay-sunset-illustration', '', { eager: true, sizes: '(min-width: 1440px) 100vw, (min-width: 1200px) 1440px, 100vw' })}</div>
@@ -66,14 +87,12 @@ export function home() {
 </section>
 
 <section class="section" aria-labelledby="trades-h">
-  <div class="wrap">
+  <div class="wrap wrap--full">
     <div class="head">
       <h2 id="trades-h">Built for businesses that run on calls and quote requests</h2>
       <p>HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service business that runs on quote requests, anywhere in the United States. People find you by searching for a service and a town, so each site puts your services and towns in writing and a call or quote request one tap away.</p>
     </div>
-    <ul class="trades">${trades.map((t) => t.href
-      ? `<li><a class="trade" href="${t.href}"><div class="photo">${img(t.photo, t.alt, { sizes: '(min-width: 900px) 25vw, 50vw' })}</div><h3>${t.name}</h3></a></li>`
-      : `<li class="trade"><div class="photo">${img(t.photo, t.alt, { sizes: '(min-width: 900px) 25vw, 50vw' })}</div><h3>${t.name}</h3></li>`)}</ul>
+    <ul class="ind-grid">${industries.map(industryCard)}</ul>
   </div>
 </section>
 
