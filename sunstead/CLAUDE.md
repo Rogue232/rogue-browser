@@ -26,7 +26,8 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
   customers find online first: …").
 - Tampa Bay appears as **home base** ("I run Sunstead Studio from Tampa Bay", the footer's "Tampa Bay,
   Florida") and in the **five local SEO pages** (Tampa barbershop, Tampa tattoo, Tampa Bay pressure washing,
-  St. Petersburg small business, Tampa website management). Those five are search assets: leave them as they are.
+  St. Petersburg small business, Tampa website management). Those five are search assets: leave them as they are. No page body carries a trade-and-town link block (owner, Dec 14, 2026):
+  four of them are reached from the footer's "Websites by trade" list, the St. Petersburg page from search and the sitemap.
 - In `site-src/lib.mjs`, `page({ local: true })` (used only by those five) keeps their Tampa Bay footer line
   and LocalBusiness city list; every other page gets the nationwide footer line and `areaServed: United States`.
 

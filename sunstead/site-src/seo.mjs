@@ -1,7 +1,7 @@
 // The five trade-and-town pages and the Instagram landing page (/ig/), plus their thanks page.
 // Their compact form keeps the live wiring: form "sunstead-inquiry", fields source, business, city,
 // contact (and website on website-management-tampa), honeypot bot-field, posting to /ig/thanks/.
-import { P, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, SEO_PAGES, EMAIL, INSTAGRAM, CHEVRON, ORIGIN, OWN_WEBSITE } from './lib.mjs';
+import { P, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, EMAIL, INSTAGRAM, CHEVRON, ORIGIN, OWN_WEBSITE } from './lib.mjs';
 
 const PRICE_LINE = `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.core} a month.`;
 const OWN = { q: 'Do I own my website?', a: [OWN_WEBSITE] };
@@ -26,7 +26,6 @@ function compactForm({ source, nameLabel, button, website = false }) {
 }
 
 function landing(c) {
-  const others = SEO_PAGES.filter((p) => p.href !== c.path);
   const body = html`
 <section class="page-hero" aria-labelledby="h1">
   <div class="wrap page-hero__grid page-hero__grid--media" style="align-items:start">
@@ -71,17 +70,14 @@ ${c.sections.map((s, i) => html`
 <section class="section" aria-labelledby="faq-h">
   <div class="wrap faq-layout">
     <h2 id="faq-h">Questions before you start</h2>
-    ${faqList(c.faq)}
-  </div>
-</section>
-
-<section class="section section--alt" aria-labelledby="more-h">
-  <div class="wrap">
-    <div class="head"><h2 id="more-h">Websites by trade and town</h2></div>
-    <ul class="grid grid--3 grid--wrap2">${others.map((o) => `<li><a class="card" href="${o.href}"><h3>${o.label}</h3></a></li>`)}<li><a class="card" href="/ig/"><h3>A free website preview from your Instagram</h3></a></li></ul>
-    <div class="btn-row">${btn('#form', c.form.button)}${btn('/plans/', 'Compare the plans', 'secondary')}</div>
+    <div>
+      ${faqList(c.faq)}
+      <div class="btn-row">${btn('#form', c.form.button)}${btn('/plans/', 'Compare the plans', 'secondary')}</div>
+    </div>
   </div>
 </section>`;
+  // No trade-and-town link block in page bodies (owner, Dec 14, 2026): these pages are reached from the
+  // footer's "Websites by trade" list only.
   return page({
     path: c.path, current: '', title: c.title, description: c.description, body, local: true,
     schema: [
