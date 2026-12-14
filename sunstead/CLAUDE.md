@@ -448,7 +448,7 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
 
 - Deploy **once**, to the existing Netlify site for sunsteadstudio.com. No test deploys.
 - Manual deploys replace the whole site. Upload **one zip with every file at the zip root**: all pages,
-  `assets/`, `img/`, `portal/`, `preview/`, `preview-bar.js`, `welcome/`, favicons, `og-image.png`, `robots.txt`,
+  `assets/`, `img/`, `portal/`, `preview/`, `preview-bar.js`, `welcome/`, favicons, `og-image.jpg`, `robots.txt`,
   `sitemap.xml`, `_redirects`, `netlify.toml`, `package.json` and the `netlify/` folder. Never upload `index.html` alone.
 - Run `npm run build` and `npm test` before zipping.
 - The site uses Netlify Drop's build mode ("Build from drop deployment"): Netlify builds the zip, which

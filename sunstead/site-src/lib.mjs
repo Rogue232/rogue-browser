@@ -226,7 +226,7 @@ export const BUSINESS = {
   url: ORIGIN + '/',
   email: EMAIL,
   logo: ORIGIN + '/favicon-192.png',
-  image: ORIGIN + '/og-image.png',
+  image: ORIGIN + '/og-image.jpg',
   description: 'Websites for Tampa Bay service businesses: a one-pager or a website built once, then a monthly plan that keeps it working and forwards quote requests to the owner’s email.',
   address: { '@type': 'PostalAddress', streetAddress: ADDRESS.street, addressLocality: ADDRESS.city, addressRegion: ADDRESS.region, postalCode: ADDRESS.zip, addressCountry: 'US' },
   areaServed: AREAS.map((name) => ({ '@type': 'City', name })),
@@ -262,11 +262,14 @@ function keepTogether(markup) {
   }).join('');
 }
 
-// page({ path, title, description, body, current, schema: [], noindex, image, preload, local })
+// page({ path, title, description, body, current, schema: [], noindex, image, preload, local, ogTitle, ogDescription })
+// ogTitle / ogDescription: share text when it differs from the page's title and meta description (Home only).
 // tokenInUrl: the page's address carries a private link token (/preview/?p=...). It gets no Google tag
 // at all (the tag reports the query string whatever page_location it is given), and a link clicked from
 // the page passes on the site's origin only.
-export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.png', preload = '', local = false, tokenInUrl = false }) {
+// The share card (og-image.jpg, owner-approved Dec 14, 2026): what it shows, for og:image:alt.
+const OG_ALT = 'Sunstead Studio. Customers are searching right now. Can they find you? Websites for service businesses, free preview before you pay, from $950 with a plan. Beside it, a phone showing a Sunstead concept site for a card shop.';
+export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.jpg', preload = '', local = false, tokenInUrl = false, ogTitle = title, ogDescription = description }) {
   body = keepTogether(body);
   if (!title || title.length > 70) throw new Error(`Title missing or too long (${title?.length}) on ${p}: ${title}`);
   if (!description || description.length > 165) throw new Error(`Description missing or too long (${description?.length}) on ${p}`);
@@ -282,11 +285,15 @@ export function page({ path: p, title, description, body, current = p, schema = 
 ${noindex ? '<meta name="robots" content="noindex">\n' : ''}${tokenInUrl ? '<meta name="referrer" content="origin">\n' : ''}<link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sunstead Studio">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
+<meta property="og:title" content="${esc(ogTitle)}">
+<meta property="og:description" content="${esc(ogDescription)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${ORIGIN}${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(OG_ALT)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${ORIGIN}${image}">
 <meta name="theme-color" content="#faf3e3">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">

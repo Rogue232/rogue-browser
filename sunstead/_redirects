@@ -23,3 +23,5 @@
 /scripts/*       /404  404!
 /README.md       /404  404!
 /CLAUDE.md       /404  404!
+# The share card moved to a new file name (Dec 14, 2026) so link previews fetch it fresh.
+/og-image.png    /og-image.jpg  301
