@@ -128,8 +128,31 @@ async function pullOne(conn, months, ctx) {
   }
   if (errors.length) patch.last_error = errors.join(' · ').slice(0, 500);
   await sb.db('PATCH', `google_connections?business_id=eq.${conn.business_id}`, { body: patch, prefer: 'return=minimal' });
+  await accessFlags(conn, patch, errors, now).catch((e) => console.error('[google-pull] flag', e.message));
   await audit({ station: STATION, kind: 'google.pull', businessId: conn.business_id, target: [conn.ga4_property_id && `ga4:${conn.ga4_property_id}`, conn.gbp_location_id].filter(Boolean).join(' '), outcome: errors.length ? 'failed' : 'done', detail: errors.length ? patch.last_error : months.join(', ') });
   return { ok: !errors.length, errors };
+}
+
+// Access that stops working (Google answers 403 or 404: the client removed us, or the ID is wrong) goes
+// to the owner's exception queue, one open flag per client per service. The portal tells the client
+// "Sunstead has been told", so this is what makes that true. A pull that works again closes the flag.
+const SERVICES = { ga4: ['Google Analytics', 'GA4:'], gbp: ['Google Business Profile', 'Business Profile:'] };
+async function accessFlags(conn, patch, errors, now) {
+  for (const [key, [label, prefix]] of Object.entries(SERVICES)) {
+    const status = patch[`${key}_status`];
+    const source = `google:${conn.business_id}:${key}`;
+    if (status === 'error') {
+      const why = (errors.find((e) => e.startsWith(prefix)) || '').slice(prefix.length).trim();
+      await sb.db('POST', 'risk_flags?on_conflict=kind,source_id', {
+        body: { kind: 'other', source_id: source, business_id: conn.business_id, opened_at: now.toISOString(), resolved_at: null, resolved_by: null,
+          title: `${label} access stopped working`,
+          detail: `Google refused the daily pull${why ? ` ("${why.slice(0, 160)}")` : ''}. Their portal shows no ${key === 'ga4' ? 'visitor' : 'Business Profile'} numbers until access is back: ask the client to re-add the studio's Google account, or correct the ID in Owner view → client → Google.` },
+        prefer: 'resolution=merge-duplicates,return=minimal',
+      });
+    } else if (status === 'connected' && conn[`${key}_status`] === 'error') {
+      await sb.db('PATCH', `risk_flags?kind=eq.other&source_id=eq.${encodeURIComponent(source)}&resolved_at=is.null`, { body: { resolved_at: now.toISOString(), resolved_by: 'the daily pull worked again' }, prefer: 'return=minimal' });
+    }
+  }
 }
 
 // The daily run. deps (tests): { fetchImpl, env, now }. Never throws.
@@ -156,4 +179,4 @@ async function runAll(deps = {}) {
   }
 }
 
-module.exports = { configured, accessToken, ga4Month, gbpMonth, pullOne, runAll, range, sumSeries, STATION, QUOTE_EVENTS };
+module.exports = { configured, accessToken, ga4Month, gbpMonth, pullOne, runAll, range, sumSeries, accessFlags, STATION, QUOTE_EVENTS };

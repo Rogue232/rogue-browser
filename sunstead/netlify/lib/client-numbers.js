@@ -60,7 +60,9 @@ async function google(businessId, months) {
   const by = Object.fromEntries((rows || []).map((r) => [String(r.month).slice(0, 10), r]));
   // Connected means access was granted and at least one pull worked (status connected).
   const connected = { ga4: !!(conn && conn.ga4_status === 'connected'), gbp: !!(conn && conn.gbp_status === 'connected') };
-  return { conn, connected, by };
+  // not_connected | pending (ID saved, no pull has worked yet) | connected | error (access stopped working)
+  const status = { ga4: (conn && conn.ga4_status) || 'not_connected', gbp: (conn && conn.gbp_status) || 'not_connected' };
+  return { conn, connected, status, by };
 }
 
 // Autopilot follow-up for this business: its leads link to autopilot_leads (leads.autopilot_lead_id).

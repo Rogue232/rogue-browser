@@ -180,7 +180,10 @@ test('after payment: each kind of preview lands on the page that says what happe
   assert.match(read('preview/index.html'), /<meta name="robots" content="noindex/);
   assert.match(read('preview/index.html'), /<script src="\/preview-bar\.js" data-preview-page/);
   // The link's token stays out of analytics and out of the referrer of any link clicked from the page.
-  assert.match(read('preview/index.html'), /gtag\('config','G-FQL6ZLLMZ0',\{page_location:location\.origin\+location\.pathname\}\)/);
+  // The Google tag reports a page's query string whatever page_location it is given (measured Dec 14,
+  // 2026), so the one page with a token in its address carries no tag at all.
+  assert.doesNotMatch(read('preview/index.html'), /googletagmanager|gtag\(/);
+  assert.match(read('index.html'), /gtag\('config','G-FQL6ZLLMZ0'\)/);
   assert.match(read('preview/index.html'), /<meta name="referrer" content="origin">/);
   assert.doesNotMatch(read('index.html'), /page_location|name="referrer"/);
 });

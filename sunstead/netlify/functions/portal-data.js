@@ -67,11 +67,11 @@ async function twoMonths(profile, ent) {
   const month = P.monthOf(), prev = P.addMonths(month, -1), months = [prev, month];
   const [leads, g, calls] = await Promise.all([
     numbers.leadRows(profile.id, months).catch(() => []),
-    numbers.google(profile.id, months).catch(() => ({ connected: { ga4: false, gbp: false }, by: {} })),
+    numbers.google(profile.id, months).catch(() => ({ connected: { ga4: false, gbp: false }, status: { ga4: 'not_connected', gbp: 'not_connected' }, by: {} })),
     ent.calls ? numbers.callRows(profile.id, months).catch(() => []) : Promise.resolve(null),
   ]);
   const lc = numbers.leadCounts(leads, months);
-  const out = { month, prev, leads: { now: lc[month].real, prev: lc[prev].real, excluded: { test: lc[month].test, spam: lc[month].spam, duplicate: lc[month].duplicate } }, google: { connected: g.connected } };
+  const out = { month, prev, leads: { now: lc[month].real, prev: lc[prev].real, excluded: { test: lc[month].test, spam: lc[month].spam, duplicate: lc[month].duplicate } }, google: { connected: g.connected, status: g.status } };
   const gm = (m) => g.by[m] || {};
   out.google.visitors = { now: gm(month).visitors ?? null, prev: gm(prev).visitors ?? null };
   out.google.gbpCalls = { now: gm(month).gbp_calls ?? null, prev: gm(prev).gbp_calls ?? null };

@@ -535,3 +535,96 @@ run, password reset alone still works as it did, so nobody is locked out by a pe
 - Wording outside the email pack, to the studio or on screen only: the "Held as spam", "Lead alerts
   paused" and "New account to check" notes, and the 429 / 403 sentences.
 - Remove uses the standard confirm button with the address typed in it, not a red one.
+
+## Phase 6: GA4 on all three sites, and real numbers in the portal (built Dec 14, not deployed yet)
+
+**Pushback memo**
+
+- Where the plan is wrong: the portal's numbers were already real (the Dec 7 build counts leads and calls
+  from stored rows and shows Google's numbers only when pulled). What was missing is the connection, not
+  the card: the two IDs you sent are tag IDs (G-…), which go on the websites; the daily pull needs each
+  property's number and a Google sign-in for the studio account, and only you can make those. And
+  "firing verified" on Lincoln can only be shown on the local patched copy until the Netlify token works.
+- Overbuilt for zero paying clients: a daily Google pull over OAuth for two sites whose numbers you could
+  read in GA4 yourself. It is built and tested against a stand-in for Google, not against Google.
+- Cut or reordered: no lead events in GA4 (the portal counts leads from the form itself, which is exact;
+  GA4 is used for visitors only). No per-client tag field in the Owner view: the three tags live in one
+  code file until there is a fourth site.
+
+**Found and fixed: the preview link's token would have gone to Google Analytics**
+
+- Phase 3 gave the preview page (`/preview/?p=TOKEN`) a setting meant to keep the token out of analytics.
+  Measured in a real browser on Dec 14: the Google tag ignores that setting and reports the page's query
+  string anyway. (It does drop the part after `#`, so sign-in and reset links were never exposed.)
+- Fix: that page carries no Google tag at all. A test fails if one comes back. Nothing leaked: Phase 3
+  has never been deployed.
+
+**What shipped**
+
+- `netlify/lib/client-sites.js`: the three sites, each with its own tag, pages and forms. One property
+  per site; a test fails if two share a tag, if a patch writes a different tag than this file names, or
+  if a sitemap page is missing from the list.
+- `scripts/ga4-verify.cjs`: opens every page in a real browser and checks the page names one tag and it
+  is the site's own, the tag is in the head, Google has a property behind the ID, a page view is sent to
+  that ID and no other, and the address sent carries no query string. The hits are answered locally, so
+  a run adds nothing to anyone's numbers.
+- When Google access stops (Google answers 403 or 404 to the daily pull): the client's portal says
+  "Google access stopped working" with no number, the owner's exception queue gets one item the same
+  day, and it closes by itself when a pull works again. Before, the portal said "Sunstead has been told"
+  and nothing told you. A passing Google error (500) changes nothing and raises nothing.
+- Owner view → client → Google: a tag ID typed where the property ID goes is refused with what it is and
+  where the number is (GA4 → Admin → Property details).
+
+**Firing, verified**
+
+| Site | Where | Result |
+| --- | --- | --- |
+| sunsteadstudio.com, `G-FQL6ZLLMZ0` | live | 17 of 17 pages that exist live fire it |
+| sunsteadstudio.com | this build, served locally | 23 of 23 pages fire it; `/preview/` sends nothing |
+| caronecarellc.com, `G-FG87ZVBRTR` | live | 2 of 2 pages fire it |
+| lincolnfabfl.com, `G-F8J51JHYLX` | patched copy, served locally | 9 of 9 pages fire it |
+| lincolnfabfl.com | live | **no tag yet**: the patch waits for the Netlify token |
+
+Google's tag script carries a property's settings for all three IDs (a made-up ID gets a bare script),
+so all three properties exist. Re-run after the deploys: `node scripts/ga4-verify.cjs all`.
+
+**Portal numbers, checked** (the real `portal-data` code over a stand-in database; Home and Analytics at
+3440, 1920, 1440 and 390; 156 of 156 checks; screenshots eyeballed)
+
+| State | What the client sees |
+| --- | --- |
+| Nothing yet, Google never connected | Leads 0, "0 in November"; Visitors, Calls from Google, Reviews: a dash and "Google access not connected yet" |
+| Connected, with numbers | 7 leads against 4; "Not counted this month: 1 test, 2 spam"; visitors 312 against 280; 41 reviews, 4.8 |
+| Google Analytics access stopped | Visitors: a dash and "Google access stopped working"; Business Profile numbers still show |
+| Connected, honest zeros | Visitors 0, calls 0, reviews 0: a zero, never a dash |
+
+Tests: `tests/google-numbers.test.js`, 11 tests. Suite: 397 tests, 396 pass (the known snapshot test).
+
+**Not proven, and what unblocks it**
+
+- The daily pull has never talked to Google. It stays dark until the three `GOOGLE_OAUTH_*` values are
+  set in Netlify.
+- Lincoln's tag on the live site: the Netlify token.
+- That each property receives hits in GA4's own Realtime view: only someone signed in to GA4 can look.
+
+**Only you can do** (about 20 minutes, once)
+
+1. In each client's GA4 (Carone, Lincoln): Admin → Property access management → add the studio Google
+   account as **Viewer**. Skip it if that account made the properties.
+2. Google Cloud console, signed in as the studio account: new project → enable **Google Analytics Data
+   API** → OAuth consent screen, user type **Internal** (a Workspace account; with External + Testing the
+   sign-in expires every 7 days) → Credentials → OAuth client ID → Web application → redirect URI
+   `https://developers.google.com/oauthplayground`.
+3. Google's OAuth Playground → the gear → "Use your own OAuth credentials" → the client ID and secret →
+   scope `https://www.googleapis.com/auth/analytics.readonly` (add `…/auth/business.manage` for Phase 8)
+   → authorize as the studio account → exchange for tokens.
+4. Netlify → Site settings → Environment variables: `GOOGLE_OAUTH_CLIENT_ID`,
+   `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`. Straight into Netlify; never into chat.
+5. Owner view → Carone → Google: the property ID (the number in GA4 → Admin → Property details), Save,
+   **Pull now**. Same for Lincoln. "Connected" appears only after a pull works.
+6. In each GA4 property: Admin → Data retention → 14 months (the Privacy page says 14).
+
+**Judgment calls to confirm**
+
+- "Google access stopped working" is new on-screen wording, outside the email pack.
+- The preview page loses its page-view count in Sunstead's own GA4. The alternative was sending tokens.

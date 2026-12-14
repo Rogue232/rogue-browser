@@ -109,7 +109,9 @@ answering at the end of the paid period.
   `netlify/lib/stations/product/lead-record.js`, after the alert email has gone. Only `real` is counted.
   Answered calls are stored in `calls`; only "New lead" calls are phone leads.
 - Google numbers (visitors, calls from Google, reviews) come only from a client's own GA4 and Business
-  Profile. Not connected means the portal says "Google access not connected yet"; nothing is estimated.
+  Profile. Not connected means the portal says "Google access not connected yet"; access that worked and
+  then stopped says "Google access stopped working" and puts one item in the owner's exception queue
+  (raised by the daily pull, closed by the next pull that works). A real zero shows as 0. Nothing is estimated.
 - The monthly report never shows revenue: we don't track the client's revenue and don't claim to.
 
 ## Never
@@ -322,6 +324,20 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   (as of Dec 8, 2026: D6.3, D7.3 to D7.6 in part, D8.0, D8.1, D11.2, D11.4); everything still marked
   "to build" doesn't exist. `ORCHESTRA.md` and the registry must agree (`tests/orchestra-registry.test.js`);
   when they disagree, the map is wrong and is fixed in the same commit.
+
+## Google tags (GA4)
+
+- One GA4 property per site, never shared. The three tags, their pages and forms are in
+  `netlify/lib/client-sites.js`: Sunstead `G-FQL6ZLLMZ0`, Carone `G-FG87ZVBRTR`, Lincoln `G-F8J51JHYLX`.
+  The patches in `client-site-kit/` and `site-src/lib.mjs` must name the same IDs (a test checks).
+- A tag ID (G-…) goes on the website. The daily pull needs the property's **number**, saved per client in
+  Owner view → client → Google; the form refuses a tag ID typed there.
+- **A page whose address carries a private token gets no Google tag at all** (`page({ tokenInUrl: true })`,
+  today only `/preview/`). The tag reports the query string whatever `page_location` it is given
+  (measured Dec 14, 2026). It does not report the part after `#`.
+- `node scripts/ga4-verify.cjs <sunstead|carone|lincoln|all> [--dir <local copy>]` proves each page fires
+  its own tag and only its own. It answers the hits itself, so nothing is added to a property. Run it
+  after any deploy of a site, and before one with `--dir`.
 
 ## Brand
 

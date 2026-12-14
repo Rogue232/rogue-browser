@@ -92,10 +92,12 @@ function googleDue(p, setup) {
   return Number.isFinite(from) ? new Date(from + GOOGLE_GRACE_DAYS * DAY).toISOString() : null;
 }
 
+// Never connected, or still waiting. Access that worked and then stopped ('error') has its own flag,
+// raised by the daily pull the day it happens, so it isn't listed twice.
 function missingGoogle(conn) {
   const out = [];
-  if (!conn || conn.ga4_status !== 'connected') out.push('Google Analytics');
-  if (!conn || conn.gbp_status !== 'connected') out.push('Business Profile');
+  if (!conn || !['connected', 'error'].includes(conn.ga4_status)) out.push('Google Analytics');
+  if (!conn || !['connected', 'error'].includes(conn.gbp_status)) out.push('Business Profile');
   return out;
 }
 

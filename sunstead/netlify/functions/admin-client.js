@@ -187,6 +187,7 @@ const ACTIONS = {
     const ga4 = clip(b.ga4_property_id, 40).replace(/^properties\//, '');
     const gbp = clip(b.gbp_location_id, 60).replace(/^locations\//, '');
     const acct = clip(b.gbp_account_id, 60).replace(/^accounts\//, '');
+    if (/^G-[A-Z0-9]{6,14}$/i.test(ga4)) return { status: 422, body: { error: 'That is the tag ID (it starts with G-), which goes on the website. The property ID is a number: in Google Analytics, Admin → Property details, top right.', fields: { ga4_property_id: 'This is the tag ID. The property ID is a number.' } } };
     if (ga4 && !/^\d{6,15}$/.test(ga4)) return { status: 422, body: { error: 'A GA4 property ID is a number, like 412345678.', fields: { ga4_property_id: 'Numbers only' } } };
     if (gbp && !/^\d{6,25}$/.test(gbp)) return { status: 422, body: { error: 'A Business Profile location ID is a number.', fields: { gbp_location_id: 'Numbers only' } } };
     if (acct && !/^\d{6,25}$/.test(acct)) return { status: 422, body: { error: 'A Business Profile account ID is a number.', fields: { gbp_account_id: 'Numbers only' } } };

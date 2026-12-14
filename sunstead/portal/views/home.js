@@ -13,14 +13,18 @@
       '<span class="ledger-value">' + value + '</span>' +
       '<span class="ledger-foot">' + foot + '</span></div>';
   }
+  // Why a Google number is missing: never connected, or connected once and access has since stopped.
+  function missingWhy(g, which) {
+    return g.status && g.status[which] === 'error' ? 'Google access stopped working' : 'Google access not connected yet';
+  }
   function gcell(label, g, key, which, prevMonth) {
-    if (!g.connected || !g.connected[which]) return cell(label, '–', '<span class="cmp">Google access not connected yet</span>', { missing: true });
+    if (!g.connected || !g.connected[which]) return cell(label, '–', '<span class="cmp">' + missingWhy(g, which) + '</span>', { missing: true });
     var v = g[key] || {};
     if (v.now == null) return cell(label, '–', '<span class="cmp">Not available yet</span>', { missing: true });
     return cell(label, C.num(v.now), C.compare(v.now, v.prev, prevMonth));
   }
   function reviewsCell(g) {
-    if (!g.connected || !g.connected.gbp) return cell('Reviews', '–', '<span class="cmp">Google access not connected yet</span>', { missing: true });
+    if (!g.connected || !g.connected.gbp) return cell('Reviews', '–', '<span class="cmp">' + missingWhy(g, 'gbp') + '</span>', { missing: true });
     if (g.reviewsTotal == null) return cell('Reviews', '–', '<span class="cmp">Not available yet</span>', { missing: true });
     var nr = g.newReviews && g.newReviews.now != null ? g.newReviews.now : null;
     return cell('Reviews', C.num(g.reviewsTotal) + (g.rating != null ? '<small class="rating">' + Number(g.rating).toFixed(1) + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg><span class="sr-only"> out of 5</span></small>' : ''),

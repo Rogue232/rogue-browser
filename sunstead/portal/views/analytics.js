@@ -16,8 +16,10 @@
     var fmt = function (x) { return x == null ? '–' : C.num(x); };
     return '<tr' + (opts.lead ? ' class="is-lead"' : '') + '>' + lab + '<td class="num now">' + fmt(v.now) + '</td><td class="num">' + fmt(v.prev) + '</td></tr>';
   }
+  var STOPPED = 'Google access stopped working';
+  function why(g, which) { return g.status && g.status[which] === 'error' ? STOPPED : NOT_CONNECTED; }
   function grow(g, label, help, key, which) {
-    if (!g.connected || !g.connected[which]) return row(label, help, null, { missing: NOT_CONNECTED });
+    if (!g.connected || !g.connected[which]) return row(label, help, null, { missing: why(g, which) });
     var v = g[key] || {};
     if (v.now == null && v.prev == null) return row(label, help, null, { missing: 'Not available yet' });
     return row(label, help, v);
@@ -40,7 +42,7 @@
   }
 
   function reviews(g) {
-    if (!g.connected || !g.connected.gbp) return '<p class="rev-missing">' + NOT_CONNECTED + '</p>';
+    if (!g.connected || !g.connected.gbp) return '<p class="rev-missing">' + why(g, 'gbp') + '</p>';
     if (g.reviewsTotal == null) return '<p class="rev-missing">Not available yet</p>';
     var r = g.rating != null ? Number(g.rating) : null;
     return '<div class="rev"><b class="rev-n">' + C.num(g.reviewsTotal) + '</b><span>' + C.plural(g.reviewsTotal, 'review') + ' on Google</span>' +
