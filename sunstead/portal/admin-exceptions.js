@@ -4,12 +4,19 @@
    that are down, payments that didn't match an account, and Front Desk lines that didn't release.
    Built server-side by admin-console (netlify/lib/admin-console.js exceptionItems), so the queue, the
    badge in the menu and each client's row all count the same things. Resolving goes through
-   admin-client (flag_resolve, incident_close), which writes the audit row. */
+   admin-client (flag_resolve, incident_close), which writes the audit row.
+
+   Each item carries a quiet tier mark: Now (emailed to you at once), Today (in today's digest) or
+   Digest (Monday's list). Closing a low-stakes item is one tap. Anything about money, a refund, a
+   dispute or a held charge is never one tap: the server answers with a sentence saying exactly what
+   closing it does and doesn't do, and only the second press closes it. */
 (function () {
   'use strict';
   var SS = window.SS, U = window.SSA, esc = SS.esc;
   var $ = function (id) { return document.getElementById(id); };
-  var filter = 'all';
+  var filter = 'all', flash = null;
+  var TIER = { now: ['Now', 'Emailed to you at once'], today: ['Today', 'In today\'s digest'], digest: ['Digest', 'In Monday\'s list'] };
+  function tier(t) { return TIER[t] ? '<span class="tier tier-' + t + '" title="' + esc(TIER[t][1]) + '"><i aria-hidden="true"></i>' + TIER[t][0] + '</span>' : ''; }
   // Kinds grouped the way Nick acts on them.
   var GROUPS = {
     money: { label: 'Payments', kinds: ['payment_failed', 'refund', 'dispute', 'unmatched_payment'] },
@@ -38,13 +45,17 @@
     var counts = { all: all.length }; Object.keys(GROUPS).forEach(function (g) { counts[g] = all.filter(function (x) { return groupOf(x.kind) === g; }).length; });
     var shown = all.filter(function (x) { return filter === 'all' || groupOf(x.kind) === filter; });
     var tabs = [['all', 'All']].concat(Object.keys(GROUPS).filter(function (g) { return counts[g] || filter === g; }).map(function (g) { return [g, GROUPS[g].label]; }));
+    var shownFlash = flash;
     $('exceptionsRoot').innerHTML =
       U.head(null, 'Exception queue', 'Everything that needs you, oldest first. Fix it here or on the client\'s page; each fix is written to their audit trail.', null, 'exTitle') +
+      U.intentLine('exIntent', shownFlash) +
+      (all.length ? '<p class="tier-key">' + tier('now') + '<span>emailed to you at once</span>' + tier('today') + '<span>in today\'s digest</span>' + tier('digest') + '<span>in Monday\'s list</span></p>' : '') +
       (all.length > 1 ? '<div class="seg-filter" role="group" aria-label="Show exceptions">' + tabs.map(function (t) {
         return '<button type="button" aria-pressed="' + (filter === t[0]) + '" data-ex-filter="' + t[0] + '">' + esc(t[1]) + ' <span class="count">' + counts[t[0]] + '</span></button>';
       }).join('') + '</div>' : '') +
       (shown.length ? '<ol class="xq">' + shown.map(item).join('') + '</ol>'
         : '<section class="panel xq-clear"><div class="empty"><span class="xq-ok" aria-hidden="true">' + U.ic('check') + '</span><p class="empty-title">Nothing needs you</p><p>Failed payments, sites that go down, missing Google access and anything else that needs a person shows up here the moment it happens.</p></div></section>');
+    U.confirmLine('exIntent', shownFlash);
   }
   // The business shows beside the tag, so a title that starts with it drops the repeat.
   function title(x) {
@@ -57,23 +68,28 @@
     else if (x.businessId) acts.push('<a class="btn btn-ghost btn-sm" href="#/clients/' + esc(x.businessId) + '">Open client</a>');
     if (x.kind === 'unmatched_payment') acts.push('<a class="btn btn-sm" href="#/billing">Link it in Billing</a>');
     if (x.kind === 'google_missing') acts.push('<a class="btn btn-sm" href="#/clients/' + esc(x.businessId) + '">Add Google IDs</a>');
-    if (x.resolve) acts.push('<button type="button" class="btn btn-sm" data-ex-resolve="' + esc(x.resolve.action) + '" data-id="' + esc(String(x.resolve.id)) + '">' + (x.resolve.action === 'incident_close' ? 'Close' : 'Mark resolved') + '</button>');
+    if (x.pod) acts.push('<a class="btn btn-ghost btn-sm" href="#/fleet/pods/' + esc(encodeURIComponent(x.pod)) + '">' + (x.pod === 'gbp.reviews' ? 'Open the draft' : 'Open the check') + '</a>');
+    // A careful item says so on the button: the three dots mean a sentence comes first.
+    if (x.resolve) acts.push('<button type="button" class="btn btn-sm" data-ex-resolve="' + esc(x.resolve.action) + '" data-id="' + esc(String(x.resolve.id)) + '">' + (x.resolve.action === 'incident_close' ? 'Close' : x.careful ? 'Mark resolved…' : 'Mark resolved') + '</button>');
     return '<li class="xq-item xq-' + g + '">' +
       '<div class="xq-when"><b>' + esc(age(x.since)) + '</b><span>' + esc(U.day(x.since)) + '</span></div>' +
-      '<div class="xq-main"><div class="xq-tags">' + U.pill(x.label, TONE[g]) + (x.business ? '<span class="xq-biz">' + esc(x.business) + '</span>' : '') + (x.amountCents ? '<span class="xq-biz">' + esc(SS.money(x.amountCents)) + '</span>' : '') + '</div>' +
+      '<div class="xq-main"><div class="xq-tags">' + tier(x.tier) + U.pill(x.label, TONE[g]) + (x.business ? '<span class="xq-biz">' + esc(x.business) + '</span>' : '') + (x.amountCents ? '<span class="xq-biz">' + esc(SS.money(x.amountCents)) + '</span>' : '') + '</div>' +
         '<b class="xq-title">' + esc(title(x)) + '</b>' + (x.detail ? '<p class="xq-detail">' + esc(x.detail) + '</p>' : '') + '</div>' +
       '<div class="xq-acts">' + acts.join('') + '</div></li>';
   }
   async function resolve(btn) {
     var action = btn.getAttribute('data-ex-resolve'), id = btn.getAttribute('data-id'), x = (U.state.console.exceptions || []).filter(function (e) { return e.resolve && String(e.resolve.id) === id; })[0];
-    U.busy(btn, true, 'Saving…');
-    var r = await SS.api('admin-client', { action: action, id: id, business_id: x && x.businessId });
-    U.busy(btn, false);
-    if (!r.ok) { U.toast((r.data && r.data.error) || 'That didn\'t save. Please try again.', 'warn'); return; }
-    U.toast(action === 'incident_close' ? 'Closed' : 'Resolved', 'ok');
+    flash = null;
+    var r = await U.intent(btn, 'admin-client', { action: action, id: id, business_id: x && x.businessId }, { title: 'Close this item?', yes: 'Yes, close it' });
+    if (r.cancelled) return;
+    if (!r.ok) { flash = { kind: 'bad', text: (r.data && r.data.error) || 'That didn\'t save. Please try again.' }; render(); return; }
+    flash = { kind: 'ok', text: (action === 'incident_close' ? 'Closed' : 'Resolved') + (x ? ': ' + title(x) : '') + '. It is in the audit trail.' };
     await U.refresh();
+    var line = $('exIntent'); if (line && line.scrollIntoView) line.scrollIntoView({ block: 'nearest' });
   }
 
+  // What the last press did stays until you leave the queue.
+  window.addEventListener('hashchange', function () { if (window.SSShell.current() !== 'exceptions') flash = null; });
   document.addEventListener('click', function (e) {
     if (!e.target.closest('#exceptionsRoot')) return;
     var f = e.target.closest('[data-ex-filter]'); if (f) { filter = f.getAttribute('data-ex-filter'); render(); var nb = document.querySelector('[data-ex-filter="' + filter + '"]'); if (nb) nb.focus(); return; }

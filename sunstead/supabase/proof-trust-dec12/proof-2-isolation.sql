@@ -15,6 +15,12 @@
 -- and to signed-out visitors, so a client can't mark their own Google profile "connected"). They need
 -- supabase/migration-finish-dec13.sql; without it they report "skipped".
 --
+-- Dec 14, 2026 (the Fleet): 12 more. Fleet Pause, the held-email outbox, the vulnerability board and the
+-- Google review drafts are closed to clients and to signed-out visitors, and the database itself
+-- refuses two things even from the owner: closing a vulnerability without saying how it was verified,
+-- and marking a review reply posted when nobody approved it. They need section 10 of the same
+-- migration; without it they report "skipped".
+--
 -- The result has one row per check: who was signed in, the query, what should happen, what did, pass.
 -- Paste the whole result back. Every row should say pass = true.
 -- proof-4-cleanup.sql removes the sunstead_proof schema this creates.
@@ -154,6 +160,20 @@ declare
     jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.pod_switches set stopped = false returning 1) select count(*) from u', 'want', '0'),
     jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with i as (insert into public.pod_runs (pod, outcome) values (''autopilot.activation'', ''ok'') returning 1) select count(*) from i', 'want', 'refused'),
     jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.pod_runs', 'want', '0'));
+  -- Dec 14, 2026: the Fleet's tables (section 10 of supabase/migration-finish-dec13.sql).
+  fleet jsonb := jsonb_build_array(
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.fleet_controls', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.fleet_controls set paused = not paused returning 1) select count(*) from u', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.outbox', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.vulnerabilities', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with u as (update public.vulnerabilities set status = ''verified'', verified_at = now(), verified_how = ''forged'' returning 1) select count(*) from u', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'select count(*) from public.gbp_reviews', 'want', '0'),
+    jsonb_build_object('who', 'Client A', 'aal', 'aal1', 'q', 'with i as (insert into public.gbp_reviews (business_id, review_id, draft, draft_status, decided_by) values ({A}, ''forged'', ''forged'', ''approved'', ''client'') returning 1) select count(*) from i', 'want', 'refused'),
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.vulnerabilities', 'want', '0'),
+    jsonb_build_object('who', 'Signed out', 'aal', '', 'q', 'select count(*) from public.outbox', 'want', '0'));
+  has_fleet boolean := to_regclass('public.fleet_controls') is not null and to_regclass('public.outbox') is not null
+    and to_regclass('public.vulnerabilities') is not null and to_regclass('public.gbp_reviews') is not null;
+  was_paused boolean;
   has_dec13 boolean := to_regclass('public.previews') is not null and to_regclass('public.rate_events') is not null
     and to_regclass('public.ip_blocks') is not null and to_regclass('public.email_sends') is not null
     and to_regclass('public.gbp_profiles') is not null and to_regclass('public.pod_switches') is not null
@@ -208,6 +228,42 @@ begin
     else
       acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Dec 13 checks',
         'q', '(the profile guard and the five new tables)', 'want', 'skipped: run supabase/migration-finish-dec13.sql first', 'got', 'skipped', 'ok', null);
+    end if;
+
+    -- Dec 14, the Fleet: one row in each table, so "0" means "hidden", not "empty".
+    if has_fleet then
+      insert into public.fleet_controls (id, paused) values (1, false) on conflict (id) do nothing;
+      select paused into was_paused from public.fleet_controls where id = 1;
+      insert into public.outbox (to_addresses, subject, body) values (array['delivered+sunstead-proof-b@resend.dev'], 'PROOF', 'PROOF: seeded for the isolation check');
+      insert into public.vulnerabilities (check_key, scope, severity, title) values ('proof:isolation', 'proof', 'minor', 'PROOF: seeded for the isolation check');
+      insert into public.gbp_reviews (business_id, review_id, stars, draft, draft_status) values (b, 'proof-review', 5, 'PROOF: seeded for the isolation check', 'drafted');
+      acc := acc || sunstead_proof.check(a, b, fleet, jsonb_array_length(acc), sim_files, false);
+      -- Two rules the database keeps even for the owner.
+      begin
+        update public.vulnerabilities set status = 'verified' where check_key = 'proof:isolation';
+        got := 'closed';
+      exception when check_violation then got := 'refused';
+      end;
+      acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Database owner',
+        'q', 'update public.vulnerabilities set status = ''verified'' (with no "how it was verified")', 'want', 'refused', 'got', got, 'ok', got = 'refused');
+      begin
+        update public.gbp_reviews set draft_status = 'posted' where review_id = 'proof-review';
+        got := 'posted';
+      exception when check_violation then got := 'refused';
+      end;
+      acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Database owner',
+        'q', 'update public.gbp_reviews set draft_status = ''posted'' (with nobody having approved it)', 'want', 'refused', 'got', got, 'ok', got = 'refused');
+      -- Nothing Client A tried changed the pause, the board or the drafts.
+      got := concat_ws(',', (select (paused = was_paused)::text from public.fleet_controls where id = 1),
+        (select status from public.vulnerabilities where check_key = 'proof:isolation'),
+        (select count(*) from public.gbp_reviews where review_id = 'forged')::text,
+        (select draft_status from public.gbp_reviews where review_id = 'proof-review'));
+      acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Database owner, after A''s attempts (the Fleet)',
+        'q', 'Fleet Pause unchanged, the seeded vulnerability, forged review rows, the seeded draft, read back',
+        'want', 'true,open,0,drafted', 'got', got, 'ok', got = 'true,open,0,drafted');
+    else
+      acc := acc || jsonb_build_object('step', jsonb_array_length(acc) + 1, 'who', 'Dec 14 checks (the Fleet)',
+        'q', '(Fleet Pause, the outbox, the vulnerability board, Google review drafts)', 'want', 'skipped: run supabase/migration-finish-dec13.sql (section 10) first', 'got', 'skipped', 'ok', null);
     end if;
 
     -- Client B's rows are untouched after everything Client A tried (read as the database owner).

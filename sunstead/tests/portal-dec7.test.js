@@ -173,6 +173,39 @@ test('billing: a failed payment opens a flag; the next paid invoice closes it', 
   assert.equal(fake.rows('payments').length, 2);
 });
 
+test('billing: a failed payment emails the studio inbox once, never the client; closing its item restates what that does and waits for the second press', async () => {
+  fake.tables.profiles = [{ ...profiles[OWN], stripe_customer_id: 'cus_1' }, profiles[ADM]];
+  const failed = (id) => ({ id, type: 'invoice.payment_failed', created: 1765000000, data: { object: { id: 'in_1', customer: 'cus_1', amount_due: 15000, currency: 'usd' } } });
+  await billing.handle(failed('evt_1'));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, email.OWNER, 'to the studio inbox, not the client');
+  assert.match(sent[0].subject, /payment of \$150 failed/);
+  assert.match(sent[0].text, /Nothing is cut off automatically/);
+  await billing.handle(failed('evt_1b'));   // Stripe retried the same invoice and it failed again
+  assert.equal(sent.length, 1, 'one alert per invoice');
+
+  const flag = fake.rows('risk_flags')[0];
+  flag.id = 41;   // the real table numbers its rows
+  const deps = { sendEmail: email.sendEmail, templates: email.templates };
+  let r = await adminClient.run(post('tok_adm', { action: 'flag_resolve', id: 41 }), deps);
+  assert.equal(r.statusCode, 409);
+  const ask = out(r);
+  assert.equal(ask.needs_confirm, true);
+  assert.match(ask.restate, /closes the failed-payment item/);
+  assert.match(ask.restate, /does not retry the charge, refund anything or change their plan/);
+  assert.ok(!fake.rows('risk_flags')[0].resolved_at, 'asking closes nothing');
+  r = await adminClient.run(post('tok_adm', { action: 'flag_resolve', id: 41, confirm: 'yes' }), deps);
+  assert.equal(r.statusCode, 409, 'only the token from the question confirms it');
+  r = await adminClient.run(post('tok_adm', { action: 'flag_resolve', id: 41, confirm: ask.token }), deps);
+  assert.equal(r.statusCode, 200);
+  assert.ok(fake.rows('risk_flags')[0].resolved_at);
+
+  // A low-stakes item closes in one press.
+  fake.rows('risk_flags').push({ id: 42, kind: 'other', source_id: 'pod:site.health:bayside', title: 'Bayside Barber: 1 page did not answer', resolved_at: null });
+  r = await adminClient.run(post('tok_adm', { action: 'flag_resolve', id: 42 }), deps);
+  assert.equal(r.statusCode, 200);
+});
+
 test('calls: a client call is stored with its transcript and the summary emailed once', async () => {
   const info = { callId: 'call_1', name: 'Pat Lee', phone: '+18135550100', summary: 'Leaking water heater', tag: 'New lead', transcript: 'Agent: Thanks for calling\nUser: My heater leaks', durationS: 95, startedAt: '2026-12-05T14:00:00Z' };
   const call = { call_id: 'call_1', agent_id: 'agent_x', transcript: info.transcript };

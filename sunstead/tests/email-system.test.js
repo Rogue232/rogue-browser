@@ -81,6 +81,9 @@ test('mailer: one send per event; the second call for the same event sends nothi
   clean(sent[0].text);
   const [row] = log('welcomeFree');
   assert.equal(row.status, 'sent'); assert.ok(row.sent_at);
+  const river = fake.rows('audit_log').filter((a) => a.kind === 'email.sent');
+  assert.equal(river.length, 1, 'one line in the activity log per email that left');
+  assert.equal(river[0].business_id, OWN); assert.equal(river[0].outcome, 'done'); assert.match(river[0].detail, / sent: /);
   assert.deepEqual(row.fields, {}, 'what filled it is not kept once it has gone');
   // A different event is a different email.
   assert.equal((await mailer.send('welcomeFree', { to: 'sam@bayside.example', fields: { first: 'Sam', business_suffix: '' }, eventKey: 'again:1', businessId: OWN })).status, 'sent');
@@ -494,6 +497,27 @@ test('the daily digest: counts client emails by text, counts lead alerts from th
   assert.match(d.text, /Onboarding stalled:\n- /, 'the paid client who is not live after 20 days is named');
   assert.equal((await triggers.digest({ now: NOW + HOUR })).status, 'duplicate');
   assert.equal(toOwner().length, 1);
+});
+
+test('the daily digest: "today" items every day, the small ones and the board on Mondays, "now" items only counted', async () => {
+  const flag = (over) => fake.rows('risk_flags').push({ id: fake.rows('risk_flags').length + 1, kind: 'other', resolved_at: null, tier: null, opened_at: iso(NOW - HOUR), ...over });
+  flag({ source_id: 'pod:site.health:bayside', tier: 'today', title: 'Bayside Barber: the page /privacy/ did not answer (HTTP 404)' });
+  flag({ kind: 'payment_failed', source_id: 'in_1', title: 'Bayside Barber: payment of $150 failed' });
+  flag({ kind: 'google_missing', source_id: OWN, title: 'Bayside Barber: Google Analytics not connected' });
+  flag({ source_id: 'pod:form.test:bayside', tier: 'today', title: 'Closed already', resolved_at: iso(NOW - HOUR) });
+  fake.rows('vulnerabilities').push({ id: 1, severity: 'urgent', title: 'A', status: 'open' }, { id: 2, severity: 'minor', title: 'B', status: 'fix_claimed' }, { id: 3, severity: 'soon', title: 'C', status: 'verified' });
+
+  await triggers.digest({ now: NOW });   // a Wednesday
+  let text = toOwner()[0].text;
+  assert.match(text, /Needs you today \(1\):\n- Bayside Barber: the page \/privacy\/ did not answer \(HTTP 404\)/);
+  assert.match(text, /Still open from earlier alerts: 1 \(each was emailed to you when it was found\)\./);
+  assert.doesNotMatch(text, /small things|Vulnerability board|Closed already|Google Analytics not connected/);
+
+  sent = [];
+  await triggers.digest({ now: NOW + 5 * DAY });   // the Monday after
+  text = toOwner()[0].text;
+  assert.match(text, /This week's small things \(1\):\n- Bayside Barber: Google Analytics not connected/);
+  assert.match(text, /Vulnerability board: 2 open \(1 urgent, 0 fix soon, 0 small, 1 minor\)\. Owner view → Fleet → Board\./);
 });
 
 /* ------------------------------------------------------------------ the Cancel plan button */

@@ -78,7 +78,7 @@ code{font-size:.88em}
 .link-arrow{display:inline-flex;align-items:center;gap:0.375rem;min-height:2.5rem;color:var(--action-ink);font-weight:500;font-size:.9375rem;text-decoration:none;white-space:nowrap}
 .link-arrow .ic{width:1rem;height:1rem;transition:transform .2s var(--ease-out)}
 .link-arrow:hover .ic{transform:translateX(2px)}
-.back-link{display:inline-flex;align-items:center;gap:0.375rem;min-height:2.5rem;margin-bottom:0.5rem;color:var(--ink-2);font-weight:500;font-size:.9375rem;text-decoration:none}
+.back-link{display:inline-flex;align-items:center;gap:0.375rem;min-height:2.75rem;margin-bottom:0.375rem;color:var(--ink-2);font-weight:500;font-size:.9375rem;text-decoration:none}
 .back-link .ic{width:1rem;height:1rem}
 .back-link:hover{color:var(--ink)}
 .actions{display:flex;flex-wrap:wrap;gap:0.625rem;align-items:center}
@@ -861,6 +861,7 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
   .rrow-main{flex:1 1 calc(100% - 3.5rem)}
   .rrow-right{flex-basis:100%;max-width:none;justify-content:flex-start;padding-left:3.25rem}
   .rrow-right:empty{display:none}
+  .fl-rows .rrow-right{padding-left:0}
 }
 
 /* the strip that says something needs you, and a red ledger cell */
@@ -1067,10 +1068,127 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 @media (max-width:560px){.ap-runs li{grid-template-columns:minmax(0,1fr) auto}.ap-when{grid-column:1/-1}}
 .ap-hosts{margin-top:0.75rem}
 @media (prefers-reduced-motion:reduce){.ap-more summary::after{transition:none}}
-.fleet-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
-.fleet-table th,.fleet-table td{text-align:right;padding:0.625rem 0.5rem;border-top:1px solid var(--line);white-space:nowrap}
-.fleet-table th:first-child{text-align:left;font-weight:500}
-.fleet-table thead th{border-top:0;color:var(--ink-3);font-weight:500;font-size:.86rem}
+/* Owner view: Fleet (admin-fleet.js). One strip on every screen, then one purpose per screen. */
+.fl-strip{display:grid;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--paper);overflow:hidden}
+@media (min-width:1000px){.fl-strip{grid-template-columns:minmax(0,1fr) auto}}
+.fl-strip.is-paused{border-color:rgba(180,80,28,.45);background:#FFF6EF}
+.fl-pause{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 1.25rem;padding:1rem 1.25rem;min-width:0}
+.fl-pause-text{display:grid;gap:0.25rem;min-width:0;flex:1 1 20rem}
+.fl-pause-text b{font-weight:500;display:flex;align-items:center;gap:0.625rem}
+.fl-pause-text span{font-size:.9375rem;color:var(--ink-2);max-width:78ch}
+.fl-vulns{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0.25rem 1rem;padding:0.875rem 1.25rem;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:.875rem;min-height:2.75rem}
+@media (min-width:1000px){.fl-vulns{border-top:0;border-left:1px solid var(--line);max-width:27rem}}
+.fl-vulns:hover{background:var(--cream)}
+.fl-strip.is-paused .fl-vulns:hover{background:rgba(180,80,28,.06)}
+.fl-vulns-label{flex:1 1 100%;color:var(--ink-3);font-size:.8125rem}
+.sev{display:inline-flex;align-items:baseline;gap:0.3125rem;color:var(--ink-3);white-space:nowrap}
+.sev b{font-weight:500;font-variant-numeric:tabular-nums}
+.sev.has{color:var(--ink-2)}
+.sev.has b{color:var(--ink)}
+.sev-urgent.has,.sev-urgent.has b{color:var(--sun-ink)}
+.fl-tabs{display:flex;flex-wrap:wrap;gap:0 0.25rem;border-bottom:1px solid var(--line)}
+.fl-tabs a{display:inline-flex;align-items:center;gap:0.4375rem;min-height:2.75rem;padding:0 0.875rem;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:.9375rem;border-bottom:2px solid transparent;margin-bottom:-1px}
+.fl-tabs a:hover{color:var(--ink)}
+.fl-tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--action)}
+.fl-tabs .count{font-size:.75rem;font-weight:500;font-variant-numeric:tabular-nums;padding:0.125rem 0.4375rem;border-radius:999px;background:var(--cream-2);color:var(--ink-2)}
+@media (max-width:640px){.fl-tabs a{padding:0 0.625rem}}
+.fl-body{display:grid;gap:1.25rem;min-width:0}
+.fl-health{display:flex;align-items:flex-start;gap:0.875rem;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.fl-health .dot{margin-top:0.5rem}
+.fl-health div{display:grid;gap:0.125rem;min-width:0}
+.fl-health b{font-weight:500;font-size:1.0625rem}
+.fl-health span{color:var(--ink-2);font-size:.9375rem}
+.fl-filters{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0.75rem 1.25rem}
+.fl-pick{min-width:min(100%,16rem);margin:0}
+.fl-closed summary{cursor:pointer;font-weight:500;min-height:2.75rem;display:flex;align-items:center}
+.fl-closed[open] summary{margin-bottom:0.5rem}
+.source-line{margin:0;font-size:.875rem;color:var(--ink-3);display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem 0.625rem}
+.tag{display:inline-flex;align-items:center;font-size:.75rem;font-weight:500;line-height:1;padding:0.25rem 0.5rem;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap;vertical-align:middle}
+.link-plain{color:inherit;text-decoration:none}
+.link-plain:hover{text-decoration:underline;text-underline-offset:3px}
+/* What the last press did: pending on the button, then this line. Empty, it takes no room. */
+.intent-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:0.25rem 0.5rem;margin:0;font-size:.9375rem;line-height:1.5}
+.intent-line:empty{margin-top:-1.25rem}
+.intent-line.ok,.intent-line.bad,.intent-line.pending{padding:0.75rem 1rem;border-radius:var(--r-sm);border:1px solid var(--line)}
+.intent-line.pending{color:var(--muted)}
+.intent-line.holding,.intent-line.holding:empty{min-height:calc(2.90625rem + 2px);margin-top:0}
+.intent-line.ok{background:var(--action-wash);border-color:color-mix(in oklab,var(--action) 30%,transparent);color:var(--action-ink)}
+.intent-line.bad{background:var(--sun-wash);border-color:rgba(232,106,44,.35);color:var(--sun-ink)}
+.intent-line .ic{width:1rem;height:1rem;align-self:center;flex:none}
+.intent-line b{font-weight:500}
+.intent-line span{min-width:0;overflow-wrap:anywhere}
+/* The sentence the server wrote for a second press: full ink, set apart, never muted. */
+.restate{margin:0.75rem 0 0;padding:0.875rem 1rem;font-size:1.0625rem;line-height:1.5;color:var(--ink);background:var(--cream);border:1px solid var(--line-2);border-radius:var(--r-sm);overflow-wrap:anywhere}
+/* Now / Today / Digest: shapes in ink, not colours. */
+.tier{display:inline-flex;align-items:center;gap:0.375rem;font-size:.8125rem;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.tier i{box-sizing:border-box;width:0.5rem;height:0.5rem;border-radius:50%;flex:none}
+.tier-now i{background:var(--ink)}
+.tier-today i{border:1.5px solid var(--ink-2)}
+.tier-digest{color:var(--ink-3)}
+.tier-digest i{width:0.625rem;height:0;border-radius:0;border-top:1.5px solid var(--ink-3)}
+.tier-key{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem 0.5rem;margin:0;font-size:.8125rem;color:var(--ink-3)}
+.tier-key>span:not(.tier){margin-right:0.75rem}
+/* The activity river and a check's run log. Read-only by construction: no control lives in a row. */
+.river{list-style:none;margin:0;padding:0;display:grid}
+.river li{display:grid;grid-template-columns:9.5rem minmax(0,1fr) auto;gap:0.25rem 1rem;align-items:baseline;padding:0.75rem 0;border-top:1px solid var(--line);font-size:.9375rem}
+.river li:first-child{border-top:0;padding-top:0}
+.river time{color:var(--ink-3);font-variant-numeric:tabular-nums;font-size:.875rem}
+.river li>div{display:grid;gap:0.125rem;min-width:0}
+.river b{font-weight:500;overflow-wrap:anywhere}
+.river li>div>span{color:var(--ink-2);overflow-wrap:anywhere}
+.river-biz{font-weight:400;color:var(--ink-3)}
+.river-biz::before{content:"· "}
+.river-side{display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.river.compact li{grid-template-columns:minmax(0,1fr);gap:0.125rem;padding:0.625rem 0}
+.river.compact li:first-child{padding-top:0}
+.river.compact .river-side:empty{display:none}
+.river.compact .river-side{justify-content:flex-start}
+@media (max-width:640px){.river:not(.compact) li{grid-template-columns:minmax(0,1fr) auto;align-items:center}.river:not(.compact) time{grid-column:1;grid-row:1}.river:not(.compact) .river-side{grid-column:2;grid-row:1}.river:not(.compact) li>div{grid-column:1/-1;grid-row:2}}
+/* A client's dossier: the five fields nobody edits from here. */
+.locked-list{display:grid;gap:0.75rem;margin:0}
+@media (min-width:700px){.locked-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.locked{display:grid;gap:0.25rem;align-content:start;min-width:0;padding:0.875rem 1rem;background:var(--cream);border:1px solid var(--line);border-radius:var(--r-sm)}
+.locked dt{display:flex;align-items:center;gap:0.375rem;font-size:.8125rem;color:var(--ink-3)}
+.locked dt .lock{width:0.875rem;height:0.875rem;flex:none}
+.locked dd{margin:0;font-weight:500;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.locked dd .muted{font-weight:400}
+.locked .locked-where{font-weight:400;font-size:.8125rem;color:var(--ink-3)}
+/* Pods */
+.pod-grid{list-style:none;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr))}
+.pod-card{position:relative;display:grid;gap:0.75rem;align-content:start;padding:1.25rem;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);min-width:0;transition:border-color .15s ease-out}
+.pod-card:hover{border-color:var(--line-3)}
+.pod-top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem}
+.pod-top h2{font-size:1.0625rem;font-weight:500;margin:0}
+.pod-top a{color:inherit;text-decoration:none}
+.pod-top a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.pod-top a:focus-visible{outline:none}
+.pod-top a:focus-visible::after{outline:2px solid var(--action);outline-offset:2px}
+.pod-card p{margin:0;color:var(--ink-2);font-size:.9375rem}
+.pod-card dl{margin:0;display:grid;gap:0.375rem;font-size:.875rem}
+.pod-card dl div{display:grid;grid-template-columns:5.25rem minmax(0,1fr);gap:0.75rem}
+.pod-card dt{color:var(--ink-3)}
+.pod-card dd{margin:0;overflow-wrap:anywhere}
+.item-wrap{flex-wrap:wrap}
+.item-wrap .item-main{flex:1 1 14rem}
+.item-wrap .item-acts{flex:1 1 100%;justify-content:flex-start}
+#flReviews textarea{field-sizing:content;min-height:5.5rem;max-height:16rem}
+.item-one{align-items:center}
+.item-one .item-acts{flex:0 0 auto}
+@media (max-width:640px){.item-wrap{row-gap:0.625rem}.item-wrap .item-main{flex:1 1 100%}.item-one .item-acts{flex:1 1 auto}}
+.item-wrap textarea{width:100%;margin-top:0.5rem;padding:0.625rem 0.75rem;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--paper);line-height:1.5;resize:vertical}
+.held-msg{margin:0.25rem 0;padding:0.625rem 0.75rem;background:var(--cream);border-radius:var(--r-sm);font-size:.9375rem;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere;max-height:12rem;overflow:auto}
+/* Vulnerability board: no "done" anywhere; an item leaves only when its fix is verified. */
+.vulns{list-style:none;margin:0 0 0.5rem;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,26rem),1fr))}
+.vuln{display:grid;gap:0.75rem;align-content:start;padding:1.25rem;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);min-width:0}
+.vuln-top{display:flex;justify-content:space-between;align-items:center;gap:0.5rem 0.75rem;flex-wrap:wrap;font-size:.875rem}
+.vuln h3{font-size:1.0625rem;font-weight:500;margin:0;overflow-wrap:anywhere}
+.vuln dl{margin:0;display:grid;gap:0.625rem;font-size:.9375rem}
+.vuln dl div{display:grid;gap:0.125rem}
+.vuln dt{font-size:.8125rem;color:var(--ink-3)}
+.vuln dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.vuln-acts{display:flex;flex-wrap:wrap;gap:0.5rem 0.75rem;align-items:center;padding-top:0.25rem}
+.vuln-acts .muted{flex:1 1 12rem}
+@media (prefers-reduced-motion:reduce){.pod-card{transition:none}}
 
 /* ============================== motion + print ============================== */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

@@ -89,6 +89,60 @@
     var d = Math.floor((Date.now() - Date.parse(iso)) / 86400000);
     return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? d + ' days ago' : day(iso);
   }
+  // A confirmation whose sentence the server wrote: it says exactly what will happen. Shown in full
+  // ink (never muted) and focus starts on Cancel, so a held or doubled Enter can't answer yes.
+  function restate(title, sentence, yes) {
+    return new Promise(function (resolve) {
+      var answered = false;
+      SS.openDialog('<h2>' + esc(title) + '</h2><p class="restate">' + esc(sentence) + '</p><div class="actions" style="margin-top:1.125rem"><button type="button" class="btn btn-sm" data-yes>' + esc(yes) + '</button><button type="button" class="btn btn-ghost btn-sm" data-no>Cancel</button></div>', function (dialog, close) {
+        dialog.querySelector('[data-yes]').addEventListener('click', function () { answered = true; close(); resolve(true); });
+        dialog.querySelector('[data-no]').addEventListener('click', function () { close(); });
+        dialog.querySelector('[data-no]').focus();
+        var obs = new MutationObserver(function () { if (!document.getElementById('scrim').classList.contains('open')) { obs.disconnect(); if (!answered) resolve(false); } });
+        obs.observe(document.getElementById('scrim'), { attributes: true, attributeFilter: ['class'] });
+      });
+    });
+  }
+  // Every button press is an intent: the button reads Pending while the server works, and the caller
+  // shows Confirmed (or that it did not go through) from what comes back. When the server answers that
+  // the action needs a second press, its own sentence is shown and only "yes" sends the request again,
+  // carrying that sentence's token. Resolves like SS.api, or { cancelled: true } when the answer was no.
+  async function intent(btn, fn, body, opts) {
+    opts = opts || {};
+    busy(btn, true, 'Pending…'); lines(true);
+    var r = await SS.api(fn, body);
+    if (r.status === 409 && r.data && r.data.needs_confirm) {
+      busy(btn, false);
+      var yes = await restate(opts.title || 'Check this first', r.data.restate, opts.yes || 'Yes, go ahead');
+      if (!yes) { lines(false); if (btn && btn.focus) btn.focus(); return { ok: false, cancelled: true, status: 0, data: {} }; }
+      busy(btn, true, 'Pending…');
+      r = await SS.api(fn, Object.assign({}, body, { confirm: r.data.token }));
+    }
+    busy(btn, false);
+    if (!r.ok) lines(false);
+    return r;
+  }
+  // The view's status line says Pending while the server works. A no clears it (the view then says
+  // why); on a yes the view re-renders and fills it with Confirmed.
+  function lines(pending) {
+    var els = document.querySelectorAll('.intent-line');
+    for (var i = 0; i < els.length; i++) {
+      els[i].className = 'intent-line' + (pending ? ' pending' : '');
+      els[i].innerHTML = pending ? '<b>Pending.</b> <span>Sent. Waiting for the answer.</span>' : '';
+    }
+  }
+  // The line under a screen's head that says what the last press did: "Confirmed. …" or "Did not go
+  // through. …". It is put on the page empty and filled a moment later, so a screen reader reads it out.
+  // flash: what confirmLine is about to put in it, so the line keeps its height and nothing jumps.
+  function intentLine(id, flash) { return '<p class="intent-line' + (flash ? ' holding' : '') + '" id="' + id + '" role="status" aria-live="polite"></p>'; }
+  function confirmLine(id, flash) {
+    if (!flash) return;
+    setTimeout(function () {
+      var el = document.getElementById(id); if (!el) return;
+      el.className = 'intent-line ' + (flash.kind === 'ok' ? 'ok' : 'bad');
+      el.innerHTML = (flash.kind === 'ok' ? ic('check') + '<b>Confirmed.</b> ' : '<b>Did not go through.</b> ') + '<span>' + esc(flash.text) + '</span>';
+    }, 60);
+  }
   function busy(btn, on, text) { if (!btn) return; if (on) { btn.dataset.label = btn.innerHTML; btn.textContent = text || 'Working…'; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); } else { if (btn.dataset.label) btn.innerHTML = btn.dataset.label; btn.disabled = false; btn.removeAttribute('aria-busy'); } }
   function toast(t, k) { window.SSShell.toast(t, k); }
   // A yes/no question in the portal's own dialog. Resolves true only on the yes button.
@@ -230,7 +284,7 @@
   window.SSA = {
     state: state, head: head, cardHead: cardHead, panel: panel, tile: tile, avatar: avatar, pill: pill, row: row, list: list, emptyState: emptyState,
     statusPill: statusPill, billingPill: billingPill, sitePill: sitePill, consoleRow: consoleRow, name: name, planName: planName, planLine: planLine,
-    ic: ic, day: day, when: when, ago: ago, ask: ask, busy: busy, toast: toast, showMsg: showMsg, refresh: refresh, BILL_TONE: BILL_TONE, SITE_TONE: SITE_TONE
+    ic: ic, day: day, when: when, ago: ago, ask: ask, restate: restate, intent: intent, intentLine: intentLine, confirmLine: confirmLine, busy: busy, toast: toast, showMsg: showMsg, refresh: refresh, BILL_TONE: BILL_TONE, SITE_TONE: SITE_TONE
   };
 
   // The requirement is on and this owner account hasn't set two-step sign-in up: nothing else loads.

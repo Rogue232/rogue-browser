@@ -13,6 +13,7 @@ const sb = require('./supabase');
 const mail = require('./email');
 const pack = require('./email-pack');
 const mailer = require('./mailer');
+const tiers = require('./tiers');
 const { audit } = require('./audit');
 const { EXTRAS } = require('./catalog');
 const P = require('../../portal/lib/plan-core.js');
@@ -495,6 +496,28 @@ async function digest({ now = Date.now(), db = sb.db, sendEmail = mail.sendEmail
   lines.push('');
   lines.push(quiet.length || unprobed.length ? 'No leads in 60 days:' : 'No leads in 60 days: none.');
   lines.push(...quiet, ...unprobed);
+
+  // The exception queue by tier (netlify/lib/tiers.js). "Now" items were emailed the moment they were
+  // found, so here they are only counted. "Today" items are listed every day; the small ones that can
+  // wait are listed on Mondays, with what is open on the vulnerability board.
+  const open = await many(db, 'risk_flags?select=kind,source_id,title,tier,opened_at&resolved_at=is.null&order=opened_at.asc&limit=500');
+  const byTier = { now: [], today: [], digest: [] };
+  for (const f of open) byTier[tiers.tierOf(f)].push(f);
+  lines.push('');
+  lines.push(byTier.today.length ? `Needs you today (${byTier.today.length}):` : 'Needs you today: nothing.');
+  for (const f of byTier.today.slice(0, 20)) lines.push(`- ${f.title}`);
+  if (byTier.now.length) lines.push(`Still open from earlier alerts: ${byTier.now.length} (each was emailed to you when it was found).`);
+  const monday = new Date(now).toLocaleDateString('en-US', { weekday: 'long', timeZone: pack.TZ }) === 'Monday';
+  if (monday) {
+    const board = await many(db, 'vulnerabilities?select=severity,title,status&status=neq.verified&limit=500');
+    lines.push('');
+    lines.push(byTier.digest.length ? `This week's small things (${byTier.digest.length}):` : 'This week\'s small things: none.');
+    for (const f of byTier.digest.slice(0, 20)) lines.push(`- ${f.title}`);
+    if (board.length) {
+      const n = (sev) => board.filter((v) => v.severity === sev).length;
+      lines.push(`Vulnerability board: ${board.length} open (${n('urgent')} urgent, ${n('soon')} fix soon, ${n('small')} small, ${n('minor')} minor). Owner view → Fleet → Board.`);
+    }
+  }
 
   const text0 = `${lines.join('\n')}\n\nOwner view: ${mail.siteUrl()}/portal/admin.html`;
   return mailer.raw('digest', { to: mail.OWNER, subject: `Sunstead daily digest: ${recent.length} sent, ${held.length} held`, text: text0, eventKey: `digest:${dayKey}`, db, sendEmail, scheduled: true });

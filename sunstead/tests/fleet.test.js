@@ -159,7 +159,16 @@ test('fleet-control: only the owner can resume, and resuming sends what was held
   const denied = await control()(post('tok_partner', { action: 'resume' }));
   assert.equal(denied.statusCode, 403);
   assert.equal(tables.fleet_controls[0].paused, true, 'still paused');
-  const ok = await control()(post('tok_owner', { action: 'resume' }));
+  // Resuming sends mail to clients, so the first press only says what will happen.
+  const first = await control()(post('tok_owner', { action: 'resume' }));
+  assert.equal(first.statusCode, 409);
+  const asked = JSON.parse(first.body);
+  assert.equal(asked.needs_confirm, true);
+  assert.match(asked.restate, /sends the 2 held emails to clients and leads now/);
+  assert.equal(tables.fleet_controls[0].paused, true, 'nothing happened on the first press');
+  assert.equal(sentMail.length, 0);
+  assert.equal((await control()(post('tok_owner', { action: 'resume', confirm: 'not-the-token' }))).statusCode, 409);
+  const ok = await control()(post('tok_owner', { action: 'resume', confirm: asked.token }));
   assert.equal(ok.statusCode, 200);
   assert.equal(tables.fleet_controls[0].paused, false);
   assert.deepEqual(sentMail.map((m) => m.subject), ['first', 'second']);
@@ -170,7 +179,9 @@ test('fleet-control: only the owner can resume, and resuming sends what was held
 test('fleet-control: the owner can be set by FLEET_OWNER_EMAIL', async () => {
   process.env.FLEET_OWNER_EMAIL = 'partner@example.com';
   tables.fleet_controls[0].paused = true;
-  assert.equal((await control()(post('tok_partner', { action: 'resume' }))).statusCode, 200);
+  const first = JSON.parse((await control()(post('tok_partner', { action: 'resume' }))).body);
+  assert.equal(first.needs_confirm, true, 'the named owner gets the question, not a refusal');
+  assert.equal((await control()(post('tok_partner', { action: 'resume', confirm: first.token }))).statusCode, 200);
 });
 
 test('outbox flush does nothing while paused and never sends one email twice', async () => {

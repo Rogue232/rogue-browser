@@ -31,7 +31,7 @@ Supabase → SQL editor → new query, twice, in this order. Each ends with one 
 1. All of `supabase/migration-trust-dec12.sql` → Run. Expect `public_tables_without_rls` = 0,
    `admin_two_step_required` = off and `client_read_policies` = 2.
 2. All of `supabase/migration-finish-dec13.sql` → Run. Expect `profile_columns_added` = 2,
-   `new_tables_with_rls` = 7, `email_fact_columns_added` = 14, `leads_allow_other` = true,
+   `new_tables_with_rls` = 11, `fleet_rules_in_place` = 3, `email_fact_columns_added` = 14, `leads_allow_other` = true,
    `public_tables_without_rls` = 0 and `profile_guard_is_allowlist` = true.
    `paid_plans_without_go_live_date` is a count to act on, not a pass or fail: each one is a paying
    client with no go-live date yet (Owner view → that client → Setup → Mark live).
@@ -56,7 +56,7 @@ row counts).
 
 ## Step 3: the isolation check
 
-SQL editor → paste `proof-2-isolation.sql` → Run. Paste the whole result: 66 rows, one per check, each
+SQL editor → paste `proof-2-isolation.sql` → Run. Paste the whole result: 78 rows, one per check, each
 showing who was signed in, the exact query, what should happen, what did, and `pass`. Every row should
 say `true`. It changes nothing that stays: every check runs inside a block that undoes itself.
 
@@ -65,8 +65,16 @@ signed-out visitor) reads nothing from the previews, the email log, the limit co
 the Google profile records, the stop switches or the run log, can't write to any of them (so a client
 can never mark their own Google profile connected, release a stop switch, or add a passing Autopilot
 activation run), and can't change their own charge date, go-live date, plan, rate, account type or
-Stripe customer, while their phone number still saves. If the finish migration hasn't run you get 38
-rows instead, one of them saying the Dec 13 checks were skipped: run step 0.2 and repeat.
+Stripe customer, while their phone number still saves.
+
+Twelve more, after those, are the Fleet's (Dec 14): a client (or a signed-out visitor) reads nothing
+from Fleet Pause, the held-email outbox, the vulnerability board or the Google review drafts, can't
+flip the pause, can't mark a vulnerability verified, and can't add an "approved" review reply. Two of
+the twelve are rules the database keeps even for the owner: a vulnerability can't be closed without
+saying how it was verified, and a review reply can't be marked posted when nobody approved it.
+
+If the finish migration hasn't run you get 39 rows instead, two of them saying the Dec 13 checks and
+the Fleet checks were skipped: run step 0.2 and repeat.
 
 Run it before step 4. It refuses to run once Client A has two-step sign-in, because its "password only"
 checks would no longer mean anything.
@@ -128,7 +136,9 @@ substitute for your run on the real database.
 
 - Production path (the schema as it was before Dec 12, then both migrations): both check rows as
   listed in step 0; the finish migration run a second time ends clean.
-- Step 3: 66 of 66 rows `true`, on the production path and on a fresh install from `schema.sql`
+- Step 3: 78 of 78 rows `true`, on the production path and on a fresh install from `schema.sql`
+  (re-run Dec 14 with the twelve Fleet checks; with the trust migration only: 37 `true` and the two
+  "skipped" rows). Before the Fleet checks it was 66 of 66
   (re-run Dec 14 with the four Google profile checks and the four stop-switch and run-log checks: a
   client can't read, change or add a `gbp_profiles` row, can't read or release a stop switch, and
   can't add a passing activation run).

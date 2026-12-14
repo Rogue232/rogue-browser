@@ -11,6 +11,7 @@ const previews = require('./previews');
 const mailer = require('./mailer');
 const gbp = require('./gbp');
 const G = require('../../portal/lib/gbp-core.js');
+const tiers = require('./tiers');
 
 const DAY = 86400000;
 const GOOGLE_GRACE_DAYS = 14; // Google access should be granted within two weeks of going live
@@ -106,7 +107,9 @@ function missingGoogle(conn) {
 // The exception queue: one list, oldest first. Each item names the client, what is wrong, since when,
 // and where to fix it.
 function exceptionItems({ clients, flags, incidents, setups, conns, unmatched, teardowns, gbps = {}, now }) {
-  const name = (id) => { const c = clients.find((x) => x.id === id); return c ? (c.business_name || c.email) : 'Unknown client'; };
+  // An item about a site with no account (Sunstead's own, the test business) has no client to name:
+  // its title says what it is about, so the chip is left off instead of reading "Unknown client".
+  const name = (id) => { if (!id) return null; const c = clients.find((x) => x.id === id); return c ? (c.business_name || c.email) : 'Unknown client'; };
   const items = [];
   for (const f of flags) {
     if (f.resolved_at) continue;
@@ -143,7 +146,27 @@ function exceptionItems({ clients, flags, incidents, setups, conns, unmatched, t
     items.push({ id: `teardown:${t.id}`, kind: 'teardown_failed', label: 'Phone line not released', businessId: t.account_id, business: t.business_name || name(t.account_id),
       title: `${t.vendor} ${t.kind || 'item'} still active after Front Desk ended`, detail: t.result || '', since: t.created_at });
   }
-  return items.sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
+  // A site that is down is one item. The site check's own item (it knows why, and closes itself when
+  // the site answers again) stands in for the older incident row about the same outage.
+  const downByCheck = new Set(flags.filter((f) => !f.resolved_at && String(f.source_id || '').startsWith('pod:site.health:')).map((f) => f.business_id).filter(Boolean));
+  const kept = items.filter((i) => !(i.kind === 'site_down' && downByCheck.has(i.businessId)));
+  const flagById = Object.fromEntries(flags.map((f) => [`flag:${f.id}`, f]));
+  for (const i of kept) {
+    const f = flagById[i.id] || null;
+    const src = f ? String(f.source_id || '') : '';
+    // What the item is, for the label and the tier, when it is a plain flag raised by a check.
+    if (f && f.kind === 'other') {
+      if (src.startsWith('pod:')) i.label = src.endsWith(':drill') ? 'Drill' : 'Check';
+      else if (src.startsWith('review:')) i.label = 'Google review';
+      else if (src.startsWith('autopilot:')) i.label = 'Autopilot';
+      else if (src.startsWith('hold:')) i.label = 'First charge held';
+    }
+    i.tier = tiers.tierOf(f || { kind: i.kind });
+    i.careful = tiers.careful(f || { kind: i.kind });
+    if (src.startsWith('pod:')) i.pod = src.split(':')[1];
+    if (src.startsWith('review:')) i.pod = 'gbp.reviews';
+  }
+  return kept.sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
 }
 
 // Admin home: every client with plan, billing, site, leads this month and setup state; plus the queue.

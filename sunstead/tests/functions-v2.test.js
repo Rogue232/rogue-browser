@@ -148,10 +148,17 @@ test('analytics-rollup and health-check-run never fail the schedule', async () =
   assert.deepEqual(out(await roll.handler({})), { ok: true, siteDays: 4 });
   sb.db = async () => { throw new Error('db down'); };
   assert.equal(out(await roll.handler({})).ok, false);
-  const run = require(fn('health-check-run.js'));
-  const r = await run.handler({});
-  assert.equal(r.statusCode, 200);
-  assert.equal(out(r).ok, false);
+  // The site check runs through the Fleet runner (tests/fleet-pods.test.js covers the runner itself,
+  // including a database that is down). Here: whatever the runner does, the schedule gets a 200.
+  const fleetPods = require(path.join(__dirname, '..', 'netlify', 'lib', 'fleet-pods.js'));
+  const realRun = fleetPods.runScheduled;
+  fleetPods.runScheduled = async () => { throw new Error('runner down'); };
+  try {
+    const run = require(fn('health-check-run.js'));
+    const r = await run.handler({});
+    assert.equal(r.statusCode, 200);
+    assert.equal(out(r).ok, false);
+  } finally { fleetPods.runScheduled = realRun; }
 });
 
 /* ---------------- activity log on existing functions ---------------- */

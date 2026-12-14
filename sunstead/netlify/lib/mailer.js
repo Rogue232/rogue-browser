@@ -143,6 +143,8 @@ async function deliver(id, { to, subject, text, fields, eventKey, businessId, re
     // Once it has gone, the words that filled it are no longer kept: the subject is the record.
     await done({ status: queued ? 'queued' : 'sent', sent_at: new Date().toISOString(), reason: queued ? 'Fleet Pause: in the outbox until sends resume' : null, fields: {} });
     if (c.row) await closeFlag(db, c.row);
+    // The activity river: one line per email that left for a client (the owner's own digest isn't news).
+    if (id !== 'digest') await audit({ station: STATION, kind: 'email.sent', outcome: queued ? 'held' : 'done', item: `${id}:${eventKey}`, businessId, target: to || null, detail: `${label(id)}${queued ? ' held by Fleet Pause; it goes when sends resume' : ' sent'}: ${clip(subject, 160)}` });
     return { status: queued ? 'queued' : 'sent', id: rowId, subject, unlogged: !!c.unlogged };
   } catch (e) {
     console.error('email send', id, e.message);

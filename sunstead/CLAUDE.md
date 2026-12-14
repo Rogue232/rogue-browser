@@ -226,9 +226,43 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   `assets/site.js` sends each visible form with a POST to `/` and then opens the form's own `action`
   page (`/contact/thanks/` or `/ig/thanks/`): a plain POST on this site shows Netlify's generic
   "Thank you!" page instead.
-- **Fleet:** HQ pushes to `/.netlify/functions/fleet-sync` (signed with `FLEET_SYNC_SECRET`; contract in
-  `scripts/hq-sync.mjs`). The admin Fleet view reads it. Fleet Pause: any admin pauses, only the owner
-  (`FLEET_OWNER_EMAIL`, default hello@) resumes; outbound email is held in `outbox` while paused.
+- **Fleet (real data, Dec 14, 2026):** Owner view → Fleet (`portal/admin-fleet.js`, function
+  `fleet-admin`, reads in `netlify/lib/fleet-view.js`). Seven screens: Overview, Clients (each client's
+  page has five locked details, its checks and its history), Pods, Exceptions, Activity, Money, Board.
+  Every number is read at that moment from the accounts, the run log, Stripe and the audit log. Nothing
+  is stored for the screen, nothing is made up: a figure that can't be read says "Not connected" and a
+  real zero shows as 0. The roster is `netlify/lib/fleet-roster.js`: accounts in `profiles`, the three
+  sites in `client-sites.js`, the test business. Sunstead's own site and the test business are never
+  counted as clients. Internal tooling, never client-visible.
+  **The nine checks ("pods")** are `netlify/lib/pods/*.js`, run by one runner, `netlify/lib/fleet-pods.js`
+  (`fleet-pods-run`, once an hour; the run log `pod_runs` is the clock, so a check is due when its last
+  run is older than its schedule allows). Each has the same four things: a schedule, a run log, a stop
+  switch (`pod_switches`: any admin stops, only the owner resumes) and an alert. A problem is one item
+  in the exception queue (`risk_flags`, source `pod:<check>:<client>`) that closes itself when the next
+  run passes. Tiers (`netlify/lib/tiers.js`): **Now** is emailed to the studio inbox at once, **Today**
+  goes in the daily digest, **Digest** in Monday's list. A drill is a made-up failure that runs the
+  alert path for real, marked "[Drill]" everywhere, and never counts toward a check's health.
+  **A check costs the site it checks.** A check reads at most 256 KB of a page (`get` in
+  `pods/_util.js`), asks only for headers where it can (`answers`), reads a whole page once a week at
+  most, and a site that doesn't answer (a 5xx, no connection) is "could not be checked", never a
+  finding. **Tests, proofs and browser runs never load a client's live site:**
+  `node scripts/fleet-proof.cjs` runs on recorded answers; `--live` asks the real sites, once, and only
+  when the owner asks. (Dec 14, 2026: repeated proof runs against the live sites most likely helped
+  push the Netlify account over its usage limit, and all three sites went down. Don't repeat it.)
+  **Second press:** money, legal, refund and launch actions answer `409 { needs_confirm, restate,
+  token }` first (`netlify/lib/confirm.js`); the screen shows that sentence and sends the token back.
+  One-tap close in the exception queue is for low-stakes items only (`tiers.careful` decides).
+  **Vulnerability board:** `netlify/lib/vulns.js`, table `vulnerabilities`. A scan finding closes only
+  when a later scan no longer finds it; one filed by hand closes only with what was checked written
+  down; the database refuses "verified" without it. There is no plain "done".
+  **Google review replies** are drafted from the three texts in `docs/gbp-reply-drafts.md` (waiting for
+  the owner's approval; a test fails if the code and that file differ), posted only on the owner's
+  confirmed press, and never while Fleet Pause is on or the check is stopped.
+  **Activity** is `audit_log`, read only: no edit or delete anywhere in the Fleet.
+  **Fleet Pause:** any admin pauses, only the owner (`FLEET_OWNER_EMAIL`, default hello@) resumes, after
+  the screen restates how many held emails will go; outbound email is held in `outbox` while paused.
+  The older HQ push (`fleet-sync`, `scripts/hq-sync.mjs`) is still deployed, and nothing on the screen
+  reads it any more.
 - **Demo phone line (Retell):** `scripts/demo-line/`. `setup.mjs` (the agent's name is the first setting
   at the top) builds the prompt from the locked lineup in `agent.mjs` plus the live FAQ, and creates or
   updates the LLM, the agent and the one 813 number; `test-calls.mjs` places the scripted test calls
@@ -340,7 +374,7 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   greeting must say the call is recorded. The admin two-step requirement is `app_settings.admin_mfa_required`:
   it stays `off` until the owner says they have enrolled and saved their backup codes. Every public table
   sits behind `mfa_ok()`: after creating a table, run `select public.enforce_mfa_policies();`.
-  The two-account proof is in `supabase/proof-trust-dec12/` (README first; 66 isolation rows since Dec 14); the snippet and privacy page
+  The two-account proof is in `supabase/proof-trust-dec12/` (README first; 78 isolation rows since the Fleet checks of Dec 14); the snippet and privacy page
   template for a client's own site are in `client-site-kit/` (never in the deploy zip).
 - **Monthly report:** `report-run` on the 1st builds every active client's report for the month that
   ended (`netlify/lib/stations/retention/value-report.js`); the portal shows it and offers the PDF
@@ -354,13 +388,17 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   guard skips, and hand-made payment links behave as before. Payment and cancellation emails still go
   (unlogged), the email clock skips and the Emails panel says the migration is needed. It also closes a hole: clients could edit
   their own `trial_ends_at`; the profile guard is now an allowlist (business name, first name, phone, domain).
+  Its section 10 (the Fleet) makes `fleet_controls`, `outbox`, `vulnerabilities` and `gbp_reviews` and adds
+  `risk_flags.tier`; its check row should read `new_tables_with_rls` = 11 and `fleet_rules_in_place` = 3.
+  Until then the checks still run and alert, a "now" item shows as "today", and the Board and the review
+  drafts say the migration is needed.
   As of Dec 12, 2026 production has never run `migration-fleet-dec6.sql`, `migration-autopilot-dec6.sql`
-  or `migration-vendors-dec6.sql` (no Fleet, outbox, Autopilot or vendor tables). Code that touches them
+  or `migration-vendors-dec6.sql` (no HQ Fleet, Autopilot or vendor tables). Code that touches them
   must carry on without them; after running any of them, run `select public.enforce_mfa_policies();`.
 - **Orchestra (the automation map):** `ORCHESTRA.md` lists every process in the business as a station
   (trigger, inputs, task, self-check, output, gate, next), the seven owner exceptions, the deploy rails
   and the open decisions. The stations built so far are listed in `netlify/lib/orchestra/registry.js`
-  (as of Dec 14, 2026: D4.13 in part, D6.3, D7.3 to D7.6 in part, D8.0, D8.1, D11.2, D11.4); everything still marked
+  (as of Dec 14, 2026: D0.7 in part, D0.21, D4.13 in part, D6.3, D7.3 to D7.6 in part, D8.0, D8.1, D11.2 to D11.4, D11.5 in part); everything still marked
   "to build" doesn't exist. `ORCHESTRA.md` and the registry must agree (`tests/orchestra-registry.test.js`);
   when they disagree, the map is wrong and is fixed in the same commit.
 
@@ -395,6 +433,8 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   targets. `assets/site.css` and `portal/portal.css` are in rem on purpose: from 1600px up the root size
   grows with the window, so write new sizes in rem (hairlines under 4px stay px), never px. That goes for
   inline styles in the portal scripts too.
+- Do that looking on a local copy or on stand-in data. Never screenshot, crawl or test against the three
+  live sites in a loop: one request when it is really needed, no more.
 
 ## Deploy rules
 
@@ -407,14 +447,19 @@ and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstu
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as
   the raw body and `Content-Type: application/zip` (no branch = production). After a deploy, check that
-  the deploy lists every function (48 after the Dec 13 finish run: `preview`, `billing-guard-run`,
-  `plan-cancel`, `email-run`, `auth-recover`, `gbp-profile` and `autopilot-admin` are new), including `form-forward` and `retell-webhook`.
+  the deploy lists every function (50 after the Dec 13 finish run: `preview`, `billing-guard-run`,
+  `plan-cancel`, `email-run`, `auth-recover`, `gbp-profile`, `autopilot-admin`, `fleet-admin` and
+  `fleet-pods-run` are new), including `form-forward` and `retell-webhook`.
+- Every deploy and every request spends the Netlify account's usage allowance. When it runs out Netlify
+  answers `503 usage_exceeded` for every page and function on every site in the account (it happened on
+  Dec 14, 2026). Deploy as few times as possible, and never point a loop, a test or a proof at a live site.
 - Never put `.env`, `scripts/`, `tests/`, `supabase/` or `client-site-kit/` in the zip: the zip is built from an allowlist of site files.
 - Environment variables (set in Netlify, never in code): `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`,
   `PROFILE_WEBHOOK_SECRET`, `FORM_FORWARD_SECRET`, `SITE_URL`, `FLEET_SYNC_SECRET`, `FLEET_OWNER_EMAIL` (optional),
   `RETELL_API_KEY` (demo line webhook, Front Desk teardown, cost audit), `DEMO_LINE_TEST_CALLERS` (optional),
-  `PORKBUN_API_KEY` and `PORKBUN_SECRET_API_KEY` (cost audit), `PORKBUN_HOUSE_DOMAINS` (optional, default
+  `PORKBUN_API_KEY` and `PORKBUN_SECRET_API_KEY` (cost audit), `NETLIFY_API_TOKEN` (optional: lets the
+  weekly spam-folder check read the form host's own spam folder; unset, that part says so and is skipped), `PORKBUN_HOUSE_DOMAINS` (optional, default
   sunsteadstudio.com), `REPORTS_EMAIL` (`on` sends the monthly report emails; unset, reports are only
   stored for the portal), `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and
   `GOOGLE_OAUTH_REFRESH_TOKEN` (the daily GA4 and Business Profile pull; unset, it calls nothing), and,

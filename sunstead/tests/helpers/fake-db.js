@@ -1,5 +1,5 @@
 // A small in-memory stand-in for the Supabase REST calls the server code makes (sb.db). It supports
-// the PostgREST filters this codebase uses: eq, neq, lt, lte, gt, gte, is.null, not.is.null, in, ilike,
+// the PostgREST filters this codebase uses: eq, neq, lt, lte, gt, gte, is.null, not.is.null, in, like, ilike, or,
 // plus order and limit. Unique keys are declared per table (or named by on_conflict in the path), and a
 // clash throws a 409 like PostgREST.
 const crypto = require('node:crypto');
@@ -26,6 +26,10 @@ function makeFakeDb({ unique = {}, defaults = {} } = {}) {
     return { table, filters, order, limit, conflict };
   }
   function test(row, [key, val]) {
+    // or=(kind.like.pod.*,kind.like.incident.*): any one of the listed conditions.
+    if (key === 'or') {
+      return val.replace(/^\(|\)$/g, '').split(',').some((cond) => { const i = cond.indexOf('.'); return test(row, [cond.slice(0, i), cond.slice(i + 1)]); });
+    }
     const v = row[key];
     if (val === 'is.null') return v == null;
     if (val === 'not.is.null') return v != null;
@@ -39,6 +43,10 @@ function makeFakeDb({ unique = {}, defaults = {} } = {}) {
     if (op === 'gt') return v != null && cmp(v, arg) > 0;
     if (op === 'gte') return v != null && cmp(v, arg) >= 0;
     if (op === 'in') return arg.replace(/^\(|\)$/g, '').split(',').includes(String(v));
+    if (op === 'like') {
+      const re = new RegExp('^' + arg.split('*').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
+      return re.test(String(v == null ? '' : v));
+    }
     if (op === 'ilike') {
       if (!arg.includes('*')) return String(v || '').toLowerCase() === arg.toLowerCase();
       const re = new RegExp('^' + arg.split('*').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 'i');

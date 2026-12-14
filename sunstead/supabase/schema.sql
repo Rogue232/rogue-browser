@@ -1848,14 +1848,120 @@ create policy "admin reads pod runs" on public.pod_runs for select using (public
 select public.enforce_mfa_policies();
 
 -- ---------------------------------------------------------------
+-- 10. The Fleet (netlify/lib/fleet-pods.js): Fleet Pause, notification tiers, the vulnerability
+--     board and Google review drafts
+-- ---------------------------------------------------------------
+-- Fleet Pause and its outbox were only in migration-fleet-dec6.sql, which production never ran.
+-- They are created here as well (same columns), so this file alone wires the pause. Running the
+-- older file afterwards changes nothing.
+create table if not exists public.fleet_controls (
+  id integer primary key default 1 check (id = 1),
+  paused boolean not null default false,
+  paused_at timestamptz,
+  paused_by text,
+  paused_reason text,
+  resumed_at timestamptz,
+  resumed_by text,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.outbox (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  to_addresses text[] not null,
+  subject text not null,
+  body text not null,
+  reply_to text,
+  from_address text,
+  status text not null default 'held' check (status in ('held','sending','sent','failed')),
+  attempts integer not null default 0,
+  sent_at timestamptz,
+  error text
+);
+alter table public.fleet_controls enable row level security;
+alter table public.outbox enable row level security;
+drop policy if exists "admin reads fleet controls" on public.fleet_controls;
+create policy "admin reads fleet controls" on public.fleet_controls for select using (public.is_admin());
+drop policy if exists "admin reads outbox" on public.outbox;
+create policy "admin reads outbox" on public.outbox for select using (public.is_admin());
+
+-- How loudly an exception reaches the owner: now (emailed at once), today (the daily digest) or
+-- digest (Monday's list). Empty means "decide from its kind" (netlify/lib/tiers.js).
+alter table public.risk_flags add column if not exists tier text;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'risk_flags_tier_check') then
+    alter table public.risk_flags add constraint risk_flags_tier_check check (tier is null or tier in ('now','today','digest'));
+  end if;
+end $$;
+
+create index if not exists pod_runs_scope_idx on public.pod_runs (pod, scope, started_at desc);
+
+-- The vulnerability board. A row is something a scan found (check_key says what a re-scan looks
+-- for) or something the owner filed by hand. There is no plain "done": a row closes only as
+-- 'verified', and the database refuses that without when and how it was verified.
+create table if not exists public.vulnerabilities (
+  id              bigserial primary key,
+  opened_at       timestamptz not null default now(),
+  check_key       text unique,
+  scope           text not null default 'platform',
+  business_id     uuid references public.profiles (id) on delete set null,
+  severity        text not null check (severity in ('urgent','soon','small','minor')),
+  title           text not null,
+  exposed         text,
+  fix             text,
+  owner           text not null default 'Sunstead',
+  source          text not null default 'scan' check (source in ('scan','manual')),
+  status          text not null default 'open' check (status in ('open','fix_claimed','verified')),
+  last_scanned_at timestamptz,
+  last_result     text,
+  fix_claimed_at  timestamptz,
+  fix_claimed_by  text,
+  verified_at     timestamptz,
+  verified_by     text,
+  verified_how    text,
+  history         jsonb not null default '[]'::jsonb,
+  constraint vulnerabilities_close_needs_proof check ((status = 'verified') = (verified_at is not null and verified_how is not null and length(btrim(verified_how)) > 0))
+);
+create index if not exists vulnerabilities_open_idx on public.vulnerabilities (status, severity);
+
+-- Google reviews seen by the daily check, with the reply drafted for the owner's approval.
+-- Nothing is posted to Google without a decided_by.
+create table if not exists public.gbp_reviews (
+  id                bigserial primary key,
+  business_id       uuid not null references public.profiles (id) on delete cascade,
+  review_id         text not null,
+  stars             integer check (stars between 1 and 5),
+  reviewer          text,
+  comment           text,
+  reviewed_at       timestamptz,
+  seen_at           timestamptz not null default now(),
+  has_reply         boolean not null default false,
+  draft             text,
+  draft_status      text not null default 'none' check (draft_status in ('none','drafted','approved','posted','skipped','failed')),
+  decided_at        timestamptz,
+  decided_by        text,
+  posted_at         timestamptz,
+  error             text,
+  unique (business_id, review_id),
+  constraint gbp_reviews_post_needs_approval check (draft_status not in ('approved','posted') or decided_by is not null)
+);
+alter table public.vulnerabilities enable row level security;
+alter table public.gbp_reviews enable row level security;
+drop policy if exists "admin reads vulnerabilities" on public.vulnerabilities;
+create policy "admin reads vulnerabilities" on public.vulnerabilities for select using (public.is_admin());
+drop policy if exists "admin reads gbp reviews" on public.gbp_reviews;
+create policy "admin reads gbp reviews" on public.gbp_reviews for select using (public.is_admin());
+select public.enforce_mfa_policies();
+
+-- ---------------------------------------------------------------
 -- Check: what the migration left in place (the result to paste back)
 -- ---------------------------------------------------------------
 select
   (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name in ('go_live_at', 'billing_interval')) as profile_columns_added,
-  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks', 'email_sends', 'gbp_profiles', 'pod_switches', 'pod_runs') and rowsecurity) as new_tables_with_rls,
+  (select count(*) from pg_tables where schemaname = 'public' and tablename in ('previews', 'rate_events', 'ip_blocks', 'email_sends', 'gbp_profiles', 'pod_switches', 'pod_runs', 'fleet_controls', 'outbox', 'vulnerabilities', 'gbp_reviews') and rowsecurity) as new_tables_with_rls,
   (select count(*) from information_schema.columns where table_schema = 'public' and ((table_name = 'profiles' and column_name in ('build_type', 'build_fee_cents', 'build_fee_paid_at', 'setup_fee_cents', 'files_only', 'domain_hold', 'cancelled_at', 'cancel_effective_at')) or (table_name = 'client_setup' and column_name in ('intake', 'dns_guide_url', 'dns_copied_at', 'review_url', 'files_url', 'domain_renews_at')))) as email_fact_columns_added,
   (select pg_get_constraintdef(oid) like '%other%' from pg_constraint where conname = 'leads_classification_check') as leads_allow_other,
   (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as public_tables_without_rls,
   (select count(*) from pg_policies where policyname = 'two-step sign-in when enrolled') as tables_under_two_step_rule,
   (select prosrc like '%to_jsonb(new) - editable%' from pg_proc where proname = 'guard_profile_update') as profile_guard_is_allowlist,
-  (select count(*) from public.profiles where plan is not null and plan_status = 'active' and coalesce(account_type, '') <> 'comp' and go_live_at is null) as paid_plans_without_go_live_date;
+  (select count(*) from public.profiles where plan is not null and plan_status = 'active' and coalesce(account_type, '') <> 'comp' and go_live_at is null) as paid_plans_without_go_live_date,
+  (select count(*) from pg_constraint where conname in ('vulnerabilities_close_needs_proof', 'gbp_reviews_post_needs_approval', 'risk_flags_tier_check')) as fleet_rules_in_place;

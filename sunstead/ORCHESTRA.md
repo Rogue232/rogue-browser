@@ -2,7 +2,7 @@
 
 Map version 2, December 8, 2026. Step 1 (Dec 7) was the map only. The Dec 7 portal and admin build
 added the stations listed in `netlify/lib/orchestra/registry.js` (D6.3, D7.3 to D7.6 in part, D8.0,
-D8.1, D11.2, D11.4), and the Dec 14 finish run added D4.13 in part; their headings below are tagged `[exists`. Everything still tagged `[to build]`
+D8.1, D11.2, D11.4), and the Dec 14 finish run added D4.13 in part, D0.21 (the Fleet's checks), D0.7 and D11.5 in part, and moved D11.3 onto the same runner; their headings below are tagged `[exists`. Everything still tagged `[to build]`
 does not exist yet.
 
 Sunstead runs as a company of stations. Every point in every process is a station: something wakes it
@@ -329,7 +329,7 @@ Autopilot) and the account, domain and cancellation processes.
 - **Gate:** automatic.
 - **Next:** D0.6 on failure.
 - **Checks:** live client sites (D4, D5 output) and lead alerts (D11.1).
-- **Code:** `netlify/lib/stations/conductor/form-probe.js` `[to build]` (spend item S6: the weekly real-form probe uses the form host's monthly submission quota)
+- **Code:** `netlify/lib/pods/form-test.js` `[exists in part: daily, the form handler answers and each form has somewhere to send its alert; weekly, each form is still on its page and one TEST-SWEEP goes through the real form handler and is traced to the mail service. A check of D0.21]`; `netlify/lib/stations/conductor/form-probe.js` `[to build]` (the probe through the live site's own form and the form host: spend item S6, the form host's monthly submission quota)
 
 ### D0.8 · stripe-catalog-check
 - **Trigger:** daily.
@@ -465,6 +465,17 @@ Autopilot) and the account, domain and cancellation processes.
 - **Next:** D0.6.
 - **Checks:** D6 output.
 - **Code:** `netlify/lib/stations/conductor/front-desk-check.js` `[to build]`
+
+### D0.21 · fleet-checks
+- **Trigger:** once an hour (`fleet-pods-run`); "Run now" or "Drill" on a check's page (Owner view → Fleet → Pods).
+- **Inputs:** the roster (accounts in `profiles`, the three sites in `netlify/lib/client-sites.js`, the test business); `pod_runs` (the run log is the clock); `pod_switches` (the stop switch).
+- **Task:** run whichever of the nine checks are due, per client: site health (D11.3, D11.5), form test (D0.7), lead recording, Google numbers (D8.0), Google reviews with a drafted reply for approval, the weekly spam-folder check, monthly report assembly (D8.1), billing status with a failed-payment alert (D7.4), and the weekly security scan that feeds the vulnerability board.
+- **Self-check:** the stop switch is read before every run, and a check that sends email doesn't run when the switch can't be read; a check that breaks is a logged outcome, and two in a row put it in the queue; a drill runs the alert path for real and never counts toward a check's health; a check reads at most 256 KB of a page and only headers where it can; a site that doesn't answer is "could not be checked", never a finding.
+- **Output:** one `pod_runs` row per client per run; a problem is one item in the exception queue (`risk_flags`, source `pod:<check>:<client>`) with a tier: Now (emailed to the studio inbox at once), Today (the daily digest), Digest (Monday's list); the item closes itself when the next run passes. Scan findings go to `vulnerabilities`, which close only when a later scan no longer finds them (or, for one filed by hand, with what was checked written down). Review replies wait in `gbp_reviews` and are posted only on the owner's confirmed press.
+- **Gate:** automatic for reading and alerting the owner; `owner` for a review reply, a spam rescue, resuming a stopped check and resuming Fleet Pause.
+- **Next:** D0.5 (digest lines by tier), D0.6.
+- **Checks:** D4 and D5 output (the live sites), D11.1, D11.2, D7.3, D8.0, D8.1.
+- **Code:** `netlify/functions/fleet-pods-run.js`, `netlify/lib/fleet-pods.js`, `netlify/functions/fleet-admin.js` `[exists; dark until the deploy and section 10 of supabase/migration-finish-dec13.sql. Google reviews wait for Google's API approval and each client's Manager invite; the form host's spam folder waits for NETLIFY_API_TOKEN; Money waits for STRIPE_SECRET_KEY]`
 
 ### Department 1: Lead engine
 
@@ -1316,7 +1327,7 @@ Fleet Pause stops every send dead.
 - **Output:** `health_checks` rows.
 - **Gate:** automatic.
 - **Next:** D11.4, D11.5.
-- **Code:** `netlify/functions/health-check-run.js`, `netlify/lib/health.js` `[exists]`
+- **Code:** `netlify/functions/health-check-run.js`, `netlify/lib/health.js`, `netlify/lib/pods/site-health.js` `[exists]` (since Dec 14 a check of D0.21: the home page every 6 hours, every page once a day, reading 16 KB of the home page and only the headers of the rest)
 
 ### D11.4 · site-down-alert
 - **Trigger:** a client site fails two checks in a row.
@@ -1336,7 +1347,7 @@ Fleet Pause stops every send dead.
 - **Output:** digest lines; urgent at 7 days.
 - **Gate:** automatic.
 - **Next:** D0.5, D0.6.
-- **Code:** `netlify/lib/stations/product/expiry.js` `[to build]`
+- **Code:** `netlify/lib/pods/site-health.js` `[exists in part: a certificate within 21 days and a domain within 30 go in the queue as "today", within 7 and 10 days as "now" (emailed at once); the auto-renew note is to build]`; `netlify/lib/stations/product/expiry.js` `[to build]`
 
 ### D11.6 · analytics-collect
 - **Trigger:** the tracker on a client site sends a page view or click.

@@ -652,10 +652,10 @@ test('every function that can send email is limited, admin-only, signed, or runs
     'account-delete.js': 'limit', 'account-security.js': 'limit', 'auth-login.js': 'lockout', 'auth-mfa.js': 'lockout', 'auth-recover.js': 'limit',
     'files.js': 'limit', 'gbp-profile.js': 'limit', 'messages.js': 'limit', 'plan-cancel.js': 'limit', 'portal-signup.js': 'limit', 'preview.js': 'limit',
     'request-thread.js': 'limit', 'submit-request.js': 'limit', 'form-forward.js': 'limit', 'profile-created.js': 'secret',
-    'admin-account.js': 'admin', 'admin-client.js': 'admin', 'admin-snapshot.js': 'admin', 'admin-update-request.js': 'admin', 'fleet-control.js': 'admin', 'autopilot-admin.js': 'admin',
+    'admin-account.js': 'admin', 'admin-client.js': 'admin', 'admin-snapshot.js': 'admin', 'admin-update-request.js': 'admin', 'fleet-control.js': 'admin', 'autopilot-admin.js': 'admin', 'fleet-admin.js': 'admin',
     'stripe-webhook.js': 'signed', 'retell-webhook.js': 'signed', 'autopilot-tap.js': 'signed', 'autopilot-reply.js': 'secret', 'fleet-sync.js': 'signed',
     'email-run.js': 'schedule', 'fleet-outbox-run.js': 'schedule', 'privacy-run.js': 'schedule', 'report-run.js': 'schedule', 'autopilot-run.js': 'schedule',
-    'billing-guard-run.js': 'schedule', 'google-pull-run.js': 'schedule', 'admin-snapshot-run.js': 'schedule', 'site-check-run.js': 'schedule',
+    'billing-guard-run.js': 'schedule', 'google-pull-run.js': 'schedule', 'admin-snapshot-run.js': 'schedule', 'site-check-run.js': 'schedule', 'fleet-pods-run.js': 'schedule', 'health-check-run.js': 'schedule',
   };
   const PROOF = {
     limit: /abuse\)?\.(gate|decide)\(|rate\.check\(/,

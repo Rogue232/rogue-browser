@@ -76,6 +76,12 @@
 [functions."email-run"]
   schedule = "19 */3 * * *"
 
+# Fleet checks (Dec 14, 2026): once an hour, runs whichever per-client checks are due (site health,
+# form test, lead recording, Google numbers and reviews, spam folder, monthly report, billing status,
+# security scan). The run log is the clock, so most ticks do one small read and stop.
+[functions."fleet-pods-run"]
+  schedule = "7 * * * *"
+
 # Baseline security headers for every page (audit S5, Nov 18 2026). CSP ships
 # Report-Only first: the pages rely on inline scripts/styles, so a strict
 # enforcing policy would break the site today. Promote after a clean period.

@@ -397,6 +397,19 @@ ${queued ? 'It is in your exception queue' : 'It could not be added to your exce
 To stop Autopilot${business ? ` for ${business}, or for everyone,` : ''} at once: Owner view → Fleet → Autopilot → Stop.`,
     };
   },
+
+  // A Fleet check found something that can't wait for the digest (tier "now"). To the studio only.
+  podProblem({ title, detail, pod, business, queued = true, drill = false }) {
+    return {
+      subject: `${drill ? '[Drill] ' : ''}${title}`,
+      text: `${drill ? 'This is a drill: a failure made up on purpose to prove this alert reaches you. Nothing is wrong.\n\n' : ''}${detail}
+
+Found by the ${pod} check${business ? ` for ${business}` : ''}.
+${queued ? 'It is in your exception queue' : 'It could not be added to your exception queue, so this email is the only record'}: ${siteUrl()}/portal/admin.html#/exceptions
+
+The check's run log, and its stop switch: ${siteUrl()}/portal/admin.html#/fleet/pods`,
+    };
+  },
 };
 
 module.exports = { sendEmail, deliver, watch, templates, quote, OWNER, ALERT_FROM, siteUrl };

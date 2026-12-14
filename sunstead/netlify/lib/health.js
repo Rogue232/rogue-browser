@@ -13,8 +13,12 @@ async function checkHttp(url, fetchImpl = fetch) {
   const t = withTimeout(10000);
   const started = Date.now();
   try {
-    const res = await fetchImpl(url, { method: 'GET', redirect: 'follow', signal: t.signal, headers: { 'User-Agent': 'SunsteadHealthCheck/1.0 (+uptime monitor)' } });
-    return { ok: res.status < 400, status: res.status, ms: Date.now() - started, error: null };
+    // Only the answer matters here, so ask for the first 16 KB and drop the rest: a check that pulled a
+    // whole page four times a day would be spending the site's own hosting allowance.
+    const res = await fetchImpl(url, { method: 'GET', redirect: 'follow', signal: t.signal, headers: { 'User-Agent': 'SunsteadHealthCheck/1.0 (+uptime monitor)', Range: 'bytes=0-16383', 'Accept-Encoding': 'identity' } });
+    const out = { ok: res.status < 400, status: res.status === 206 ? 200 : res.status, ms: Date.now() - started, error: null };
+    try { if (res.body && typeof res.body.cancel === 'function') await res.body.cancel(); } catch (e) { /* nothing to drop */ }
+    return out;
   } catch (e) {
     return { ok: false, status: null, ms: null, error: e.name === 'AbortError' ? 'Timed out after 10 seconds' : 'Could not connect' };
   } finally {

@@ -377,7 +377,7 @@ nothing writes free text to a client, and no refund is ever issued by code.
 **The owner's part**
 
 1. The migration in Phases 2 + 3 step 1 now also makes `email_sends` and the record columns. Its check
-   row should read `new_tables_with_rls` = 7 (4 until Phase 8 added `gbp_profiles`, 5 until Phase 9 added `pod_switches` and `pod_runs`) and `email_fact_columns_added` = 14. Until it runs, payment
+   row should read `new_tables_with_rls` = 11 (4 until Phase 8 added `gbp_profiles`, 5 until Phase 9 added `pod_switches` and `pod_runs`, 7 until Phase 10 added the four Fleet tables) and `fleet_rules_in_place` = 3, and `email_fact_columns_added` = 14. Until it runs, payment
    and cancellation emails still go (unlogged), the clock skips, and the Emails panel says so.
 2. Read the sign-in email and the status-word choice above and say yes or change them.
 3. Open one of each on a phone once live (I can't see a real inbox from here).
@@ -880,7 +880,7 @@ pass" (3 checks), and with the mail service refusing the day 2 email it ends "Di
 1. Read `docs/autopilot-emails.md` and approve or change the four texts (the footer and the stop line
    are new wording).
 2. After the deploy: run the two SQL files and paste back the check rows (finish migration:
-   `new_tables_with_rls` = 7; Autopilot migration: 3, 0, true, true).
+   `new_tables_with_rls` = 11 since Phase 10, 7 when this was written; Autopilot migration: 3, 0, true, true).
 3. Set `AUTOPILOT_ENABLED` and `AUTOPILOT_LINK_SECRET` in Netlify, redeploy, press Run the activation
    test, and check the 8 emails in the studio inbox. Close the made-up exception afterwards.
 4. Decide whether to set up inbound email for reply-stops.
@@ -899,3 +899,217 @@ pass" (3 checks), and with the mail service refusing the day 2 email it ends "Di
 - A lead pressing their stop link does not notify the business owner.
 - The made-up failure is left in your queue on purpose after every run.
 - The test uses the studio inbox as every test lead's address.
+
+## Phase 10: Fleet in admin on real data (built Dec 14, not deployed yet)
+
+**Pushback memo (given before building)**
+
+1. *Where the plan is wrong.* The Fleet screen read tables that an "HQ app" was meant to fill. No HQ
+   app exists and production never ran that migration, so "real data" has to come from the accounts,
+   Stripe, the run log and the websites themselves. Three checks can't run for real yet: Google reviews
+   (Google's API approval and each client's Manager invite), Netlify's own spam folder (a Netlify key in
+   the site's settings), and nothing at all until the deploy.
+2. *What is overbuilt for zero paying clients.* Seven screens, nine checks, three alert tiers and a
+   vulnerability board for three websites. Built small on purpose: one roster, one runner, the run log
+   and switch tables from Phase 9, the exception queue that already existed.
+3. *What I cut or reordered.* No "agents", no "probation" badges, no made-up health scores. The mockup's
+   "Warden" became a real weekly scan. Review replies come from three fixed texts and are never posted
+   without your press. One real test email per client a week, not one a day.
+
+**State**
+
+| Part | State |
+|---|---|
+| Fleet screens (Overview, Clients, Pods, Exceptions, Activity, Money, Board) | BUILT-DARK: not deployed |
+| The nine checks, their runner, run log, stop switch, alerts | BUILT-DARK: proven locally, never run on the live site |
+| Site health, form test, lead recording, billing status, security scan, monthly report | Ready to run on the day of the deploy |
+| Google numbers, Google reviews and reply posting | DARK until the Google sign-in is set and each client's Manager invite is accepted |
+| Netlify's own spam folder (half of the spam check) | DARK until `NETLIFY_API_TOKEN` is set in Netlify |
+| Money from Stripe | BUILT-DARK: tested against a stand-in Stripe; reads the real one once deployed |
+| Fleet Pause | BUILT-DARK: wired; needs section 10 of the finish migration |
+| The three review-reply texts | WAITING for your approval (`docs/gbp-reply-drafts.md`) |
+| The older HQ push (`fleet-sync`) and its `fleet_*` tables | SPEC: still deployed, nothing reads them |
+
+**What shipped**
+
+- **Seven screens under Owner view → Fleet**, admin only, never client-visible. Every screen's header
+  carries **Fleet Pause** and the open vulnerability counts by four severities.
+  *Overview:* what needs you first, then client count, monthly revenue, plan mix, the checks' health
+  and the latest activity. *Clients:* the roster from Supabase plus the three sites; each client's page
+  shows five locked details (plan, rate, go-live date, charge date, domain: shown with a lock, changed
+  only through the money actions that already exist), its nine checks with "Run now", what is waiting
+  on you, and its history. *Pods:* each check with its schedule, last runs, stop switch and a Drill
+  button. *Exceptions:* the one queue. *Activity:* the audit log, read only. *Money:* Stripe.
+  *Board:* vulnerabilities.
+- **Zero made-up numbers.** Every figure is read at that moment. One that can't be read says "Not
+  connected"; a real zero shows as 0 (a test checks $0 shows as $0). Sunstead's own site and the test
+  business are never counted as clients. No fictional client exists anywhere in the code.
+- **The nine checks**, one runner (`fleet-pods-run`, once an hour). Each has a schedule, a run log
+  (`pod_runs`), a stop switch (any admin stops, only the owner resumes) and an alert.
+
+  | Check | When | What it does |
+  |---|---|---|
+  | Site health | every 6 hours | Home page answers; every page once a day; certificate and domain expiry |
+  | Form test | daily; one real test email a week | Handler answers, each form has an alert address; weekly: the form is still on its page and a marked test goes through the real handler |
+  | Lead recording | daily | Every stored request kept once, labelled once, attached to a client |
+  | Google numbers | daily | GA4 visitors and Business Profile numbers, from the client's own properties |
+  | Google reviews | daily | Rating and new reviews; drafts a reply for your approval |
+  | Spam folder check | Mondays | What was held as spam in the last 7 days that nobody looked at |
+  | Monthly report | daily look; builds on the 1st | The report for the month that ended; an honest zero month waits for your note |
+  | Billing status | daily | Asks Stripe how each subscription stands; read-only; failed payment alerts you at once |
+  | Security scan | Mondays | Looks at each site from outside and writes findings on the board |
+
+- **Alert tiers.** *Now* is emailed to the studio inbox at once (site down, payment failing, a one- or
+  two-star review, an urgent finding). *Today* goes in the daily digest. *Digest* goes in Monday's
+  list. A problem is one queue item; the same problem raised again adds nothing; it closes itself when
+  the next run passes.
+- **The second press.** Anything about money, legal, refunds or launches answers first with a sentence
+  that restates exactly what will happen, and acts only when that same sentence is confirmed. One-tap
+  close is for low-stakes items only. Every action shows **Pending**, then **Confirmed**.
+- **Vulnerability board.** A scan finding closes only when a later scan no longer finds it. One filed
+  by hand closes only with what was checked written down (20 characters or more). The database itself
+  refuses "verified" without it. There is no plain "done".
+- **Activity is append-only.** No edit or delete button exists in the Fleet, and a test fails if Fleet
+  code ever updates or deletes an audit row.
+- **Fleet Pause is wired.** Any admin pauses; only the owner resumes, after the screen restates how many
+  held emails will go. While paused, client email is held; lead alerts are never held.
+- **Review replies.** Drafted from three fixed texts (thanks, middle, low), signed with the owner's
+  first name and the business. Posted only on your confirmed press, refused while Fleet Pause is on or
+  the check is stopped, and re-confirmed if you edit the text.
+- New: functions `fleet-admin` and `fleet-pods-run` (**50 functions now**), `netlify/lib/pods/` (nine
+  checks), `netlify/lib/fleet-pods.js`, `fleet-roster.js`, `fleet-view.js`, `fleet-money.js`,
+  `fleet-river.js`, `tiers.js`, `vulns.js`, `gbp-replies.js`, `confirm.js`, `scripts/fleet-proof.cjs`,
+  `docs/gbp-reply-drafts.md`, section 10 of the finish migration (`fleet_controls`, `outbox`,
+  `vulnerabilities`, `gbp_reviews`, `risk_flags.tier`).
+
+**Exactly what ran** (`node scripts/fleet-proof.cjs`: the real scheduler, checks, queue, alert texts,
+stop switch and board; an in-memory database; a stand-in mail service, Stripe and Google; the three
+websites answered from a recording of what they returned on Dec 14. Nothing left this machine.)
+
+Passed: **35 of 35 checks**, on the test business, Carone and Lincoln. The account rows for Carone and
+Lincoln were **stand-ins made for the run**: I can't see whether production has them.
+
+| Step | Result |
+|---|---|
+| First hourly tick | All nine checks ran for every client they apply to. 69 run-log rows by the end |
+| Second tick, an hour on | Nothing ran (nothing was due) |
+| Third tick, six hours on | Only the checks whose time had come |
+| **Simulated failure A:** the Drill button | "[Drill]" item in the queue as *now*, one email to the studio inbox, never counted in health |
+| **Simulated failure B:** Carone's site answers 503 | Tried twice, *now* item, email "the website is down"; next run passes and the item closes itself |
+| **Simulated failure C:** Stripe says Lincoln's payment failed | *Now* item and one email; "Nothing is cut off automatically: what happens next is your call"; closes when Stripe says paid |
+| Stop switch | Lead recording stopped for Lincoln only: it didn't run, the others did, it ran again after resume |
+| Google reviews, with Google answered locally | Two made-up reviews: two drafts, the low one emailed at once, nothing posted |
+
+What the real scan found on the recorded answers (true of the live sites on Dec 14): Lincoln's
+`/privacy/` is a 404 and its own Google tag is missing from the home page (the Phase 6 patch isn't
+deployed); Sunstead's six `/welcome/…` pages are 404 (not deployed); Carone's home page is 6.6 MB of
+HTML and has two safety headers missing.
+
+**Thresholds**
+
+| Rule | Number |
+|---|---|
+| Runner | once an hour, at :07 |
+| Site health | every 6 hours; every page once a day |
+| A site is "down" | after two tries in the same run |
+| Certificate warning / alert | 21 days / 7 days |
+| Domain warning / alert | 30 days / 10 days |
+| How much of a page a check reads | 256 KB at most; headers only where that is enough |
+| A whole-page read | once a week (the form look), 9 MB at most |
+| Real test email through each form | about once a week (6.5 days) |
+| A test email not delivered after | 1 hour is a problem |
+| Charge date drift between Stripe and the account | more than 1 hour is a problem |
+| Home page weight on the board | 2 MB small, 5 MB fix soon |
+| First look at a Google profile drafts replies for | the last 30 days only |
+| Rating drop worth a line | 0.2 |
+| A check that breaks | twice in a row raises "keeps breaking" |
+| A by-hand vulnerability closes with | at least 20 characters of what was checked |
+
+**Checked**
+
+- `tests/fleet-pods.test.js` (30 tests) plus additions in three other files. Suite: **490 tests, 489
+  pass** (the known snapshot test).
+- A real browser over the real `fleet-admin` function on the proof's data, at **390, 1440, 1920 and
+  3440**: 88 of 88, 77 of 77, 48 of 48 and 48 of 48. No sideways scroll, 44px targets, about 20px edges
+  on the phone, the page fills the width at 1920 and 3440, no script errors. Screenshots eyeballed;
+  they showed two things, both fixed: a dialog with cramped spacing and no Cancel, and "Run now"
+  wrapping under its row on a client's page.
+- Local Postgres 16 stand-in, both paths (upgrade and fresh install): the finish migration's check row
+  reads `new_tables_with_rls` **11** and `fleet_rules_in_place` **3**, 0 public tables without row
+  security; isolation proof **78 of 78** `true` (12 new rows: a client and a signed-out visitor read
+  nothing of `fleet_controls`, `outbox`, `vulnerabilities` or `gbp_reviews`, can't flip the pause,
+  can't mark a vulnerability verified, can't insert an approved reply; the database refuses "verified"
+  without the how and "posted" without approval). With only the trust migration run: 37 true and 2
+  rows marked skipped.
+
+**The outage (Dec 14, about 05:40 UTC): all three live sites went down, and my testing most likely caused it**
+
+Every page and function on sunsteadstudio.com, caronecarellc.com and lincolnfabfl.com began answering
+`503 usage_exceeded`: the Netlify account ran out of its usage allowance. That takes down the sites,
+their forms, the portal and the Stripe webhook address (Stripe retries for up to 3 days).
+
+My part: while proving the checks I ran the proof and the browser run against the live sites over and
+over, roughly 900 requests in about an hour. Carone's home page is 6.6 MB and was pulled up to about
+135 times, so up to about 1 GB from that page alone. I can't see the account's usage meter, so I can't
+prove the split, but that traffic is the likeliest thing that tipped it over.
+
+What I changed because of it:
+- The proof now runs on recorded answers. `--live` asks the real sites once, and only when you ask.
+- No test or browser run touches a live site (a test checks the proof makes 0 site requests).
+- Checks read 256 KB at most and ask only for headers where they can; a whole page once a week.
+- The runner is hourly, not every 15 minutes.
+- A site that doesn't answer is "could not be checked", never a finding. (The outage showed the scan
+  filing a 503 as missing headers. Fixed, tested.)
+- Both rules are in `CLAUDE.md`.
+
+Once live, the checks cost about: 16 KB of the home page four times a day and one headers-only sweep a
+day per site; one 256 KB read and two header requests a week for the scan; one whole-page read a week
+for the form look; 24 runner starts a day. Every deploy also spends usage.
+
+**Only you can fix it:** Netlify → Billing / Usage: upgrade the plan or add capacity. I can't.
+
+**Not proven, and what unblocks it**
+
+- **Anything on the live site.** Needs Netlify usage restored, a working Netlify token, the deploy, and
+  the finish migration run in Supabase.
+- **Whether Carone and Lincoln have account rows in production.** If they don't, they show on the
+  roster as sites with no account, and billing, reports and lead recording say so instead of running.
+- **Money against real Stripe.** Tested with a stand-in. Live, it reads with `STRIPE_SECRET_KEY`.
+- **Google reviews and posting a reply.** Needs Google's Business Profile API approval, the three
+  Google sign-in values in Netlify and each client's Manager invite.
+- **The form test's last leg.** It proves the handler and the mail service accepting the email. It can't
+  see Netlify's own form-to-webhook step or which inbox folder the email lands in, and a send-only
+  Resend key can't read delivery. One TEST-SWEEP from a phone per site settles it.
+- **The recorded answers** are shaped from the Dec 14 live run, not copies of the pages.
+- On a page over 256 KB the Google-tag and plain-http checks read only the first 256 KB and say so
+  (`scripts/ga4-verify.cjs` settles the tag).
+- No "authorized contacts" record exists; the client page shows the account holder only.
+- Before section 10 of the migration runs, a *now* item shows as *today* and the Board and review
+  drafts say the migration is needed. The checks still run and alert.
+- The runner does everything in one pass; it needs splitting at roughly 40 clients.
+
+**Only you can do**
+
+1. **Restore Netlify usage** (above). Everything else waits on it.
+2. After the deploy: run the finish migration and paste back its check row (`new_tables_with_rls` = 11,
+   `fleet_rules_in_place` = 3). Run the trust proof: 78 rows, all true.
+3. Read `docs/gbp-reply-drafts.md`: approve or change the three texts, and decide whether Sunstead
+   replies publicly in a client's name at all, and whether a low review goes to the client first.
+4. Set `NETLIFY_API_TOKEN` in Netlify for the spam-folder check. If the first live scan lists them as
+   unset: `FORM_FORWARD_SECRET`, `STRIPE_WEBHOOK_SECRET`, `PROFILE_WEBHOOK_SECRET`.
+5. Press **Drill** once on the live site, see the email arrive, close its item.
+6. Have Carone's home page slimmed (photos out of the HTML): it is 6.6 MB before any photo file loads.
+7. Save Lincoln's alert address (Owner view → client → Lead form routes).
+8. Read the alert email and the confirmation sentences once on a phone and say yes or change them.
+
+**Judgment calls to confirm**
+
+- Hourly runner (the spec's "daily" checks stay daily; site health is every 6 hours).
+- A site that doesn't answer is never a board finding.
+- "Needs you" comes first on the Overview, before the numbers.
+- About four TEST-SWEEP emails a week reach the studio inbox, one per form owner.
+- A failed payment alerts you and cuts nothing off.
+- Any admin stops or pauses; only the owner resumes.
+- A queue item with no account shows no client name.
+- Review-reply items are ordinary queue items that need the second press.
+- The map gained one station (D0.21, the checks) and marks D0.7 and D11.5 as built in part.

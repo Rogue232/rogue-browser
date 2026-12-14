@@ -38,6 +38,8 @@ const stripe = require('../lib/stripe');
 const { json, bearer, parseBody } = require('../lib/http');
 const { requireAdmin } = require('../lib/admin-data');
 const { audit } = require('../lib/audit');
+const tiers = require('../lib/tiers');
+const confirm = require('../lib/confirm');
 const email = require('../lib/email');
 const P = require('../../portal/lib/plan-core.js');
 const valueReport = require('../lib/stations/retention/value-report');
@@ -494,6 +496,13 @@ const ACTIONS = {
 
   async flag_resolve(b, admin) {
     if (!/^\d+$/.test(String(b.id || ''))) return { status: 422, body: { error: 'Pick the item first.' } };
+    // Money, refunds and disputes: say exactly what closing does, and wait for the second press.
+    const open = await sb.db('GET', `risk_flags?select=id,kind,source_id,title&id=eq.${b.id}&resolved_at=is.null&limit=1`);
+    if (!open || !open[0]) return { status: 404, body: { error: 'That item was already closed.' } };
+    if (tiers.careful(open[0])) {
+      const ask = confirm.need(b, tiers.restateResolve(open[0]), ['flag_resolve', open[0].id]);
+      if (ask) return { status: 409, body: ask, log: null };
+    }
     const rows = await sb.db('PATCH', `risk_flags?id=eq.${b.id}&resolved_at=is.null`, { body: { resolved_at: new Date().toISOString(), resolved_by: admin.email }, prefer: 'return=representation' });
     if (!rows || !rows[0]) return { status: 404, body: { error: 'That item was already closed.' } };
     return { status: 200, body: { flag: rows[0] }, log: { kind: 'flag.resolved', item: b.id, businessId: rows[0].business_id, detail: rows[0].title } };

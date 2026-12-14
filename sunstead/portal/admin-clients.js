@@ -622,7 +622,13 @@
       return;
     }
     if ((b = t.closest('[data-revoke]'))) { if (!(await U.ask('Take back this extra change?', 'The client loses the extra change this month. You can give one again at any time.', 'Take back'))) return; await act({ action: 'revoke_override', id: b.getAttribute('data-revoke') }, b, 'Extra change taken back'); return; }
-    if ((b = t.closest('[data-resolve]'))) { await act({ action: b.getAttribute('data-resolve'), id: b.getAttribute('data-id') }, b, 'Resolved'); return; }
+    if ((b = t.closest('[data-resolve]'))) {
+      // A money item answers with a sentence first (the same one the queue shows); only "yes" closes it.
+      var rr = await U.intent(b, 'admin-client', { action: b.getAttribute('data-resolve'), id: b.getAttribute('data-id'), business_id: detail.id }, { title: 'Close this item?', yes: 'Yes, close it' });
+      if (rr.cancelled) return;
+      if (!rr.ok) { U.toast((rr.data && rr.data.error) || 'That didn\'t save. Please try again.', 'warn'); return; }
+      U.toast('Confirmed: resolved', 'ok'); await reload(); return;
+    }
     if ((b = t.closest('[data-report-send]'))) { var r = await act({ action: 'report_send', report_id: b.getAttribute('data-report-send') }, b, 'Report sent'); if (r && r.message) U.toast(r.message, 'ok'); return; }
     if ((b = t.closest('[data-note-open]'))) { var f = document.querySelector('[data-note-form="' + b.getAttribute('data-note-open') + '"]'); if (f) { f.hidden = !f.hidden; if (!f.hidden) f.querySelector('textarea').focus(); } return; }
     if ((b = t.closest('[data-route-del]'))) {
