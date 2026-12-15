@@ -132,6 +132,10 @@ answering at the end of the paid period.
   revenue, never shown with a rate or a charge date, and never sent a charge, trial or payment email.
   Never write, test or report them as paying; a failed-payment proof uses a made-up account and says so.
 - Never use the word "agency" anywhere (copy, code comments, alt text). One owner-approved exception: the About page "Built by someone who knows both sides of the job." section says "No agency bloat" — keep it verbatim.
+  Second owner-approved exception (Dec 15, 2026): About's "A Little About Me" story (id `story`, under the two photos)
+  is the owner's exact text, including "I'm not an agency with a sales team…": never reword it. Home's "More about Nick"
+  links to `/about/#story`. Home's industry-grid subcopy is also the owner's exact text ("Card shops, lawn care, roofing,
+  HVAC, tattoo shops, med spas — …"); keep its trade list in step with the grid's cards.
 - Never print "ADA compliant". Build to WCAG AA and don't claim it.
 - No hype, urgency, countdowns or discounts. No talking down a visitor's current site.
 - Secrets and API keys live in environment variables only: never in code, commits, logs or reports.

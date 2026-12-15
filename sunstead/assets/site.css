@@ -304,12 +304,20 @@ html { scroll-padding-top: calc(var(--head) + 1.5rem); }
   .pledge { grid-template-columns: 13rem minmax(0, 1fr); column-gap: var(--s-6); align-items: baseline; }
 }
 .founder { display: grid; row-gap: var(--s-5); }
-.founder__text { max-width: 65ch; }
+.founder__text { max-width: 60ch; }
 .founder__photo { display: grid; gap: var(--s-3); align-content: start; }
 .founder__photo--day { margin-top: var(--s-4); }
 .founder__photo--day .photo { aspect-ratio: 4 / 5; }
 .founder__photo--night .photo { aspect-ratio: 7 / 5; }
 .founder__photo figcaption { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+/* "A Little About Me": the owner's story under the photos, on the same two columns as the intro above it. More
+   space above its heading than below; on wide screens the heading stays in view while the story is read. */
+.founder__story-h { margin-top: var(--s-6); }
+.founder__story { margin-top: calc(var(--s-5) * -1 + var(--s-3)); }
+@media (min-width: 960px) {
+  .founder__story-h { position: sticky; top: calc(var(--head) + var(--s-6)); align-self: start; }
+  .founder__story { margin-top: var(--s-6); }
+}
 @media (min-width: 700px) {
   .founder { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); column-gap: var(--s-5); }
   .founder__h, .founder__text { grid-column: 1 / -1; }

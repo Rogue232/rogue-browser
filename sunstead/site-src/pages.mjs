@@ -94,7 +94,7 @@ export function home() {
       <h2 id="nick-h" class="visually-hidden">Who’s behind Sunstead</h2>
       <p class="behind__say">I put up metal roofs for a living. At night I build websites for trades like mine. You’ll deal with me, not a sales team.</p>
       <p>Nick</p>
-      <p><a class="text-link" href="/about/">More about Nick</a></p>
+      <p><a class="text-link" href="/about/#story">More about Nick</a></p>
     </div>
     <figure class="behind__photo behind__photo--day">
       <div class="photo">${nickImg(NICK_DAY, '(min-width: 1200px) 21vw, (min-width: 700px) 36vw, 100vw')}</div>
@@ -111,7 +111,7 @@ export function home() {
   <div class="wrap wrap--full">
     <div class="head">
       <h2 id="trades-h">Built for businesses customers find online first</h2>
-      <p>HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service business people look up before they call, anywhere in the United States. People find you by searching for a service and a town, so each site puts your services and towns in writing and a call or quote request one tap away.</p>
+      <p>Card shops, lawn care, roofing, HVAC, tattoo shops, med spas — and any local business customers search for before they call or walk in. Each site puts your services and towns in writing, with a call, booking, or quote request one tap away.</p>
     </div>
     <ul class="ind-grid">${industries.map(industryCard)}</ul>
   </div>
@@ -540,6 +540,20 @@ export function about() {
       <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 700px) 62vw, 100vw')}</div>
       <figcaption>Sunstead builds the websites at night.</figcaption>
     </figure>
+    <!-- The owner's own story (Dec 15, 2026): exact text, never reword. Home's "More about Nick" links here. -->
+    <h3 id="story" class="founder__h founder__story-h">A Little About Me</h3>
+    <div class="prose lead founder__text founder__story">
+      <p>I’m Nick. I put on boots and work on roofs during the day. At night, I build websites for contractors and small businesses.</p>
+      <p>I’ve always been building something on the side. After college I tried the traditional route for a while, but it never sat right with me. I liked working with my hands, being outside, and seeing something real at the end of a long day.</p>
+      <p>So I went into the trades.</p>
+      <p>I’ve spent more than three years in roofing. I know the long days, the physical work, the customer calls, and the satisfaction of doing a job right. I also noticed something along the way.</p>
+      <p>A lot of the contractors I worked around were incredibly good at what they did, but their websites didn’t show it. Some were outdated. Some didn’t exist. Plenty were paying for services that were more complicated and expensive than they needed to be.</p>
+      <p>Good work deserves to be seen. So I started building sites for people in an industry I actually understand. I use modern AI tools to build faster, the same way a good crew uses the best equipment. But every site is planned, designed, and checked by me, line by line, around how your business actually gets customers. No templates with your name dropped in.</p>
+      <p>That became Sunstead Studio.</p>
+      <p>I’m not an agency with a sales team and account managers between you and the work. It’s just me. You’ll know who’s building your site, who’s answering your questions, and who’s keeping it running.</p>
+      <p>If you’re good at what you do, your website should say so. That’s what I’m here for.</p>
+      <p>— Nick, Founder of Sunstead Studio</p>
+    </div>
   </div>
 </section>
 
