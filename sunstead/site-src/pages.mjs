@@ -512,7 +512,7 @@ export function about() {
 
 <section class="section section--alt" aria-labelledby="nick-h">
   <div class="wrap founder">
-    <h2 id="nick-h" class="founder__h">Built by someone who knows both sides of the job.</h2>
+    <h2 id="nick-h" class="founder__h">Built by someone who knows both sides of the job</h2>
     <div class="prose lead founder__text">
       <p>I’m Nick. During the day I build commercial metal roofs and do fabrication. When I clock out, I build websites for small businesses, putting my advertising degree from the University of Florida to work.</p>
       <p>Three years on jobsites taught me how contractors and small crews actually run: the phone ringing while your hands are full, the quote that never gets followed up, the good work nobody online ever sees. I’ve heard the same stories from crew after crew, and it’s almost never the work that’s the problem. It’s being found, and being reachable.</p>
@@ -537,12 +537,12 @@ export function about() {
 </section>
 
 <section class="section section--alt" aria-labelledby="promise-h">
-  <div class="wrap">
-    <div class="head"><h2 id="promise-h">What you can count on</h2></div>
-    <div class="grid grid--3">
-      <article class="card"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. Bigger builds get a free quote first. The price on the page is the price.</p></article>
-      <article class="card"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan. ${FILES_RULE}</p></article>
-      <article class="card"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
+  <div class="wrap promise">
+    <h2 id="promise-h">What you can count on</h2>
+    <div class="pledges">
+      <article class="pledge"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. Bigger builds get a free quote first. The price on the page is the price.</p></article>
+      <article class="pledge"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan. ${FILES_RULE}</p></article>
+      <article class="pledge"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
     </div>
   </div>
 </section>
