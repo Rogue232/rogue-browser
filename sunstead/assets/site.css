@@ -286,44 +286,35 @@ html { scroll-padding-top: calc(var(--head) + 1.5rem); }
   .behind__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.4fr); }
   .behind__note { grid-column: auto; padding-right: var(--s-6); }
 }
-/* About, "What you can count on": the heading takes the founder section's first column and the promises its
-   second, as a ruled list (no boxed cards: the three promises differ in length). Each promise sets its name
-   beside its terms once the list is wide enough to give the terms a full line. */
-.promise { display: grid; row-gap: var(--s-6); }
-@media (min-width: 960px) {
-  .promise { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); column-gap: var(--s-5); }
-  .promise > h2 { padding-right: var(--s-6); }
-}
-.pledges { container-type: inline-size; max-width: 45.5rem; }
-.pledge { display: grid; gap: var(--s-2); padding-block: var(--s-5); border-top: 1px solid var(--line); }
-.pledge:first-child { padding-top: 0; border-top: 0; }
-.pledge:last-child { padding-bottom: 0; }
-.pledge h3 { font-size: 1.25rem; line-height: 1.3; }
-.pledge p { max-width: 60ch; }
-@container (min-width: 36rem) {
-  .pledge { grid-template-columns: 13rem minmax(0, 1fr); column-gap: var(--s-6); align-items: baseline; }
-}
-.founder { display: grid; row-gap: var(--s-5); }
-.founder__text { max-width: 60ch; }
-.founder__photo { display: grid; gap: var(--s-3); align-content: start; }
-.founder__photo--day .photo { aspect-ratio: 4 / 5; }
-.founder__photo--night .photo { aspect-ratio: 7 / 5; }
-.founder__photo figcaption { color: var(--muted); font-size: 1rem; line-height: 1.5; }
-/* "A Little About Me": the owner's story under the photos, on the same two columns as the intro above it. More
-   space above its heading than below; on wide screens the heading stays in view while the story is read. */
-.founder__story-h { margin-top: var(--s-6); }
-.founder__story { margin-top: calc(var(--s-5) * -1 + var(--s-3)); }
-@media (min-width: 960px) {
-  .founder__story-h { position: sticky; top: calc(var(--head) + var(--s-6)); align-self: start; }
-  .founder__story { margin-top: var(--s-6); }
-}
+/* About: one page in the owner's voice. The two phone photos keep their own proportions (4:5 and 7:5, so the
+   pair shares one height with nothing cropped), plain corners and no shadow; the captions sit under them; then the
+   story at a reading measure, with more room above the title than below it. From 960px the title sits under the
+   day photo, beside the story under the night photo, and stays in view while the story is read. */
+.letter { padding-block: var(--s-7) var(--section); }
+.letter__grid { display: grid; row-gap: var(--s-5); }
+.letter__photo { display: grid; gap: var(--s-3); align-content: start; }
+.letter__photo .photo { border-radius: var(--r-md); }
+.letter__photo--day .photo { aspect-ratio: 4 / 5; }
+.letter__photo--night .photo { aspect-ratio: 7 / 5; }
+.letter__photo figcaption { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.letter__h { margin-top: var(--s-7); font-size: var(--t-h2); }
+.letter__text { max-width: 60ch; font-size: var(--t-lead); line-height: 1.7; text-wrap: pretty; }
+.letter__text > * + * { margin-top: 1em; }
+.letter__text > p:last-child { margin-top: var(--s-6); }
 @media (min-width: 700px) {
-  .founder { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); column-gap: var(--s-5); }
-  .founder__h, .founder__text { grid-column: 1 / -1; }
+  .letter__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); column-gap: var(--s-5); }
+  .letter__h, .letter__text { grid-column: 1 / -1; }
 }
 @media (min-width: 960px) {
-  .founder__h { grid-column: 1; padding-right: var(--s-6); }
-  .founder__text { grid-column: 2; }
+  .letter { padding-top: var(--s-8); }
+  .letter__h { grid-column: 1; align-self: start; position: sticky; top: calc(var(--head) + var(--s-6));
+    margin-top: var(--s-8); padding-right: var(--s-6); }
+  .letter__text { grid-column: 2; margin-top: var(--s-8); }
+  /* Wide, short screens (a 3440 x 1440 monitor): the pair and its captions fit the first screen. Both photos get the
+     same cap, so they keep one height; the day photo loses at most a fifth, from its top and bottom, never the hat. */
+  .letter__grid { container-type: inline-size; }
+  .letter__photo .photo { width: 100%; max-height: max(calc(100svh - var(--head) - 9rem), 36cqi); }
+  .letter__photo--day img { object-position: 50% 30%; }
 }
 /* a live client site shown in a plain browser window: the address bar names the real domain */
 .browser { margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 1.875rem 3.75rem -2.5rem rgb(41 36 32 / .45); }

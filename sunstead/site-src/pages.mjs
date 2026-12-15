@@ -159,7 +159,7 @@ ${closeBand()}`;
 // the screens stay the light source.
 const NICK_DAY = { name: 'nick-about-hardhat-dec14', alt: 'Nick in a white hard hat and orange safety vest under the steel framing of a metal roof', widths: [480, 800] };
 const NICK_NIGHT = { name: 'nick-about-pc-darkroom-dec14', alt: 'Nick at a desk in a dark room, the Sunstead home page and the Slab Season concept site on the monitors', widths: [640, 1200] };
-const nickImg = (p, sizes) => img(p.name, p.alt, { widths: p.widths, sizes });
+const nickImg = (p, sizes, opts = {}) => img(p.name, p.alt, { widths: p.widths, sizes, ...opts });
 
 function workItems() {
   return html`
@@ -512,31 +512,22 @@ ${closeBand()}`;
 
 // ===================================================================== ABOUT
 export function about() {
+  // About is one page in the owner's voice (owner, Dec 15, 2026): the two photos with their captions, then the
+  // story. No hero, no sections after it: the header's free site check is the page's only call to action.
   const body = html`
-<section class="page-hero" aria-labelledby="h1">
-  <div class="wrap page-hero__grid page-hero__grid--media">
-    <div class="page-hero__text">
-      <h1 id="h1" class="h1--long">Sunstead Studio builds and runs websites for service businesses</h1>
-      <p class="lead">A founder-led studio. Nick builds your site and looks after it personally — no account managers, no call center, no hand-offs. Sunstead is based in Tampa Bay and works with owners anywhere in the United States who get their work from people searching Google, then calling or sending a request.</p>
-      <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
-    </div>
-    <div class="photo photo--54">${img('tampa-skyline-small-business-websites', 'Downtown Tampa towers above palm trees and a park', { eager: true, sizes: '(min-width: 960px) 45vw, 100vw' })}</div>
-  </div>
-</section>
-
-<section class="section section--alt" aria-labelledby="story">
-  <div class="wrap founder">
-    <figure class="founder__photo founder__photo--day">
-      <div class="photo">${nickImg(NICK_DAY, '(min-width: 700px) 36vw, 100vw')}</div>
+<article class="letter" aria-labelledby="story">
+  <div class="wrap letter__grid">
+    <figure class="letter__photo letter__photo--day">
+      <div class="photo">${nickImg(NICK_DAY, '(min-width: 700px) 33vw, 100vw', { eager: true })}</div>
       <figcaption>I build commercial metal roofs by day.</figcaption>
     </figure>
-    <figure class="founder__photo founder__photo--night">
-      <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 700px) 62vw, 100vw')}</div>
+    <figure class="letter__photo letter__photo--night">
+      <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 700px) 58vw, 100vw')}</div>
       <figcaption>Sunstead builds the websites at night.</figcaption>
     </figure>
     <!-- The owner's own story (Dec 15, 2026): exact text, never reword. Home's "More about Nick" links here. -->
-    <h2 id="story" class="founder__h founder__story-h">A Little About Me</h2>
-    <div class="prose lead founder__text founder__story">
+    <h1 id="story" class="letter__h">A Little About Me</h1>
+    <div class="letter__text">
       <p>I’m Nick. I put on boots and work on roofs during the day. At night, I build websites for contractors and small businesses.</p>
       <p>I’ve always been building something on the side. After college I tried the traditional route for a while, but it never sat right with me. I liked working with my hands, being outside, and seeing something real at the end of a long day.</p>
       <p>So I went into the trades.</p>
@@ -549,31 +540,11 @@ export function about() {
       <p>— Nick, Founder of Sunstead Studio</p>
     </div>
   </div>
-</section>
-
-<section class="section" aria-labelledby="work-h">
-  <div class="wrap">
-    <div class="head"><h2 id="work-h">Sites we built</h2><p>Both are live and looked after by Sunstead.</p></div>
-    <div class="work">${workItems()}</div>
-  </div>
-</section>
-
-<section class="section section--alt" aria-labelledby="promise-h">
-  <div class="wrap promise">
-    <h2 id="promise-h">What you can count on</h2>
-    <div class="pledges">
-      <article class="pledge"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. Bigger builds get a free quote first. The price on the page is the price.</p></article>
-      <article class="pledge"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan. ${FILES_RULE}</p></article>
-      <article class="pledge"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
-    </div>
-  </div>
-</section>
-
-${closeBand()}`;
+</article>`;
   return page({
     path: '/about/',
     title: 'About Sunstead Studio, websites for service businesses',
-    description: 'Sunstead Studio is founder-led: Nick builds and runs websites for service businesses across the US from Tampa Bay. How plans work and the sites we built.',
+    description: 'A little about Nick, who works on roofs by day and builds websites for contractors and small businesses at night as Sunstead Studio.',
     body,
     schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }]), { '@type': 'AboutPage', name: 'About Sunstead Studio', about: { '@id': 'https://sunsteadstudio.com/#business' } }],
   });
