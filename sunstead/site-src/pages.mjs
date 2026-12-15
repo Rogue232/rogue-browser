@@ -524,14 +524,8 @@ export function about() {
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="nick-h">
+<section class="section section--alt" aria-labelledby="story">
   <div class="wrap founder">
-    <h2 id="nick-h" class="founder__h">Built by someone who knows both sides of the job</h2>
-    <div class="prose lead founder__text">
-      <p>I’m Nick. During the day I build commercial metal roofs and do fabrication. When I clock out, I build websites for small businesses, putting my advertising degree from the University of Florida to work.</p>
-      <p>Three years on jobsites taught me how contractors and small crews actually run: the phone ringing while your hands are full, the quote that never gets followed up, the good work nobody online ever sees. I’ve heard the same stories from crew after crew, and it’s almost never the work that’s the problem. It’s being found, and being reachable.</p>
-      <p>That’s what Sunstead fixes. No agency bloat, no account managers, no fluff. You deal directly with me, from your free preview to every update down the road.</p>
-    </div>
     <figure class="founder__photo founder__photo--day">
       <div class="photo">${nickImg(NICK_DAY, '(min-width: 700px) 36vw, 100vw')}</div>
       <figcaption>I build commercial metal roofs by day.</figcaption>
@@ -541,7 +535,7 @@ export function about() {
       <figcaption>Sunstead builds the websites at night.</figcaption>
     </figure>
     <!-- The owner's own story (Dec 15, 2026): exact text, never reword. Home's "More about Nick" links here. -->
-    <h3 id="story" class="founder__h founder__story-h">A Little About Me</h3>
+    <h2 id="story" class="founder__h founder__story-h">A Little About Me</h2>
     <div class="prose lead founder__text founder__story">
       <p>I’m Nick. I put on boots and work on roofs during the day. At night, I build websites for contractors and small businesses.</p>
       <p>I’ve always been building something on the side. After college I tried the traditional route for a while, but it never sat right with me. I liked working with my hands, being outside, and seeing something real at the end of a long day.</p>
