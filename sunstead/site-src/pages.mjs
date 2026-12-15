@@ -511,21 +511,20 @@ export function about() {
 </section>
 
 <section class="section section--alt" aria-labelledby="nick-h">
-  <div class="wrap split split--top">
-    <div class="stack-4">
-      <h2 id="nick-h">Built by someone who knows both sides of the job.</h2>
-    </div>
-    <div class="prose lead">
+  <div class="wrap founder">
+    <h2 id="nick-h" class="founder__h">Built by someone who knows both sides of the job.</h2>
+    <div class="prose lead founder__text">
       <p>I’m Nick. During the day I build commercial metal roofs and do fabrication. When I clock out, I build websites for small businesses, putting my advertising degree from the University of Florida to work.</p>
       <p>Three years on jobsites taught me how contractors and small crews actually run: the phone ringing while your hands are full, the quote that never gets followed up, the good work nobody online ever sees. I’ve heard the same stories from crew after crew, and it’s almost never the work that’s the problem. It’s being found, and being reachable.</p>
       <p>That’s what Sunstead fixes. No agency bloat, no account managers, no fluff. You deal directly with me, from your free preview to every update down the road.</p>
     </div>
-  </div>
-  <div class="wrap">
-    <figure class="daynight">
-      <div class="photo daynight__day">${img('nick-about-hardhat-dec14', 'Nick in a white hard hat and orange safety vest under the steel framing of a metal roof', { sizes: '(min-width: 700px) 31vw, 100vw' })}</div>
-      <div class="photo daynight__night">${img('nick-about-pc-darkroom-dec14', 'Nick at his desk in a dark room, the Sunstead home page and the Slab Season concept site on his monitors', { sizes: '(min-width: 700px) 69vw, 100vw' })}</div>
-      <figcaption>I build commercial metal roofs by day. Sunstead builds the websites at night.</figcaption>
+    <figure class="founder__photo founder__photo--day">
+      <div class="photo">${img('nick-about-hardhat-dec14', 'Nick in a white hard hat and orange safety vest under the steel framing of a metal roof', { widths: [480, 800], sizes: '(min-width: 700px) 36vw, 100vw' })}</div>
+      <figcaption>I build commercial metal roofs by day.</figcaption>
+    </figure>
+    <figure class="founder__photo founder__photo--night">
+      <div class="photo">${img('nick-about-pc-darkroom-dec14', 'Nick at his desk in a dark room, the Sunstead home page and the Slab Season concept site on his monitors', { widths: [640, 1200], sizes: '(min-width: 700px) 62vw, 100vw' })}</div>
+      <figcaption>Sunstead builds the websites at night.</figcaption>
     </figure>
   </div>
 </section>

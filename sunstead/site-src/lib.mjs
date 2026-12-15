@@ -74,11 +74,12 @@ function webpSize(file) {
   throw new Error('Not a WebP: ' + file);
 }
 // img('welder-sparks-fabrication-website', 'alt', { sizes, eager }) → a responsive <img> with both sizes.
-export function img(name, alt, { sizes = '(min-width: 960px) 50vw, 100vw', eager = false, cls = '' } = {}) {
+// widths: the smaller copies beside the full file (img/<name>-<w>.webp); most photos have one, at 640.
+export function img(name, alt, { sizes = '(min-width: 960px) 50vw, 100vw', eager = false, cls = '', widths = [640] } = {}) {
   const big = webpSize(path.join(ROOT, 'img', name + '.webp'));
-  const small = webpSize(path.join(ROOT, 'img', name + '-640.webp'));
+  const set = widths.map((w) => `/img/${name}-${w}.webp ${webpSize(path.join(ROOT, 'img', `${name}-${w}.webp`)).w}w`);
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
-  return `<img src="/img/${name}.webp" srcset="/img/${name}-640.webp ${small.w}w, /img/${name}.webp ${big.w}w" sizes="${sizes}" width="${big.w}" height="${big.h}" alt="${esc(alt)}" ${load}${cls ? ` class="${cls}"` : ''}>`;
+  return `<img src="/img/${name}.webp" srcset="${[...set, `/img/${name}.webp ${big.w}w`].join(', ')}" sizes="${sizes}" width="${big.w}" height="${big.h}" alt="${esc(alt)}" ${load}${cls ? ` class="${cls}"` : ''}>`;
 }
 
 // ---------------------------------------------------------------- icons
