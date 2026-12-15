@@ -196,7 +196,9 @@ test('success pages: the wording the owner asked for, and accurate next steps fo
     // the dash and the unit are held to their words with non-breaking spaces: same wording
     assert.match(pg, /You’re in\. Your site is being launched\s— live within 1\shour\./);
     assert.match(pg, /Check your email for your sign-in link/);
-    assert.match(pg, /Site by Sunstead Studio/);
+    // our own pages carry the nationwide footer line, not a "Site by Sunstead Studio" credit (owner, Dec 15, 2026)
+    assert.match(pg, /Based in Tampa Bay, building for businesses across the US\./);
+    assert.doesNotMatch(pg, /Site by Sunstead Studio/);
   }
   assert.match(launch, /free month starts when your site goes live/);
   assert.match(launch, /first monthly charge lands about day 31/);

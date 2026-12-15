@@ -102,6 +102,13 @@ function callLink(cls, label) {
   if (!line) return '';
   return `<a class="${cls}" href="${line.href}" aria-label="Call the demo line, ${line.shown}">${ICON_PHONE}${label || 'Call the demo line'}</a>`;
 }
+// The demo line as a plain text link with the phone glyph (Home: the hero and the Front Desk price line).
+// The visible words come first in the accessible name, and the name always says it is the Front Desk demo.
+export function demoLink(label, cls = 'text-link demo-link') {
+  const line = demoLine();
+  if (!line) return '';
+  return `<a class="${cls}" href="${line.href}" aria-label="${esc(label)}: call the Front Desk demo line, ${line.shown}">${ICON_PHONE}${esc(label)}</a>`;
+}
 // The same call as a secondary button (home hero). The label keeps the visible words first, so a voice
 // command of "Call the demo line" still finds it.
 export function callButton() {
@@ -172,7 +179,7 @@ function footer(local = false) {
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="brand" href="/">${LOGO}<span translate="no">Sunstead Studio</span></a>
-        <p>${local ? 'Websites for Tampa Bay service businesses, built once and kept working.' : 'Websites for service businesses, built once and kept working.'}</p>
+        <p>${local ? 'Websites for Tampa Bay service businesses, built once and kept working.' : 'Websites for service businesses, built once and kept working. Based in Tampa Bay, building for businesses across the US.'}</p>
         <ul class="small" style="margin-top:1rem">
           <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
           <li><a href="${INSTAGRAM}" rel="noopener">Instagram: @sunsteadstudio</a></li>
@@ -205,7 +212,6 @@ function footer(local = false) {
       <ul>
         <li><a href="/privacy.html">Privacy</a></li>
         <li><a href="/terms.html">Terms</a></li>
-        <li><a href="https://sunsteadstudio.com">Site by Sunstead Studio</a></li>
       </ul>
     </div>
   </div>
@@ -272,7 +278,7 @@ function keepTogether(markup) {
 // the page passes on the site's origin only.
 // The share card (og-image.jpg, owner-approved Dec 14, 2026): what it shows, for og:image:alt.
 const OG_ALT = 'Sunstead Studio. Customers are searching right now. Can they find you? Websites for service businesses, free preview before you pay, from $950 with a plan. Beside it, a phone showing a Sunstead concept site for a card shop.';
-export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.jpg', preload = '', local = false, tokenInUrl = false, ogTitle = title, ogDescription = description }) {
+export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.jpg', preload = '', local = false, tokenInUrl = false, ogTitle = title, ogDescription = description, mainClass = '' }) {
   body = keepTogether(body);
   if (!title || title.length > 70) throw new Error(`Title missing or too long (${title?.length}) on ${p}: ${title}`);
   if (!description || description.length > 165) throw new Error(`Description missing or too long (${description?.length}) on ${p}`);
@@ -310,7 +316,7 @@ ${tokenInUrl ? '' : `<script async src="https://www.googletagmanager.com/gtag/js
 </head>
 <body>
 ${header(current)}
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1"${mainClass ? ` class="${mainClass}"` : ''}>
 ${body}
 </main>
 ${footer(local)}

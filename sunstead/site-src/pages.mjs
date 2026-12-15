@@ -4,7 +4,7 @@
 import {
   P, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
   CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton, AMBITIOUS, WEBSITE_PAGES, OWN_WEBSITE, catalog,
-  FREE_PREVIEW, FIRST_CHARGE, FIRST_CHARGE_PLANS, FILES_RULE, ANNUAL, LEADS_FORWARD, BUILD_ONLY,
+  FREE_PREVIEW, FIRST_CHARGE, FIRST_CHARGE_PLANS, FILES_RULE, ANNUAL, LEADS_FORWARD, BUILD_ONLY, LOGO, demoLink,
 } from './lib.mjs';
 
 const { PLANS, BUILDS, EXTRAS } = catalog;
@@ -17,15 +17,20 @@ const LEADS_RULE = 'Form submissions count as leads. On Front Desk, answered cal
 
 // ====================================================================== HOME
 export function home() {
-  // Industry cards (Dec 14, 2026): each card is the first screen of a Sunstead concept template, captured
+  // Home, "two-tone dawn" (owner's brief, Dec 15, 2026). Built for a trade owner on a phone in the truck:
+  // who builds it, what it costs and how little it risks, all on the first screen. The look is early-80s
+  // work-truck paint done with care: a cream upper panel over warm ink, split by a thin chrome line, the
+  // half-sun on that line, and the same chrome line between every section below. The one moment of motion
+  // is the sunrise in the hero (transform and opacity only, about 2 seconds, once; reduced motion gets the
+  // finished sun). Text never sits on the animated sky. Copy rules: no promised lead numbers, only Front
+  // Desk answers calls, "$950" always "with a plan" near the top.
+  // Concept cards (Dec 14, 2026): each card is the first screen of a Sunstead concept template, captured
   // with Playwright at 2x (desktop 1440x900, phone 390x844) and saved as WebP in /img/industries/. The
   // templates and their approved hero images are shown as they are: nothing regenerated or recoloured.
   // Slab Season spans two columns (the full width on phones) and shows its desktop and phone screens side
   // by side on its own black. Order (owner, Dec 14): Fairway leads, then Ridgeline, with NorthPeak directly
-  // under Ridgeline at every column count. The rest alternate light and dark; with six light heroes and four
-  // dark, one same-tone pair is unavoidable, so each column count puts it in the bottom row (3 columns has
-  // none). The list is the phone order; `at` gives the place at 3, 4 and 6 columns (CSS order, see site.css).
-  // No real clients here: Lincoln and Carone keep their own "Two sites we built" section.
+  // under Ridgeline at every column count. The list is the phone order; `at` gives the place at 3, 4 and 6
+  // columns (CSS order, see site.css). They sit under the two client sites, labelled as concept templates.
   const industries = [
     { slug: 'card-shops', name: 'Card shops', wide: true, at: [0, 0, 0], alt: 'Slab Season home page on desktop and phone, a Sunstead concept site for a card shop' },
     { slug: 'lawn-care', name: 'Lawn care', at: [1, 1, 1], alt: 'Fairway Lawn Co. home page, a Sunstead concept site for a lawn care company' },
@@ -48,109 +53,230 @@ export function home() {
       : `<source media="(max-width: 699px)" srcset="${d(t.slug + '-phone-360')} 360w, ${d(t.slug + '-phone')} 540w" sizes="calc(50vw - 1.625rem)" width="540" height="1169">`
         + `<img src="${d(t.slug + '-desktop-720')}" srcset="${d(t.slug + '-desktop-720')} 720w, ${d(t.slug + '-desktop')} 1440w" sizes="(min-width: 2200px) 17vw, (min-width: 1100px) 25vw, 33vw" width="1440" height="900"`;
     return `<div class="ind-frame"><picture>${pic} alt="${esc(t.alt)}" loading="lazy" decoding="async"></picture></div>`
-      + `<div class="ind-label"><h3>${t.name}</h3><span class="ind-tag" aria-hidden="true">Concept</span></div>`;
+      + `<div class="ind-label"><h4>${t.name}</h4><span class="ind-tag" aria-hidden="true">Concept</span></div>`;
   };
   const industryCard = (t) => {
     const li = `<li class="ind-card${t.wide ? ' ind-card--wide' : ''}" style="--o3:${t.at[0]};--o4:${t.at[1]};--o6:${t.at[2]}">`;
     return t.href ? `${li}<a class="ind-link" href="${t.href}">${shot(t)}</a></li>` : `${li}${shot(t)}</li>`;
   };
+
+  // The half-sun is the logo kit's own mark (LOGO in lib.mjs), paths and colours untouched: the hero only adds
+  // a class to each band so they can light up in turn (blue, teal-green, gold, orange). Its own horizon line
+  // sits under the panel's edge, where the chrome line takes its place.
+  let band = 0;
+  const SUN = LOGO.replace('class="mark"', 'class="dawn__mark"').replace(/<path fill=/g, () => `<path class="dawn__band" style="--i:${band++}" fill=`);
+  const BOOKEND_SUN = LOGO.replace('class="mark"', 'class="bookend__mark"');
+
+  // Prices, read from the catalog (P) and the plan cards, never typed here.
+  const plan = (k) => PLAN_CARDS.find((p) => p.key === k);
+  const tier = (p, { price, extra = '', terms, more = '' }) => html`
+        <article class="tier" aria-labelledby="tier-${p.id}">
+          <div class="leader">
+            <h4 id="tier-${p.id}">${p.name}</h4>
+            <p class="tier__price"><span>${price}<span class="tier__unit">/mo</span></span>${extra}</p>
+          </div>
+          <p class="tier__tag">${p.tag}</p>
+          <ul class="tier__list">${p.carry ? `<li class="is-carry">${p.carry}, plus</li>` : ''}${p.items.map((i) => `<li>${i}</li>`)}</ul>
+          <p class="tier__terms">${terms}</p>${more}
+        </article>`;
+  const demo = demoLink('Hear the demo');
+
+  // Home FAQ: four short answers. The ownership answer waits on the owner's files rule.
+  const homeFaq = [
+    // TODO(owner): the files-unlock / buyout answer for "Do I own my website?" (not printed until written).
+    // Home must not go to production with this answer as it stands.
+    { q: 'Do I own my website?', a: ['Your domain is always yours, in your name from day one.<!-- TODO(owner): files and buyout rule -->'] },
+    { q: 'What about my domain?', a: ['We register the one you pick, in your name. If you ever leave, it transfers back to you free.'] },
+    { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal. Your site stays online through the end of the period you’ve paid for. The <a href="/terms.html">terms</a> have the details.`] },
+    { q: 'What’s included?', a: [
+      'Every build starts with a free preview and comes with two revision rounds.',
+      `Every plan includes hosting, a daily automatic check of your site, titles, descriptions and schema for each service and town, your Google Business Profile set up correctly, quote requests forwarded to your email as they come in, your lead count every month, and up to 2 small updates a month. Autopilot adds a reply email to every new lead, quote follow-ups and review requests. Front Desk adds an AI phone line that answers your missed calls.`,
+    ] },
+  ];
+
   const body = html`
-<section class="hero" aria-labelledby="hero-h">
-  <div class="hero__art">${img('tampa-bay-sunset-illustration', '', { eager: true, sizes: '(min-width: 1440px) 100vw, (min-width: 1200px) 1440px, 100vw' })}</div>
-  <div class="wrap hero__row">
-    <div class="hero__card">
-      <h1 id="hero-h"><span>Customers are searching for you right now.</span> <span>Can they find you?</span></h1>
-      <p class="lead">We build your business website, keep it working, and forward quote requests to your email as they come in. From ${P.onePager}, then ${P.core} a month. First month free.</p>
-      <div class="btn-row">${btn('/contact/?need=preview', 'See what yours could look like')}${callButton()}</div>
-      <p class="small muted hero__note">Your preview is free, and nothing is charged until you approve it. Your domain is yours. Nick replies within one business day.</p>
+<section class="dawn" aria-labelledby="hero-h">
+  <div class="dawn__sky" aria-hidden="true">
+    <div class="dawn__night"></div>
+    <div class="wrap dawn__stage">
+      <div class="dawn__spot"><div class="dawn__glow"></div><div class="dawn__sun">${SUN}</div></div>
+    </div>
+  </div>
+  <div class="chrome dawn__line" aria-hidden="true"></div>
+  <div class="dawn__body section--ink">
+    <div class="wrap dawn__copy">
+      <h1 id="hero-h"><span>Your site built right.</span> <span>Your leads sent straight to you.</span> <span>One guy from the trades keeping it running.</span></h1>
+      <p class="dawn__sub">We build the website and the system behind it: quote requests forwarded to your email as they come in, your Google Business Profile set up, and your lead count every month. Websites from ${P.onePager} with a plan.</p>
+      <div class="dawn__acts">${btn('/contact/?need=preview', 'See your free preview')}${demoLink('Hear our AI front desk demo')}</div>
+      <p class="dawn__note">Your preview is free, no card required. Nothing is charged until you approve it.</p>
     </div>
   </div>
 </section>
 
-<section class="section" id="builds" aria-labelledby="builds-h">
+<section class="section leak" aria-labelledby="leak-h">
+  <div class="wrap split2">
+    <div class="split2__head">
+      <h2 id="leak-h">The jobs you never hear about</h2>
+      <p>We catch the leads already trying to reach you.</p>
+    </div>
+    <ul class="leak__list">
+      <li>
+        <h3>The call you couldn’t take</h3>
+        <p>You’re on a roof or under a house. The phone rings out, and they call the next name on the list.</p>
+        <p class="leak__fix"><strong>Front Desk</strong> adds an AI phone line that answers your missed and after-hours calls, then emails you a summary of each one.</p>
+      </li>
+      <li>
+        <h3>The form nobody checks</h3>
+        <p>Someone asks for a quote on a Sunday night, and it sits in an inbox nobody opens.</p>
+        <p class="leak__fix"><strong>Every plan</strong> forwards quote requests from your site to your email as they come in.</p>
+      </li>
+      <li>
+        <h3>The site that looks closed</h3>
+        <p>Old hours, an old phone number. People can’t tell if you’re still in business.</p>
+        <p class="leak__fix"><strong>Every plan</strong> checks your site every day and includes up to 2 small updates a month.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--alt how" aria-labelledby="how-h">
   <div class="wrap">
     <div class="head">
-      <h2 id="builds-h">Three builds: two priced up front, one quoted free</h2>
-      <p>Each goes live on your own domain with a quote form that forwards requests to your email as they come in. Your preview is free, and nothing is charged until you approve it.</p>
+      <h2 id="how-h">How it works</h2>
+      <p>No card until you’ve seen your site and said yes.</p>
     </div>
-    ${buildCards()}
-  </div>
-</section>
-
-<section class="section section--alt" aria-labelledby="plans-h">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="plans-h">Three plans. Each one includes everything in the plan before it.</h2>
-      <p>Every build goes live on one of these. Plans are software we set up once for your business, so the checks, alerts and follow-ups run on their own.</p>
-    </div>
-    ${planCards()}
-    <div class="btn-row">${btn('/plans/', 'Compare the plans', 'secondary')}</div>
-  </div>
-</section>
-
-<section class="section behind" aria-labelledby="nick-h">
-  <div class="wrap behind__grid">
-    <div class="behind__note">
-      <h2 id="nick-h" class="visually-hidden">Who’s behind Sunstead</h2>
-      <p class="behind__say">I put up metal roofs for a living. At night I build websites for trades like mine. You’ll deal with me, not a sales team.</p>
-      <p>Nick</p>
-      <p><a class="text-link" href="/about/#story">More about Nick</a></p>
-    </div>
-    <figure class="behind__photo behind__photo--day">
-      <div class="photo">${nickImg(NICK_DAY, '(min-width: 1200px) 21vw, (min-width: 700px) 36vw, 100vw')}</div>
-      <figcaption>7 AM, Tampa</figcaption>
-    </figure>
-    <figure class="behind__photo behind__photo--night">
-      <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 1200px) 37vw, (min-width: 700px) 62vw, 100vw')}</div>
-      <figcaption>11 PM, same day</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="section section--alt" aria-labelledby="trades-h">
-  <div class="wrap wrap--full">
-    <div class="head">
-      <h2 id="trades-h">Built for businesses customers find online first</h2>
-      <p>Card shops, lawn care, roofing, HVAC, tattoo shops, med spas — and any local business customers search for before they call or walk in. Each site puts your services and towns in writing, with a call, booking, or quote request one tap away.</p>
-    </div>
-    <ul class="ind-grid">${industries.map(industryCard)}</ul>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="work-h">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="work-h">Two sites we built</h2>
-      <p>Both are live and looked after by Sunstead.</p>
-    </div>
-    <div class="work">${workItems()}</div>
-  </div>
-</section>
-
-<section class="section section--alt" aria-labelledby="how-h">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="how-h">From your first message to a live site</h2>
-    </div>
-    <ol class="steps steps--row">
-      <li><div><h3>Free site check</h3><p>Send your website address. Nick tells you what’s working and what needs fixing. No site yet? Ask for a free preview.</p></div></li>
-      <li><div><h3>See your free preview</h3><p>We build it first: $0, no card required. Request changes or walk away and you owe nothing.</p></div></li>
-      <li><div><h3>Approve it, then pay</h3><p>On approval you pay the build fee, ${P.onePager} or ${P.website}, and start your plan. Ambitious builds are quoted free. Front Desk adds its ${P.phoneSetup} phone setup.</p></div></li>
-      <li><div><h3>Go live</h3><p>Your finished site is ready for your review within 5 business days for a one-pager or 10 for a website. Then it goes live. On Core and Autopilot the first month is free.</p></div></li>
+    <ol class="how__steps">
+      <li><h3>See your free preview</h3><p>Tell us about your business. We build the preview first: $0, no card required.</p></li>
+      <li><h3>Approve it, then pay</h3><p>Request changes or walk away and you owe nothing. On approval you pay the build fee and start your plan. Front Desk adds its ${P.phoneSetup} phone setup.</p></li>
+      <li><h3>Go live</h3><p>Your finished site is ready for your review within 5 business days for a one-pager or 10 for a website. Then it goes live. On Core and Autopilot the first month is free.</p></li>
     </ol>
-    <div class="btn-row">${btn('/how-it-works/', 'See every step', 'secondary')}</div>
+    <p class="how__more"><a class="text-link" href="/how-it-works/">See every step</a></p>
   </div>
 </section>
 
-${closeBand()}`;
+<section class="section prices" id="prices" aria-labelledby="prices-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="prices-h">Prices, printed</h2>
+      <p>Pay once to build it, then monthly to run it. Hosting is included in every plan.</p>
+    </div>
+    <div class="sheet">
+      <div class="sheet__col">
+        <h3 class="sheet__h">Build it <span>One-time, with a plan</span></h3>
+        <dl class="sheet__rows">
+          <div class="leader"><dt>One-pager</dt><dd>${P.onePager}</dd></div>
+          <div class="leader"><dt>Website, up to ${WEBSITE_PAGES} pages</dt><dd>${P.website}</dd></div>
+          <div class="leader"><dt>Extra page</dt><dd>${P.extraPage} <span>each</span></dd></div>
+        </dl>
+        <ul class="sheet__notes">
+          <li>Free preview first. Nothing is charged until you approve it.</li>
+          <li>Two revision rounds.</li>
+        </ul>
+        <p class="sheet__fine">Without a plan, design and files only: ${P.onePagerNoPlan} for a one-pager, ${P.websiteNoPlan} for a website.</p>
+      </div>
+      <div class="sheet__col sheet__col--plans">
+        <h3 class="sheet__h">Run it <span>Monthly</span></h3>
+        <div class="sheet__tiers">
+        ${tier(plan('core'), { price: P.core, terms: 'First month free.' })}
+        ${tier(plan('autopilot'), { price: P.autopilot, terms: 'First month free.' })}
+        ${tier(plan('front_desk'), {
+          price: P.frontDesk,
+          extra: ` <span class="tier__plus">+ ${P.phoneSetup} setup</span>`,
+          terms: 'No free month: billing starts the day your phone line goes live.',
+          more: demo ? `\n          <p class="tier__demo">${demo}<span>Calls our Front Desk demo line</span></p>` : '',
+        })}
+        </div>
+        <p class="sheet__fine">${ANNUAL}</p>
+      </div>
+    </div>
+    <p class="prices__more"><a class="text-link" href="/plans/">Compare the plans</a></p>
+  </div>
+</section>
+
+<section class="section section--alt real" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="work-h">Sites we built</h2>
+      <p>Two client sites, both live and looked after by Sunstead.</p>
+    </div>
+    <div class="clients">
+      <article class="client" aria-labelledby="w-lincoln">
+        <a class="shot client__shot" href="https://lincolnfabfl.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('lincoln-welding-fabrication-website', 'The Lincoln Welding & Fabrication website home page', { sizes: '(min-width: 900px) 45vw, 100vw' })}</a>
+        <h3 id="w-lincoln">Lincoln Welding &amp; Fabrication</h3>
+        <p class="client__meta">Client site</p>
+        <p>A Tampa Bay crew that builds and erects metal buildings and does reroofs, metal roofs, gutters and trim. The rebuild puts their project photos up front with a quote request a tap away.</p>
+        <p><a class="text-link" href="https://lincolnfabfl.com" target="_blank" rel="noopener">See the Lincoln Welding site<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+      </article>
+      <article class="client" aria-labelledby="w-carone">
+        <a class="shot client__shot" href="https://caronecarellc.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page', { sizes: '(min-width: 900px) 45vw, 100vw' })}</a>
+        <h3 id="w-carone">Carone Care Maintenance</h3>
+        <p class="client__meta">Client site</p>
+        <p>One maintenance company in Fort Myers for pressure washing, painting, concrete, drywall, plumbing, handyman work and junk removal, with a before-and-after gallery and a form that takes quote requests.</p>
+        <p><a class="text-link" href="https://caronecarellc.com" target="_blank" rel="noopener">See the Carone Care site<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+      </article>
+    </div>
+    <div class="concepts" aria-labelledby="trades-h">
+      <div class="concepts__head">
+        <h3 id="trades-h">Built for businesses customers find online first</h3>
+        <p class="concepts__note">Concept templates, not client sites</p>
+        <p>Card shops, lawn care, roofing, HVAC, tattoo shops, med spas — and any local business customers search for before they call or walk in. Each site puts your services and towns in writing, with a call, booking, or quote request one tap away.</p>
+      </div>
+      <ul class="ind-grid">${industries.map(industryCard)}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="section founder" aria-labelledby="nick-h">
+  <div class="wrap founder__grid">
+    <h2 id="nick-h" class="visually-hidden">Who builds your site</h2>
+    <figure class="founder__photo founder__photo--day">
+      <div class="photo">${nickImg(NICK_DAY, '(min-width: 700px) 33vw, 36vw')}</div>
+      <figcaption>7 AM, Tampa</figcaption>
+    </figure>
+    <figure class="founder__photo founder__photo--night">
+      <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 700px) 58vw, 64vw')}</div>
+      <figcaption>11 PM, same day</figcaption>
+    </figure>
+    <div class="founder__note">
+      <p class="founder__say">I put up metal roofs for a living. At night I build websites for trades like mine. You’ll deal with me, not a sales team.</p>
+      <p class="founder__sign">Nick</p>
+      <p><a class="text-link" href="/about/#story">Read my story</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt hfaq" aria-labelledby="faq-h">
+  <div class="wrap split2">
+    <div class="split2__head">
+      <h2 id="faq-h">Before you say yes</h2>
+      <p><a class="text-link" href="/faq/">Read every question</a></p>
+    </div>
+    ${faqList(homeFaq)}
+  </div>
+</section>
+
+<section class="bookend" aria-labelledby="close-h">
+  <div class="bookend__sky" aria-hidden="true"><div class="wrap bookend__stage"><div class="bookend__spot">${BOOKEND_SUN}</div></div></div>
+  <div class="chrome" aria-hidden="true"></div>
+  <div class="bookend__body section--ink">
+    <div class="wrap bookend__grid">
+      <div class="bookend__copy">
+        <h2 id="close-h">See your site before you pay for it</h2>
+        <p>Tell us about your business and we’ll build the preview first. Nick replies within one business day.</p>
+      </div>
+      <div class="bookend__acts">${btn('/contact/?need=preview', 'See your free preview')}<a class="text-link" href="/contact/?need=check">Have a site already? Get a free site check</a></div>
+    </div>
+  </div>
+</section>`;
   return page({
     path: '/',
     title: 'Websites for service businesses | Sunstead Studio',
     ogTitle: 'Sunstead Studio — Websites for service businesses',
-    ogDescription: `We build your site, keep it working, and answer the calls you’d miss. Free preview before you pay — websites from ${P.onePager} with a plan.`,
+    ogDescription: `Your site built right, your leads sent straight to you, and one guy from the trades keeping it running. Free preview before you pay. Websites from ${P.onePager} with a plan.`,
     description: `Websites for businesses customers find online first: a one-pager for ${P.onePager} or a website for ${P.website} one-time, then a plan from ${P.core} a month.`,
     body,
-    preload: '<link rel="preload" as="image" href="/img/tampa-bay-sunset-illustration.webp" imagesrcset="/img/tampa-bay-sunset-illustration-640.webp 640w, /img/tampa-bay-sunset-illustration.webp 1600w" imagesizes="(min-width: 1440px) 100vw, (min-width: 1200px) 1440px, 100vw" fetchpriority="high">\n',
+    mainClass: 'home',
+    preload: '<link rel="preload" href="/assets/fonts/archivo-expanded-800-latin.woff2" as="font" type="font/woff2" crossorigin>\n',
   });
 }
 
@@ -525,7 +651,7 @@ export function about() {
       <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 700px) 58vw, 100vw')}</div>
       <figcaption>Sunstead builds the websites at night.</figcaption>
     </figure>
-    <!-- The owner's own story (Dec 15, 2026): exact text, never reword. Home's "More about Nick" links here. -->
+    <!-- The owner's own story (Dec 15, 2026): exact text, never reword. Home's "Read my story" links here. -->
     <h1 id="story" class="letter__h">A Little About Me</h1>
     <div class="letter__text">
       <p>I’m Nick. I put on boots and work on roofs during the day. At night, I build websites for contractors and small businesses.</p>

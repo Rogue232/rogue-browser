@@ -20,9 +20,11 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 - Named trades are **examples, never the limit**. The real qualifier is a business that runs on calls and
   quote requests. Pattern: "HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service
   business that runs on quote requests."
-- Home's industry section (owner, Dec 14, 2026) is headed "Built for businesses customers find online
+- Home's industry grid (owner, Dec 14, 2026) is headed "Built for businesses customers find online
   first": its cards are Sunstead concept templates (card shops, med spas and jewelers among them), and the
-  heading must stay true of every card in it. Home's meta description follows it ("Websites for businesses
+  heading must stay true of every card in it. Since Dec 15, 2026 it is the second row of "Sites we built",
+  under the two client sites, as an h3 with the line "Concept templates, not client sites" right below it:
+  never let a concept card read as a client. Home's meta description follows it ("Websites for businesses
   customers find online first: …").
 - Tampa Bay appears as **home base** ("I run Sunstead Studio from Tampa Bay", the footer's "Tampa Bay,
   Florida") and in the **five local SEO pages** (Tampa barbershop, Tampa tattoo, Tampa Bay pressure washing,
@@ -137,7 +139,7 @@ answering at the end of the paid period.
   "Sites we built" (the same cards as Home's), "What you can count on" (prices, domain, refund window), then one button,
   "Get your free preview" (`/contact/?need=preview`). No hero and no closing band; don't add sections unasked.
   Owner-approved exception (Dec 15, 2026): About's "A Little About Me" story (h1 id `story`, under the two photos)
-  is the owner's exact text, including "I'm not an agency with a sales team…": never reword it. Home's "More about Nick"
+  is the owner's exact text, including "I'm not an agency with a sales team…": never reword it. Home's "Read my story"
   links to `/about/#story`. Home's industry-grid subcopy is also the owner's exact text ("Card shops, lawn care, roofing,
   HVAC, tattoo shops, med spas — …"); keep its trade list in step with the grid's cards.
 - Never print "ADA compliant". Build to WCAG AA and don't claim it.
@@ -223,7 +225,8 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   `risk_flags` row (`fake:<id>`) shown in Owner view → Security → "New accounts to check", where the
   owner answers **It's real** (the held welcome goes once) or **Remove** (the address is retyped; an
   account with a plan, a Stripe customer or admin rights is refused).
-- **Demo line number (header "Call the demo line" button + "Hear the line live" in the Front Desk section):**
+- **Demo line number (header "Call the demo line" button, "Hear the line live" on Plans, and on Home the hero's
+  "Hear our AI front desk demo" link and "Hear the demo" inside the Front Desk price card, both from `demoLink()`):**
   `netlify/lib/site-config.js` (`SALES_PHONE`). Never type a number there: it reads `DEMO_LINE_NUMBER`
   from the environment or the local, git-ignored `.env`, and it is used only while
   `scripts/demo-line/test-log.json` has `critical_pass: true` or `scripts/demo-line/signoff.json` has
@@ -440,12 +443,32 @@ Cream `#faf3e3` / `#f4ead3`, card `#fffdf7`, ink `#292420`, muted `#6b655d`, tea
 (hover `#165f55`), the four-colour stripe, Hanken Grotesk. The logo is the half-sun mark from the Dec 14, 2026 logo kit: `LOGO` in
 `site-src/lib.mjs` (header and footer), the same paths in the five portal pages, and the favicons rendered from
 the kit's SVG. The sun-over-roofline mark is retired; don't bring it back. The share card is `og-image.jpg`. Real photos in plain `<img>` tags. About's day/night pair (`img/nick-about-*-dec14`, Dec 14, 2026) is the owner's own photos: never swap
-them for stock or an AI person. The same pair sits on Home in the slim "who's behind this" section right after the plans (owner's
-exact note, ending at "not a sales team.": no call-answering promise there, only Front Desk answers calls; signed "Nick", captions "7 AM, Tampa" and "11 PM, same day"; no heading on screen, no frames, badges or icons).
+them for stock or an AI person. The same pair sits side by side on Home in the founder section (owner's
+exact note, ending at "not a sales team.": no call-answering promise there, only Front Desk answers calls; signed "Nick", captions "7 AM, Tampa" and "11 PM, same day"; no heading on screen, no frames, badges or icons; "Read my story" links to About).
 The desk shot carries a shadow-only lift (screens stay the light source); don't brighten it further or retouch either
-photo. Lincoln Welding appears only as a client: never say Nick works there. Alt text names Nick without pronouns. Every page
-and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstudio.com. GA tag
+photo. Lincoln Welding appears only as a client: never say Nick works there. Alt text names Nick without pronouns. Sunstead's own public
+pages do not carry a "Site by Sunstead Studio" credit (owner, Dec 15, 2026); the footer says "Based in Tampa Bay,
+building for businesses across the US." (the five local pages keep their Tampa Bay line). Client sites, the preview bar,
+the client-site kit and the portal pages still carry the credit linking to https://sunsteadstudio.com. GA tag
 `G-FQL6ZLLMZ0` on every public page.
+
+**Home ("two-tone dawn", owner, Dec 15, 2026).** Reader: a trade owner on a phone in the truck. Order: hero; "The jobs
+you never hear about"; How it works (free preview, approve, go live; no card until approval); "Prices, printed" (builds,
+then the three plans side by side, "Hear the demo" inside the Front Desk card, no separate demo section); "Sites we built"
+(Lincoln and Carone labelled "Client site", then the concept-template row); the founder photos and note; a short FAQ
+(ownership, domain, cancel, what's included); the closing band. The headline is the owner's: "Your site built right. Your
+leads sent straight to you. One guy from the trades keeping it running." Any $950 or $150 near the hero says "with a plan".
+- **The sun** is `LOGO` itself (paths and colours untouched; only classes are added in `home()`), rising once in about
+  2 seconds: the bands light blue → teal-green → gold → orange, the chrome line draws across, the night lifts off.
+  Inline SVG and CSS only, `transform` and `opacity` only, no video, canvas or library. The finished state is the default
+  style and the animation runs only under `prefers-reduced-motion: no-preference`, so reduced motion and no-CSS-animation
+  both get the still sun. The sky never sits behind text: the copy is on the ink band below the chrome line.
+- **Home-only look:** Archivo Expanded 800 (`assets/fonts/archivo-expanded-800-latin.woff2`, self-hosted, OFL in
+  `archivo-OFL.txt`) for h1/h2 and prices, and the chrome line as the section divider. Never a vehicle maker's logo,
+  badge or model name, no neon, VHS grain, chrome text or purple. No stat grids, icon-feature grids, chips or "Why choose us".
+- **Ownership FAQ (TODO, owner):** Home's "Do I own my website?" answer says only that the domain is theirs, in their
+  name from day one, until the owner writes the files and buyout rule. `<!-- TODO(owner): files and buyout rule -->` marks
+  it in the built HTML: this Home does not go to production while that comment is there.
 
 ## Before you call it done
 
