@@ -488,8 +488,9 @@ leads sent straight to you. One guy from the trades keeping it running." Any $95
   `archivo-OFL.txt`) for h1/h2 and prices, and the chrome line as the section divider. Never a vehicle maker's logo,
   badge or model name, no neon, VHS grain, chrome text or purple. No stat grids, icon-feature grids, chips or "Why choose us".
 - **Ownership FAQ (TODO, owner):** Home's "Do I own my website?" answer says only that the domain is theirs, in their
-  name from day one, until the owner writes the files and buyout rule. `<!-- TODO(owner): files and buyout rule -->` marks
-  it in the built HTML: this Home does not go to production while that comment is there.
+  name from day one. The owner shipped this Home to production with that domain-only answer on Dec 15, 2026; the files
+  and buyout wording comes with the Terms rebuild. `<!-- TODO(owner): files and buyout rule -->` stays in the built HTML
+  as the marker until then: don't write that wording yourself.
 
 ## Before you call it done
 
