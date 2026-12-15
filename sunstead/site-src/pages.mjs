@@ -88,17 +88,36 @@ export function home() {
   </div>
 </section>
 
-<section class="section" aria-labelledby="trades-h">
+<section class="section behind" aria-labelledby="nick-h">
+  <div class="wrap behind__grid">
+    <div class="behind__note">
+      <h2 id="nick-h" class="visually-hidden">Who’s behind Sunstead</h2>
+      <p class="behind__say">I put up metal roofs for a living. At night I build websites for trades like mine. You’ll deal with me, not a sales team — and your calls get answered either way.</p>
+      <p>Nick</p>
+      <p><a class="text-link" href="/about/">More about Nick</a></p>
+    </div>
+    <figure class="behind__photo behind__photo--day">
+      <div class="photo">${nickImg(NICK_DAY, '(min-width: 1200px) 21vw, (min-width: 700px) 36vw, 100vw')}</div>
+      <figcaption>7 AM, Tampa</figcaption>
+    </figure>
+    <figure class="behind__photo behind__photo--night">
+      <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 1200px) 37vw, (min-width: 700px) 62vw, 100vw')}</div>
+      <figcaption>11 PM, later</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="trades-h">
   <div class="wrap wrap--full">
     <div class="head">
       <h2 id="trades-h">Built for businesses customers find online first</h2>
-      <p>HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service business that runs on quote requests, anywhere in the United States. People find you by searching for a service and a town, so each site puts your services and towns in writing and a call or quote request one tap away.</p>
+      <p>HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service business people look up before they call, anywhere in the United States. People find you by searching for a service and a town, so each site puts your services and towns in writing and a call or quote request one tap away.</p>
     </div>
     <ul class="ind-grid">${industries.map(industryCard)}</ul>
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="work-h">
+<section class="section" aria-labelledby="work-h">
   <div class="wrap">
     <div class="head">
       <h2 id="work-h">Two sites we built</h2>
@@ -108,7 +127,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section" aria-labelledby="how-h">
+<section class="section section--alt" aria-labelledby="how-h">
   <div class="wrap">
     <div class="head">
       <h2 id="how-h">From your first message to a live site</h2>
@@ -123,18 +142,6 @@ export function home() {
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="nick-h">
-  <div class="wrap split">
-    <div class="stack-4">
-      <h2 id="nick-h">A founder-led studio</h2>
-      <p class="lead">Nick builds your site and looks after it personally — no account managers, no call center, no hand-offs.</p>
-      <p>Hi, I’m Nick. I run Sunstead Studio from Tampa Bay. I build every site myself, and when you send a change from your dashboard, I make it myself. You email <a href="mailto:${EMAIL}">${EMAIL}</a> and I answer.</p>
-      <div class="btn-row">${btn('/about/', 'Read about Sunstead', 'secondary')}</div>
-    </div>
-    <div class="photo photo--43">${img('florida-canal-sunset-tampa-bay', 'Sunset over a canal and waterfront homes in Tampa Bay')}</div>
-  </div>
-</section>
-
 ${closeBand()}`;
   return page({
     path: '/',
@@ -146,6 +153,13 @@ ${closeBand()}`;
     preload: '<link rel="preload" as="image" href="/img/tampa-bay-sunset-illustration.webp" imagesrcset="/img/tampa-bay-sunset-illustration-640.webp 640w, /img/tampa-bay-sunset-illustration.webp 1600w" imagesizes="(min-width: 1440px) 100vw, (min-width: 1200px) 1440px, 100vw" fetchpriority="high">\n',
   });
 }
+
+// The owner's own two phone photos (Dec 14, 2026), used on Home ("who's behind this") and About. Real photos
+// only: never swap for stock or an AI person. The desk shot carries a shadow-only lift so Nick reads on a phone;
+// the screens stay the light source.
+const NICK_DAY = { name: 'nick-about-hardhat-dec14', alt: 'Nick in a white hard hat and orange safety vest under the steel framing of a metal roof', widths: [480, 800] };
+const NICK_NIGHT = { name: 'nick-about-pc-darkroom-dec14', alt: 'Nick at a desk in a dark room, the Sunstead home page and the Slab Season concept site on the monitors', widths: [640, 1200] };
+const nickImg = (p, sizes) => img(p.name, p.alt, { widths: p.widths, sizes });
 
 function workItems() {
   return html`
@@ -519,11 +533,11 @@ export function about() {
       <p>That’s what Sunstead fixes. No agency bloat, no account managers, no fluff. You deal directly with me, from your free preview to every update down the road.</p>
     </div>
     <figure class="founder__photo founder__photo--day">
-      <div class="photo">${img('nick-about-hardhat-dec14', 'Nick in a white hard hat and orange safety vest under the steel framing of a metal roof', { widths: [480, 800], sizes: '(min-width: 700px) 36vw, 100vw' })}</div>
+      <div class="photo">${nickImg(NICK_DAY, '(min-width: 700px) 36vw, 100vw')}</div>
       <figcaption>I build commercial metal roofs by day.</figcaption>
     </figure>
     <figure class="founder__photo founder__photo--night">
-      <div class="photo">${img('nick-about-pc-darkroom-dec14', 'Nick at his desk in a dark room, the Sunstead home page and the Slab Season concept site on his monitors', { widths: [640, 1200], sizes: '(min-width: 700px) 62vw, 100vw' })}</div>
+      <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 700px) 62vw, 100vw')}</div>
       <figcaption>Sunstead builds the websites at night.</figcaption>
     </figure>
   </div>

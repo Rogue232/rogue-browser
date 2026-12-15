@@ -267,6 +267,25 @@ html { scroll-padding-top: calc(var(--head) + 1.5rem); }
    and night photos (Dec 14, 2026). From 960px the heading sits over the day photo and the story over the night
    photo, so words and pictures share edges. The columns follow the photos' proportions (4:5 and 7:5), so both
    stand the same height. Phones stack in reading order: heading, story, day, night. */
+/* Home, who's behind this: the owner's note beside two of the owner's own phone photos, kept as shot (no frame,
+   no shadow, no badge). Both photos share one height, so their widths follow their shapes (4:5 and 7:5). */
+.section.behind { padding-block: calc(var(--section) * 0.75); }
+.behind__grid { display: grid; gap: var(--s-6) var(--s-5); }
+.behind__note { display: grid; gap: var(--s-3); align-content: start; max-width: 34rem; }
+.behind__note > p:last-child { margin-top: var(--s-3); }
+.behind__say { font-size: clamp(1.25rem, 0.5vw + 1.125rem, 1.5rem); line-height: 1.45; letter-spacing: -0.01em; text-wrap: pretty; }
+.behind__photo { display: grid; gap: var(--s-3); align-content: start; }
+.behind__photo--day .photo { aspect-ratio: 4 / 5; }
+.behind__photo--night .photo { aspect-ratio: 7 / 5; }
+.behind__photo figcaption { color: var(--muted); font-size: 1rem; line-height: 1.4; }
+@media (min-width: 700px) {
+  .behind__grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); }
+  .behind__note { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+  .behind__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.4fr); }
+  .behind__note { grid-column: auto; padding-right: var(--s-6); }
+}
 /* About, "What you can count on": the heading takes the founder section's first column and the promises its
    second, as a ruled list (no boxed cards: the three promises differ in length). Each promise sets its name
    beside its terms once the list is wide enough to give the terms a full line. */
