@@ -6,6 +6,7 @@ import {
   CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton, AMBITIOUS, WEBSITE_PAGES, OWN_WEBSITE, catalog,
   FREE_PREVIEW, FIRST_CHARGE, FIRST_CHARGE_PLANS, FILES_RULE, ANNUAL, LEADS_FORWARD, BUILD_ONLY, LOGO, demoLink,
 } from './lib.mjs';
+import { STREET_LEFT, STREET_RIGHT } from './skyline.mjs';
 
 const { PLANS, BUILDS, EXTRAS } = catalog;
 
@@ -100,16 +101,22 @@ export function home() {
   <div class="dawn__sky" aria-hidden="true">
     <div class="dawn__night"></div>
     <div class="wrap dawn__stage">
-      <div class="dawn__spot"><div class="dawn__glow"></div><div class="dawn__sun">${SUN}</div></div>
+      <div class="dawn__spot">
+        <div class="dawn__sink"><div class="dawn__drift"><div class="dawn__rays"></div><div class="dawn__glow"></div><div class="dawn__sun">${SUN}</div></div></div>
+        <div class="dawn__street dawn__street--l">${STREET_LEFT}<span class="dawn__lamp"></span></div>
+        <div class="dawn__street dawn__street--r">${STREET_RIGHT}</div>
+      </div>
     </div>
   </div>
-  <div class="chrome dawn__line" aria-hidden="true"></div>
+  <div class="chrome dawn__line" aria-hidden="true"><span class="dawn__shine"></span></div>
   <div class="dawn__body">
     <div class="wrap dawn__copy">
       <h1 id="hero-h"><span>Your site built right.</span> <span>Your leads sent straight to you.</span> <span>One guy from the trades keeping it running.</span></h1>
       <p class="dawn__sub">We build the website and the system behind it: quote requests forwarded to your email as they come in, your Google Business Profile set up, and your lead count every month. Websites from ${P.onePager} with a plan.</p>
-      <div class="dawn__acts">${btn('/contact/?need=preview', 'See your free preview')}${demoLink('Hear our AI front desk demo')}</div>
-      <p class="dawn__note">Your preview is free, no card required. Nothing is charged until you approve it.</p>
+      <div class="dawn__go">
+        <div class="dawn__acts">${btn('/contact/?need=preview', 'See your free preview')}${demoLink('Hear our AI front desk demo')}</div>
+        <p class="dawn__note">Your preview is free, no card required. Nothing is charged until you approve it.</p>
+      </div>
     </div>
   </div>
 </section>

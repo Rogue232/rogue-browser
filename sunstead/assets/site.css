@@ -792,9 +792,13 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .home > .section + .section { border-top: 0; }
 .home > .has-chrome::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 0.25rem; background: var(--chrome); }
 
-/* ---- hero: the sky panel (the sun on the chrome line), then the words on cream */
-.dawn { --sun: min(30vw, 30rem, 44svh); background: var(--bg); }
-.dawn__sky { position: relative; overflow: hidden; background: var(--bg-2); padding-top: clamp(2rem, 4.5vw, 4.5rem); }
+/* ---- hero: the sky panel (the sun on the chrome line, the street along it), then the words on cream */
+.dawn { --sun: min(30vw, 30rem, 44svh); --street: 1; background: var(--bg); }
+/* the day sky at rest: deeper at the top, warm at the horizon, with a faint still grain (paper, not video
+   noise) so it isn't flat. The night layer covers it at the start and lifts off. */
+.dawn__sky { position: relative; overflow: hidden; padding-top: clamp(2rem, 4.5vw, 4.5rem);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .14 0 0 0 0 .12 0 0 0 .5 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #93b6b6 0%, #b4cbc3 24%, #e4dac0 58%, #f5dfc2 82%, #f8e6cb 100%); }
 /* the night: one tall layer, solid ink-blue over a warm lower edge. It starts over the whole panel and lifts
    off upwards, so the light comes up from the horizon; at rest it sits above the panel, out of sight. */
 .dawn__night { position: absolute; top: 0; left: 0; right: 0; height: 160%; transform: translateY(-100%);
@@ -802,24 +806,77 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .dawn__stage { position: relative; display: flex; justify-content: flex-end; }
 /* 241 of the mark's 247 units: its own horizon line falls just under the panel's edge, where the chrome line runs */
 .dawn__spot { position: relative; width: var(--sun); aspect-ratio: 586 / 241; }
+/* three nested boxes, one transform each: the scroll sink, the mouse drift (site.js), the sunrise itself */
+.dawn__sink, .dawn__drift { position: absolute; inset: 0; }
 .dawn__sun { position: absolute; top: 0; left: 0; width: 100%; }
 .dawn__mark { width: 100%; height: auto; }
 .dawn__glow { position: absolute; left: -45%; right: -45%; bottom: 0; height: 190%; opacity: .5; transform-origin: 50% 100%;
   background: radial-gradient(50% 50% at 50% 100%, rgb(242 194 48 / .55), rgb(232 106 44 / .2) 55%, rgb(232 106 44 / 0)); }
-.dawn__line { position: relative; transform-origin: 0 50%; }
+/* light behind the sun: soft, uneven shafts of warm white that fade out fast, centred on the sun's own
+   centre (11 units above the line). Uneven on purpose, so they read as light, not as a flag or emblem. */
+.dawn__rays { position: absolute; left: -100%; bottom: calc(var(--sun) * (11 / 586 - 1.5)); width: 300%; aspect-ratio: 1;
+  background: conic-gradient(transparent 0deg, transparent 14.5deg, rgb(255 247 230 / 0.32) 17.4deg, transparent 20.2deg, transparent 31.2deg, rgb(255 247 230 / 0.5) 35.7deg, transparent 40.3deg, transparent 58.4deg, rgb(255 247 230 / 0.42) 64.5deg, transparent 70.6deg, transparent 81.2deg, rgb(255 247 230 / 0.32) 85.2deg, transparent 89.3deg, transparent 102.7deg, rgb(255 247 230 / 0.32) 107.2deg, transparent 111.8deg, transparent 133.4deg, rgb(255 247 230 / 0.42) 136.1deg, transparent 138.8deg, transparent 157.7deg, rgb(255 247 230 / 0.32) 162.4deg, transparent 167.1deg, transparent 185.2deg, rgb(255 247 230 / 0.42) 189.1deg, transparent 193.0deg, transparent 203.6deg, rgb(255 247 230 / 0.5) 209.5deg, transparent 215.4deg, transparent 231.3deg, rgb(255 247 230 / 0.7) 235.8deg, transparent 240.3deg, transparent 254.6deg, rgb(255 247 230 / 0.42) 260.4deg, transparent 266.1deg, transparent 277.5deg, rgb(255 247 230 / 0.42) 282.2deg, transparent 286.8deg, transparent 302.0deg, rgb(255 247 230 / 0.32) 306.6deg, transparent 311.1deg, transparent 329.0deg, rgb(255 247 230 / 0.6) 333.9deg, transparent 338.8deg, transparent 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 15%, #000 24%, rgb(0 0 0 / .4) 56%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 15%, #000 24%, rgb(0 0 0 / .4) 56%, transparent 100%); }
+/* the street (site-src/skyline.mjs): two ink pieces on the line, one each side of the sun, never over it.
+   Each tucks 40 units into the sun's empty margin; the pickup's front sits about 50 units from the sun. */
+.dawn__street { position: absolute; bottom: 0; }
+.dawn__street--l { right: calc(100% - var(--sun) * 40 / 586); width: calc(var(--sun) * 2400 / 586 * var(--street)); }
+.dawn__street--r { left: calc(100% - var(--sun) * 40 / 586); width: calc(var(--sun) * 800 / 586 * var(--street)); }
+.dawn__skyline { display: block; width: 100%; height: auto; }
+/* the pickup's headlights: on only during the sunrise (the finished scene is daytime, lights off) */
+.dawn__lamp { position: absolute; left: 98.4%; top: 87%; width: 7%; aspect-ratio: 4 / 1; margin-top: -0.875%; opacity: 0;
+  background: radial-gradient(circle at 3% 50%, rgb(255 250 228) 0 3%, rgb(255 250 228 / 0) 9%),
+    radial-gradient(ellipse 100% 50% at 3% 50%, rgb(255 226 160 / .8), rgb(255 214 140 / .3) 40%, rgb(255 214 140 / 0) 100%); }
+.dawn__line { position: relative; overflow: hidden; transform-origin: 0 50%; }
+/* a highlight that runs along the chrome now and then; at rest it waits off the left end, unseen */
+.dawn__shine { position: absolute; top: 0; bottom: 0; left: 0; width: 16%; transform: translateX(-100%);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .95) 50%, rgb(255 255 255 / 0)); }
 .dawn__body { padding-block: clamp(2rem, 4vw, 4rem) clamp(2.5rem, 5vw, 5rem); }
 .dawn__copy { display: grid; justify-items: start; }
 /* the longest beat holds one line from 1024px up: the size follows the content width */
 .dawn h1 { font-size: clamp(1.5rem, calc((100vw - 2 * var(--gut)) / 27), 3.5rem); line-height: 1.06; }
 .dawn h1 > span { display: block; }
 .dawn__sub { margin-top: var(--s-5); max-width: 46ch; font-size: var(--t-lead); line-height: 1.55; }
-.dawn__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); margin-top: var(--s-6); }
+.dawn__go { margin-top: var(--s-6); }
+.dawn__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); }
 .dawn__note { margin-top: var(--s-4); font-size: var(--t-small); color: var(--muted); }
 .demo-link svg { width: 1.125rem; height: 1.125rem; flex: none; margin-right: var(--s-2); color: var(--link); }
+/* tablet and up, when the screen is tall enough: the hero fills the first screen and the sky is never shorter
+   than the words (two equal rows around the chrome line: an indefinite height with a min-height gives both 1fr
+   rows the taller one's size, then shares any room left equally). On a wide screen the subline and the buttons
+   share a row under the headline. */
+@media (min-width: 640px) and (min-height: 37.5rem) {
+  .dawn { display: grid; grid-template-rows: 1fr auto 1fr; min-height: calc(100svh - var(--head)); }
+  .dawn__sky { display: flex; flex-direction: column; justify-content: flex-end; }
+  /* the words get half a short, wide screen at most, so the headline also minds the screen's height */
+  .dawn h1 { font-size: min(clamp(1.5rem, calc((100vw - 2 * var(--gut)) / 27), 3.5rem), 6.2svh); }
+}
+@media (min-width: 900px) {
+  .dawn__body { padding-block: clamp(1.5rem, 2.2vw, 2rem) clamp(2rem, 2.6vw, 2.5rem); }
+  .dawn__sub { max-width: 64ch; }
+}
+@media (min-width: 1200px) {
+  .dawn__copy { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-8); align-items: end; }
+  .dawn h1 { grid-column: 1 / -1; }
+  .dawn__go { justify-self: end; }
+}
+/* a short laptop screen (768px tall and the like): a tighter block of words, so the sky still gets half the hero
+   and the headline, subline and button all stay on the first screen */
+@media (min-width: 900px) and (min-height: 37.5rem) and (max-height: 51.25rem) {
+  .dawn__body { padding-block: 1.25rem 1.5rem; }
+  .dawn h1 { font-size: min(clamp(1.5rem, calc((100vw - 2 * var(--gut)) / 27), 3.5rem), 5.6svh); }
+  .dawn__sub { margin-top: var(--s-4); font-size: 1.125rem; line-height: 1.5; }
+  .dawn__go { margin-top: var(--s-4); }
+}
+/* a portrait tablet: the panel is tall, so the sun and its street come up a size */
+@media (min-width: 640px) and (max-width: 1023px) and (orientation: portrait) {
+  .dawn { --sun: min(40vw, 30rem, 36svh); }
+}
+/* the phone: a short band across the top, the sun to the right, the street leading up to it, text below */
 @media (max-width: 639px) {
-  .dawn { --sun: min(15rem, 66vw); }
-  .dawn__sky { padding-top: var(--s-6); }
-  .dawn__stage { justify-content: center; }
+  .dawn { --sun: min(13.5rem, 56vw); --street: .75; }
+  .dawn__sky { padding-top: var(--s-7); }
   .dawn__acts { gap: var(--s-2); }
   .dawn__acts .btn { width: 100%; }
 }
@@ -828,13 +885,30 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
   .dawn__night { animation: dawn-night 1600ms cubic-bezier(.5, 0, .3, 1) 100ms backwards; }
   .dawn__sun { animation: dawn-rise 1500ms cubic-bezier(.16, 1, .3, 1) 150ms backwards; }
   .dawn__band { animation: dawn-band 600ms ease-out backwards; animation-delay: calc(350ms + var(--i, 0) * 250ms); }
-  .dawn__glow { animation: dawn-glow 1900ms ease-out 100ms backwards; }
+  .dawn__lamp { animation: dawn-lamp 2000ms linear backwards; }
+  /* after the sunrise, the scene stays alive, slowly: the rays turn once a minute, the glow breathes on a
+     6 second cycle, and a highlight runs along the chrome every 7 seconds. All three pause off screen. */
+  .dawn__rays { animation: dawn-rays-in 1400ms ease-out 700ms backwards, dawn-turn 60s linear infinite; }
+  .dawn__glow { animation: dawn-glow 1900ms ease-out 100ms backwards, dawn-breathe 3s ease-in-out 2s infinite alternate; }
+  .dawn__shine { animation: dawn-shine 7s 1.6s infinite; }
+  .dawn.is-off :is(.dawn__rays, .dawn__glow, .dawn__shine) { animation-play-state: paused; }
+  /* scrolling away, the sun sinks a little behind the line (browsers with scroll-driven animation only) */
+  @supports (animation-timeline: view()) {
+    .dawn { view-timeline: --dawn block; }
+    .dawn__sink { animation: dawn-sink linear both; animation-timeline: --dawn; animation-range: exit 0% exit 100%; }
+  }
 }
 @keyframes dawn-line { from { transform: scaleX(0); } }
 @keyframes dawn-night { from { transform: none; } }
 @keyframes dawn-rise { from { transform: translateY(96%); } }
 @keyframes dawn-band { from { opacity: .15; } }
 @keyframes dawn-glow { 0% { opacity: 0; transform: scale(.6); } 65% { opacity: 1; transform: scale(1.04); } }
+@keyframes dawn-lamp { 0% { opacity: 0; } 4% { opacity: 1; } 7% { opacity: .2; } 11%, 45% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes dawn-rays-in { from { opacity: 0; } }
+@keyframes dawn-turn { to { transform: rotate(1turn); } }
+@keyframes dawn-breathe { to { opacity: .8; transform: scale(1.08); } }
+@keyframes dawn-shine { 0% { transform: translateX(-100%); animation-timing-function: cubic-bezier(.45, 0, .25, 1); } 30%, 100% { transform: translateX(640%); } }
+@keyframes dawn-sink { to { transform: translateY(55%); } }
 
 /* ---- a heading beside its content (the leak, the FAQ) */
 .split2 { display: grid; gap: var(--s-6) var(--s-8); }

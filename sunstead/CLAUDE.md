@@ -466,6 +466,20 @@ leads sent straight to you. One guy from the trades keeping it running." Any $95
   both get the still sun. The dark dawn panel sits behind the sun only and warms to sand as it rises; the words are
   ink on cream below the chrome line from the first paint, never on the sky. On a phone the panel is a short band
   across the top with the text below. The page closes at dusk: the sun still on an ink panel, the words on cream.
+- **The horizon** (owner, Dec 15, 2026): along the chrome line, a low flat ink silhouette (`site-src/skyline.mjs`): a
+  small-town main street (houses, a sawtooth workshop, storefronts, a water tower, power lines) and one generic boxy
+  early-80s pickup with a ladder rack, parked facing the sun. Generic shapes only: no badge, grille logo or model name.
+  Two SVG pieces sized in the logo's own units, one each side of the sun; they never overlap it.
+- **After the sunrise** the scene stays alive, slowly: soft, uneven light shafts behind the sun turn once a minute (never
+  even, bold wedges: they must not read as a flag emblem), the glow breathes on a 6-second cycle, a highlight runs along
+  the chrome line every 7 seconds, and the pickup's headlights flick on at the start of the sunrise and fade as day breaks.
+  On a desktop with a mouse the sun drifts about 4px and the street about 8px with the pointer; scrolling away sinks the
+  sun a little (CSS scroll-driven animation, skipped where a browser lacks it). The loops pause off screen. All of it is
+  CSS `transform`/`opacity` plus a few lines in `assets/site.js` (the off-screen pause and the pointer drift); none of it
+  runs under reduced motion, which gets the finished still scene.
+- **The panel** takes at least half the hero from tablet up (two equal grid rows around the chrome line), and the hero
+  fills the first screen with the headline, subline and button on it, short laptop screens included. On a phone it stays
+  a short band. The day sky is deeper at the top, with a faint still paper grain (an SVG noise tile), never VHS grain.
 - **The chrome line** splits the hero and the closing band, and returns quietly only at sections marked `has-chrome`
   (Prices and the founder section today). Not on every section.
 - **Home-only look:** Archivo Expanded 800 (`assets/fonts/archivo-expanded-800-latin.woff2`, self-hosted, OFL in

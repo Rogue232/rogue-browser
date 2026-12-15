@@ -75,6 +75,41 @@
     });
   });
 
+  // ---- Home hero: the sky's slow loops (rays, glow, chrome shine) pause while the hero is off screen; on a
+  // desktop with a mouse the sun and the street drift a few pixels with the pointer, the street a little more
+  // (it is nearer). Nothing moves for a visitor who asks for reduced motion.
+  var dawn = document.querySelector('.dawn');
+  if (dawn) {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        dawn.classList.toggle('is-off', !entries[0].isIntersecting);
+      }).observe(dawn);
+    }
+    var drift = dawn.querySelector('.dawn__drift');
+    var streets = dawn.querySelectorAll('.dawn__street');
+    var fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 56.25em) and (prefers-reduced-motion: no-preference)');
+    if (drift && streets.length) {
+      var aimX = 0, aimY = 0, atX = 0, atY = 0, frame = 0;
+      var step = function () {
+        atX += (aimX - atX) * 0.08;
+        atY += (aimY - atY) * 0.08;
+        drift.style.transform = 'translate3d(' + (atX * -4).toFixed(2) + 'px,' + (atY * -2).toFixed(2) + 'px,0)';
+        for (var i = 0; i < streets.length; i++) streets[i].style.transform = 'translate3d(' + (atX * -9).toFixed(2) + 'px,0,0)';
+        frame = Math.abs(aimX - atX) > 0.002 || Math.abs(aimY - atY) > 0.002 ? requestAnimationFrame(step) : 0;
+      };
+      var aim = function (x, y) {
+        aimX = x; aimY = y;
+        if (!frame) frame = requestAnimationFrame(step);
+      };
+      dawn.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse' || !fine.matches) return;
+        var r = dawn.getBoundingClientRect();
+        aim((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+      });
+      dawn.addEventListener('pointerleave', function () { aim(0, 0); });
+    }
+  }
+
   // ---- quote form
   var form = document.querySelector('form[data-quote]');
   if (!form) return;
