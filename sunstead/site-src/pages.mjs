@@ -19,8 +19,9 @@ const LEADS_RULE = 'Form submissions count as leads. On Front Desk, answered cal
 export function home() {
   // Home, "two-tone dawn" (owner's brief, Dec 15, 2026). Built for a trade owner on a phone in the truck:
   // who builds it, what it costs and how little it risks, all on the first screen. The look is early-80s
-  // work-truck paint done with care: a cream upper panel over warm ink, split by a thin chrome line, the
-  // half-sun on that line, and the same chrome line between every section below. The one moment of motion
+  // work-truck paint done with care: a dark dawn panel behind the sun only, split from the cream below by a
+  // thin chrome line, the half-sun sitting on that line; the panel warms to sand as the sun comes up, and the
+  // words are ink on cream from the first paint. The same chrome line returns quietly at a few joins below. The one moment of motion
   // is the sunrise in the hero (transform and opacity only, about 2 seconds, once; reduced motion gets the
   // finished sun). Text never sits on the animated sky. Copy rules: no promised lead numbers, only Front
   // Desk answers calls, "$950" always "with a plan" near the top.
@@ -103,7 +104,7 @@ export function home() {
     </div>
   </div>
   <div class="chrome dawn__line" aria-hidden="true"></div>
-  <div class="dawn__body section--ink">
+  <div class="dawn__body">
     <div class="wrap dawn__copy">
       <h1 id="hero-h"><span>Your site built right.</span> <span>Your leads sent straight to you.</span> <span>One guy from the trades keeping it running.</span></h1>
       <p class="dawn__sub">We build the website and the system behind it: quote requests forwarded to your email as they come in, your Google Business Profile set up, and your lead count every month. Websites from ${P.onePager} with a plan.</p>
@@ -113,7 +114,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section leak" aria-labelledby="leak-h">
+<section class="section section--alt leak" aria-labelledby="leak-h">
   <div class="wrap split2">
     <div class="split2__head">
       <h2 id="leak-h">The jobs you never hear about</h2>
@@ -139,7 +140,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section section--alt how" aria-labelledby="how-h">
+<section class="section how" aria-labelledby="how-h">
   <div class="wrap">
     <div class="head">
       <h2 id="how-h">How it works</h2>
@@ -154,7 +155,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section prices" id="prices" aria-labelledby="prices-h">
+<section class="section section--alt prices has-chrome" id="prices" aria-labelledby="prices-h">
   <div class="wrap">
     <div class="head">
       <h2 id="prices-h">Prices, printed</h2>
@@ -193,7 +194,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section section--alt real" aria-labelledby="work-h">
+<section class="section real" aria-labelledby="work-h">
   <div class="wrap">
     <div class="head">
       <h2 id="work-h">Sites we built</h2>
@@ -226,7 +227,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section founder" aria-labelledby="nick-h">
+<section class="section section--alt founder has-chrome" aria-labelledby="nick-h">
   <div class="wrap founder__grid">
     <h2 id="nick-h" class="visually-hidden">Who builds your site</h2>
     <figure class="founder__photo founder__photo--day">
@@ -245,7 +246,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section section--alt hfaq" aria-labelledby="faq-h">
+<section class="section hfaq" aria-labelledby="faq-h">
   <div class="wrap split2">
     <div class="split2__head">
       <h2 id="faq-h">Before you say yes</h2>
@@ -256,9 +257,9 @@ export function home() {
 </section>
 
 <section class="bookend" aria-labelledby="close-h">
-  <div class="bookend__sky" aria-hidden="true"><div class="wrap bookend__stage"><div class="bookend__spot">${BOOKEND_SUN}</div></div></div>
+  <div class="bookend__sky" aria-hidden="true"><div class="wrap bookend__stage"><div class="bookend__spot"><div class="bookend__glow"></div>${BOOKEND_SUN}</div></div></div>
   <div class="chrome" aria-hidden="true"></div>
-  <div class="bookend__body section--ink">
+  <div class="bookend__body">
     <div class="wrap bookend__grid">
       <div class="bookend__copy">
         <h2 id="close-h">See your site before you pay for it</h2>

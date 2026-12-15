@@ -446,10 +446,11 @@ the kit's SVG. The sun-over-roofline mark is retired; don't bring it back. The s
 them for stock or an AI person. The same pair sits side by side on Home in the founder section (owner's
 exact note, ending at "not a sales team.": no call-answering promise there, only Front Desk answers calls; signed "Nick", captions "7 AM, Tampa" and "11 PM, same day"; no heading on screen, no frames, badges or icons; "Read my story" links to About).
 The desk shot carries a shadow-only lift (screens stay the light source); don't brighten it further or retouch either
-photo. Lincoln Welding appears only as a client: never say Nick works there. Alt text names Nick without pronouns. Sunstead's own public
-pages do not carry a "Site by Sunstead Studio" credit (owner, Dec 15, 2026); the footer says "Based in Tampa Bay,
-building for businesses across the US." (the five local pages keep their Tampa Bay line). Client sites, the preview bar,
-the client-site kit and the portal pages still carry the credit linking to https://sunsteadstudio.com. GA tag
+photo. Lincoln Welding appears only as a client: never say Nick works there. Alt text names Nick without pronouns. Every client site Sunstead
+builds (and the preview bar on it) carries "Site by Sunstead Studio" linking to https://sunsteadstudio.com.
+sunsteadstudio.com itself is the one exception (owner, Dec 15, 2026): its own footer has no credit and says "Based in
+Tampa Bay, building for businesses across the US." instead (the five local pages keep their Tampa Bay line). The portal
+pages on sunsteadstudio.com still show the credit; that's allowed, not required. GA tag
 `G-FQL6ZLLMZ0` on every public page.
 
 **Home ("two-tone dawn", owner, Dec 15, 2026).** Reader: a trade owner on a phone in the truck. Order: hero; "The jobs
@@ -462,7 +463,11 @@ leads sent straight to you. One guy from the trades keeping it running." Any $95
   2 seconds: the bands light blue → teal-green → gold → orange, the chrome line draws across, the night lifts off.
   Inline SVG and CSS only, `transform` and `opacity` only, no video, canvas or library. The finished state is the default
   style and the animation runs only under `prefers-reduced-motion: no-preference`, so reduced motion and no-CSS-animation
-  both get the still sun. The sky never sits behind text: the copy is on the ink band below the chrome line.
+  both get the still sun. The dark dawn panel sits behind the sun only and warms to sand as it rises; the words are
+  ink on cream below the chrome line from the first paint, never on the sky. On a phone the panel is a short band
+  across the top with the text below. The page closes at dusk: the sun still on an ink panel, the words on cream.
+- **The chrome line** splits the hero and the closing band, and returns quietly only at sections marked `has-chrome`
+  (Prices and the founder section today). Not on every section.
 - **Home-only look:** Archivo Expanded 800 (`assets/fonts/archivo-expanded-800-latin.woff2`, self-hosted, OFL in
   `archivo-OFL.txt`) for h1/h2 and prices, and the chrome line as the section divider. Never a vehicle maker's logo,
   badge or model name, no neon, VHS grain, chrome text or purple. No stat grids, icon-feature grids, chips or "Why choose us".
