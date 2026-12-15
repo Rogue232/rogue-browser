@@ -512,8 +512,8 @@ ${closeBand()}`;
 
 // ===================================================================== ABOUT
 export function about() {
-  // About is one page in the owner's voice (owner, Dec 15, 2026): the two photos with their captions, then the
-  // story. No hero, no sections after it: the header's free site check is the page's only call to action.
+  // About in the owner's order (Dec 15, 2026): the two photos with their captions, the story, "Sites we built",
+  // "What you can count on", then one button to the free preview. No hero and no closing band.
   const body = html`
 <article class="letter" aria-labelledby="story">
   <div class="wrap letter__grid">
@@ -540,7 +540,26 @@ export function about() {
       <p>— Nick, Founder of Sunstead Studio</p>
     </div>
   </div>
-</article>`;
+</article>
+
+<section class="section section--alt" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="head"><h2 id="work-h">Sites we built</h2><p>Both are live and looked after by Sunstead.</p></div>
+    <div class="work">${workItems()}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="promise-h">
+  <div class="wrap promise">
+    <h2 id="promise-h">What you can count on</h2>
+    <div class="pledges">
+      <article class="pledge"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. Bigger builds get a free quote first. The price on the page is the price.</p></article>
+      <article class="pledge"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan. ${FILES_RULE}</p></article>
+      <article class="pledge"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
+    </div>
+    <p class="promise__cta">${btn('/contact/?need=preview', 'Get your free preview')}</p>
+  </div>
+</section>`;
   return page({
     path: '/about/',
     title: 'About Sunstead Studio, websites for service businesses',
