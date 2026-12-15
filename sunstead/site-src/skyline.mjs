@@ -1,5 +1,5 @@
 // The hero's horizon (owner, Dec 15, 2026): a low, flat ink silhouette of a small-town main street along the
-// chrome line, and one generic boxy pickup parked at the end of it, facing the sunrise. Generic shapes only:
+// chrome line, and one early-80s regular-cab pickup parked at the end of it, facing the sunrise. Generic shapes only:
 // no badge, no grille emblem, no maker's or model's name, nothing traced from a real truck or a real town.
 //
 // Units match the logo's own (the sun is 586 wide and stands 241 above the line), so the street keeps its
@@ -28,16 +28,27 @@ const house = (x, w, eave, peak, chimney = true) =>
   `M${x} 300V${eave}h${w}V300Z M${x - 8} ${eave + 2}L${x + w / 2} ${peak}L${x + w + 8} ${eave + 2}Z` +
   (chimney ? `M${x + w * .72} ${peak + 2}h8v${(eave - peak) * .7}h-8Z` : '');
 
-// The pickup: boxy cab, flat hood, upright windshield, a long bed and an over-cab ladder rack (it says trades
-// without a word). One path with the side window cut out, so the sky shows through it; wheels sit apart from
-// their arches. Faces right, toward the sun.
+// The pickup: an early-80s regular-cab, short-bed work truck, kept up like a restored one: a boxy cab with a vent
+// window and a tall side mirror, a flat hood, a square headlight, a chrome line on each bumper, a slight lift on
+// chunky tires with bright rims. An original drawing: no badge, no grille emblem, no maker's or model's name, no
+// lettering. Faces right, toward the sun. The windows are cut out (even-odd), so the sky shows through them.
+const CHROME = '#b7aea2';
 const PICKUP =
-  `<path fill-rule="evenodd" d="M2156 290V280h4V250h102V214l6-4h38l12 36 42 4 4 2v30h6v8h-18` +
-  `A21 21 0 1 0 2312 290H2219A21 21 0 1 0 2177 290Z` +
-  `M2270 216h30l11 26h-41Z"/>` +
-  `<circle cx="2333" cy="284" r="15.5"/><circle cx="2198" cy="284" r="15.5"/>` +
-  // ladder rack: two uprights behind the cab, a bar over the cab, a ladder lying on it
-  `<path d="M2164 250V202h4v48Z M2254 250V202h4v48Z M2160 198h162v6H2160Z M2150 188h184v5H2150Z"/>`;
+  `<g transform="translate(6 0)">` +
+  // the bed, then the cab and front end; the wheel openings sit high over the tires (the lift)
+  `<path fill-rule="evenodd" d="M2140 271V236H2237V271H2213.7A25 25 0 0 0 2166.3 271Z` +
+  ` M2240 271V211Q2240 206 2245 206H2286L2304 237L2363 238.5Q2367 238.5 2367 242V262H2359V271H2356.7A25 25 0 0 0 2309.3 271Z` +
+  ` M2247 211H2274V230H2247Z M2277 211H2283L2294 230H2277Z"/>` +
+  // the frame rail between the wheels, the front and rear bumpers, the mirror on its arm
+  `<path d="M2213 270h97v5h-97Z M2354 263h25v9h-25Z M2132 265h11v7h-11Z M2303 213h5v15h-5Z"/>` +
+  `<path d="M2299 232L2304 226" fill="none" stroke="${INK}" stroke-width="2"/>` +
+  // chunky tires
+  `<circle cx="2190" cy="281" r="19"/><circle cx="2333" cy="281" r="19"/>` +
+  // the bright work: bumper lines, the square headlight, the rims (hub caps in ink on top)
+  `<g fill="${CHROME}"><path d="M2354 265.2h25v1.8h-25Z M2132 266.6h11v1.6h-11Z M2364.5 243h4.5v9h-4.5Z"/>` +
+  `<circle cx="2190" cy="281" r="8.5"/><circle cx="2333" cy="281" r="8.5"/></g>` +
+  `<circle cx="2190" cy="281" r="3"/><circle cx="2333" cy="281" r="3"/>` +
+  `</g>`;
 
 export const STREET_LEFT = `<svg class="dawn__skyline" viewBox="0 0 2400 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><g fill="${INK}">` +
   // the far edge of town: houses, a barn, trees, the last poles
@@ -54,10 +65,10 @@ export const STREET_LEFT = `<svg class="dawn__skyline" viewBox="0 0 2400 300" pr
   `<path d="M1844 98h72v44h-72Z M1840 98L1880 78L1920 98Z M1878 70h4v8h-4Z M1836 142h88v4h-88Z"/>` +
   `<path d="M1850 146L1832 300M1868 146L1862 300M1892 146L1898 300M1910 146L1928 300M1849 152L1868 190M1868 152L1847 190M1892 152L1911 190M1911 152L1892 190" fill="none" stroke="${INK}" stroke-width="3.5"/>` +
   `<path d="M1766 300V222h18Q1825 200 1866 222h14V300Z M1880 300V176h110V300Z M1876 170h118v6H1876Z` +
-  ` M1990 300V208h110V300Z M2020 208V196h50v12Z M2078 208V198h16v10Z ${pole(2128)} M2131 150h14v26h-14Z"/>` +
-  wire(1501, 2109, 112, 30) + wire(1539, 2147, 112, 34) +
+  ` M1990 300V208h110V300Z M2020 208V196h50v12Z M2078 208V198h16v10Z ${pole(2122)} M2125 150h14v26h-14Z"/>` +
+  wire(1501, 2103, 112, 30) + wire(1539, 2141, 112, 34) +
   // a service drop from the last pole to the end storefront
-  `<path d="M2140 160Q2118 196 2096 212" fill="none" stroke="${INK}" stroke-width="1.6"/>` +
+  `<path d="M2134 160Q2114 196 2096 212" fill="none" stroke="${INK}" stroke-width="1.6"/>` +
   PICKUP +
   `</g></svg>`;
 

@@ -824,10 +824,10 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .dawn__street--l { right: calc(100% - var(--sun) * 40 / 586); width: calc(var(--sun) * 2400 / 586 * var(--street)); }
 .dawn__street--r { left: calc(100% - var(--sun) * 40 / 586); width: calc(var(--sun) * 800 / 586 * var(--street)); }
 .dawn__skyline { display: block; width: 100%; height: auto; }
-/* the pickup's headlights: on only during the sunrise (the finished scene is daytime, lights off) */
-.dawn__lamp { position: absolute; left: 98.4%; top: 87%; width: 7%; aspect-ratio: 4 / 1; margin-top: -0.875%; opacity: 0;
-  background: radial-gradient(circle at 3% 50%, rgb(255 250 228) 0 3%, rgb(255 250 228 / 0) 9%),
-    radial-gradient(ellipse 100% 50% at 3% 50%, rgb(255 226 160 / .8), rgb(255 214 140 / .3) 40%, rgb(255 214 140 / 0) 100%); }
+/* the pickup's square headlight: on only during the sunrise (the finished scene is daytime, lights off) */
+.dawn__lamp { position: absolute; left: 98.77%; top: 82.5%; width: 7%; aspect-ratio: 4 / 1; margin-top: -0.875%; opacity: 0;
+  background: linear-gradient(rgb(255 250 228), rgb(255 250 228)) 0 50% / 2.7% 21.4% no-repeat,
+    radial-gradient(ellipse 100% 50% at 2% 50%, rgb(255 226 160 / .8), rgb(255 214 140 / .3) 40%, rgb(255 214 140 / 0) 100%); }
 .dawn__line { position: relative; overflow: hidden; transform-origin: 0 50%; }
 /* a highlight that runs along the chrome now and then; at rest it waits off the left end, unseen */
 .dawn__shine { position: absolute; top: 0; bottom: 0; left: 0; width: 16%; transform: translateX(-100%);

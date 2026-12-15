@@ -467,8 +467,10 @@ leads sent straight to you. One guy from the trades keeping it running." Any $95
   ink on cream below the chrome line from the first paint, never on the sky. On a phone the panel is a short band
   across the top with the text below. The page closes at dusk: the sun still on an ink panel, the words on cream.
 - **The horizon** (owner, Dec 15, 2026): along the chrome line, a low flat ink silhouette (`site-src/skyline.mjs`): a
-  small-town main street (houses, a sawtooth workshop, storefronts, a water tower, power lines) and one generic boxy
-  early-80s pickup with a ladder rack, parked facing the sun. Generic shapes only: no badge, grille logo or model name.
+  small-town main street (houses, a sawtooth workshop, storefronts, a water tower, power lines) and one early-80s
+  regular-cab, short-bed pickup, kept up like a restored work truck (boxy cab, flat hood, square headlight, a chrome line
+  on the bumpers, a slight lift on chunky tires), parked facing the sun. An original silhouette: no badge, grille emblem,
+  maker's or model's name or lettering, and no vehicle brand or model word anywhere on the page or in the code.
   Two SVG pieces sized in the logo's own units, one each side of the sun; they never overlap it.
 - **After the sunrise** the scene stays alive, slowly: soft, uneven light shafts behind the sun turn once a minute (never
   even, bold wedges: they must not read as a flag emblem), the glow breathes on a 6-second cycle, a highlight runs along
