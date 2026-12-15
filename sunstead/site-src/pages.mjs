@@ -102,7 +102,7 @@ export function home() {
     </figure>
     <figure class="behind__photo behind__photo--night">
       <div class="photo">${nickImg(NICK_NIGHT, '(min-width: 1200px) 37vw, (min-width: 700px) 62vw, 100vw')}</div>
-      <figcaption>11 PM, later</figcaption>
+      <figcaption>11 PM, same day</figcaption>
     </figure>
   </div>
 </section>

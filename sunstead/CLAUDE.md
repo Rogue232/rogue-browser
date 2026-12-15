@@ -433,7 +433,7 @@ Cream `#faf3e3` / `#f4ead3`, card `#fffdf7`, ink `#292420`, muted `#6b655d`, tea
 `site-src/lib.mjs` (header and footer), the same paths in the five portal pages, and the favicons rendered from
 the kit's SVG. The sun-over-roofline mark is retired; don't bring it back. The share card is `og-image.jpg`. Real photos in plain `<img>` tags. About's day/night pair (`img/nick-about-*-dec14`, Dec 14, 2026) is the owner's own photos: never swap
 them for stock or an AI person. The same pair sits on Home in the slim "who's behind this" section right after the plans (owner's
-exact note, signed "Nick", captions "7 AM, Tampa" and "11 PM, later"; no heading on screen, no frames, badges or icons).
+exact note, signed "Nick", captions "7 AM, Tampa" and "11 PM, same day"; no heading on screen, no frames, badges or icons).
 The desk shot carries a shadow-only lift (screens stay the light source); don't brighten it further or retouch either
 photo. Lincoln Welding appears only as a client: never say Nick works there. Alt text names Nick without pronouns. Every page
 and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstudio.com. GA tag
