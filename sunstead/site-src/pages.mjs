@@ -521,6 +521,13 @@ export function about() {
       <p>That’s what Sunstead fixes. No agency bloat, no account managers, no fluff. You deal directly with me, from your free preview to every update down the road.</p>
     </div>
   </div>
+  <div class="wrap">
+    <figure class="daynight">
+      <div class="photo daynight__day">${img('nick-about-hardhat-dec14', 'Nick in a white hard hat and orange safety vest under the steel framing of a metal roof', { sizes: '(min-width: 700px) 31vw, 100vw' })}</div>
+      <div class="photo daynight__night">${img('nick-about-pc-darkroom-dec14', 'Nick at his desk in a dark room, the Sunstead home page and the Slab Season concept site on his monitors', { sizes: '(min-width: 700px) 69vw, 100vw' })}</div>
+      <figcaption>I build commercial metal roofs by day. Sunstead builds the websites at night.</figcaption>
+    </figure>
+  </div>
 </section>
 
 <section class="section" aria-labelledby="work-h">

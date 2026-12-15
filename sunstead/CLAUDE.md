@@ -431,7 +431,8 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
 Cream `#faf3e3` / `#f4ead3`, card `#fffdf7`, ink `#292420`, muted `#6b655d`, teal action `#1d7f71`
 (hover `#165f55`), the four-colour stripe, Hanken Grotesk. The logo is the half-sun mark from the Dec 14, 2026 logo kit: `LOGO` in
 `site-src/lib.mjs` (header and footer), the same paths in the five portal pages, and the favicons rendered from
-the kit's SVG. The sun-over-roofline mark is retired; don't bring it back. The share card is `og-image.jpg`. Real photos in plain `<img>` tags. Every page
+the kit's SVG. The sun-over-roofline mark is retired; don't bring it back. The share card is `og-image.jpg`. Real photos in plain `<img>` tags. About's day/night pair (`img/nick-about-*-dec14`, Dec 14, 2026) is the owner's own photos: never swap
+them for stock or an AI person. Every page
 and portal view carries "Site by Sunstead Studio" linking to https://sunsteadstudio.com. GA tag
 `G-FQL6ZLLMZ0` on every public page.
 

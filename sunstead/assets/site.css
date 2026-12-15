@@ -263,6 +263,19 @@ html { scroll-padding-top: calc(var(--head) + 1.5rem); }
 .photo--32 { aspect-ratio: 3 / 2; }
 .photo--54 { aspect-ratio: 5 / 4; }
 .photo--tall { aspect-ratio: 4 / 5; }
+/* About: the owner's day and night photos (owner's own, Dec 14, 2026). Stacked on phones; side by side from
+   700px, the columns in the photos' own proportions (4:5 and 16:9) so both stand the same height. */
+.daynight { display: grid; gap: var(--s-3); margin: var(--s-8) 0 0; }
+.daynight__day { aspect-ratio: 4 / 5; }
+.daynight__night { aspect-ratio: 4 / 3; }
+.daynight__night > img { object-position: 4% 50%; } /* phones: a 4:3 frame that keeps the monitors and Nick */
+.daynight figcaption { color: var(--muted); font-size: 1rem; line-height: 1.5; margin-top: var(--s-1); }
+@media (min-width: 700px) {
+  .daynight { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.778fr); }
+  .daynight__night { aspect-ratio: auto; }
+  .daynight__night > img { object-position: 50% 50%; }
+  .daynight figcaption { grid-column: 1 / -1; }
+}
 /* a live client site shown in a plain browser window: the address bar names the real domain */
 .browser { margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 1.875rem 3.75rem -2.5rem rgb(41 36 32 / .45); }
 .browser__bar { display: flex; align-items: center; gap: var(--s-4); height: 2.5rem; padding: 0 var(--s-4); border-bottom: 1px solid var(--line); background: var(--bg-2); }
