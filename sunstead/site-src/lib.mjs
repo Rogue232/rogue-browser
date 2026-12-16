@@ -385,7 +385,7 @@ export const PLAN_CARDS = catalog.SHOWN_PLANS.map((k, i) => {
 });
 const SHOWN = PLAN_CARDS;
 // A plan's label ("Pilot", "Limited pilot"): plain small words beside the name, never a badge that shouts.
-export const planLabel = (p) => (p.label ? `<span class="plan-label">${p.label}</span>` : '');
+export const planLabel = (p) => (p.label ? ` <span class="plan-label">${p.label}</span>` : '');
 // Revenue Recovery is asked for, never bought: its only action opens the contact form.
 export const askLink = (p, cls = 'text-link') => `<a class="${cls}" href="/contact/?need=${p.ask}">Ask us<span class="visually-hidden"> about ${p.name}</span></a>`;
 
@@ -437,9 +437,11 @@ export function buildCards({ headingLevel = 3 } = {}) {
 <p class="small muted" style="margin-top:1.5rem">Need a client portal? <a href="/contact/?need=portal">Ask us</a>.</p>`;
 }
 
+// Each question carries an id made from its words, so one answer can be linked to (site.js opens it).
+const faqId = (q) => 'q-' + q.replace(/<[^>]+>|&[a-z#0-9]+;/gi, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 export function faqList(items) {
   return `<div class="faq">${items.map((q) => html`
-  <details>
+  <details id="${faqId(q.q)}">
     <summary>${q.q}</summary>
     <div class="answer">${q.a.map((p) => `<p>${p}</p>`)}${q.extra || ''}</div>
   </details>`).join('')}

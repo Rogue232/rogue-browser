@@ -49,9 +49,9 @@ export function home() {
       <article class="tier" aria-labelledby="tier-${p.id}">
         <div class="tier__top"><h3 id="tier-${p.id}">${p.name}${planLabel(p)}</h3>${glyph(p.n)}</div>
         <p class="tier__price">${price}<span class="tier__sub">${sub}</span></p>
-        <p class="tier__note">${note}</p>
+        ${note ? `<p class="tier__note">${note}</p>` : ''}
         <ul class="tier__list">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.bullets.map((i) => `<li>${i}</li>`)}</ul>
-        <p class="tier__foot">${foot}</p>
+        ${foot ? `<p class="tier__foot">${foot}</p>` : ''}
       </article>`;
   const per = (n) => `${n}<span class="tier__unit">/mo</span>`;
 
@@ -277,7 +277,7 @@ export function plans() {
     ['AI answers missed and after-hours calls', 2], ['Email summary of every call', 2],
     ['Follow-up emails on estimates you sent', 3], ['Seasonal and past-customer reminders', 3], ['Maintenance-plan signup page', 3], ['Monthly dollars-recovered report', 3],
   ];
-  const mark = (on) => (on ? '<span class="yes" role="img" aria-label="Included"></span>' : '<span class="no" aria-label="Not included">–</span>');
+  const mark = (on) => (on ? '<span class="yes" role="img" aria-label="Included"></span>' : '<span class="no"><span aria-hidden="true">–</span><span class="visually-hidden">Not included</span></span>');
 
   const body = html`
 <section class="page-hero" aria-labelledby="h1">

@@ -1034,6 +1034,8 @@ h2 > .plan-label { margin-left: var(--s-3); }
   .hfaq__more { margin-top: var(--s-5); }
 }
 
+/* a link reached by keyboard is never left under the phone bar */
+html:has(.sticky-cta.is-on) { scroll-padding-bottom: 5rem; }
 /* ---- the phone bar: one button that follows the scroll once the hero is gone. site.js shows it and
    takes it away over any button with the same words, over the form and over the footer. */
 .sticky-cta { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding-block: 0.625rem calc(0.625rem + env(safe-area-inset-bottom, 0px));

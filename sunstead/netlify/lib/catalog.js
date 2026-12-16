@@ -61,7 +61,7 @@ const PLANS = {
     tagline: 'A website that catches the people already trying to reach you.',
     pick: 'Pick this if you want a website built to be found that emails you quote requests as they come in.',
     scope: 'A website plan. No phone answering.',
-    bullets: ['Your site hosted and checked daily', 'Quote requests emailed to you as they come in', 'Google Business Profile set up', 'A monthly count of who reached you'],
+    bullets: ['Site hosted and checked daily', 'Quote requests emailed as they come in', 'Google Business Profile set up', 'Monthly count of who reached you'],
     perks: ['Your website, with hosting included', 'A daily automatic check that the site is up and its forms work', 'SEO basics: titles and descriptions for each service and town, schema, sitemap submitted', 'Google Business Profile set up', 'Quote requests emailed to you as they come in', 'A monthly report of the leads your site caught', 'Up to 2 small updates a month'],
   }),
   front_desk: withStripe({
@@ -70,7 +70,7 @@ const PLANS = {
     tagline: 'Answers the calls you miss.',
     pick: 'Pick this if you miss calls while you’re on a job or after hours.',
     carry: 'Everything in Lead Catch',
-    bullets: ['AI answers your missed and after-hours calls', 'An email summary of every call'],
+    bullets: ['AI answers missed and after-hours calls', 'Email summary of every call'],
     perks: ['Maya, an AI that answers your missed and after-hours calls', 'An email summary of every call she answers', 'You keep your number: calls you don’t answer forward to the line'],
   }),
   // Limited pilot, sold by hand: no Stripe product, no checkout, no buy button anywhere. `ask` is the

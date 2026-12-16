@@ -37,6 +37,14 @@
     window.matchMedia('(min-width: 1200px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   }
 
+  // ---- a link to one question (/faq/#q-...) opens that answer
+  var openHash = function () {
+    var t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (t && t.tagName === 'DETAILS') t.open = true;
+  };
+  openHash();
+  window.addEventListener('hashchange', openHash);
+
   // ---- Terms and Privacy: the "On this page" list is open in the side rail on a wide screen
   var wide = window.matchMedia('(min-width: 1024px)');
   Array.prototype.forEach.call(document.querySelectorAll('details[data-open-wide]'), function (d) {
@@ -119,7 +127,8 @@
     var past = false, inView = [];
     var update = function () { bar.classList.toggle('is-on', past && !inView.length && !document.documentElement.classList.contains('menu-open')); };
     new IntersectionObserver(function (entries) {
-      past = !entries[0].isIntersecting && entries[0].boundingClientRect.bottom <= 0;
+      var last = entries[entries.length - 1];
+      past = !last.isIntersecting && last.boundingClientRect.bottom <= 0;
       update();
     }).observe(first);
     var watch = new IntersectionObserver(function (entries) {
