@@ -1,7 +1,7 @@
 // The client portal's numbers, gated by plan. GET /.netlify/functions/portal-data?view=<view>
 //   home        this month at a glance: leads, phone leads, visitors, reviews; changes left this month;
 //               the setup checklist; the newest leads; the latest report
-//   leads       real leads (newest first) and, on Autopilot and Front Desk, each lead's follow-up status
+//   leads       real leads (newest first) and, on a plan with follow-up, each lead's follow-up status
 //   calls       Front Desk only: every answered call with its summary and full transcript
 //   analytics   this month and last month: leads, phone leads (Front Desk), visitors, calls from Google,
 //               reviews; and six months of leads
@@ -11,7 +11,7 @@
 // exactly what that client sees (read-only: this function never writes).
 //
 // The plan decides what is sent at all, not just what is drawn (portal/lib/plan-core.js entitlements):
-// a Core client's response has no follow-up fields and no calls; a client without an active plan gets
+// a Lead Catch client's response has no follow-up fields and no calls; a client without an active plan gets
 // only the plan, setup and billing basics. Numbers are counted from the raw rows each time.
 const sb = require('../lib/supabase');
 const { resolveBusiness } = require('../lib/access');

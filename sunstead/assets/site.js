@@ -1,7 +1,9 @@
 /* Sunstead Studio — the public site's one script. Every page works without it: the menu shows open,
    and the quote form posts as plain HTML. With it: the phone menu opens and closes, the form fills in
    what the link asked for, shows the website field when there is one, and names a missing field
-   next to that field before anything is sent. */
+   next to that field before anything is sent. It also reports five plain events to Google Analytics
+   (which button was pressed, how far down the page, the form started, the form sent, the demo line
+   called) and runs the phone's bottom button bar. No event carries anything a visitor typed. */
 (function () {
   'use strict';
 
@@ -22,6 +24,8 @@
       nav.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       btn.querySelector('.menu-btn__label').textContent = open ? 'Close' : 'Menu';
+      document.documentElement.classList.toggle('menu-open', open);
+      document.dispatchEvent(new Event('sunstead:menu'));
     };
     btn.addEventListener('click', function () { setOpen(btn.getAttribute('aria-expanded') !== 'true'); });
     document.addEventListener('keydown', function (e) {
@@ -40,6 +44,97 @@
     wide.addEventListener('change', function (m) { d.open = m.matches; });
   });
 
+  // ---- Google Analytics events. gtag is in the page head; with it blocked, nothing here runs.
+  // Add ?ga_debug=1 to any address and every event from that page shows in GA4's DebugView.
+  var debug = /[?&]ga_debug=1/.test(location.search);
+  var track = function (name, data, done) {
+    if (typeof window.gtag !== 'function') { if (done) done(); return; }
+    data = data || {};
+    if (debug) data.debug_mode = true;
+    if (done) {
+      // The page is about to change: go on as soon as the hit has left, or after 700ms at the latest.
+      var gone = false, go = function () { if (!gone) { gone = true; done(); } };
+      data.event_callback = go;
+      data.transport_type = 'beacon';
+      setTimeout(go, 700);
+    }
+    window.gtag('event', name, data);
+  };
+  var device = function () { var w = window.innerWidth; return w < 700 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop'; };
+  var isTest = function (f) {
+    return Array.prototype.some.call(f.elements, function (el) { return /TEST-SWEEP/i.test(String(el.value || '')); });
+  };
+
+  // generate_lead: reported once, on the thanks page, for the request that was just sent. Opening or
+  // reloading a thanks page by hand reports nothing.
+  var LEAD_KEY = 'sunstead-lead-sent';
+  try {
+    var sent = sessionStorage.getItem(LEAD_KEY);
+    if (sent && /\/thanks\/$/.test(location.pathname)) {
+      sessionStorage.removeItem(LEAD_KEY);
+      sent = JSON.parse(sent);
+      debug = debug || !!sent.debug;
+      track('generate_lead', sent.lead);
+    }
+  } catch (e) { /* no storage: the form reports it before leaving */ }
+
+  // cta_click: every "See your free preview" button says where it sits (hero, pain, steps, pricing, sticky…).
+  // demo_call_click: any link that calls the demo line.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    if (a.hasAttribute('data-cta')) track('cta_click', { location: a.getAttribute('data-cta') });
+    else if (/^tel:/i.test(a.getAttribute('href') || '')) track('demo_call_click', { location: a.closest('.site-head') ? 'header' : a.closest('.dawn') ? 'hero' : a.closest('.tier') ? 'pricing' : 'page' });
+  });
+
+  // scroll_depth: 25, 50, 75 and 90 percent of the page, once each.
+  var marks = [25, 50, 75, 90], waiting = false;
+  var depth = function () {
+    waiting = false;
+    var doc = document.documentElement;
+    var pct = (window.scrollY + window.innerHeight) / Math.max(doc.scrollHeight, 1) * 100;
+    while (marks.length && pct >= marks[0]) track('scroll_depth', { percent_scrolled: marks.shift(), device: device() });
+    if (!marks.length) window.removeEventListener('scroll', onScroll);
+  };
+  var onScroll = function () { if (!waiting) { waiting = true; requestAnimationFrame(depth); } };
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // preview_form_start: the first time a visitor touches a field of a quote form.
+  Array.prototype.forEach.call(document.querySelectorAll('form[name="sunstead-inquiry"]:not([hidden])'), function (f) {
+    var started = false;
+    var start = function () {
+      if (started) return;
+      started = true;
+      track('preview_form_start', { form_need: (f.elements.need && f.elements.need.value) || 'short-form' });
+    };
+    f.addEventListener('focusin', start);
+    f.addEventListener('change', start);
+  });
+
+  // ---- the phone's bottom button: it comes up once the first block has scrolled away, and goes away
+  // again over any button with the same words, over a form and over the footer. CSS keeps it off wider screens.
+  var bar = document.querySelector('[data-sticky-cta]');
+  var first = document.querySelector('main > section');
+  if (bar && first && 'IntersectionObserver' in window) {
+    var past = false, inView = [];
+    var update = function () { bar.classList.toggle('is-on', past && !inView.length && !document.documentElement.classList.contains('menu-open')); };
+    new IntersectionObserver(function (entries) {
+      past = !entries[0].isIntersecting && entries[0].boundingClientRect.bottom <= 0;
+      update();
+    }).observe(first);
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var i = inView.indexOf(en.target);
+        if (en.isIntersecting && i === -1) inView.push(en.target);
+        if (!en.isIntersecting && i !== -1) inView.splice(i, 1);
+      });
+      update();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('main a[data-cta], form[name="sunstead-inquiry"]:not([hidden]), .site-foot'), function (el) { watch.observe(el); });
+    bar.hidden = false;
+    document.addEventListener('sunstead:menu', update);
+  }
+
   // ---- sending any quote form
   // A plain POST here gets Netlify's generic "Thank you!" page, so the script sends the form the way
   // Netlify documents for scripts (a POST to "/") and then opens the form's own thanks page (its
@@ -56,7 +151,13 @@
       body: new URLSearchParams(new FormData(f)).toString()
     }).then(function (r) {
       if (!r.ok) throw new Error('status ' + r.status);
-      location.assign(f.getAttribute('action') || '/contact/thanks/');
+      var thanks = function () { location.assign(f.getAttribute('action') || '/contact/thanks/'); };
+      // generate_lead: a real request only; a TEST-SWEEP probe is never counted. The thanks page reports it
+      // (see below), because a hit queued here would have to leave while this page is closing.
+      if (isTest(f)) return thanks();
+      var lead = { form_need: (f.elements.need && f.elements.need.value) || 'short-form' };
+      try { sessionStorage.setItem(LEAD_KEY, JSON.stringify({ lead: lead, debug: debug })); thanks(); }
+      catch (e) { track('generate_lead', lead, thanks); }
     }).catch(function () {
       if (submit) { submit.disabled = false; if (label) label.textContent = submit.getAttribute('data-label'); }
       if (err) { err.textContent = 'Not sent: the connection dropped. Your answers are still here, so try again or email hello@sunsteadstudio.com.'; err.hidden = false; }

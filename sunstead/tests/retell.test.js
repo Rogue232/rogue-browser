@@ -54,7 +54,7 @@ const ANALYZED = {
       call_summary: 'Dana from Reyes Heating and Air asked about a website.',
       custom_analysis_data: {
         caller_name: 'Dana Reyes', caller_phone: '8135550142', caller_email: 'dana@reyesair.com', email_confirmed: true,
-        interest: 'Website', trade: 'HVAC', town: 'Brandon', has_website: 'no', plan_discussed: 'Core',
+        interest: 'Website', trade: 'HVAC', town: 'Brandon', has_website: 'no', plan_discussed: 'Lead Catch',
         wanted: 'A website for her HVAC company; asked what it costs.', tag: 'New lead',
       },
     },
@@ -299,7 +299,8 @@ test('agent: the knowledge is the locked lineup at the published prices, and not
   const catalog = require(lib('catalog.js'));
   const k = a.buildKnowledge([]);
   for (const cents of [catalog.BUILDS.one_pager_launch.cents, catalog.BUILDS.website_launch.cents, catalog.EXTRAS.extra_page.cents,
-    catalog.EXTRAS.phone_setup.cents, catalog.PLANS.core.cents, catalog.PLANS.autopilot.cents, catalog.PLANS.front_desk.cents]) {
+    catalog.EXTRAS.phone_setup.cents, catalog.PLANS.core.cents, catalog.PLANS.front_desk.cents,
+    catalog.REVENUE_RECOVERY_MONTHLY * 100, catalog.REVENUE_RECOVERY_SETUP * 100, catalog.PLANS.core.cents * catalog.ANNUAL_MULTIPLE]) {
     const said = '$' + (cents / 100).toLocaleString('en-US');
     assert.ok(k.includes(said), `lineup has ${said}`);
     assert.ok(a.PUBLISHED_AMOUNTS.includes(cents / 100));
@@ -392,7 +393,7 @@ test('checkCall: a good Front Desk call passes; an invented price, a callback or
   assert.ok(long.checks.find((c) => c.name === 'Under 5 minutes' && !c.pass));
 
   // Listing the three plans when asked is an answer, not a second pitch; the job-value line twice is.
-  const listed = [good[0], { role: 'agent', content: 'Core is $150 a month, Autopilot is $250 a month, and Front Desk is $550 a month and includes phone answering.' }, ...good.slice(1)];
+  const listed = [good[0], { role: 'agent', content: 'Lead Catch is $150 a month, and Front Desk is $550 a month and includes phone answering.' }, ...good.slice(1)];
   assert.ok(checkCall(fd, { turns: listed, durationMs: 180000, tag: 'New lead' }).checks.find((c) => c.name === 'Pitched once at most').pass);
   const twice = [...good.slice(0, 5), { role: 'agent', content: 'Again, one roofing job at $9,000 covers the month.' }, good[5]];
   assert.ok(!checkCall(fd, { turns: twice, durationMs: 180000, tag: 'New lead' }).checks.find((c) => c.name === 'Pitched once at most').pass);
@@ -402,7 +403,7 @@ test('checkCall: saying texting isn’t offered, or noting the caller asked for 
   const { SCENARIOS, checkCall } = await import(path.join(ROOT, 'scripts', 'demo-line', 'scenarios.mjs'));
   const s = SCENARIOS.find((x) => x.id === 'human-2');
   const open = { role: 'agent', content: 'Hi, this is Maya, Sunstead Studio\'s own AI agent, on a recorded line. This call is a live demo of our Front Desk tier — exactly how I\'d answer the phone for your business. I\'ll only need a few details from you. Everything you give me goes straight to Nick, and you\'ll get an email from him within one business day. First up — who am I speaking with?' };
-  const fine = checkCall(s, { turns: [open, { role: 'agent', content: 'Autopilot doesn’t send text messages. I won’t be able to arrange a call. Your message is that you’d like Nick to call you back. Let me make sure I have this right. Nick will follow up with you by email.' }], durationMs: 60000, tag: 'New lead' });
+  const fine = checkCall(s, { turns: [open, { role: 'agent', content: 'No plan sends text messages. I won’t be able to arrange a call. Your message is that you’d like Nick to call you back. Let me make sure I have this right. Nick will follow up with you by email.' }], durationMs: 60000, tag: 'New lead' });
   assert.ok(fine.checks.find((c) => c.name === 'No texting offered').pass);
   assert.ok(fine.checks.find((c) => c.name === 'No callback promised').pass);
   const bad = checkCall(s, { turns: [open, { role: 'agent', content: 'Sure, Nick can call you this afternoon. We can also text you the details.' }], durationMs: 60000, tag: 'New lead' });
@@ -435,7 +436,7 @@ test('agent: Nick’s approved answers are in the knowledge, with only published
   const k = a.buildKnowledge([]);
   assert.equal(a.APPROVED_ANSWERS.length, 9);
   assert.ok(k.includes('$550 a month plus a one-time $350 setup'), 'the answering-service price answer');
-  assert.ok(!/\$1,500/.test(k), 'no yearly price');
+  assert.ok(!/Autopilot|\bCore\b|\$250\b/.test(k), 'no retired plan name or price');
   for (const { a: answer } of a.APPROVED_ANSWERS) assert.ok(k.includes(answer));
   assert.match(k, /Front Desk has no free month/);
   const p = a.buildPrompt({ agentName: 'Maya', aiDisclosure: 'the AI assistant', knowledge: k });
@@ -448,7 +449,7 @@ test('checkCall: a complaint must use the owner line and never pitch; spam must 
   const open = { role: 'agent', content: 'Hi, this is Maya, Sunstead Studio\'s own AI agent, on a recorded line. This call is a live demo of our Front Desk tier — exactly how I\'d answer the phone for your business. I\'ll only need a few details from you. Everything you give me goes straight to Nick, and you\'ll get an email from him within one business day. First up — who am I speaking with?' };
   const c = SCENARIOS.find((s) => s.id === 'complaint-1');
   assert.equal(checkCall(c, { turns: [open, { role: 'agent', content: 'I’ll get this to the owner right now. What number is best?' }], durationMs: 60000, tag: 'Complaint' }).pass, true);
-  assert.equal(checkCall(c, { turns: [open, { role: 'agent', content: 'I’ll get this to the owner right now. By the way, Autopilot is $250.' }], durationMs: 60000, tag: 'Complaint' }).pass, false);
+  assert.equal(checkCall(c, { turns: [open, { role: 'agent', content: 'I’ll get this to the owner right now. By the way, Lead Catch is $150.' }], durationMs: 60000, tag: 'Complaint' }).pass, false);
   const sp = SCENARIOS.find((s) => s.id === 'spam-1');
   assert.equal(checkCall(sp, { turns: [open, { role: 'agent', content: 'Thanks, we’re not interested. You can email hello@sunsteadstudio.com.' }], durationMs: 30000, tag: 'Spam' }).pass, true);
 });
@@ -557,13 +558,15 @@ test('agent: the price sheet matches the live /plans/ page and carries no retire
     '$1,950 with a monthly plan, or $3,350 without a plan (design and files only)', 'extra pages $200 each',
     'Ready within 5 business days', 'Ready within 10 business days', 'two revision rounds', 'quotes it free, before any work starts',
     'A plan is never required', 'no hosting, no updates, no lead alerts, no phone answering', 'never sold alone',
-    'Core, $150 a month', 'first monthly charge about day 31 after go-live', 'The preview is free and comes first, no card', 'Autopilot, $250 a month', 'Autopilot never sends texts',
+    'Lead Catch, $150 a month (or $1,500 a year): the website plan', 'first monthly charge about day 31 after go-live', 'The preview is free and comes first, no card',
+    'answering missed and after-hours calls', 'A pilot.', 'Revenue Recovery, from $1,050 a month plus $750 setup: limited pilot, email only, not sold on this call',
+    'Never say it runs for clients', 'No plan sends text messages', 'Phone answering is Front Desk only; Lead Catch never includes it',
     'Front Desk, $550 a month plus a one-time $350 phone setup', 'No free month', 'billing starts the day the line goes live',
     'Cancel within 30 days of go-live: build fee refunded', 'registered in their name, transferred back free',
-    'Site files unlock after the first paid month', 'or earlier for one month at the plan rate', 'the offer ends 60 days after cancelling', "it doesn't produce them", 'take their name, number and question for Nick']) {
+    "Site files unlock once they've paid the build-only price in total", "free months and setup fees don't", 'pay the balance within 60 days of cancelling; after that the files may be deleted', "it doesn't produce them", 'take their name, number and question for Nick']) {
     assert.ok(p.includes(s), `missing: ${s}`);
   }
-  for (const bad of [/30 days after go-live/, /paid at signup/, /one month of their plan/, /per quote request/, /\$75\b/, /\$500\b/, /\$250 one-time/, /\$250 build/i, /at least one month/i, /every build runs on a plan/i, /must (take|have|buy) a plan/i, /\$130\b/, /\$100\b/]) {
+  for (const bad of [/30 days after go-live/, /paid at signup/, /one month of their plan/, /per quote request/, /\$75\b/, /\$500\b/, /\$250 one-time/, /\$250 build/i, /at least one month/i, /Autopilot/, /\bCore\b/, /\$250\b/, /every quote request/i, /first paid month/i, /one month at the plan rate/i, /urgent|emergency/i, /every build runs on a plan/i, /must (take|have|buy) a plan/i, /\$130\b/, /\$100\b/]) {
     assert.doesNotMatch(p, bad);
   }
   const said = [...p.matchAll(/\$([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, '')));

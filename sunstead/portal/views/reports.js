@@ -1,6 +1,6 @@
 /* Monthly reports: one per month, made on the 1st from the stored numbers and emailed too. The page
    and the PDF are drawn from the same view (portal/lib/report-core.js): leads first, form leads and
-   phone leads separate, then visitors, calls, reviews, follow-up (Autopilot and up) and what Sunstead
+   phone leads separate, then visitors, calls, reviews, follow-up (where the plan has it) and what Sunstead
    did. There are no revenue figures: Sunstead doesn't track a client's revenue. */
 (function () {
   'use strict';

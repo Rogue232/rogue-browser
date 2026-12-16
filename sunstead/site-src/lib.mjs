@@ -19,44 +19,66 @@ export const GA_ID = 'G-FQL6ZLLMZ0';
 export const YEAR = 2026;
 
 // ---------------------------------------------------------------- prices
-const dollars = (cents) => '$' + (cents / 100).toLocaleString('en-US', { maximumFractionDigits: 0 });
-const { PLANS, BUILDS, EXTRAS, QUOTED_BUILDS } = catalog;
+// Every name and number below is read from the catalog. Nothing here, and nothing in a page, types a price.
+const { PLANS, BUILDS, EXTRAS, QUOTED_BUILDS, dollars } = catalog;
+const LC = PLANS.core, FD = PLANS.front_desk, RR = PLANS.revenue_recovery;
 export const P = {
   onePager: dollars(BUILDS.one_pager_launch.cents),
   website: dollars(BUILDS.website_launch.cents),
   extraPage: dollars(EXTRAS.extra_page.cents),
   phoneSetup: dollars(EXTRAS.phone_setup.cents),
-  core: dollars(PLANS.core.cents),
+  leadCatch: dollars(LC.cents),
+  frontDesk: dollars(FD.cents),
+  revenueRecovery: dollars(RR.cents),
+  revenueSetup: dollars(catalog.setupCents('revenue_recovery')),
+  // Annual billing: 10x the monthly rate, Lead Catch only.
+  leadCatchYear: dollars(LC.cents * catalog.ANNUAL_MULTIPLE),
+  // A build without a plan: design and files only (owner's prices, Dec 11, 2026).
+  onePagerNoPlan: dollars(BUILDS.one_pager_launch.noPlanCents),
+  websiteNoPlan: dollars(BUILDS.website_launch.noPlanCents),
+  // Read only by the Terms source (site-src/legal.mjs), whose text waits for the Terms rebuild.
+  core: dollars(LC.cents),
   autopilot: dollars(PLANS.autopilot.cents),
-  frontDesk: dollars(PLANS.front_desk.cents),
-  // Annual billing: 10x the monthly rate (two months free), Core and Autopilot only.
-  coreYear: dollars(PLANS.core.cents * 10),
-  autopilotYear: dollars(PLANS.autopilot.cents * 10),
-  // A build without a plan: design and files only (owner's prices, Dec 11, 2026). Shown as a footnote on the build cards.
-  onePagerNoPlan: '$1,950',
-  websiteNoPlan: '$3,350',
 };
-export const TAG = { core: PLANS.core.tagline, autopilot: PLANS.autopilot.tagline, frontDesk: PLANS.front_desk.tagline };
+// Plan names, as the catalog has them.
+export const N = { leadCatch: LC.name, frontDesk: FD.name, revenueRecovery: RR.name };
+export const TAG = { leadCatch: LC.tagline, frontDesk: FD.tagline, revenueRecovery: RR.tagline };
 // The Ambitious Build: custom scope, no fixed price, quoted free from the quote form.
 export const AMBITIOUS = QUOTED_BUILDS.ambitious;
 // Pages in a website build (the one-pager plus five extra pages: $950 + 5 × $200 = $1,950).
 export const WEBSITE_PAGES = BUILDS.website_launch.pages;
+export const REVIEW_DAYS = { onePager: BUILDS.one_pager_launch.reviewDays, website: BUILDS.website_launch.reviewDays };
 // The order of events and the money dates, in the owner's words (Dec 13, 2026). Every page that states
-// one of these facts uses the same sentence, so the site, the Terms and the emails can't disagree.
+// one of these facts uses the same sentence, so the site, the FAQ and the emails can't disagree.
 // Code reads both money dates from one timestamp (trial_ends_at, set at go-live); 'about day 31' is
 // the plain-language version and is never computed.
 export const FREE_PREVIEW = 'Your preview is free. We build it first — $0, no card required. Nothing is charged until you approve the preview. On approval, you pay the build fee and start your plan. Request changes or walk away before approval and you owe nothing.';
 export const FIRST_CHARGE = 'Your first month is free. Your first monthly charge lands about day 31 after your site goes live — we’ll email you the exact date a few days before. Cancel before that date and the build fee is refunded.';
-export const FIRST_CHARGE_PLANS = FIRST_CHARGE.replace('Your first month is free.', 'On Core and Autopilot, your first month is free.');
+export const FIRST_CHARGE_PLANS = FIRST_CHARGE.replace('Your first month is free.', `On ${LC.name}, your first month is free.`);
 export const FIRST_CHARGE_SHORT = 'First month free. Your first monthly charge lands about day 31 after your site goes live.';
-export const FILES_RULE = 'Your site files unlock after your first paid month. Cancelling before that, your files unlock for one month at your plan rate. Either way, the offer expires 60 days after cancellation. Your domain is always yours.';
-export const ANNUAL = 'Core and Autopilot may be billed annually: 10× your locked monthly rate (two months free), charged about day 31 after go-live for the first year, then yearly. Your rate is grandfathered at the rate you signed up under. Monthly plans are month-to-month; annual plans renew yearly and can be cancelled anytime before renewal.';
-export const LEADS_FORWARD = 'Quote requests from your site are forwarded to your email as they come in.';
+// Site files (owner, Dec 16, 2026): they unlock when the build-only price has been paid in total. The
+// numbers behind it are catalog.filesUnlockMonths / filesBalance; the table is catalog.filesTable().
+export const FILES_RULE = `Your site files unlock once you’ve paid the build-only price in total. Your build fee and your paid plan months count toward it; free months and setup fees don’t. Leave sooner and you can pay the remaining balance and take your files, within ${catalog.FILES_WINDOW_DAYS} days of cancelling. After that we may delete them. Your domain is always yours and is never held.`;
+export const FILES_RULE_SHORT = 'Your site files unlock once you’ve paid the build-only price in total, counting your build fee and your paid plan months.';
+export const FILES_TABLE = catalog.filesTable();
+// The files table, as it is printed on Plans and in the FAQ. An extra page adds its price to both sides.
+export const filesTable = () => `<div class="files-wrap"><table class="files-table">
+  <caption>Paid plan months until your site files unlock</caption>
+  <thead><tr><th scope="col">Plan</th><th scope="col">One-pager</th><th scope="col">Website</th></tr></thead>
+  <tbody>${FILES_TABLE.map((r) => `<tr><th scope="row">${r.name}</th><td>${r.onePager} paid ${r.onePager === 1 ? 'month' : 'months'}</td><td>${r.website} paid ${r.website === 1 ? 'month' : 'months'}</td></tr>`).join('')}</tbody>
+</table></div>
+<p class="small muted files-note">The build-only price is ${P.onePagerNoPlan} for a one-pager and ${P.websiteNoPlan} for a website. An extra page adds ${P.extraPage} to both sides, so the months stay the same. An annual ${LC.name} payment counts in full the day it’s paid.</p>`;
+export const ANNUAL = `${LC.name} may be billed annually: ${P.leadCatchYear} a year, which is 10× the monthly rate, charged about day 31 after go-live for the first year, then yearly. Your rate is grandfathered at the rate you signed up under. Monthly plans are month-to-month; annual plans renew yearly and can be cancelled anytime before renewal. ${FD.name} and ${RR.name} are monthly only.`;
+export const LEADS_FORWARD = 'Quote requests from your site are emailed to you as they come in.';
 export const BUILD_ONLY = 'Build-only: design and files only. Your preview is free, same as plan builds — nothing charged until you approve it. On approval you pay the build-only fee and we deliver the finished site and complete files. Hosting, updates, lead alerts, and phone answering are not included without a monthly plan.';
+// What "Pilot" means, said once beside the label. No claim that a client line is running.
+export const PILOT_NOTE = `Pilot means it’s new. Our own demo line runs on it, and the first client lines come next.`;
+export const RR_PRICE_LINE = `From ${P.revenueRecovery}/mo + ${P.revenueSetup} setup. ${RR.label}, ask us.`;
+export const BUILDS_LINE = `Builds: one-pager ${P.onePager}, website ${P.website}, with any plan. Free preview first.`;
 // The public mailing address. No personal name beside it.
 export const ADDRESS = { name: 'Sunstead Studio', street: '26246 Wesley Chapel Blvd, Unit #270', city: 'Lutz', region: 'FL', zip: '33559' };
 export const ADDRESS_LINE = `${ADDRESS.name}, ${ADDRESS.street}, ${ADDRESS.city}, ${ADDRESS.region} ${ADDRESS.zip}`;
-// Ownership (FAQ, plans fine print, About, the five local pages, the Terms).
+// Ownership (FAQ, plans fine print, About, the five local pages).
 export const OWN_WEBSITE = `Your domain is 100% yours, forever — we register the one you pick, in your name, and if you ever leave it transfers back to you free. On a plan, the website is built and run as part of it — that’s how the price works. ${FILES_RULE} Don’t want a plan at all? Buy the build design-and-files-only (${P.onePagerNoPlan} for a one-pager, ${P.websiteNoPlan} for a website) and the complete site files are delivered to you when the build is done.`;
 
 // ---------------------------------------------------------------- html
@@ -122,6 +144,14 @@ export const glyph = (n) => `<span class="glyph" data-n="${n}" aria-hidden="true
 // Buttons say what they do: a verb and an object.
 export const btn = (href, label, kind = 'primary', extra = '') =>
   `<a class="btn btn--${kind}${extra ? ' ' + extra : ''}" href="${href}">${esc(label)}${kind === 'primary' ? CHEVRON : ''}</a>`;
+// The one call to action (owner, Dec 16, 2026): the same words everywhere, and each one says where on the
+// page it sits (data-cta), so GA4's cta_click event can tell the hero's button from the sticky bar's.
+export const PREVIEW_CTA = 'See your free preview';
+export const previewCta = (location, extra = '') => `<a class="btn btn--primary${extra ? ' ' + extra : ''}" href="/contact/?need=preview" data-cta="${location}">${PREVIEW_CTA}${CHEVRON}</a>`;
+// Phones only: a bar that follows the scroll once the page's first block has gone. assets/site.js shows
+// and hides it (never over the first block, an inline preview button, a form or the footer). It starts
+// hidden and stays hidden without JavaScript.
+const stickyBar = () => `<div class="sticky-cta" data-sticky-cta hidden><div class="wrap">${previewCta('sticky', 'btn--full')}</div></div>`;
 export const CTA_CHECK = () => btn('/contact/?need=check', 'Get your free site check');
 export const CTA_BUILD = (need = 'build-website', label = 'Start your build') => btn(`/contact/?need=${need}`, label, 'secondary');
 
@@ -197,9 +227,7 @@ function footer(local = false) {
           <li><a href="/plans/#builds">One-pager</a><span>${P.onePager} one-time, with a plan</span></li>
           <li><a href="/plans/#builds">Website</a><span>${P.website} one-time, with a plan</span></li>
           <li><a href="/plans/#builds">${AMBITIOUS.name}</a><span>Free quote</span></li>
-          <li><a href="/plans/#core">Core</a><span>${P.core}/mo</span></li>
-          <li><a href="/plans/#autopilot">Autopilot</a><span>${P.autopilot}/mo</span></li>
-          <li><a href="/plans/#front-desk">Front Desk</a><span>${P.frontDesk}/mo + ${P.phoneSetup} setup</span></li>
+          ${SHOWN.map((p) => `<li><a href="/plans/#${p.id}">${p.name}</a><span>${p.from ? 'from ' : ''}${p.price}/mo</span></li>`)}
         </ul>
       </div>
       <nav aria-label="Websites by trade">
@@ -236,15 +264,15 @@ export const BUSINESS = {
   email: EMAIL,
   logo: ORIGIN + '/favicon-192.png',
   image: ORIGIN + '/og-image.jpg',
-  description: 'Websites for Tampa Bay service businesses: a one-pager or a website built once, then a monthly plan that keeps it working and forwards quote requests to the owner’s email.',
+  description: 'Websites for Tampa Bay service businesses: a one-pager or a website built once, then a monthly plan that keeps it working and emails quote requests to the owner.',
   address: { '@type': 'PostalAddress', streetAddress: ADDRESS.street, addressLocality: ADDRESS.city, addressRegion: ADDRESS.region, postalCode: ADDRESS.zip, addressCountry: 'US' },
   areaServed: AREAS.map((name) => ({ '@type': 'City', name })),
-  priceRange: `${P.onePager}–${P.website} one-time (custom builds quoted); plans ${P.core}–${P.frontDesk}/mo`,
+  priceRange: `${P.onePager}–${P.website} one-time (custom builds quoted); plans from ${P.leadCatch}/mo`,
   sameAs: [INSTAGRAM],
 };
 export const BUSINESS_US = {
   ...BUSINESS,
-  description: 'Websites for service businesses anywhere in the United States, built in Tampa Bay: a one-pager or a website built once, then a monthly plan that keeps it working and forwards quote requests to the owner’s email.',
+  description: 'Websites for service businesses anywhere in the United States, built in Tampa Bay: a one-pager or a website built once, then a monthly plan that keeps it working and emails quote requests to the owner.',
   areaServed: { '@type': 'Country', name: 'United States' },
 };
 const ldScript = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
@@ -271,14 +299,15 @@ function keepTogether(markup) {
   }).join('');
 }
 
-// page({ path, title, description, body, current, schema: [], noindex, image, preload, local, ogTitle, ogDescription })
+// page({ path, title, description, body, current, schema: [], noindex, image, preload, local, ogTitle, ogDescription, sticky })
+// sticky: the phone-only "See your free preview" bar (Home, Plans).
 // ogTitle / ogDescription: share text when it differs from the page's title and meta description (Home only).
 // tokenInUrl: the page's address carries a private link token (/preview/?p=...). It gets no Google tag
 // at all (the tag reports the query string whatever page_location it is given), and a link clicked from
 // the page passes on the site's origin only.
 // The share card (og-image.jpg, owner-approved Dec 14, 2026): what it shows, for og:image:alt.
-const OG_ALT = 'Sunstead Studio. Customers are searching right now. Can they find you? Websites for service businesses, free preview before you pay, from $950 with a plan. Beside it, a phone showing a Sunstead concept site for a card shop.';
-export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.jpg', preload = '', local = false, tokenInUrl = false, ogTitle = title, ogDescription = description, mainClass = '' }) {
+const OG_ALT = 'Sunstead Studio. Customers are searching right now. Can they find you? Websites for service businesses, free preview before you pay, from ${P.onePager} with a plan. Beside it, a phone showing a Sunstead concept site for a card shop.';
+export function page({ path: p, title, description, body, current = p, schema = [], noindex = false, image = '/og-image.jpg', preload = '', local = false, tokenInUrl = false, ogTitle = title, ogDescription = description, mainClass = '', sticky = false }) {
   body = keepTogether(body);
   if (!title || title.length > 70) throw new Error(`Title missing or too long (${title?.length}) on ${p}: ${title}`);
   if (!description || description.length > 165) throw new Error(`Description missing or too long (${description?.length}) on ${p}`);
@@ -311,7 +340,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}${tokenInUrl ? '<met
 ${preload}<link rel="stylesheet" href="/assets/site.css?v=${cssHash()}">
 <script>document.documentElement.classList.add('js')</script>
 ${tokenInUrl ? '' : `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}',/[?&]ga_debug=1/.test(location.search)?{debug_mode:true}:{});</script>
 `}${ldScript(graph)}
 </head>
 <body>
@@ -320,7 +349,7 @@ ${header(current)}
 ${body}
 </main>
 ${footer(local)}
-${registryForm()}
+${sticky ? stickyBar() + '\n' : ''}${registryForm()}
 <script src="/assets/site.js?v=${jsHash()}" defer></script>
 </body>
 </html>
@@ -328,47 +357,46 @@ ${registryForm()}
 }
 
 // ---------------------------------------------------------------- shared blocks
-export function closeBand({ title = 'Get your free site check', text = 'Send your website address and we’ll tell you what’s working and what needs fixing. No website yet? Ask for a free preview instead. Nick replies within one business day.', build = 'build-website' } = {}) {
+export function closeBand({ title = 'Get your free site check', text = 'Send your website address and we’ll tell you what’s working and what needs fixing. No website yet? Ask for a free preview instead. Nick replies within one business day.', build = 'build-website', preview = false } = {}) {
+  // preview: the page's one call to action is the free preview (Plans), with the site check beside it.
   return html`<section class="section section--ink close-band" aria-labelledby="close-h">
   <div class="wrap close-grid">
     <div class="stack-4">
       <h2 id="close-h">${title}</h2>
       <p>${text}</p>
     </div>
-    <div class="btn-row">${CTA_CHECK()}${CTA_BUILD(build)}</div>
+    <div class="btn-row">${preview ? previewCta('close') + btn('/contact/?need=check', 'Get your free site check', 'secondary') : CTA_CHECK() + CTA_BUILD(build)}</div>
   </div>
 </section>`;
 }
 
-// The three plans as cards. Plan cards link to their section on /plans/, never to a checkout.
-export const PLAN_CARDS = [
-  {
-    key: 'core', id: 'core', n: 1, name: 'Core', price: P.core, tag: TAG.core,
-    terms: FIRST_CHARGE_SHORT,
-    items: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town', 'Your Google Business Profile set up correctly', 'Quote requests forwarded to your email as they come in', 'Your lead count every month', 'Up to 2 small updates a month', 'Hosting included'],
-  },
-  {
-    key: 'autopilot', id: 'autopilot', n: 2, name: 'Autopilot', price: P.autopilot, tag: TAG.autopilot,
-    terms: FIRST_CHARGE_SHORT,
-    carry: 'Everything in Core',
-    items: ['A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report'],
-  },
-  {
-    key: 'front_desk', id: 'front-desk', n: 3, name: 'Front Desk', price: P.frontDesk, tag: TAG.frontDesk,
-    terms: `Plus ${P.phoneSetup} one-time phone setup. No free month: billing starts the day your phone line goes live.`,
-    carry: 'Everything in Autopilot',
-    items: ['An AI phone line that answers your missed calls', 'After hours, when you’re busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number'],
-  },
-];
+// The three plans the site shows, straight from the catalog: name, label, price words, bullets.
+// Plan cards link to their section on /plans/, never to a checkout.
+export const PLAN_CARDS = catalog.SHOWN_PLANS.map((k, i) => {
+  const p = PLANS[k];
+  return {
+    key: p.key, id: p.id, n: i + 1, name: p.name, label: p.label || '', tag: p.tagline, pick: p.pick, scope: p.scope || '', carry: p.carry || '',
+    price: dollars(p.cents), from: !!p.from, askOnly: !!p.askOnly, ask: p.ask || '', setup: catalog.setupCents(k) ? dollars(catalog.setupCents(k)) : '',
+    bullets: p.bullets, items: p.perks,
+    terms: k === 'core' ? FIRST_CHARGE_SHORT
+      : k === 'front_desk' ? `Plus ${P.phoneSetup} one-time phone setup. No free month: billing starts the day your phone line goes live.`
+        : `Plus ${P.revenueSetup} one-time setup. ${p.label}: ask us, and Nick replies with what it would take.`,
+  };
+});
+const SHOWN = PLAN_CARDS;
+// A plan's label ("Pilot", "Limited pilot"): plain small words beside the name, never a badge that shouts.
+export const planLabel = (p) => (p.label ? `<span class="plan-label">${p.label}</span>` : '');
+// Revenue Recovery is asked for, never bought: its only action opens the contact form.
+export const askLink = (p, cls = 'text-link') => `<a class="${cls}" href="/contact/?need=${p.ask}">Ask us<span class="visually-hidden"> about ${p.name}</span></a>`;
 
 export function planCards({ link = true, headingLevel = 3 } = {}) {
   const h = `h${headingLevel}`;
   return `<div class="plans">${PLAN_CARDS.map((p) => html`
   <article class="plan" aria-labelledby="plan-${p.id}">
-    <div class="plan__top"><${h} class="plan__name" id="plan-${p.id}">${p.name}</${h}>${glyph(p.n)}</div>
+    <div class="plan__top"><${h} class="plan__name" id="plan-${p.id}">${p.name}${planLabel(p)}</${h}>${glyph(p.n)}</div>
     <p class="plan__tag">${p.tag}</p>
     <div>
-      <p class="price"><span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
+      <p class="price">${p.from ? '<span class="price__from">From</span>' : ''}<span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
     </div>
     <p class="plan__terms">${p.terms}</p>
     <ul class="checks">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.items.map((i) => `<li>${i}</li>`)}</ul>
@@ -380,13 +408,13 @@ export function planCards({ link = true, headingLevel = 3 } = {}) {
 export const BUILD_CARDS = [
   {
     need: 'build-onepager', name: 'One-pager', price: P.onePager, noPlan: P.onePagerNoPlan, cta: 'Start your one-pager',
-    what: 'One page that says what you do, where you work and how to reach you, with a quote form that forwards requests to your email as they come in.',
-    items: ['Free preview first: nothing charged until you approve it', 'Your services and the towns you serve', 'A quote form and tap-to-call', 'Finished site ready for your review within 5 business days of getting your details', 'Two revision rounds'],
+    what: 'One page that says what you do, where you work and how to reach you, with a quote form that emails requests to you as they come in.',
+    items: ['Free preview first: nothing charged until you approve it', 'Your services and the towns you serve', 'A quote form and tap-to-call', `Finished site ready for your review within ${REVIEW_DAYS.onePager} business days of getting your details`, 'Two revision rounds'],
   },
   {
     need: 'build-website', name: 'Website', price: P.website, noPlan: P.websiteNoPlan, cta: 'Start your website',
     what: 'Up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.',
-    items: ['Free preview first: nothing charged until you approve it', `Extra pages are ${P.extraPage} each`, 'A quote form and tap-to-call on every page', 'Finished site ready for your review within 10 business days of getting your details', 'Two revision rounds'],
+    items: ['Free preview first: nothing charged until you approve it', `Extra pages are ${P.extraPage} each`, 'A quote form and tap-to-call on every page', `Finished site ready for your review within ${REVIEW_DAYS.website} business days of getting your details`, 'Two revision rounds'],
   },
   {
     need: AMBITIOUS.need, name: AMBITIOUS.name, price: 'Free quote', unit: 'custom scope, then your plan', cta: 'Fill out the form for a free quote', quoted: true,
@@ -413,7 +441,7 @@ export function faqList(items) {
   return `<div class="faq">${items.map((q) => html`
   <details>
     <summary>${q.q}</summary>
-    <div class="answer">${q.a.map((p) => `<p>${p}</p>`)}</div>
+    <div class="answer">${q.a.map((p) => `<p>${p}</p>`)}${q.extra || ''}</div>
   </details>`).join('')}
 </div>`;
 }

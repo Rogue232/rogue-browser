@@ -1590,32 +1590,23 @@ window.SUNSTEAD_CONFIG = {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   }) : null;
 
-  // Mirrors netlify/lib/catalog.js (names, prices, what each plan includes, word for word as /plans/ says
-  // it). Payment links are NOT here: start-checkout returns the link from the server's one Stripe ID list.
-  // A test checks these prices against the catalog.
-  var PLANS = {
-    // Each plan includes everything in the plan before it. Email only, no texts.
-    core: { key: 'core', name: 'Core', cents: 15000, freeMonth: true, tagline: 'Built to be found.',
-      perks: ['A daily automatic check of your site', 'Titles, descriptions and schema for each service and town; sitemap submitted', 'Google Business Profile set up correctly', 'Quote requests forwarded to your email as they come in', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'] },
-    autopilot: { key: 'autopilot', name: 'Autopilot', cents: 25000, freeMonth: true, tagline: 'Follow-up that runs itself.',
-      perks: ['Everything in Core', 'A reply email to every new lead within a minute, in your name', 'Quote follow-ups on day 2 and day 7, until you mark the job won or lost', 'A review request when you mark a job done', 'Won and lost counts in your monthly report'] },
-    front_desk: { key: 'front_desk', name: 'Front Desk', cents: 55000, freeMonth: false, setupCents: 35000, tagline: 'Never miss a lead.',
-      perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'] }
-  };
-  var PLAN_ORDER = ['core', 'autopilot', 'front_desk'];
-  var OFFERED_PLANS = PLAN_ORDER;
-  // Plan keys from before the Dec 6 ladder: the account keeps its locked rate and gets Core's rules.
-  var LEGACY_PLANS = { upkeep: 'core', upkeep_large: 'core', managed: 'core' };
-  var BUILDS = {
-    one_pager_launch: { name: 'One-pager', cents: 95000 },
-    website_launch: { name: 'Website', cents: 195000 }
-  };
-  var OFFERED_BUILDS = ['one_pager_launch', 'website_launch'];
-  var EXTRA_PAGE_CENTS = 20000;
+  // The offer, as netlify/lib/catalog.js has it (names, prices, what each plan includes). Generated, never
+  // typed. Payment links are NOT here: start-checkout returns the link from the server's one Stripe ID list.
+  /* offer:start (generated from netlify/lib/catalog.js by `npm run build`; never edit by hand) */
+  var OFFER = {"planOrder":["core","front_desk"],"offeredPlans":["core","front_desk"],"shownPlans":["core","front_desk","revenue_recovery"],"yearlyPlans":["core"],"plans":{"core":{"key":"core","name":"Lead Catch","cents":15000,"freeMonth":true,"yearly":true,"tagline":"A website that catches the people already trying to reach you.","scope":"A website plan. No phone answering.","perks":["Your website, with hosting included","A daily automatic check that the site is up and its forms work","SEO basics: titles and descriptions for each service and town, schema, sitemap submitted","Google Business Profile set up","Quote requests emailed to you as they come in","A monthly report of the leads your site caught","Up to 2 small updates a month"]},"front_desk":{"key":"front_desk","name":"Front Desk","cents":55000,"freeMonth":false,"yearly":false,"tagline":"Answers the calls you miss.","label":"Pilot","setupCents":35000,"perks":["Everything in Lead Catch","Maya, an AI that answers your missed and after-hours calls","An email summary of every call she answers","You keep your number: calls you don’t answer forward to the line"]},"revenue_recovery":{"key":"revenue_recovery","name":"Revenue Recovery","cents":105000,"freeMonth":false,"yearly":false,"tagline":"Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.","label":"Limited pilot","setupCents":75000,"from":true,"askOnly":true,"perks":["Everything in Front Desk","Follow-up emails on the estimates you already sent","Seasonal and past-customer reminder emails","A maintenance-plan signup page, billed through your own Stripe","A monthly dollars-recovered report","Email only"]},"autopilot":{"key":"autopilot","name":"Autopilot","cents":25000,"freeMonth":true,"yearly":false,"perks":[]}},"legacyTo":{"upkeep":"core","upkeep_large":"core","managed":"core"},"builds":{"one_pager_launch":{"name":"One-pager","cents":95000,"noPlanCents":195000},"website_launch":{"name":"Website","cents":195000,"noPlanCents":335000}},"offeredBuilds":["one_pager_launch","website_launch"],"extraPageCents":20000,"phoneSetupCents":35000,"annualMultiple":10,"filesWindowDays":60,"filesTable":[{"plan":"core","name":"Lead Catch","onePager":7,"website":10},{"plan":"front_desk","name":"Front Desk","onePager":2,"website":3},{"plan":"revenue_recovery","name":"Revenue Recovery","onePager":1,"website":2}],"quotedBuilds":[{"key":"ambitious","name":"Ambitious Build","note":"Custom scope, quoted free"}]};
+  /* offer:end */
+  var PLANS = OFFER.plans;
+  var PLAN_ORDER = OFFER.planOrder;
+  var OFFERED_PLANS = OFFER.offeredPlans;
+  // Plan keys from before the Dec 6 ladder: the account keeps its locked rate and gets Lead Catch's rules.
+  var LEGACY_PLANS = OFFER.legacyTo;
+  var BUILDS = OFFER.builds;
+  var OFFERED_BUILDS = OFFER.offeredBuilds;
+  var EXTRA_PAGE_CENTS = OFFER.extraPageCents;
   // The Ambitious Build has no fixed price: custom scope, quoted free (catalog.js QUOTED_BUILDS).
-  var QUOTED_BUILDS = [{ key: 'ambitious', name: 'Ambitious Build', note: 'Custom scope, quoted free' }];
+  var QUOTED_BUILDS = OFFER.quotedBuilds;
 
-  // The plan an account is on, as the portal shows it (a legacy key reads as Core), or null.
+  // The plan an account is on, as the portal shows it (a legacy key reads as Lead Catch), or null.
   function planOf(key) { return PLANS[key] || (LEGACY_PLANS[key] ? PLANS[LEGACY_PLANS[key]] : null); }
   function buildName(key) { return BUILDS[key] ? BUILDS[key].name : key ? 'Website build' : null; }
 
@@ -1624,6 +1615,7 @@ window.SUNSTEAD_CONFIG = {
   function upgradeTargets(current) {
     if (LEGACY_PLANS[current]) return [];
     var i = PLAN_ORDER.indexOf(current);
+    if (i === -1) return [];
     return PLAN_ORDER.slice(i + 1).map(function (k) { return PLANS[k]; });
   }
   // Plans this client can start right now: an upgrade if active, otherwise any plan sold today.
@@ -1820,7 +1812,7 @@ window.SUNSTEAD_CONFIG = {
   }
 
   window.SS = {
-    configured: CONFIGURED, client: client, PLANS: PLANS, PLAN_ORDER: PLAN_ORDER, BUILDS: BUILDS, LEGACY_PLANS: LEGACY_PLANS,
+    configured: CONFIGURED, client: client, OFFER: OFFER, PLANS: PLANS, PLAN_ORDER: PLAN_ORDER, BUILDS: BUILDS, LEGACY_PLANS: LEGACY_PLANS,
     OFFERED_PLANS: OFFERED_PLANS, OFFERED_BUILDS: OFFERED_BUILDS, EXTRA_PAGE_CENTS: EXTRA_PAGE_CENTS, QUOTED_BUILDS: QUOTED_BUILDS,
     upgradeTargets: upgradeTargets, plansFor: plansFor, planOf: planOf, buildName: buildName,
     esc: esc, money: money, fmtDate: fmtDate, fmtDateTime: fmtDateTime, checkoutUrl: checkoutUrl,

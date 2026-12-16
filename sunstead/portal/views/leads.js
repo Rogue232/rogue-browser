@@ -1,6 +1,6 @@
 /* Leads: every real request from the client's website form, newest first, grouped by month.
    Tests, spam and repeat sends are never listed or counted.
-   Autopilot and Front Desk also show each lead's follow-up: the instant reply, the day-2 and day-7
+   A plan with follow-up (none is sold today) also shows each lead's follow-up: the instant reply, the day-2 and day-7
    follow-ups, the review request, and whether the job was marked won, lost or done. The server only
    sends follow-up fields to those plans (portal-data, entitlements.followups). */
 (function () {

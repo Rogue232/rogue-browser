@@ -454,6 +454,8 @@ a.card:active { transform: scale(.985); }
 .plan-block .price { margin-top: var(--s-2); }
 .plan-block__who { margin-top: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--line-strong); }
 .plan-block__who h3 { font-size: 1.25rem; margin-bottom: var(--s-4); }
+.plan-block__who p, .plan-block__head .price-note { max-width: 60ch; }
+.plan-block__setup .box__body > p { max-width: 62ch; }
 .box { padding: var(--s-6); border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .box > h3 { font-size: 1.25rem; margin-bottom: var(--s-4); }
 .box + .box { margin-top: var(--s-5); }
@@ -467,6 +469,37 @@ a.card:active { transform: scale(.985); }
 .build-only__prices { display: grid; gap: var(--s-3); }
 .build-only__prices div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
 .build-only__prices dt { color: var(--muted); }
+/* which plan fits, in three rows: name, price, one line. Each row jumps to its plan below. */
+.chooser { margin-top: var(--s-6); border-top: 2px solid var(--ink); }
+.chooser__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); align-items: center; padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line-strong); color: inherit; text-decoration: none; transition: background-color 180ms ease; }
+.chooser__name { display: flex; align-items: center; gap: var(--s-3); min-width: 0; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+.chooser__name .glyph { flex: none; }
+.chooser__price { font-size: 1.1875rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chooser__price span { font-size: var(--t-small); font-weight: 400; color: var(--muted); }
+.chooser__pick { grid-column: 1 / -1; color: var(--muted); max-width: 60ch; }
+.chooser__pick strong { color: var(--ink); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .chooser__row:hover { background: color-mix(in oklab, var(--ink) 4%, transparent); } }
+@media (min-width: 640px) { .chooser__pick { padding-left: calc(2.125rem + var(--s-3)); } }
+
+.price__from { color: var(--muted); font-size: 1rem; }
+.plan-block__ask { margin-top: var(--s-4); }
+
+/* when the site files unlock: the rule beside its small table */
+.files { display: grid; gap: var(--s-5); }
+.files > .head { margin-bottom: 0; }
+.files > .head p { color: var(--ink); font-size: var(--t-body); max-width: 62ch; }
+.files-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--line); padding: var(--s-2) var(--s-5) var(--s-3); }
+.files-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.files-table caption { padding: var(--s-3) 0 var(--s-2); text-align: left; font-weight: 600; }
+.files-table th, .files-table td { padding: var(--s-3) var(--s-3) var(--s-3) 0; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.files-table thead th { font-size: var(--t-small); font-weight: 500; color: var(--muted); }
+.files-table tbody th { font-weight: 500; }
+.files-note { margin-top: var(--s-3); max-width: 68ch; }
+.answer .files-wrap { margin-top: var(--s-4); }
+@media (max-width: 479px) { .files-wrap { padding-inline: var(--s-4); } .files-table th, .files-table td { font-size: 0.9375rem; padding-right: var(--s-2); } }
+@media (min-width: 960px) { .files { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: var(--s-8); align-items: start; } }
+
 .build-only__prices dd { font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .build-only > p { max-width: 62ch; }
 @media (min-width: 900px) { .build-only { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--s-8); align-items: start; } }
@@ -750,7 +783,7 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 /* every footer link is a 44px target, on a phone and on a desktop */
 .site-foot li a, .site-foot li span { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .site-foot li a { min-width: 2.75rem; }
-.foot-prices li { display: flex; justify-content: space-between; gap: var(--s-4); align-items: center; min-height: 2.75rem; }
+.foot-prices li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-4); align-items: center; min-height: 2.75rem; }
 .foot-prices span { color: #cfc7ba; }
 .foot-prices { max-width: 27rem; }
 .site-foot address { font-style: normal; }
@@ -910,95 +943,105 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 @keyframes dawn-shine { 0% { transform: translateX(-100%); animation-timing-function: cubic-bezier(.45, 0, .25, 1); } 30%, 100% { transform: translateX(640%); } }
 @keyframes dawn-sink { to { transform: translateY(55%); } }
 
-/* ---- a heading beside its content (the leak, the FAQ) */
-.split2 { display: grid; gap: var(--s-6) var(--s-8); }
-.split2__head { display: grid; gap: var(--s-4); align-content: start; }
-.split2__head p { font-size: var(--t-lead); line-height: 1.55; color: var(--muted); max-width: 30ch; }
-@media (min-width: 960px) {
-  .split2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
-  .split2__head { position: sticky; top: calc(var(--head) + var(--s-6)); align-self: start; }
+/* ---- below the hero (owner's conversion pass, Dec 16, 2026): he scrolls once and taps the button.
+   Short sections on flat paper with ink rules, no shadows. Every heading sits a fixed step above its rows. */
+.home > .section > .wrap > h2 { margin-bottom: var(--s-5); }
+.go { margin-top: var(--s-6); }
+@media (max-width: 519px) { .go > .btn { width: 100%; } }
+
+/* ---- the leak: three ruled cards, a headline and one sentence each */
+.leak__cards { display: grid; gap: var(--s-5); }
+.leak__cards > li { display: grid; gap: var(--s-2); align-content: start; padding-top: var(--s-4); border-top: var(--rule); }
+.leak__cards h3 { font-size: var(--t-h3); line-height: 1.2; }
+.leak__cards h3, .how__steps h3, .tier__top h3, .client h3 { font-weight: 600; letter-spacing: -0.01em; }
+.leak__cards p { max-width: 38ch; }
+@media (min-width: 900px) { .leak__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-7); } }
+
+/* ---- how it works: three steps, the number small and inline with the title. One row on a desktop,
+   a tight list on a phone. */
+.how__steps { counter-reset: how; border-top: var(--rule); }
+.how__steps > li { counter-increment: how; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--s-3); row-gap: var(--s-1);
+  padding-block: var(--s-4); border-bottom: 1px solid var(--line-strong); }
+.how__steps > li::before { content: counter(how); font: 800 1.125rem/1.35 var(--display); color: var(--link); }
+.how__steps h3 { font-size: 1.1875rem; line-height: 1.3; }
+.how__steps p { grid-column: 2; color: var(--muted); }
+@media (min-width: 900px) {
+  .how__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-7); border-top: 0; }
+  .how__steps > li { align-content: start; padding-block: var(--s-4) 0; border-top: var(--rule); border-bottom: 0; }
+  .how__steps h3 { font-size: var(--t-h3); }
 }
 
-/* ---- the leak: three ruled rows, the trouble in his words, then what catches it */
-.leak__list { border-top: var(--rule); }
-.leak__list > li { display: grid; gap: var(--s-2) var(--s-6); padding-block: var(--s-5) var(--s-6); border-bottom: 1px solid var(--line-strong); }
-.leak__list h3 { font-size: var(--t-h3); }
-.leak__fix { color: var(--muted); }
-.leak__fix strong { color: var(--link); font-weight: 600; }
-@media (min-width: 700px) {
-  .leak__list > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .leak__list h3 { grid-column: 1 / -1; }
-}
-
-/* ---- how it works: three steps in order */
-.how__steps { display: grid; gap: var(--s-6); counter-reset: how; }
-.how__steps > li { counter-increment: how; display: grid; gap: var(--s-3); align-content: start; padding-top: var(--s-5); border-top: var(--rule); }
-.how__steps > li::before { content: counter(how); font: 800 clamp(2.25rem, 1.5vw + 1.875rem, 3rem)/1 var(--display); margin-bottom: var(--s-2); }
-.how__steps p { max-width: 42ch; }
-.how__more, .prices__more { margin-top: var(--s-6); }
-@media (min-width: 900px) { .how__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-7); } }
-
-/* ---- prices: one printed sheet, builds on the left and plans on the right, with dotted leaders */
-.sheet { display: grid; gap: var(--s-8); padding: clamp(1.25rem, 3vw, 3rem); background: var(--card); border: var(--rule); border-radius: var(--r-md); }
-.sheet__col { display: grid; gap: var(--s-5); align-content: start; }
-.sheet__h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-4);
-  padding-bottom: var(--s-3); border-bottom: var(--rule); font: 800 1.25rem/1.2 var(--display); letter-spacing: -0.01em; }
-.sheet__h span { font: 500 var(--t-small)/1.4 var(--font); letter-spacing: 0; color: var(--muted); }
-.leader { display: flex; align-items: baseline; gap: var(--s-3); }
-.leader::after { content: ""; order: 1; flex: 1 1 1.5rem; min-width: 1.5rem; border-bottom: 2px dotted var(--line-strong); }
-.leader > :last-child { order: 2; }
-.sheet__rows { display: grid; gap: var(--s-4); }
-.sheet__rows dt { font-weight: 500; }
-.sheet__rows dd { margin: 0; font: 800 clamp(1.1875rem, 0.5vw + 1rem, 1.375rem)/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (max-width: 479px) { .leader { gap: var(--s-2); } }
-.sheet__rows dd span { font: 400 var(--t-small)/1 var(--font); color: var(--muted); }
-.sheet__notes { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); }
-.sheet__tiers { display: grid; gap: var(--s-5); }
-.sheet__notes li, .tier__list li { position: relative; padding-left: 1.125rem; line-height: 1.45; }
-.sheet__notes li::before, .tier__list li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--stripe-orange); }
-.sheet__fine { font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
-.tier { display: flex; flex-direction: column; gap: var(--s-2); padding-bottom: var(--s-5); border-bottom: 1px solid var(--line-strong); }
-.tier h4 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
-.tier__price { display: grid; justify-items: end; gap: var(--s-1); font: 800 1.5rem/1 var(--display); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tier__unit { margin-left: 0.125rem; font: 500 1rem/1 var(--font); color: var(--muted); }
-.tier__plus { font: 500 var(--t-small)/1.2 var(--font); color: var(--muted); }
-.tier__tag { color: var(--muted); }
-.tier__list { display: grid; align-content: start; gap: var(--s-1) var(--s-6); margin-top: var(--s-1); font-size: 0.9375rem; }
-.tier__list li.is-carry { grid-column: 1 / -1; font-weight: 600; }
+/* ---- prices: three paper cards. The bars say which plan holds which: one, two, three. */
+.tiers { display: grid; gap: var(--s-4); }
+.tier { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-5); background: var(--card);
+  border: 1px solid var(--line-strong); border-top: var(--rule); border-radius: 0 0 var(--r-md) var(--r-md); }
+.tier__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.tier__top h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
+.tier__top .glyph { flex: none; }
+.tier__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.375rem; font: 800 clamp(1.75rem, 0.6vw + 1.6rem, 2.125rem)/1.05 var(--display); font-variant-numeric: tabular-nums; }
+.tier__unit { font: 500 1rem/1 var(--font); color: var(--muted); }
+.tier__from { font: 500 1rem/1 var(--font); color: var(--muted); }
+.tier__sub { flex-basis: 100%; margin-top: var(--s-2); font: 600 0.9375rem/1.3 var(--font); }
+.tier__note { font-weight: 500; line-height: 1.4; }
+.tier__list { display: grid; align-content: start; gap: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: 1rem; }
+.tier__list li { position: relative; padding-left: 1.125rem; line-height: 1.4; }
+.tier__list li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--stripe-orange); }
+.tier__list li.is-carry { font-weight: 600; }
 .tier__list li.is-carry::before { background: var(--ink); }
-@media (min-width: 700px) and (max-width: 1199px) { .tier__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.tier__terms { font-size: var(--t-small); font-weight: 500; }
-@media (min-width: 1200px) {
-  .sheet__rows { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-7); }
-  .sheet__tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-  .tier { padding: 0 var(--s-6); border-bottom: 0; border-left: 1px solid var(--line-strong); }
-  .tier:first-child { padding-left: 0; border-left: 0; }
-  .tier:last-child { padding-right: 0; }
-  .tier__terms { margin-top: auto; padding-top: var(--s-3); }
+.tier__foot { align-self: end; }
+.tier__foot .demo-link { min-height: 2.75rem; }
+.prices__builds { margin-top: var(--s-5); }
+.prices__builds .text-link { display: flex; width: fit-content; }
+.prices .go { margin-top: var(--s-4); }
+@media (min-width: 900px) {
+  .tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+  .tier { padding: var(--s-6); }
 }
-/* where subgrid is supported, the three plans share rows, so names, taglines and terms line up across the sheet */
+/* where subgrid is supported the three cards share rows, so prices, notes and lists start on the same lines */
 @supports (grid-template-rows: subgrid) {
-  @media (min-width: 1200px) {
-    .sheet__tiers { grid-template-rows: repeat(5, auto); }
-    .tier { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: var(--s-2); align-content: start; }
-    .tier__terms { margin-top: 0; align-self: end; }
+  @media (min-width: 900px) {
+    .tiers { grid-template-rows: repeat(5, auto); }
+    .tier { grid-row: span 5; grid-template-rows: subgrid; }
+    .tier__top { grid-row: 1; } .tier__price { grid-row: 2; } .tier__note { grid-row: 3; } .tier__list { grid-row: 4; } .tier__foot { grid-row: 5; }
   }
 }
-.tier__demo { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-4); }
-.tier__demo > span { font-size: var(--t-small); color: var(--muted); }
 
-/* ---- real work: the two client sites, then the concept templates under them */
-.clients { display: grid; gap: var(--s-8); }
-@media (min-width: 900px) { .clients { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); } }
-.client { display: grid; gap: var(--s-3); align-content: start; }
-.client__shot { aspect-ratio: 16 / 10; margin-bottom: var(--s-3); }
-.client > p:not([class]) { max-width: 60ch; }
-.client__meta, .concepts__note { margin-top: calc(-1 * var(--s-2)); font-size: var(--t-small); font-weight: 600; color: var(--link); }
-.concepts { margin-top: var(--s-9); padding-top: var(--s-7); border-top: var(--rule); }
-.concepts__head { display: grid; gap: var(--s-3); max-width: 47.5rem; margin-bottom: var(--s-6); }
-.concepts__head h3 { font-size: clamp(1.375rem, 0.6vw + 1.2rem, 1.75rem); line-height: 1.2; }
-.concepts__head > p:last-child { color: var(--muted); }
-.ind-tag { box-shadow: none; padding: 0; border-radius: 0; font-size: 0.8125rem; }
+/* "Pilot", "Limited pilot": a plain flag beside a plan's name, in the sun's own yellow */
+.plan-label { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 0.25rem; background: color-mix(in oklab, var(--stripe-sun) 38%, var(--card));
+  font: 600 0.8125rem/1.4 var(--font); letter-spacing: 0; white-space: nowrap; vertical-align: middle; }
+h2 > .plan-label { margin-left: var(--s-3); }
+.chooser .plan-label, .compare .plan-label { margin-left: var(--s-2); }
+
+/* ---- real work: the two client sites, one line each */
+.clients { display: grid; gap: var(--s-6); }
+@media (min-width: 700px) { .clients { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); } }
+.client { display: grid; gap: var(--s-2); align-content: start; }
+.client__shot { aspect-ratio: 16 / 10; margin-bottom: var(--s-2); }
+.client h3 { font-size: 1.1875rem; line-height: 1.3; }
+.client h3 a { color: inherit; text-decoration-color: var(--line-strong); text-underline-offset: 0.25rem; }
+.client > p:not([class]) { max-width: 52ch; }
+.client__meta { font-size: var(--t-small); font-weight: 600; color: var(--link); }
+
+/* ---- three short answers, open: nothing to tap */
+.hfaq__list { display: grid; border-top: var(--rule); }
+.hfaq__list > div { display: grid; gap: var(--s-1); align-content: start; padding-block: var(--s-4); border-bottom: 1px solid var(--line-strong); }
+.hfaq__list dt { font-weight: 600; font-size: 1.125rem; line-height: 1.3; }
+.hfaq__list dd { margin: 0; max-width: 46ch; }
+.hfaq__more { margin-top: var(--s-3); }
+@media (min-width: 900px) {
+  .hfaq__list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-7); border-top: 0; }
+  .hfaq__list > div { padding-block: var(--s-4) 0; border-top: var(--rule); border-bottom: 0; }
+  .hfaq__more { margin-top: var(--s-5); }
+}
+
+/* ---- the phone bar: one button that follows the scroll once the hero is gone. site.js shows it and
+   takes it away over any button with the same words, over the form and over the footer. */
+.sticky-cta { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding-block: 0.625rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  background: var(--bg); border-top: 1px solid var(--line-strong); transform: translateY(105%); visibility: hidden;
+  transition: transform 220ms var(--ease-out), visibility 0s linear 220ms; }
+.sticky-cta.is-on { transform: none; visibility: visible; transition-delay: 0s; }
+.sticky-cta[hidden] { display: none; }
+@media (min-width: 700px) { .sticky-cta { display: none; } }
 
 /* ---- Nick: the two photos side by side as on About (same height, so the widths follow 4:5 and 7:5), the note under the night photo */
 .founder__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: var(--s-6) var(--s-3); }
@@ -1049,7 +1092,7 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 
 /* ------------------------------------------------------------------ print */
 @media print {
-  .site-head, .site-foot, .btn, .close-band { display: none !important; }
+  .site-head, .site-foot, .btn, .close-band, .sticky-cta { display: none !important; }
   body { background: #fff; }
 }
 

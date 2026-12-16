@@ -548,7 +548,7 @@ test('money: no key says "not connected"; a real zero is $0; totals come from wh
     if (p === 'charges') return { data: [{ status: 'succeeded', paid: true, amount: 195000, amount_captured: 195000, amount_refunded: 0 }, { status: 'succeeded', paid: true, amount: 15000, amount_captured: 15000, amount_refunded: 5000 }, { status: 'failed', paid: false, amount: 15000 }] };
     return { data: [{ customer: 'cus_a', number: 'INV-1', amount_remaining: 15000, attempt_count: 2, created: t - 86400, next_payment_attempt: t + 86400 }, { customer: 'cus_b', amount_remaining: 150000, attempt_count: 0, created: t }] };
   };
-  const accounts = [{ key: 'acme', business: 'Acme Plumbing', plan: 'core', planName: 'Core', stripeCustomerId: 'cus_a' }];
+  const accounts = [{ key: 'acme', business: 'Acme Plumbing', plan: 'core', planName: 'Lead Catch', stripeCustomerId: 'cus_a' }];
   const m = await money.summary({ accounts, env: {}, now: NOW, stripe });
   assert.equal(m.mrrCents, 15000 + 12500, 'a yearly plan counts as a twelfth a month');
   assert.equal(m.payingCount, 2); assert.equal(m.trialing.count, 1);

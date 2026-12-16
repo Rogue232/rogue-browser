@@ -253,7 +253,7 @@ test('site live on Front Desk waits for the phone line, then states the $550 fro
   assert.doesNotMatch(t, /first month is free|free until/i);
 });
 
-test('#20 free month ending: monthly Core and Autopilot only, exact date and rate; annual is held for the owner', async () => {
+test('#20 free month ending: monthly plans with a free month only (Lead Catch), exact date and rate; annual is held for the owner', async () => {
   const ends = iso(NOW + 3 * DAY);
   const p = seed({ go_live_at: iso(NOW - 27 * DAY), trial_ends_at: ends });
   const r = await triggers.trialEnding(p, { now: NOW });
@@ -342,38 +342,45 @@ test('F5-D with no refund is the owner\'s decision, made on the client\'s page',
   assert.equal(mine().length, 1);
 });
 
-test('files on exit: after a paid month the files are unlocked; the offer ends 60 days after the cancellation, read from the record', async () => {
-  // A. Months in: the first plan charge was 50 days ago and the paid period runs 12 more days.
+test('files on exit (Dec 16 rule): unlocked once the build-only price is paid in total; before that the email states the balance; 60 days, read from the record', async () => {
+  // A. One-pager on Lead Catch, 7 paid months in: $950 + 7 × $150 = $2,000, past the $1,950 build-only price.
   const end = Math.floor((NOW + 12 * DAY) / 1000);
-  const p = seed({ go_live_at: iso(NOW - 80 * DAY), trial_ends_at: iso(NOW - 50 * DAY) });
-  fake.rows('payments').push({ business_id: OWN, kind: 'invoice_paid', amount_cents: 15000, occurred_at: iso(NOW - 50 * DAY), stripe_object_id: 'in_1' });
+  const p = seed({ go_live_at: iso(NOW - 260 * DAY), trial_ends_at: iso(NOW - 230 * DAY), build_fee_paid_at: iso(NOW - 270 * DAY) });
+  for (let i = 0; i < 7; i++) fake.rows('payments').push({ business_id: OWN, kind: 'invoice_paid', amount_cents: 15000, occurred_at: iso(NOW - (230 - 30 * i) * DAY), stripe_object_id: 'in_a' + i });
   await triggers.cancellation(p, { id: 'sub_1', status: 'active', cancel_at_period_end: true, current_period_end: end }, { source: 'the Cancel plan button in their dashboard', now: NOW });
   let t = mine()[0].text;
   clean(t);
   assert.match(t, /Your complete site files are unlocked/);
   assert.match(t, /within 7 days of your reply/);
-  assert.ok(t.includes(pack.day(Date.parse(p.cancelled_at) + 60 * DAY)), 'the offer ends 60 days after the cancellation on the record');
-  assert.doesNotMatch(t, /unlock for one month at your plan rate/, 'no charge for files once a month has been paid');
+  assert.ok(t.includes(pack.day(Date.parse(p.cancelled_at) + 60 * DAY)), 'the window ends 60 days after the cancellation on the record');
+  assert.doesNotMatch(t, /remaining balance/, 'nothing left to pay once the build-only price is reached');
 
-  // B. In the first paid month: charged 5 days ago, cancelled, and the month they paid for runs out in 25 days.
+  // B. One paid month in: $950 + $150 = $1,100 paid, so $850 is left to reach $1,950.
   fake.reset(); sent.length = 0;
-  const q = seed({ go_live_at: iso(NOW - 35 * DAY), trial_ends_at: iso(NOW - 5 * DAY) });
+  const q = seed({ go_live_at: iso(NOW - 35 * DAY), trial_ends_at: iso(NOW - 5 * DAY), build_fee_paid_at: iso(NOW - 45 * DAY) });
   fake.rows('payments').push({ business_id: OWN, kind: 'invoice_paid', amount_cents: 15000, occurred_at: iso(NOW - 5 * DAY), stripe_object_id: 'in_2' });
   const end2 = Math.floor((NOW + 25 * DAY) / 1000);
   await triggers.cancellation(q, { id: 'sub_2', status: 'active', cancel_at_period_end: true, current_period_end: end2 }, { source: 'the Cancel plan button in their dashboard', now: NOW });
   t = mine()[0].text;
   clean(t);
-  assert.match(t, /Your complete site files are unlocked/, 'the month is paid for, so the files come with it');
+  assert.doesNotMatch(t, /files are unlocked/, 'one paid month no longer unlocks the files');
+  assert.match(t, /Your site files unlock once you've paid the build-only price in total\. Your remaining balance is \$850\./);
+  assert.match(t, /Your domain stays yours either way/);
   assert.ok(t.includes(pack.day(Date.parse(q.cancelled_at) + 60 * DAY)));
 
-  // The three sentences themselves: unlocked, one month at the plan rate, and nothing said when the facts are missing.
-  const when = { monthly_rate: '$150', files_offer_expiry_date: 'February 14, 2027' };
-  assert.match(pack.filesLine({ paidMonthCompleted: false, ...when }), /unlock for one month at your plan rate of \$150\. Reply within 60 days of cancellation \(by February 14, 2027\)/);
-  assert.match(pack.filesLine({ paidMonthCompleted: true, ...when }), /expires 60 days after cancellation, on February 14, 2027/);
-  assert.equal(pack.filesLine({ paidMonthCompleted: true, monthly_rate: '$150' }), null, 'no date on the record, no promise');
+  // The free month and a setup fee never count: only invoices from the day billing began.
+  const facts = await triggers.cancelFacts({ ...q, trial_ends_at: iso(NOW + 5 * DAY) }, fake.db);
+  assert.equal(facts.files.remainingCents, 100000, 'the same $150 before billing began is not a plan month');
+
+  // The sentences themselves: unlocked, a balance to pay, and nothing said when a fact is missing.
+  const when = { files_offer_expiry_date: 'February 14, 2027' };
+  assert.match(pack.filesLine({ unlocked: false, files_balance: '$850', ...when }), /remaining balance is \$850\. Pay it within 60 days of cancelling \(by February 14, 2027\) and the files are yours; after that date we may delete them\./);
+  assert.match(pack.filesLine({ unlocked: true, ...when }), /Reply within 60 days of cancelling \(by February 14, 2027\); after that date we may delete them\./);
+  assert.equal(pack.filesLine({ unlocked: true }), null, 'no date on the record, no promise');
+  assert.equal(pack.filesLine({ unlocked: false, ...when }), null, 'no balance on the record, no promise');
 });
 
-test('cancelled inside the first 30 days (F5-B): waits for the refund, then states it, the files offer and the 60-day date', async () => {
+test('cancelled inside the first 30 days (F5-B): waits for the refund, then states it, the files balance and the 60-day date', async () => {
   const ends = iso(NOW + 10 * DAY);
   const p = seed({ go_live_at: iso(NOW - 20 * DAY), trial_ends_at: ends });
   const sub = { id: 'sub_1', status: 'canceled', canceled_at: Math.floor(NOW / 1000), ended_at: Math.floor(NOW / 1000) };
@@ -386,7 +393,8 @@ test('cancelled inside the first 30 days (F5-B): waits for the refund, then stat
   const t = mine()[0].text;
   clean(t);
   assert.match(t, /\$950/);
-  assert.match(t, /\$150/, 'the files offer is one month at their plan rate');
+  assert.match(t, /Your remaining balance is \$1,950\./, 'the build fee came back, so the whole build-only price is left to pay for the files');
+  assert.doesNotMatch(t, /one month at your plan rate/);
   assert.ok(t.includes(pack.day(Date.parse(p.cancelled_at) + 60 * DAY)), 'the offer ends 60 days after cancelling');
   assert.equal(log('F5A').length, 0);
 });
@@ -771,7 +779,7 @@ test('the dashboard has the Cancel plan button the emails promise, and old email
 });
 
 test('every client-facing text in the pack carries the mailing address and no personal name; none promises texting', () => {
-  const sample = { first: 'Sam', business_suffix: '', plan: 'Core', title: 'T', id: 'abc12345', status: 'in_progress', quoted_reply_text: '> hi', quoted_message_text: '> hi', names: ['a.png'], submitted_fields: 'Name: A',
+  const sample = { first: 'Sam', business_suffix: '', plan: 'Lead Catch', title: 'T', id: 'abc12345', status: 'in_progress', quoted_reply_text: '> hi', quoted_message_text: '> hi', names: ['a.png'], submitted_fields: 'Name: A',
     trial_end_date: 'January 15, 2027', monthly_rate: '$150', domain_line: 'D.', build_type: 'website', review_days: '10', free_month_line: 'F.', missing_items: '- x', domain: 'x.example', domain_step: 'S.', guide_link: 'https://x.example/g',
     business: 'B', site_address: 'https://x.example', first_charge_line: 'C.', end_date: 'January 1, 2027', files_line: 'F.', balance_line: 'B.', refund_amount: '$950', refund_date: 'January 2, 2027', charge_status_line: 'C.',
     refund_line: 'R.', no_refund_line: '', issue_list: '- x', request_title: 'T', date: 'January 1, 2027', renewal_date: 'January 1, 2027', annual_amount: '$1,500', build_only_fee: '$1,950', review_link: 'https://x.example/r', files_delivery_link: 'https://x.example/f', submitter_name: 'A' };

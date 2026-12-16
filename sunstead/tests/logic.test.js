@@ -72,9 +72,11 @@ test('a product whose IDs are blank is never matched', () => {
   IDS.core.priceId = 'price_test_core';
 });
 
-test('prices match the Dec 6 lineup; legacy prices are kept for grandfathered clients', () => {
+test('prices match the Dec 16 offer; legacy prices are kept for grandfathered clients', () => {
   assert.equal(PLANS.core.cents, 15000);
-  assert.equal(PLANS.autopilot.cents, 25000);
+  assert.equal(PLANS.core.name, 'Lead Catch');
+  assert.equal(PLANS.autopilot.cents, 25000, 'kept dark, not sold');
+  assert.equal(PLANS.autopilot.offered, false); assert.equal(PLANS.autopilot.shown, false);
   assert.equal(PLANS.front_desk.cents, 55000);
   assert.equal(PLANS.core.freeMonth, true);
   assert.equal(PLANS.autopilot.freeMonth, true);
@@ -89,7 +91,7 @@ test('prices match the Dec 6 lineup; legacy prices are kept for grandfathered cl
   assert.equal(QUOTED_BUILDS.ambitious.quoted, true);
   assert.equal(QUOTED_BUILDS.ambitious.cents, undefined, 'the Ambitious Build has no fixed price');
   assert.equal(Object.keys(BUILDS).some((k) => /bundle|package/i.test(k)), false, 'no bundle or package build');
-  assert.deepEqual(OFFERED_PLANS, ['core', 'autopilot', 'front_desk']);
+  assert.deepEqual(OFFERED_PLANS, ['core', 'front_desk']);
   assert.deepEqual(OFFERED_BUILDS, ['one_pager_launch', 'website_launch']);
   assert.equal(PLANS.upkeep.cents, 7500); assert.equal(PLANS.upkeep.legacy, true);
   assert.equal(PLANS.upkeep_large.cents, 15000);
@@ -128,7 +130,7 @@ test('the live config: every new price waits for its Stripe IDs, and every retir
     for (const r of fresh[k].retired) assert.ok(/^plink_/.test(r.linkId) && /^price_/.test(r.priceId), `${k}: retired IDs are real IDs`);
     assert.ok(!fresh[k].retired.some((r) => r.url && r.url === fresh[k].url), `${k}: the old link is never the offered link`);
   }
-  assert.ok(fresh.core.retired.length, 'the old $130 Core price still matches');
+  assert.ok(fresh.core.retired.length, 'the earlier price behind the Lead Catch key still matches');
 });
 
 test('every Stripe ID is read from the one config file', () => {
@@ -148,12 +150,12 @@ test('payment links carry the account id and email', () => {
 });
 
 test('upgrades only offer offered plans; grandfathered clients keep their plan', () => {
-  assert.deepEqual(upgradeTargets(null).map((p) => p.key), ['core', 'autopilot', 'front_desk']);
+  assert.deepEqual(upgradeTargets(null).map((p) => p.key), ['core', 'front_desk']);
   assert.deepEqual(upgradeTargets('upkeep'), []);
   assert.deepEqual(upgradeTargets('upkeep_large'), []);
   assert.deepEqual(upgradeTargets('managed'), []);
-  assert.deepEqual(upgradeTargets('core').map((p) => p.key), ['autopilot', 'front_desk']);
-  assert.deepEqual(upgradeTargets('autopilot').map((p) => p.key), ['front_desk']);
+  assert.deepEqual(upgradeTargets('core').map((p) => p.key), ['front_desk']);
+  assert.deepEqual(upgradeTargets('autopilot'), [], 'an account still carrying the retired key is changed by email, never by a button');
   assert.deepEqual(upgradeTargets('front_desk'), []);
 });
 
@@ -216,23 +218,24 @@ test('the browser and admin mirrors carry the same prices and order as the catal
   const planCore = require(path.join(__dirname, '..', 'portal', 'lib', 'plan-core.js'));
   const { PLAN_ORDER, OFFERED_PLANS } = lib('catalog.js');
   assert.deepEqual(planCore.PLAN_ORDER, PLAN_ORDER);
-  assert.deepEqual(PLAN_ORDER, OFFERED_PLANS, 'the ladder is the three plans sold today');
-  for (const k of ['core', 'autopilot', 'front_desk']) {
+  assert.deepEqual(PLAN_ORDER, OFFERED_PLANS, 'the ladder is the plans with a checkout today');
+  for (const k of ['core', 'front_desk']) {
     assert.equal(planCore.hasFeature(k, 'small_updates'), true, k + ' includes the small monthly updates');
     assert.equal(planCore.PLAN_CENTS[k], PLANS[k].cents, k + ' price matches the catalog');
   }
   assert.equal(planCore.hasFeature('core', 'instant_reply'), false);
   assert.equal(planCore.hasFeature('autopilot', 'instant_reply'), true);
-  assert.equal(planCore.hasFeature('front_desk', 'instant_reply'), true, 'Front Desk includes everything in Autopilot');
+  assert.equal(planCore.hasFeature('front_desk', 'instant_reply'), false, 'Front Desk is Lead Catch plus call answering: no follow-up emails (Dec 16)');
   assert.equal(planCore.hasFeature('autopilot', 'calls'), false);
   assert.equal(planCore.hasFeature('front_desk', 'calls'), true);
   const fs = require('node:fs');
   const app = fs.readFileSync(path.join(__dirname, '..', 'portal', 'app.js'), 'utf8');
   const admin = fs.readFileSync(path.join(__dirname, '..', 'portal', 'lib', 'admin-core.js'), 'utf8');
-  for (const k of OFFERED_PLANS) {
-    const p = PLANS[k];
-    assert.match(app, new RegExp(`${k}: \\{ key: '${k}', name: '${p.name}', cents: ${p.cents}`), `portal/app.js mirrors ${k} at ${p.cents}`);
-    assert.match(admin, new RegExp(`${k}: ${p.cents}\\b`), `admin-core.js mirrors ${k} at ${p.cents}`);
+  // The browser copies are generated from the catalog (site-src/offer-sync.mjs); tests/offer.test.js checks they are
+  // current. Here: each carries the block, and nothing outside it types a plan price.
+  for (const src of [app, admin]) {
+    assert.match(src, /offer:start \(generated from netlify\/lib\/catalog\.js/);
+    for (const k of OFFERED_PLANS) assert.ok(src.includes(`"key":"${k}","name":"${PLANS[k].name}","cents":${PLANS[k].cents}`), `the generated offer carries ${k}`);
   }
 });
 

@@ -8,6 +8,10 @@ One Netlify project: the marketing site (`index.html`), the client portal (`port
 > plans, the admin Fleet view with HQ sync and Fleet Pause (`FLEET_SYNC_SECRET`, optional `FLEET_OWNER_EMAIL`),
 > and two migrations to run in order: `supabase/migration-plans-dec6.sql`, then `supabase/migration-fleet-dec6.sql`.
 > Sections below that describe the old single-page `index.html` are history.
+>
+> **Dec 16, 2026 offer reset.** The plans are Lead Catch (database key `core`), Front Desk (pilot) and Revenue
+> Recovery (limited pilot, ask only, no checkout). Autopilot is no longer sold; its code is kept dark. Every name
+> and price lives in `netlify/lib/catalog.js` and nowhere else.
 
 ## (a) What was built, and why this backend
 

@@ -5,11 +5,32 @@
 // (locked_rate_cents) and are never rewritten by this file.
 const IDS = require('./stripe-ids');
 
-// The plans sold today, cheapest first (the upgrade ladder). The three legacy keys in PLANS below are
-// kept only so Stripe payments made on them are still recognised; they get Core's rules everywhere
-// (portal/lib/plan-core.js) and are never sold or offered as an upgrade.
-const PLAN_ORDER = ['core', 'autopilot', 'front_desk'];
-const OFFERED_PLANS = ['core', 'autopilot', 'front_desk'];
+// THE OFFER (owner, Dec 16, 2026). Every plan name, price, label and bullet is written here once and
+// read everywhere else: the public pages (site-src/lib.mjs), the checkout, the emails, Maya's fact
+// sheet and the portal (its browser copy is generated from this file by `npm run build`,
+// site-src/offer-sync.mjs). No price is typed into a page.
+//   Lead Catch         $150/mo or $1,500/yr. A website plan: no phone answering. First month free.
+//   Front Desk         $550/mo + $350 setup. Lead Catch plus an AI that answers missed and after-hours
+//                      calls. No free month. Labelled "Pilot" until the owner says a client line has
+//                      run 30 days.
+//   Revenue Recovery   from $1,050/mo + $750 setup. Limited pilot, ask us: no Stripe product, no
+//                      checkout, no account plan. Sold by hand from the contact form.
+// The database key of Lead Catch stays `core` (profiles.plan, Stripe metadata, every stored row).
+// Autopilot is no longer sold: its key stays here, unoffered, only so its dark engine, its test business
+// and any payment still in flight on its retired link resolve. Nothing public names it.
+const REVENUE_RECOVERY_MONTHLY = 1050;
+const REVENUE_RECOVERY_SETUP = 750;
+const ANNUAL_MULTIPLE = 10; // a yearly plan is billed at 10x its monthly rate
+const FILES_WINDOW_DAYS = 60; // after cancelling: how long the remaining files balance can be paid
+
+// The plans a client can be on, cheapest first (the upgrade ladder), and the plans a checkout may sell.
+// The three legacy keys in PLANS below are kept only so Stripe payments made on them are still
+// recognised; they get Lead Catch's rules everywhere (portal/lib/plan-core.js) and are never sold.
+const PLAN_ORDER = ['core', 'front_desk'];
+const OFFERED_PLANS = ['core', 'front_desk'];
+// The plans the public site shows, in order. Revenue Recovery is shown and never sold through checkout.
+const SHOWN_PLANS = ['core', 'front_desk', 'revenue_recovery'];
+const YEARLY_PLANS = ['core'];
 const OFFERED_BUILDS = ['one_pager_launch', 'website_launch'];
 
 // Live getters read stripe-ids.js at call time, so filling in the config needs no other change.
@@ -32,31 +53,48 @@ function withStripe(product) {
 }
 
 const PLANS = {
-  // The three plans sold today. Each includes everything in the plan before it. Email only: no plan
-  // sends texts. Core and Autopilot start with a free month; Front Desk has none and bills from the day
-  // its phone line goes live (setupKey: the one-time phone setup charged with the build fee).
+  // Each shown plan includes everything in the plan before it. Email only: no plan sends texts.
+  //   bullets  the short list on Home's price cards      perks  the full list (Plans page, portal)
+  //   pick     the one line that says who it is for      label  shown beside the name while it is a pilot
   core: withStripe({
-    key: 'core', kind: 'plan', mode: 'subscription', name: 'Core', cents: 15000, offered: true, freeMonth: true,
-    tagline: 'Built to be found.',
-    perks: ['A daily automatic check of your site', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, sitemap submitted', 'Google Business Profile set up correctly', 'Quote requests forwarded to your email as they come in', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'],
-  }),
-  autopilot: withStripe({
-    key: 'autopilot', kind: 'plan', mode: 'subscription', name: 'Autopilot', cents: 25000, offered: true, freeMonth: true,
-    tagline: 'Follow-up that runs itself.',
-    perks: ['Everything in Core', 'An instant reply email to every new lead, in your name, within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report'],
+    key: 'core', id: 'lead-catch', kind: 'plan', mode: 'subscription', name: 'Lead Catch', cents: 15000, offered: true, shown: true, freeMonth: true, yearly: true,
+    tagline: 'A website that catches the people already trying to reach you.',
+    pick: 'Pick this if you want a website built to be found that emails you quote requests as they come in.',
+    scope: 'A website plan. No phone answering.',
+    bullets: ['Your site hosted and checked daily', 'Quote requests emailed to you as they come in', 'Google Business Profile set up', 'A monthly count of who reached you'],
+    perks: ['Your website, with hosting included', 'A daily automatic check that the site is up and its forms work', 'SEO basics: titles and descriptions for each service and town, schema, sitemap submitted', 'Google Business Profile set up', 'Quote requests emailed to you as they come in', 'A monthly report of the leads your site caught', 'Up to 2 small updates a month'],
   }),
   front_desk: withStripe({
-    key: 'front_desk', kind: 'plan', mode: 'subscription', name: 'Front Desk', cents: 55000, offered: true, freeMonth: false,
-    setupKey: 'phone_setup',
-    tagline: 'Never miss a lead.',
-    perks: ['Everything in Autopilot', 'An AI phone line that answers your missed calls: after hours, when you are busy, when nobody picks up', 'An email summary of every call it answers', 'You keep your number: unanswered calls forward to the line'],
+    key: 'front_desk', id: 'front-desk', kind: 'plan', mode: 'subscription', name: 'Front Desk', cents: 55000, offered: true, shown: true, freeMonth: false,
+    setupKey: 'phone_setup', label: 'Pilot',
+    tagline: 'Answers the calls you miss.',
+    pick: 'Pick this if you miss calls while you’re on a job or after hours.',
+    carry: 'Everything in Lead Catch',
+    bullets: ['AI answers your missed and after-hours calls', 'An email summary of every call'],
+    perks: ['Maya, an AI that answers your missed and after-hours calls', 'An email summary of every call she answers', 'You keep your number: calls you don’t answer forward to the line'],
+  }),
+  // Limited pilot, sold by hand: no Stripe product, no checkout, no buy button anywhere. `ask` is the
+  // contact-form option its "Ask us" link opens. Its setup fee is the whole setup, phone line included.
+  revenue_recovery: {
+    key: 'revenue_recovery', id: 'revenue-recovery', kind: 'plan', name: 'Revenue Recovery', cents: REVENUE_RECOVERY_MONTHLY * 100, setupCents: REVENUE_RECOVERY_SETUP * 100,
+    offered: false, shown: true, from: true, askOnly: true, ask: 'revenue-recovery', freeMonth: false, label: 'Limited pilot',
+    tagline: 'Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.',
+    pick: 'Pick this if you send a lot of quotes and have past customers you never get back to.',
+    carry: 'Everything in Front Desk',
+    bullets: ['Follow-ups on quotes you already gave', 'Reminders that bring past customers back', 'Yearly maintenance plans'],
+    perks: ['Follow-up emails on the estimates you already sent', 'Seasonal and past-customer reminder emails', 'A maintenance-plan signup page, billed through your own Stripe', 'A monthly dollars-recovered report', 'Email only'],
+  },
+  // No longer sold (Dec 16, 2026). Kept, unoffered and unshown, for the dark engine and its test business.
+  autopilot: withStripe({
+    key: 'autopilot', kind: 'plan', mode: 'subscription', name: 'Autopilot', cents: 25000, offered: false, shown: false, dark: true, freeMonth: true,
+    perks: [],
   }),
   // Legacy keys (Dec 7, 2026): kept ONLY so Stripe payments on their retired links and prices are still
   // recognised. Nothing from these older plans is promised anywhere: the portal gives an account on one
-  // of these keys Core's rules (portal/lib/plan-core.js LEGACY_TO) at its own locked rate.
-  upkeep: withStripe({ key: 'upkeep', kind: 'plan', mode: 'subscription', name: 'Core', cents: 7500, legacy: true, perks: [] }),
-  upkeep_large: withStripe({ key: 'upkeep_large', kind: 'plan', mode: 'subscription', name: 'Core', cents: 15000, legacy: true, perks: [] }),
-  managed: withStripe({ key: 'managed', kind: 'plan', mode: 'subscription', name: 'Core', cents: 39900, legacy: true, perks: [] }),
+  // of these keys Lead Catch's rules (portal/lib/plan-core.js LEGACY_TO) at its own locked rate.
+  upkeep: withStripe({ key: 'upkeep', kind: 'plan', mode: 'subscription', name: 'Lead Catch', cents: 7500, legacy: true, perks: [] }),
+  upkeep_large: withStripe({ key: 'upkeep_large', kind: 'plan', mode: 'subscription', name: 'Lead Catch', cents: 15000, legacy: true, perks: [] }),
+  managed: withStripe({ key: 'managed', kind: 'plan', mode: 'subscription', name: 'Lead Catch', cents: 39900, legacy: true, perks: [] }),
 };
 
 // The price ladder (Dec 7, 2026). It ends in 50 on purpose, and the website is the one-pager plus five
@@ -64,8 +102,11 @@ const PLANS = {
 // build price: there is no bundle or package build. The keys stay as they were (the database's
 // profiles.build check allows exactly these), so a client who paid the old $250/$500 keeps the same build.
 const BUILDS = {
-  one_pager_launch: withStripe({ key: 'one_pager_launch', kind: 'build', mode: 'payment', name: 'One-pager', cents: 95000, offered: true }),
-  website_launch: withStripe({ key: 'website_launch', kind: 'build', mode: 'payment', name: 'Website', cents: 195000, offered: true, pages: 6 }),
+  // cents: the build fee with a plan. noPlanCents: the build-only price (design and files only, owner,
+  // Dec 11, 2026), which is also what a client on a plan must have paid in total before the site files
+  // unlock (see filesUnlockMonths below). reviewDays: business days until the finished site is ready.
+  one_pager_launch: withStripe({ key: 'one_pager_launch', kind: 'build', mode: 'payment', name: 'One-pager', cents: 95000, noPlanCents: 195000, reviewDays: 5, offered: true }),
+  website_launch: withStripe({ key: 'website_launch', kind: 'build', mode: 'payment', name: 'Website', cents: 195000, noPlanCents: 335000, reviewDays: 10, offered: true, pages: 6 }),
   // Legacy (grandfathered only; the outright-build links are retired).
   preview_build: withStripe({ key: 'preview_build', kind: 'build', mode: 'payment', name: 'Preview Build', cents: 15000, legacy: true }),
   one_pager: withStripe({ key: 'one_pager', kind: 'build', mode: 'payment', name: 'One-Pager', cents: 19900, legacy: true }),
@@ -112,25 +153,23 @@ const ADDONS = {
 const bundle = (key, build, plan, extra = {}) => withStripe({
   key, kind: 'bundle', mode: plan ? 'subscription' : 'payment', build, plan, setup: plan === 'front_desk' ? 'phone_setup' : null,
   ...extra,
-  cents: extra.filesOnly ? extra.cents : BUILDS[build].cents + (plan === 'front_desk' ? 35000 : 0),
+  cents: extra.filesOnly ? extra.cents : BUILDS[build].cents + (plan === 'front_desk' ? EXTRAS.phone_setup.cents : 0),
 });
 const BUNDLES = {
   one_pager_core: bundle('one_pager_core', 'one_pager_launch', 'core'),
-  one_pager_autopilot: bundle('one_pager_autopilot', 'one_pager_launch', 'autopilot'),
   one_pager_front_desk: bundle('one_pager_front_desk', 'one_pager_launch', 'front_desk'),
   website_core: bundle('website_core', 'website_launch', 'core'),
-  website_autopilot: bundle('website_autopilot', 'website_launch', 'autopilot'),
   website_front_desk: bundle('website_front_desk', 'website_launch', 'front_desk'),
-  one_pager_files: bundle('one_pager_files', 'one_pager_launch', null, { filesOnly: true, cents: 195000, name: 'One-pager, design and files only' }),
-  website_files: bundle('website_files', 'website_launch', null, { filesOnly: true, cents: 335000, name: 'Website, design and files only' }),
+  one_pager_files: bundle('one_pager_files', 'one_pager_launch', null, { filesOnly: true, cents: BUILDS.one_pager_launch.noPlanCents, name: 'One-pager, design and files only' }),
+  website_files: bundle('website_files', 'website_launch', null, { filesOnly: true, cents: BUILDS.website_launch.noPlanCents, name: 'Website, design and files only' }),
 };
 for (const b of Object.values(BUNDLES)) if (!b.name) b.name = `${BUILDS[b.build].name} + ${PLANS[b.plan].name}`;
 
-const ALL = [...Object.values(BUNDLES), ...Object.values(PLANS), ...Object.values(BUILDS), ...Object.values(EXTRAS), ...Object.values(ADDONS)];
+const ALL = [...Object.values(BUNDLES), ...Object.values(PLANS).filter((p) => p.mode), ...Object.values(BUILDS), ...Object.values(EXTRAS), ...Object.values(ADDONS)];
 
 // Recognises a Stripe purchase. Tries the Payment Link first, then the Price. The product found must
 // also match the checkout's mode (a subscription link can never activate a one-time build, or the
-// reverse). Amounts are deliberately not an input: two products can share a price ($150 Core vs the
+// reverse). Amounts are deliberately not an input: two products can share a price ($150 Lead Catch vs the
 // legacy $150 Priority), but they never share a link or a price ID.
 function identify({ mode, paymentLinkId, priceId } = {}) {
   const fits = (p) => !mode || p.mode === mode;
@@ -155,7 +194,46 @@ function checkoutUrl(link, { accountId, email }) {
 function upgradeTargets(currentPlanKey) {
   if (PLANS[currentPlanKey] && PLANS[currentPlanKey].legacy) return [];
   const i = PLAN_ORDER.indexOf(currentPlanKey);
+  if (currentPlanKey && i === -1) return []; // a key that is not on today's ladder (the unsold Autopilot)
   return PLAN_ORDER.slice(i + 1).filter((k) => OFFERED_PLANS.includes(k)).map((k) => PLANS[k]);
 }
 
-module.exports = { BUNDLES, PLANS, BUILDS, QUOTED_BUILDS, EXTRAS, ADDONS, PLAN_ORDER, OFFERED_PLANS, OFFERED_BUILDS, identify, checkoutUrl, upgradeTargets };
+// ---------------------------------------------------------------- site files (owner, Dec 16, 2026)
+// Site files unlock when the client has paid the build-only price in total. The build fee and paid plan
+// months count; free months and setup fees do not. An extra page adds its price to both sides, so it
+// never changes the month count. Leaving sooner: pay the remaining balance, within FILES_WINDOW_DAYS of
+// cancelling; after that the files may be deleted. The domain is always the client's and is never held.
+const extraPagesCents = (n) => Math.max(0, Number(n) || 0) * EXTRAS.extra_page.cents;
+// What must be paid in total before the files unlock.
+function filesTargetCents(buildKey, extraPages = 0) {
+  const b = BUILDS[buildKey];
+  return b && b.noPlanCents ? b.noPlanCents + extraPagesCents(extraPages) : null;
+}
+// Paid plan months until the files unlock, for a plan and a build at today's prices.
+function filesUnlockMonths(planKey, buildKey) {
+  const plan = PLANS[planKey], b = BUILDS[buildKey];
+  if (!plan || !b || !b.noPlanCents) return null;
+  return Math.ceil((b.noPlanCents - b.cents) / plan.cents);
+}
+// Where one account stands. buildPaidCents: the build fee paid and not refunded (extra pages included);
+// planPaidCents: plan charges paid (monthly or yearly, never a setup fee). null when the build is unknown.
+function filesBalance({ build, extraPages = 0, buildPaidCents = 0, planPaidCents = 0 } = {}) {
+  const target = filesTargetCents(build, extraPages);
+  if (target == null) return null;
+  const paid = Math.max(0, Number(buildPaidCents) || 0) + Math.max(0, Number(planPaidCents) || 0);
+  const remaining = Math.max(0, target - paid);
+  return { targetCents: target, paidCents: paid, remainingCents: remaining, unlocked: remaining === 0 };
+}
+// The small table on the Plans page and the FAQ: [plan, one-pager months, website months].
+const filesTable = () => SHOWN_PLANS.map((k) => ({ plan: k, name: PLANS[k].name, onePager: filesUnlockMonths(k, 'one_pager_launch'), website: filesUnlockMonths(k, 'website_launch') }));
+
+// "$150", "$1,050": whole dollars, the way every page and email prints a catalog price.
+const dollars = (cents) => '$' + (cents / 100).toLocaleString('en-US', { maximumFractionDigits: 0 });
+// The setup fee a plan carries, in cents (Front Desk: the phone setup extra; Revenue Recovery: its own).
+const setupCents = (planKey) => { const p = PLANS[planKey] || {}; return p.setupCents || (p.setupKey ? EXTRAS[p.setupKey].cents : 0); };
+
+module.exports = {
+  BUNDLES, PLANS, BUILDS, QUOTED_BUILDS, EXTRAS, ADDONS, PLAN_ORDER, OFFERED_PLANS, SHOWN_PLANS, YEARLY_PLANS, OFFERED_BUILDS, identify, checkoutUrl, upgradeTargets,
+  REVENUE_RECOVERY_MONTHLY, REVENUE_RECOVERY_SETUP, ANNUAL_MULTIPLE, FILES_WINDOW_DAYS,
+  filesTargetCents, filesUnlockMonths, filesBalance, filesTable, dollars, setupCents,
+};

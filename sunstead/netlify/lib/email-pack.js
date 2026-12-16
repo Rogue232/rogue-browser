@@ -1,5 +1,5 @@
-// The approved email texts: Approval Pack v3.6 (Dec 13, 2026), word for word. The pack itself is
-// docs/email-pack-v3.6.md and a test compares every text here against it, so a wording change has to be
+// The approved email texts: Approval Pack v3.7 (Dec 16, 2026: the offer reset on top of v3.6, Dec 13),
+// word for word. The pack itself is docs/email-pack-v3.7.md and a test compares every text here against it, so a wording change has to be
 // made there first, with the owner's approval, and then here.
 //
 // Rules this file keeps (the pack's Fields Glossary and build notes):
@@ -18,7 +18,12 @@ const SITE = 'https://sunsteadstudio.com'; // printed in full in the pack
 const DASH = `${SITE}/portal/dashboard.html`;
 const TZ = 'America/New_York';             // the studio's time zone: every date in an email is read in it
 
-const PLAN_NAMES = { core: 'Core', autopilot: 'Autopilot', front_desk: 'Front Desk' };
+// Plan names are the catalog's (netlify/lib/catalog.js), never typed here. An account may still carry a
+// key that is no longer sold; it keeps that key's own rules (FREE_MONTH below) but is never named in a
+// template that prints {plan}.
+const catalog = require('./catalog');
+const PLAN_NAMES = Object.fromEntries(catalog.OFFERED_PLANS.map((k) => [k, catalog.PLANS[k].name]));
+const FREE_MONTH = (k) => !!(catalog.PLANS[k] && catalog.PLANS[k].kind === 'plan' && catalog.PLANS[k].freeMonth);
 const BUILD_TYPES = ['one-pager', 'website'];
 const REVIEW_DAYS = { 'one-pager': 5, website: 10 };
 const STATUSES = {
@@ -47,7 +52,7 @@ function day(value) {
   return d.toLocaleDateString('en-US', { timeZone: plain ? 'UTC' : TZ, year: 'numeric', month: 'long', day: 'numeric' });
 }
 const text = (v) => (v == null ? '' : String(v)).trim();
-const planKey = (plan) => (PLAN_NAMES[plan] ? plan : Object.keys(PLAN_NAMES).find((k) => PLAN_NAMES[k] === plan) || null);
+const planKey = (plan) => (PLAN_NAMES[plan] || FREE_MONTH(plan) ? plan : Object.keys(PLAN_NAMES).find((k) => PLAN_NAMES[k] === plan) || null);
 
 /* ------------------------------------------------------------------ conditional fields (glossary values, verbatim) */
 // Each returns the sentence, '' where the glossary allows an empty string, or null when it can't be
@@ -68,14 +73,14 @@ function f1Domain(mode, domain) {
 }
 function freeMonthLine(plan) {
   const k = planKey(plan);
-  if (k === 'core' || k === 'autopilot') return 'One less thing to count: your free month doesn\'t start until your site is live, so none of this waiting uses it up.';
+  if (FREE_MONTH(k)) return 'One less thing to count: your free month doesn\'t start until your site is live, so none of this waiting uses it up.';
   if (k === 'front_desk') return 'Front Desk has no free month. Billing starts when your phone service goes live, and we\'ll confirm that date with you.';
   return null;
 }
-// F4. interval: 'month' | 'year' (Core and Autopilot only). Every amount and date comes from the record.
+// F4. interval: 'month' | 'year' (yearly is for a free-month plan only). Every amount and date comes from the record.
 function firstChargeLine({ plan, interval = 'month', monthly_rate, trial_end_date, annual_amount, setup_fee, next_charge_date } = {}) {
   const k = planKey(plan);
-  if (k === 'core' || k === 'autopilot') {
+  if (FREE_MONTH(k)) {
     if (!text(trial_end_date)) return null;
     if (interval === 'year') {
       if (!text(annual_amount)) return null;
@@ -94,7 +99,7 @@ function firstChargeLine({ plan, interval = 'month', monthly_rate, trial_end_dat
 function chargeStatusLine(template, { plan, end_date, setup_fee } = {}) {
   const k = planKey(plan);
   const c = template === 'F5C';
-  if (k === 'core' || k === 'autopilot') {
+  if (FREE_MONTH(k)) {
     return c
       ? 'No monthly charge has landed yet, so there is no paid period to run out. Your site comes down today.'
       : 'your site comes down today. No monthly charge has landed yet, so there is no paid period to run out.';
@@ -127,12 +132,15 @@ function domainStep(hold, domain) {
   if (hold === 'transferred_in') return `Approve the transfer-back in the email from the registrar — it returns ${d} to an account you control, registered in your name.`;
   return null;
 }
-function filesLine({ paidMonthCompleted, monthly_rate, files_offer_expiry_date } = {}) {
+// The files rule (owner, Dec 16, 2026): the files unlock once the build fee and the paid plan months have
+// reached the build-only price. unlocked: true | false; files_balance: what is left to pay, from
+// catalog.filesBalance. Anything unknown returns null, so the email is held and flagged.
+function filesLine({ unlocked, files_balance, files_offer_expiry_date } = {}) {
   if (!text(files_offer_expiry_date)) return null;
-  if (paidMonthCompleted === true) return `Your complete site files are unlocked — we'll send them within 7 days of your reply telling us where to send them. This offer expires 60 days after cancellation, on ${files_offer_expiry_date}.`;
-  if (paidMonthCompleted === false) {
-    if (!text(monthly_rate)) return null;
-    return `Your site files unlock for one month at your plan rate of ${monthly_rate}. Reply within 60 days of cancellation (by ${files_offer_expiry_date}) if you'd like them; after that date the offer expires. Your domain stays yours either way.`;
+  if (unlocked === true) return `Your complete site files are unlocked — we'll send them within 7 days of your reply telling us where to send them. Reply within 60 days of cancelling (by ${files_offer_expiry_date}); after that date we may delete them.`;
+  if (unlocked === false) {
+    if (!text(files_balance)) return null;
+    return `Your site files unlock once you've paid the build-only price in total. Your remaining balance is ${files_balance}. Pay it within 60 days of cancelling (by ${files_offer_expiry_date}) and the files are yours; after that date we may delete them. Your domain stays yours either way.`;
   }
   return null;
 }
@@ -169,13 +177,13 @@ const T = {
 
 Thanks for signing up${f.business_suffix || ''}. Your account is ready.
 
-Right now you're in preview mode. You can look around your dashboard, edit your business details, and see exactly what the Core plan includes. Sending change requests unlocks once you start Core.
+Right now you're in preview mode. You can look around your dashboard, edit your business details, and see exactly what the ${PLAN_NAMES.core} plan includes. Sending change requests unlocks once you start ${PLAN_NAMES.core}.
 
 Your preview is free. If you like it, you'll see the exact price before you pay anything. Nothing is charged until you approve it.
 
 Open your dashboard: ${DASH}
 
-When your site goes live, your first month of Core is free. The free month starts then, not before. Your plan is month-to-month and you can cancel anytime from your dashboard or by replying to this email. Your domain and your content always stay yours.
+When your site goes live, your first month of ${PLAN_NAMES.core} is free. The free month starts then, not before. Your plan is month-to-month and you can cancel anytime from your dashboard or by replying to this email. Your domain and your content always stay yours.
 
 Questions? Reply to this email or write to hello@sunsteadstudio.com.
 
@@ -472,7 +480,7 @@ ${FOOTER}`,
     subject: (f) => `Your Sunstead year renews on ${f.renewal_date}`,
     body: (f) => `Hi ${f.first},
 
-Your annual plan renews on ${f.renewal_date} at ${f.annual_amount} for the next year. That's 10 months at your locked rate of ${f.monthly_rate}/mo, two months free, same as your first year. If you'd like to switch to monthly or cancel before then, you can do it from your dashboard or by replying to this email.
+Your annual plan renews on ${f.renewal_date} at ${f.annual_amount} for the next year. That's ${catalog.ANNUAL_MULTIPLE}× your locked rate of ${f.monthly_rate}/mo, same as your first year. If you'd like to switch to monthly or cancel before then, you can do it from your dashboard or by replying to this email.
 
 ${FOOTER}`,
   },

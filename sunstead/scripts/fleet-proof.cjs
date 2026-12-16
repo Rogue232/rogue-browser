@@ -84,7 +84,7 @@ function setup({ now = new Date(), live = false } = {}) {
   // Stand-in account rows. Carone and Lincoln are FREE accounts (owner, Dec 14, 2026: their plan is
   // given free through Owner view, they are not paying subscribers), so they are written here the
   // way "Add a complimentary client" writes them: a plan, no Stripe customer, no subscription, no
-  // charge date. Which plan each is on is assumed (Core) for this run.
+  // charge date. Which plan each is on is assumed (Lead Catch) for this run.
   const account = (key, name, domain, first) => ({
     id: IDS[key], is_admin: false, email: null, business_name: name, owner_first_name: first, phone: null, domain,
     plan: 'core', plan_status: 'active', account_type: 'comp', locked_rate_cents: 15000, billing_interval: 'month', build: 'website', build_fee_cents: null,

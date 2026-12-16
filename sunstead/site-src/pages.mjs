@@ -2,9 +2,10 @@
 // Voice: plain and factual. "We" is Sunstead; Nick is named where a person does the work. Prices are
 // stated plainly and come from the catalog. No texting, no promised lead numbers, no invented results.
 import {
-  P, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
+  P, N, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
   CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton, AMBITIOUS, WEBSITE_PAGES, OWN_WEBSITE, catalog,
-  FREE_PREVIEW, FIRST_CHARGE, FIRST_CHARGE_PLANS, FILES_RULE, ANNUAL, LEADS_FORWARD, BUILD_ONLY, LOGO, demoLink,
+  FREE_PREVIEW, FIRST_CHARGE, FIRST_CHARGE_PLANS, FILES_RULE, FILES_RULE_SHORT, ANNUAL, LEADS_FORWARD, BUILD_ONLY, LOGO, demoLink,
+  REVIEW_DAYS, PILOT_NOTE, RR_PRICE_LINE, BUILDS_LINE, planLabel, askLink, filesTable, previewCta, PREVIEW_CTA,
 } from './lib.mjs';
 import { STREET_LEFT, STREET_RIGHT } from './skyline.mjs';
 
@@ -13,6 +14,7 @@ const { PLANS, BUILDS, EXTRAS } = catalog;
 // ------------------------------------------------------------------- facts used more than once
 const FREE_MONTH = FIRST_CHARGE;
 const FD_BILLING = `Front Desk has no free month: ${P.frontDesk} a month starts the day your phone line goes live.`;
+const [LEAD_CATCH, FRONT_DESK, REVENUE] = PLAN_CARDS;
 const AMBITIOUS_LINE = `An ${AMBITIOUS.name} (10 or more pages, custom animation, more than one location or integrations) is quoted free.`;
 const LEADS_RULE = 'Form submissions count as leads. On Front Desk, answered calls tagged “New lead” count as phone leads. The two are always counted and reported separately, and spam is never counted.';
 
@@ -26,41 +28,12 @@ export function home() {
   // is the sunrise in the hero (transform and opacity only, about 2 seconds, once; reduced motion gets the
   // finished sun). Text never sits on the animated sky. Copy rules: no promised lead numbers, only Front
   // Desk answers calls, "$950" always "with a plan" near the top.
-  // Concept cards (Dec 14, 2026): each card is the first screen of a Sunstead concept template, captured
-  // with Playwright at 2x (desktop 1440x900, phone 390x844) and saved as WebP in /img/industries/. The
-  // templates and their approved hero images are shown as they are: nothing regenerated or recoloured.
-  // Slab Season spans two columns (the full width on phones) and shows its desktop and phone screens side
-  // by side on its own black. Order (owner, Dec 14): Fairway leads, then Ridgeline, with NorthPeak directly
-  // under Ridgeline at every column count. The list is the phone order; `at` gives the place at 3, 4 and 6
-  // columns (CSS order, see site.css). They sit under the two client sites, labelled as concept templates.
-  const industries = [
-    { slug: 'card-shops', name: 'Card shops', wide: true, at: [0, 0, 0], alt: 'Slab Season home page on desktop and phone, a Sunstead concept site for a card shop' },
-    { slug: 'lawn-care', name: 'Lawn care', at: [1, 1, 1], alt: 'Fairway Lawn Co. home page, a Sunstead concept site for a lawn care company' },
-    { slug: 'roofing', name: 'Roofing', at: [2, 2, 2], alt: 'Ridgeline Roofing Co. home page, a Sunstead concept site for a roofer' },
-    { slug: 'plumbing', name: 'Plumbing', at: [3, 3, 3], alt: 'Copper Line Plumbing home page, a Sunstead concept site for a plumber' },
-    { slug: 'hvac', name: 'HVAC', at: [5, 6, 8], alt: 'NorthPeak Heating & Air home page, a Sunstead concept site for an HVAC company' },
-    { slug: 'auto-repair', name: 'Auto repair', at: [4, 4, 4], alt: 'Torque & Co. Auto home page, a Sunstead concept site for an auto repair shop' },
-    { slug: 'tattoo', name: 'Tattoo shops', href: '/tattoo-shop-websites-tampa/', at: [6, 5, 6], alt: 'Blackline Tattoo Co. home page, a Sunstead concept site for a tattoo shop' },
-    { slug: 'med-spas', name: 'Med spas', at: [7, 7, 5], alt: 'Lumière Med Spa home page, a Sunstead concept site for a med spa' },
-    { slug: 'martial-arts', name: 'Martial arts gyms', at: [9, 8, 9], alt: 'Ironhouse Fight Club home page, a Sunstead concept site for a martial arts gym' },
-    { slug: 'pet-grooming', name: 'Pet grooming and daycare', at: [8, 9, 7], alt: 'The Pampered Pup home page, a Sunstead concept site for a dog groomer and daycare' },
-    { slug: 'jewelers', name: 'Jewelers', at: [10, 10, 10], alt: 'Hartwell Jewelers home page, a Sunstead concept site for a jeweler' },
-  ];
-  // Phones (below 700px) get the phone screen; everything wider gets the desktop screen.
-  const shot = (t) => {
-    const d = (f) => `/img/industries/${f}.webp`;
-    const pic = t.wide
-      ? `<source media="(max-width: 699px)" srcset="${d('card-shops-wide-phone-600')} 600w, ${d('card-shops-wide-phone')} 1200w" sizes="calc(100vw - 2.5rem)" width="1200" height="600">`
-        + `<img src="${d('card-shops-wide-1000')}" srcset="${d('card-shops-wide-1000')} 1000w, ${d('card-shops-wide')} 2000w" sizes="(min-width: 2200px) 33vw, (min-width: 1100px) 50vw, 66vw" width="2000" height="606"`
-      : `<source media="(max-width: 699px)" srcset="${d(t.slug + '-phone-360')} 360w, ${d(t.slug + '-phone')} 540w" sizes="calc(50vw - 1.625rem)" width="540" height="1169">`
-        + `<img src="${d(t.slug + '-desktop-720')}" srcset="${d(t.slug + '-desktop-720')} 720w, ${d(t.slug + '-desktop')} 1440w" sizes="(min-width: 2200px) 17vw, (min-width: 1100px) 25vw, 33vw" width="1440" height="900"`;
-    return `<div class="ind-frame"><picture>${pic} alt="${esc(t.alt)}" loading="lazy" decoding="async"></picture></div>`
-      + `<div class="ind-label"><h4>${t.name}</h4><span class="ind-tag" aria-hidden="true">Concept</span></div>`;
-  };
-  const industryCard = (t) => {
-    const li = `<li class="ind-card${t.wide ? ' ind-card--wide' : ''}" style="--o3:${t.at[0]};--o4:${t.at[1]};--o6:${t.at[2]}">`;
-    return t.href ? `${li}<a class="ind-link" href="${t.href}">${shot(t)}</a></li>` : `${li}${shot(t)}</li>`;
-  };
+  // Below the hero (owner's conversion pass, Dec 16, 2026): he scrolls once and taps "See your free preview".
+  // 400 words or fewer in all. Three pain cards, three steps, three price cards, the two client sites with
+  // one line each, the founder, three short questions, the close. One call to action, the same words every
+  // time, after the pain cards, the steps and the prices, and on a phone a bar that follows the scroll.
+  // The concept templates, the build-only prices, annual billing, the files rule and the compare table
+  // live on Plans and About, not here. Nothing here names a plan that isn't sold.
 
   // The half-sun is the logo kit's own mark (LOGO in lib.mjs), paths and colours untouched: the hero only adds
   // a class to each band so they can light up in turn (blue, teal-green, gold, orange). Its own horizon line
@@ -69,31 +42,24 @@ export function home() {
   const SUN = LOGO.replace('class="mark"', 'class="dawn__mark"').replace(/<path fill=/g, () => `<path class="dawn__band" style="--i:${band++}" fill=`);
   const BOOKEND_SUN = LOGO.replace('class="mark"', 'class="bookend__mark"');
 
-  // Prices, read from the catalog (P) and the plan cards, never typed here.
-  const plan = (k) => PLAN_CARDS.find((p) => p.key === k);
-  const tier = (p, { price, extra = '', terms, more = '' }) => html`
-        <article class="tier" aria-labelledby="tier-${p.id}">
-          <div class="leader">
-            <h4 id="tier-${p.id}">${p.name}</h4>
-            <p class="tier__price"><span>${price}<span class="tier__unit">/mo</span></span>${extra}</p>
-          </div>
-          <p class="tier__tag">${p.tag}</p>
-          <ul class="tier__list">${p.carry ? `<li class="is-carry">${p.carry}, plus</li>` : ''}${p.items.map((i) => `<li>${i}</li>`)}</ul>
-          <p class="tier__terms">${terms}</p>${more}
-        </article>`;
+  // Prices and plan words come from the catalog (PLAN_CARDS, P), never typed here. Each card carries the
+  // plan glyph: one, two or three bars lit, because each plan holds the one before it.
   const demo = demoLink('Hear the demo');
+  const tier = (p, { price, sub, note = '', foot = '' }) => html`
+      <article class="tier" aria-labelledby="tier-${p.id}">
+        <div class="tier__top"><h3 id="tier-${p.id}">${p.name}${planLabel(p)}</h3>${glyph(p.n)}</div>
+        <p class="tier__price">${price}<span class="tier__sub">${sub}</span></p>
+        <p class="tier__note">${note}</p>
+        <ul class="tier__list">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.bullets.map((i) => `<li>${i}</li>`)}</ul>
+        <p class="tier__foot">${foot}</p>
+      </article>`;
+  const per = (n) => `${n}<span class="tier__unit">/mo</span>`;
 
-  // Home FAQ: four short answers. The ownership answer waits on the owner's files rule.
+  // Three short answers, shown open: nothing to tap. The rest are on the FAQ page.
   const homeFaq = [
-    // TODO(owner): the files-unlock / buyout answer for "Do I own my website?" (not printed until written).
-    // Home must not go to production with this answer as it stands.
-    { q: 'Do I own my website?', a: ['Your domain is always yours, in your name from day one.<!-- TODO(owner): files and buyout rule -->'] },
-    { q: 'What about my domain?', a: ['We register the one you pick, in your name. If you ever leave, it transfers back to you free.'] },
-    { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal. Your site stays online through the end of the period you’ve paid for. The <a href="/terms.html">terms</a> have the details.`] },
-    { q: 'What’s included?', a: [
-      'Every build starts with a free preview and comes with two revision rounds.',
-      `Every plan includes hosting, a daily automatic check of your site, titles, descriptions and schema for each service and town, your Google Business Profile set up correctly, quote requests forwarded to your email as they come in, your lead count every month, and up to 2 small updates a month. Autopilot adds a reply email to every new lead, quote follow-ups and review requests. Front Desk adds an AI phone line that answers your missed calls.`,
-    ] },
+    { q: 'Do I pay before I see my site?', a: 'No. Your preview is free, no card. You pay after you approve it.' },
+    { q: 'Do I own my website?', a: `Your domain is always yours. ${FILES_RULE_SHORT}` },
+    { q: 'What if I cancel?', a: 'Cancel within 30 days of going live and your build fee is refunded. After that, it’s month to month.' },
   ];
 
   const body = html`
@@ -114,7 +80,7 @@ export function home() {
       <h1 id="hero-h"><span>Your site built right.</span> <span>Your leads sent straight to you.</span> <span>One guy from the trades keeping it running.</span></h1>
       <p class="dawn__sub">We build the website and the system behind it: quote requests forwarded to your email as they come in, your Google Business Profile set up, and your lead count every month. Websites from ${P.onePager} with a plan.</p>
       <div class="dawn__go">
-        <div class="dawn__acts">${btn('/contact/?need=preview', 'See your free preview')}${demoLink('Hear our AI front desk demo')}</div>
+        <div class="dawn__acts">${previewCta('hero')}${demoLink('Hear our AI front desk demo')}</div>
         <p class="dawn__note">Your preview is free, no card required. Nothing is charged until you approve it.</p>
       </div>
     </div>
@@ -122,114 +88,58 @@ export function home() {
 </section>
 
 <section class="section section--alt leak" aria-labelledby="leak-h">
-  <div class="wrap split2">
-    <div class="split2__head">
-      <h2 id="leak-h">The jobs you never hear about</h2>
-      <p>We catch the leads already trying to reach you.</p>
-    </div>
-    <ul class="leak__list">
-      <li>
-        <h3>The call you couldn’t take</h3>
-        <p>You’re on a roof or under a house. The phone rings out, and they call the next name on the list.</p>
-        <p class="leak__fix"><strong>Front Desk</strong> adds an AI phone line that answers your missed and after-hours calls, then emails you a summary of each one.</p>
-      </li>
-      <li>
-        <h3>The form nobody checks</h3>
-        <p>Someone asks for a quote on a Sunday night, and it sits in an inbox nobody opens.</p>
-        <p class="leak__fix"><strong>Every plan</strong> forwards quote requests from your site to your email as they come in.</p>
-      </li>
-      <li>
-        <h3>The site that looks closed</h3>
-        <p>Old hours, an old phone number. People can’t tell if you’re still in business.</p>
-        <p class="leak__fix"><strong>Every plan</strong> checks your site every day and includes up to 2 small updates a month.</p>
-      </li>
+  <div class="wrap">
+    <h2 id="leak-h">The jobs you never hear about</h2>
+    <ul class="leak__cards">
+      <li><h3>The call you couldn’t take</h3><p>You’re on a roof, it rings out, and they call the next name.</p></li>
+      <li><h3>The form nobody checks</h3><p>A Sunday-night quote request sits unread until Tuesday.</p></li>
+      <li><h3>The site that looks closed</h3><p>Old hours and an old number make you look out of business.</p></li>
     </ul>
+    <p class="go">${previewCta('pain')}</p>
   </div>
 </section>
 
 <section class="section how" aria-labelledby="how-h">
   <div class="wrap">
-    <div class="head">
-      <h2 id="how-h">How it works</h2>
-      <p>No card until you’ve seen your site and said yes.</p>
-    </div>
+    <h2 id="how-h">How it works</h2>
     <ol class="how__steps">
-      <li><h3>See your free preview</h3><p>Tell us about your business. We build the preview first: $0, no card required.</p></li>
-      <li><h3>Approve it, then pay</h3><p>Request changes or walk away and you owe nothing. On approval you pay the build fee and start your plan. Front Desk adds its ${P.phoneSetup} phone setup.</p></li>
-      <li><h3>Go live</h3><p>Your finished site is ready for your review within 5 business days for a one-pager or 10 for a website. Then it goes live. On Core and Autopilot the first month is free.</p></li>
+      <li><h3>See your free preview</h3><p>$0, no card.</p></li>
+      <li><h3>Approve it, then pay</h3><p>Change it or walk away and owe nothing.</p></li>
+      <li><h3>Go live</h3><p>One-pager in ${REVIEW_DAYS.onePager} business days, website in ${REVIEW_DAYS.website}.</p></li>
     </ol>
-    <p class="how__more"><a class="text-link" href="/how-it-works/">See every step</a></p>
+    <p class="go">${previewCta('steps')}</p>
   </div>
 </section>
 
 <section class="section section--alt prices has-chrome" id="prices" aria-labelledby="prices-h">
   <div class="wrap">
-    <div class="head">
-      <h2 id="prices-h">Prices, printed</h2>
-      <p>Pay once to build it, then monthly to run it. Hosting is included in every plan.</p>
+    <h2 id="prices-h">Prices, printed</h2>
+    <div class="tiers">
+      ${tier(LEAD_CATCH, { price: per(P.leadCatch), sub: 'First month free', note: LEAD_CATCH.scope })}
+      ${tier(FRONT_DESK, { price: per(P.frontDesk), sub: `+ ${P.phoneSetup} setup`, note: FRONT_DESK.tag, foot: demo })}
+      ${tier(REVENUE, { price: `<span class="tier__from">From</span> ${per(P.revenueRecovery)}`, sub: `+ ${P.revenueSetup} setup`, foot: askLink(REVENUE, 'btn btn--secondary btn--sm') })}
     </div>
-    <div class="sheet">
-      <div class="sheet__col">
-        <h3 class="sheet__h">Build it <span>One-time, with a plan</span></h3>
-        <dl class="sheet__rows">
-          <div class="leader"><dt>One-pager</dt><dd>${P.onePager}</dd></div>
-          <div class="leader"><dt>Website, up to ${WEBSITE_PAGES} pages</dt><dd>${P.website}</dd></div>
-          <div class="leader"><dt>Extra page</dt><dd>${P.extraPage} <span>each</span></dd></div>
-        </dl>
-        <ul class="sheet__notes">
-          <li>Free preview first. Nothing is charged until you approve it.</li>
-          <li>Two revision rounds.</li>
-        </ul>
-        <p class="sheet__fine">Without a plan, design and files only: ${P.onePagerNoPlan} for a one-pager, ${P.websiteNoPlan} for a website.</p>
-      </div>
-      <div class="sheet__col sheet__col--plans">
-        <h3 class="sheet__h">Run it <span>Monthly</span></h3>
-        <div class="sheet__tiers">
-        ${tier(plan('core'), { price: P.core, terms: 'First month free.' })}
-        ${tier(plan('autopilot'), { price: P.autopilot, terms: 'First month free.' })}
-        ${tier(plan('front_desk'), {
-          price: P.frontDesk,
-          extra: ` <span class="tier__plus">+ ${P.phoneSetup} setup</span>`,
-          terms: 'No free month: billing starts the day your phone line goes live.',
-          more: demo ? `\n          <p class="tier__demo">${demo}<span>Calls our Front Desk demo line</span></p>` : '',
-        })}
-        </div>
-        <p class="sheet__fine">${ANNUAL}</p>
-      </div>
-    </div>
-    <p class="prices__more"><a class="text-link" href="/plans/">Compare the plans</a></p>
+    <p class="prices__builds">${BUILDS_LINE} <a class="text-link" href="/plans/">See full plans</a></p>
+    <p class="go">${previewCta('pricing')}</p>
   </div>
 </section>
 
 <section class="section real" aria-labelledby="work-h">
   <div class="wrap">
-    <div class="head">
-      <h2 id="work-h">Sites we built</h2>
-      <p>Two client sites, both live and looked after by Sunstead.</p>
-    </div>
+    <h2 id="work-h">Sites we built</h2>
     <div class="clients">
-      <article class="client" aria-labelledby="w-lincoln">
-        <a class="shot client__shot" href="https://lincolnfabfl.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('lincoln-welding-fabrication-website', 'The Lincoln Welding & Fabrication website home page', { sizes: '(min-width: 900px) 45vw, 100vw' })}</a>
-        <h3 id="w-lincoln">Lincoln Welding &amp; Fabrication</h3>
+      <article class="client">
+        <a class="shot client__shot" href="https://lincolnfabfl.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('lincoln-welding-fabrication-website', 'The Lincoln Welding & Fabrication website home page', { sizes: '(min-width: 700px) 45vw, 100vw' })}</a>
+        <h3><a href="https://lincolnfabfl.com" target="_blank" rel="noopener">Lincoln Welding &amp; Fabrication<span class="visually-hidden"> (opens in a new tab)</span></a></h3>
         <p class="client__meta">Client site</p>
-        <p>A Tampa Bay crew that builds and erects metal buildings and does reroofs, metal roofs, gutters and trim. The rebuild puts their project photos up front with a quote request a tap away.</p>
-        <p><a class="text-link" href="https://lincolnfabfl.com" target="_blank" rel="noopener">See the Lincoln Welding site<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+        <p>Metal buildings and roofs in Tampa Bay, with project photos and a quote form.</p>
       </article>
-      <article class="client" aria-labelledby="w-carone">
-        <a class="shot client__shot" href="https://caronecarellc.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page', { sizes: '(min-width: 900px) 45vw, 100vw' })}</a>
-        <h3 id="w-carone">Carone Care Maintenance</h3>
+      <article class="client">
+        <a class="shot client__shot" href="https://caronecarellc.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img('carone-care-maintenance-website', 'The Carone Care Maintenance website home page', { sizes: '(min-width: 700px) 45vw, 100vw' })}</a>
+        <h3><a href="https://caronecarellc.com" target="_blank" rel="noopener">Carone Care Maintenance<span class="visually-hidden"> (opens in a new tab)</span></a></h3>
         <p class="client__meta">Client site</p>
-        <p>One maintenance company in Fort Myers for pressure washing, painting, concrete, drywall, plumbing, handyman work and junk removal, with a before-and-after gallery and a form that takes quote requests.</p>
-        <p><a class="text-link" href="https://caronecarellc.com" target="_blank" rel="noopener">See the Carone Care site<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+        <p>Property maintenance in Fort Myers, with a before-and-after gallery and a quote form.</p>
       </article>
-    </div>
-    <div class="concepts" aria-labelledby="trades-h">
-      <div class="concepts__head">
-        <h3 id="trades-h">Built for businesses customers find online first</h3>
-        <p class="concepts__note">Concept templates, not client sites</p>
-        <p>Card shops, lawn care, roofing, HVAC, tattoo shops, med spas — and any local business customers search for before they call or walk in. Each site puts your services and towns in writing, with a call, booking, or quote request one tap away.</p>
-      </div>
-      <ul class="ind-grid">${industries.map(industryCard)}</ul>
     </div>
   </div>
 </section>
@@ -254,12 +164,10 @@ export function home() {
 </section>
 
 <section class="section hfaq" aria-labelledby="faq-h">
-  <div class="wrap split2">
-    <div class="split2__head">
-      <h2 id="faq-h">Before you say yes</h2>
-      <p><a class="text-link" href="/faq/">Read every question</a></p>
-    </div>
-    ${faqList(homeFaq)}
+  <div class="wrap">
+    <h2 id="faq-h">Before you say yes</h2>
+    <dl class="hfaq__list">${homeFaq.map((f) => `<div><dt>${f.q}</dt><dd>${f.a}</dd></div>`)}</dl>
+    <p class="hfaq__more"><a class="text-link" href="/faq/">Read every question</a></p>
   </div>
 </section>
 
@@ -270,9 +178,8 @@ export function home() {
     <div class="wrap bookend__grid">
       <div class="bookend__copy">
         <h2 id="close-h">See your site before you pay for it</h2>
-        <p>Tell us about your business and we’ll build the preview first. Nick replies within one business day.</p>
       </div>
-      <div class="bookend__acts">${btn('/contact/?need=preview', 'See your free preview')}<a class="text-link" href="/contact/?need=check">Have a site already? Get a free site check</a></div>
+      <div class="bookend__acts">${previewCta('close')}<a class="text-link" href="/contact/?need=check">Have a site already? Get a free site check</a></div>
     </div>
   </div>
 </section>`;
@@ -281,9 +188,10 @@ export function home() {
     title: 'Websites for service businesses | Sunstead Studio',
     ogTitle: 'Sunstead Studio — Websites for service businesses',
     ogDescription: `Your site built right, your leads sent straight to you, and one guy from the trades keeping it running. Free preview before you pay. Websites from ${P.onePager} with a plan.`,
-    description: `Websites for businesses customers find online first: a one-pager for ${P.onePager} or a website for ${P.website} one-time, then a plan from ${P.core} a month.`,
+    description: `Websites for service businesses. See a free preview first, then a one-pager for ${P.onePager} or a website for ${P.website} with a plan from ${P.leadCatch} a month.`,
     body,
     mainClass: 'home',
+    sticky: true,
     preload: '<link rel="preload" href="/assets/fonts/archivo-expanded-800-latin.woff2" as="font" type="font/woff2" crossorigin>\n',
   });
 }
@@ -332,17 +240,18 @@ export function plans() {
         </div>` : '';
 
   // One plan = one composed block. Desktop: two equal columns and two rows of equal height. Row 1 is the
-  // plan's head (name, price, who it's for, pinned to the foot of the column) beside a card; row 2 is
-  // either one full-width card whose body lines up with the card above (Core, Autopilot) or two cards
-  // side by side (Front Desk: what's included beside the live line). The source order never changes.
-  const section = (p, { who, setup, billing, extra = '', layout = 'wide' }, alt) => html`
+  // plan's head (name, label, price, who it's for, pinned to the foot of the column) beside a card; row 2 is
+  // either one full-width card whose body lines up with the card above or two cards side by side (Front
+  // Desk: how setup works beside the live line). The source order never changes. Every name, price and
+  // bullet is the catalog's (PLAN_CARDS).
+  const section = (p, { who, setupTitle = 'How setup works', setup, billing, extra = '', layout = 'wide' }, alt) => html`
 <section class="section${alt ? ' section--alt' : ''}" id="${p.id}" aria-labelledby="${p.id}-h">
   <div class="wrap plan-block plan-block--${layout}">
     <div class="plan-block__head">
       ${glyph(p.n)}
-      <h2 id="${p.id}-h">${p.name}</h2>
+      <h2 id="${p.id}-h">${p.name}${planLabel(p)}</h2>
       <p class="plan-block__tag">${p.tag}</p>
-      <p class="price"><span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
+      <p class="price">${p.from ? '<span class="price__from">From</span>' : ''}<span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
       <p class="price-note">${billing}</p>
       <div class="plan-block__who">
         <h3>Who it’s for</h3>
@@ -351,28 +260,22 @@ export function plans() {
     </div>
     <div class="box plan-block__inc">
       <h3>What’s included</h3>
-      <ul class="checks">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.full.map((i) => `<li>${i}</li>`)}</ul>
+      <ul class="checks">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.items.map((i) => `<li>${i}</li>`)}</ul>
     </div>
     <div class="box plan-block__setup">
-      <h3>How setup works</h3>
+      <h3>${setupTitle}</h3>
       <div class="box__body">${setup}</div>
     </div>
     ${extra}
   </div>
 </section>`;
 
-  const [core, auto, fd] = PLAN_CARDS;
-  core.full = ['A daily automatic check that your site is up and its forms work', 'Technical SEO built in: titles and descriptions for each service and town, LocalBusiness schema, and your sitemap submitted to Google', 'Your Google Business Profile set up correctly', 'Quote requests from your site forwarded to your email as they come in', 'Your lead count every month, real requests only', 'Up to 2 small updates a month', 'Hosting included'];
-  auto.full = ['An instant reply email to every new lead, sent in your name within a minute', 'Two automatic quote follow-ups, on day 2 and day 7, that stop when you mark the job won or lost', 'An automatic review request when you mark a job done', 'Won and lost counts in your monthly report'];
-  fd.full = ['An AI phone line that answers your missed calls: after hours, when you’re busy, and when nobody picks up', 'An email summary of every call it answers', 'You keep your existing number: calls you don’t answer forward to the line'];
-
+  // The compare table: each row names the first plan that has it.
   const compareRows = [
-    ['Daily automatic site check', 1], ['Titles, descriptions and schema for each service and town', 1], ['Sitemap submitted to Google', 1],
-    ['Google Business Profile set up correctly', 1], ['Quote requests forwarded to your email as they come in', 1], ['Monthly lead count', 1],
-    ['Up to 2 small updates a month', 1], ['Hosting', 1],
-    ['Reply email to every new lead within a minute', 2], ['Quote follow-ups on day\u00a02 and day\u00a07', 2], ['Review request when a job is done', 2],
-    ['Won and lost counts in your report', 2],
-    ['AI phone line for missed calls', 3], ['Email summary of every answered call', 3],
+    ['Your website, hosting included', 1], ['Daily automatic site check', 1], ['SEO basics for each service and town', 1],
+    ['Google Business Profile set up', 1], ['Quote requests emailed to you', 1], ['Monthly report of leads caught', 1], ['Up to 2 small updates a month', 1],
+    ['AI answers missed and after-hours calls', 2], ['Email summary of every call', 2],
+    ['Follow-up emails on estimates you sent', 3], ['Seasonal and past-customer reminders', 3], ['Maintenance-plan signup page', 3], ['Monthly dollars-recovered report', 3],
   ];
   const mark = (on) => (on ? '<span class="yes" role="img" aria-label="Included"></span>' : '<span class="no" aria-label="Not included">–</span>');
 
@@ -381,14 +284,17 @@ export function plans() {
   <div class="wrap page-hero__grid page-hero__grid--media">
     <div class="page-hero__text">
       <h1 id="h1" class="h1--long">Three plans. Each one includes everything in the plan before it.</h1>
-      <p class="lead">A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Bigger or custom builds are quoted free. Don’t want a plan? Either build is available design-and-files-only at the price on its card. Plans aren’t sold on their own.</p>
-      <dl class="facts facts--links">
-        <div><dt><a href="#core">Core</a></dt><dd>${P.core}/mo</dd></div>
-        <div><dt><a href="#autopilot">Autopilot</a></dt><dd>${P.autopilot}/mo</dd></div>
-        <div><dt><a href="#front-desk">Front Desk</a></dt><dd>${P.frontDesk}/mo</dd></div>
-      </dl>
-      <p class="small-link"><a class="text-link" href="#compare">Compare the three plans side by side</a></p>
-      <div class="btn-row">${CTA_CHECK()}${CTA_BUILD('build-website')}</div>
+      <ul class="chooser" aria-label="Which plan fits">${PLAN_CARDS.map((p) => html`
+        <li>
+          <a class="chooser__row" href="#${p.id}">
+            <span class="chooser__name">${glyph(p.n)}<span>${p.name}${planLabel(p)}</span></span>
+            <span class="chooser__price">${p.from ? 'from ' : ''}${p.price}<span>/mo</span></span>
+            <span class="chooser__pick">${p.pick}${p.scope ? ` <strong>${p.scope}</strong>` : ''}</span>
+          </a>
+        </li>`)}
+      </ul>
+      <p class="lead">Every plan runs on a Sunstead build: a one-pager is ${P.onePager} one-time, a website is ${P.website}. Your preview is free, and nothing is charged until you approve it.</p>
+      <div class="btn-row">${previewCta('plans')}${btn('/contact/?need=check', 'Get your free site check', 'secondary')}</div>
     </div>
     <figure class="browser">
       <div class="browser__bar" aria-hidden="true"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">lincolnfabfl.com</span></div>
@@ -397,23 +303,26 @@ export function plans() {
   </div>
 </section>
 
-${section(core, {
-    who: 'Owners who want a site that works every day, shows up when people search for their service and town, and forwards quote requests to their inbox as they come in.',
-    setup: '<p>We set it up while we build your site: the daily check, the titles and descriptions for each service and town, the LocalBusiness schema, your sitemap and your Google Business Profile.</p><p>The email alerts go to the address you choose. There is nothing for you to install.</p>',
-    billing: FREE_MONTH,
+${section(LEAD_CATCH, {
+    who: `${LEAD_CATCH.pick.replace('Pick this if you want', 'Owners who want').replace('emails you', 'emails them')} <strong>${LEAD_CATCH.scope}</strong> Calls are answered on ${N.frontDesk}.`,
+    setup: '<p>We set it up while we build your site: the daily check, the titles and descriptions for each service and town, the schema, your sitemap and your Google Business Profile.</p><p>The email alerts go to the address you choose. There is nothing for you to install.</p>',
+    billing: `${FREE_MONTH} Or pay ${P.leadCatchYear} once a year.`,
   }, true)}
-${section(auto, {
-    who: 'Owners who are often on a job when requests come in, and want every lead answered and followed up without doing it by hand.',
-    setup: '<p>We write the reply and the two follow-ups with you, in your words and signed with your name, and connect the review request to your Google review link.</p><p>When you mark a job won or lost, its follow-ups stop. When you mark a job done, the review request goes out. Every message is an email: Autopilot never sends texts.</p>',
-    billing: FREE_MONTH,
-  })}
-${section(fd, {
-    who: 'Owners who miss calls while they’re working, after hours or on another line, and want every one of those calls answered.',
+${section(FRONT_DESK, {
+    who: `Owners who miss calls while they’re working, after hours or on another line. ${PILOT_NOTE}`,
     setup: html`<p>The ${P.phoneSetup} phone setup is charged once, together with your build fee, when you approve your preview. It covers:</p>
         <ul class="checks"><li>A phone number for your Front Desk line</li><li>The phone agent, built on your business details: services, towns, hours and how you want calls handled</li><li>Call forwarding set up with your carrier, so calls you don’t answer go to the line</li><li>Live test calls before it answers any real calls</li></ul>`,
     billing: `Plus ${P.phoneSetup} one-time phone setup. ${FD_BILLING}`,
     extra: tryIt,
     layout: tryIt ? 'pair' : 'wide',
+  })}
+${section(REVENUE, {
+    who: REVENUE.pick.replace('Pick this if you send', 'Owners who send').replace('and have past customers you', 'and have past customers they'),
+    setupTitle: 'How it starts',
+    setup: html`<p>${N.revenueRecovery} is a limited pilot, so there is no checkout. Tell us about your business and Nick replies within one business day with what it would take.</p>
+        <p>The ${P.revenueSetup} setup covers your phone line and the follow-up and reminder emails, written with you, in your words. Every message is an email: no plan sends texts.</p>
+        <p class="plan-block__ask">${askLink(REVENUE, 'btn btn--secondary')}</p>`,
+    billing: `${RR_PRICE_LINE} Monthly only, no free month.`,
   }, true)}
 
 <section class="section" id="builds" aria-labelledby="builds-h">
@@ -433,49 +342,58 @@ ${section(fd, {
   </div>
 </section>
 
-<section class="section section--alt" id="compare" aria-labelledby="compare-h">
+<section class="section section--alt" id="files" aria-labelledby="files-h">
+  <div class="wrap files">
+    <div class="head"><h2 id="files-h">When your site files are yours</h2><p>${FILES_RULE}</p></div>
+    <div>${filesTable()}</div>
+  </div>
+</section>
+
+<section class="section" id="compare" aria-labelledby="compare-h">
   <div class="wrap">
     <div class="head"><h2 id="compare-h">Compare what each plan does</h2></div>
     <div class="compare-wrap">
       <table class="compare">
         <caption class="visually-hidden">What each plan includes</caption>
-        <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">Core<span>${P.core}/mo</span></th><th scope="col">Autopilot<span>${P.autopilot}/mo</span></th><th scope="col">Front Desk<span>${P.frontDesk}/mo</span></th></tr></thead>
+        <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th>${PLAN_CARDS.map((p) => `<th scope="col">${p.name}<span>${p.from ? 'from ' : ''}${p.price}/mo</span></th>`)}</tr></thead>
         <tbody>${compareRows.map(([label, from]) => `<tr><th scope="row">${label}</th><td>${mark(from <= 1)}</td><td>${mark(from <= 2)}</td><td>${mark(from <= 3)}</td></tr>`)}
-          <tr><th scope="row">First month free</th><td>${mark(1)}</td><td>${mark(1)}</td><td>${mark(0)}</td></tr>
+          <tr><th scope="row">First month free</th><td>${mark(1)}</td><td>${mark(0)}</td><td>${mark(0)}</td></tr>
+          <tr><th scope="row">How you start</th><td>Free preview</td><td>Free preview</td><td>${askLink(REVENUE)}</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section class="section" id="the-fine-print" aria-labelledby="terms-h">
+<section class="section section--alt" id="the-fine-print" aria-labelledby="terms-h">
   <div class="wrap">
-    <div class="head"><h2 id="terms-h">Billing, changes and ownership</h2><p>The short version of our <a href="/terms.html">terms</a>.</p></div>
+    <div class="head"><h2 id="terms-h">Billing, changes and ownership</h2></div>
     <dl class="terms terms--grid box">
       <div><dt>Free preview</dt><dd>${FREE_PREVIEW}</dd></div>
       <div><dt>Free month</dt><dd>${FIRST_CHARGE_PLANS} ${FD_BILLING}</dd></div>
-      <div><dt>Annual billing</dt><dd>${ANNUAL} That’s ${P.coreYear} a year for Core and ${P.autopilotYear} for Autopilot.</dd></div>
+      <div><dt>Annual billing</dt><dd>${ANNUAL}</dd></div>
+      <div><dt>Setup fees</dt><dd>${N.frontDesk}: ${P.phoneSetup} one-time, charged with your build fee when you approve your preview, and not refundable once the line is set up. ${N.revenueRecovery}: ${P.revenueSetup} one-time. Setup fees don’t count toward your site files.</dd></div>
       <div><dt>Changing plans</dt><dd>The new rate starts on your next billing cycle. If you move off Front Desk, phone answering ends at the end of the period you’ve paid for.</dd></div>
       <div><dt>Refund</dt><dd>Cancel within 30 days of your site going live and your build fee is refunded.</dd></div>
-      <div><dt>Your domain</dt><dd>100% yours, forever: we register the one you pick, in your name, and if you ever leave it transfers back to you free.</dd></div>
-      <div><dt>Your website</dt><dd>Built and run as part of your plan: that’s how the price works. ${FILES_RULE}</dd></div>
+      <div><dt>Your domain</dt><dd>100% yours, forever: we register the one you pick, in your name, and if you ever leave it transfers back to you free. It is never held.</dd></div>
       <div><dt>How leads are counted</dt><dd>${LEADS_RULE}</dd></div>
     </dl>
   </div>
 </section>
 
-${closeBand()}`;
+${closeBand({ title: 'See your site before you pay for it', text: 'Tell us about your business and we build your preview first: $0, no card. Have a site already? Ask for a free site check instead.', preview: true })}`;
   return page({
     path: '/plans/',
-    title: `Website plans: Core ${P.core}, Autopilot ${P.autopilot}, Front Desk ${P.frontDesk} a month`,
-    description: `Core ${P.core}/mo, Autopilot ${P.autopilot}/mo, Front Desk ${P.frontDesk}/mo. Each includes the plan before it. Builds are ${P.onePager} or ${P.website} one-time, then your plan.`,
+    title: `Website plans: ${N.leadCatch} ${P.leadCatch}, ${N.frontDesk} ${P.frontDesk} a month`,
+    description: `${N.leadCatch} ${P.leadCatch}/mo: a website that emails you quote requests. ${N.frontDesk} ${P.frontDesk}/mo adds AI call answering. Builds from ${P.onePager}, free preview first.`,
     body,
+    sticky: true,
     schema: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'Plans', path: '/plans/' }]), {
       '@type': 'OfferCatalog', name: 'Sunstead Studio plans and builds',
-      // Every price from the catalog (netlify/lib/catalog.js), never typed here. The Ambitious Build has no
-      // fixed price, so it is listed without one.
-      itemListElement: [PLANS.core, PLANS.autopilot, PLANS.front_desk]
-        .map((pl) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: `${pl.name} plan` }, priceSpecification: { '@type': 'UnitPriceSpecification', price: pl.cents / 100, priceCurrency: 'USD', unitCode: 'MON' } }))
+      // Every price from the catalog (netlify/lib/catalog.js), never typed here. Revenue Recovery is listed
+      // with its starting price; the Ambitious Build has no fixed price, so it is listed without one.
+      itemListElement: catalog.SHOWN_PLANS.map((k) => PLANS[k])
+        .map((pl) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: `${pl.name} plan`, description: pl.tagline }, priceSpecification: { '@type': 'UnitPriceSpecification', [pl.from ? 'minPrice' : 'price']: pl.cents / 100, priceCurrency: 'USD', unitCode: 'MON' } }))
         .concat([[`${BUILDS.one_pager_launch.name} build`, BUILDS.one_pager_launch.cents], [`${BUILDS.website_launch.name} build (up to ${WEBSITE_PAGES} pages)`, BUILDS.website_launch.cents],
           ['Extra page', EXTRAS.extra_page.cents], ['Front Desk phone setup', EXTRAS.phone_setup.cents]]
           .map(([name, cents]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name }, price: cents / 100, priceCurrency: 'USD' })))
@@ -504,13 +422,13 @@ export function how() {
     },
     {
       t: 'Review your finished site and go live',
-      p: 'Your finished site is ready for your review within 5 business days for a one-pager or 10 for a website, counted from when we have everything we need. Two revision rounds are included. If your preview was already the finished site, it goes live the day you approve and pay. At go-live we submit your sitemap, set up your Google Business Profile correctly and switch on your plan: the daily check, the alerts, and on Autopilot the replies and follow-ups. On Front Desk we forward your calls only after live test calls.',
+      p: `Your finished site is ready for your review within ${REVIEW_DAYS.onePager} business days for a one-pager or ${REVIEW_DAYS.website} for a website, counted from when we have everything we need. Two revision rounds are included. If your preview was already the finished site, it goes live the day you approve and pay. At go-live we submit your sitemap, set up your Google Business Profile and switch on your plan: the daily check and the email alerts. On Front Desk we forward your calls only after live test calls.`,
       side: `<p><strong>Billing:</strong> ${FIRST_CHARGE_PLANS} ${FD_BILLING}</p>`,
     },
     {
       t: 'Every month after',
       p: `The site is checked every day. ${LEADS_FORWARD} Your monthly report shows your lead count. Send up to 2 small updates a month from your dashboard and Nick makes them.`,
-      side: '<p><strong>You do:</strong> answer your leads. On Autopilot and Front Desk, mark jobs won, lost or done so the follow-ups and review requests know when to go.</p>',
+      side: '<p><strong>You do:</strong> answer your leads.</p>',
     },
   ];
   const body = html`
@@ -571,13 +489,13 @@ ${closeBand()}`;
 export const FAQ_GROUPS = [
   {
     title: 'Prices and billing', items: [
-      { q: 'How much does a website cost?', a: [`With a plan, a one-pager is ${P.onePager} one-time and a website is ${P.website} one-time. Without a plan, a one-pager is ${P.onePagerNoPlan} and a website is ${P.websiteNoPlan}, design and files only. ${AMBITIOUS_LINE} The plans are Core at ${P.core} a month, Autopilot at ${P.autopilot} and Front Desk at ${P.frontDesk}. <a href="/plans/">See the plans</a>.`] },
+      { q: 'How much does a website cost?', a: [`With a plan, a one-pager is ${P.onePager} one-time and a website is ${P.website} one-time. Without a plan, a one-pager is ${P.onePagerNoPlan} and a website is ${P.websiteNoPlan}, design and files only. ${AMBITIOUS_LINE} The plans are ${N.leadCatch} at ${P.leadCatch} a month and ${N.frontDesk} at ${P.frontDesk} a month plus ${P.phoneSetup} setup. ${N.revenueRecovery} is a limited pilot from ${P.revenueRecovery} a month plus ${P.revenueSetup} setup. <a href="/plans/">See the plans</a>.`] },
       { q: 'Do I pay anything before I see my site?', a: [FREE_PREVIEW] },
       { q: 'Can I buy a website without a monthly plan?', a: [`Yes. A one-pager is ${P.onePagerNoPlan} and a website (up to ${WEBSITE_PAGES} pages) is ${P.websiteNoPlan}. ${BUILD_ONLY}`] },
       { q: 'Why is it cheaper with a plan?', a: [`With a plan, a one-pager is ${P.onePager} and a website is ${P.website}, because the plan is how the site keeps working: hosting, updates, lead alerts and someone responsible for it every month. The build price assumes that ongoing relationship.`] },
       { q: 'When does my plan start charging?', a: [`${FIRST_CHARGE_PLANS} ${FD_BILLING}`] },
       { q: `What is the ${P.phoneSetup} phone setup?`, a: [`It’s a one-time charge for Front Desk only, paid together with your build fee when you approve your preview. It covers your Front Desk phone number, the phone agent built on your business details, call forwarding set up with your carrier, and live test calls before the line answers real calls.`] },
-      { q: 'Can I pay once a year?', a: [`Yes. ${ANNUAL} That’s ${P.coreYear} a year for Core and ${P.autopilotYear} for Autopilot.`] },
+      { q: 'Can I pay once a year?', a: [`Yes, on ${N.leadCatch}. ${ANNUAL}`] },
       { q: 'Can I buy a plan without a build?', a: ['No. Plans come with a Sunstead build and aren’t sold on their own. Already have a site somebody else built? Start with a free site check and we’ll tell you whether it can be moved or should be rebuilt.'] },
       { q: 'Can I change plans later?', a: ['Yes. The new rate starts on your next billing cycle. If you move off Front Desk, its phone answering ends at the end of the period you’ve already paid for.'] },
     ],
@@ -587,23 +505,26 @@ export const FAQ_GROUPS = [
       { q: 'Do you build for businesses outside Tampa Bay?', a: ['Yes. Sunstead is based in Tampa Bay and builds for service businesses anywhere in the United States. The site check, your preview, your updates and Nick’s replies all happen by email and through your dashboard, so it works the same wherever you are.'] },
       { q: 'What’s the difference between a one-pager and a website?', a: ['A one-pager is a single page: what you do, where you work, how to reach you and a quote form. A website has up to 6 pages: Home, Services, Gallery, About, Contact, and one page for the area you serve.'] },
       { q: `What if I need more than ${WEBSITE_PAGES} pages?`, a: [`Extra pages are ${P.extraPage} each. Ten pages or more, custom animation, more than one location or integrations: that’s an ${AMBITIOUS.name}, and Nick quotes it free. <a href="/contact/?need=${AMBITIOUS.need}">Fill out the form for a free quote</a>.`] },
-      { q: 'How long does a build take?', a: ['Your free preview comes first, before you pay anything. Once you approve it and pay, your finished site is ready for your review within 5 business days for a one-pager or 10 for a website, counted from when we have your business details, services, towns, hours and domain. Two revision rounds are included.'] },
+      { q: 'How long does a build take?', a: [`Your free preview comes first, before you pay anything. Once you approve it and pay, your finished site is ready for your review within ${REVIEW_DAYS.onePager} business days for a one-pager or ${REVIEW_DAYS.website} for a website, counted from when we have your business details, services, towns, hours and domain. Two revision rounds are included.`] },
       { q: 'Can you build a client portal for my customers?', a: ['Ask us. Tell us what your customers need to do in it and we’ll reply with what it would take.'] },
     ],
   },
   {
     title: 'Plans, leads and the phone line', items: [
       { q: 'What counts as a small update?', a: ['An edit to your existing pages: new hours, a price, a photo, a service added to a list. Fixes such as a broken link or a typo are always included and never count. Extra pages, redesigns and new features are quoted before any work starts.'] },
-      { q: 'Does any plan send text messages?', a: ['No. Alerts, replies, follow-ups and review requests all go out by email. Front Desk answers phone calls and emails you a summary of each one.'] },
-      { q: 'How does the AI phone line work?', a: ['You keep your number. When you don’t pick up, after hours, when you’re busy or when nobody answers, the call forwards to your Front Desk line and the phone agent answers it using your business details. After each call you get an email summary.'] },
+      { q: 'Which plan answers my phone?', a: [`${N.frontDesk}. ${N.leadCatch} is a website plan: it emails you the quote requests people send through your site, and it does not answer calls. ${N.revenueRecovery} includes everything in ${N.frontDesk}.`] },
+      { q: 'Does any plan send text messages?', a: ['No. Alerts and call summaries go out by email. Front Desk answers phone calls and emails you a summary of each one.'] },
+      { q: 'How does the AI phone line work?', a: ['You keep your number. When you don’t pick up, after hours, when you’re busy or when nobody answers, the call forwards to your Front Desk line and the phone agent answers it using your business details. After each call you get an email summary.', PILOT_NOTE] },
+      { q: `What is ${N.revenueRecovery}?`, a: [`${TAG.revenueRecovery} It includes everything in ${N.frontDesk}, plus ${REVENUE.items.slice(0, 4).map((i) => i.charAt(0).toLowerCase() + i.slice(1)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Email only.`, `${RR_PRICE_LINE} There is no checkout for it: <a href="/contact/?need=${REVENUE.ask}">tell us about your business</a> and Nick replies with what it would take.`] },
       { q: 'How are leads counted?', a: [LEADS_RULE] },
-      { q: 'Can you promise me more leads?', a: ['No. What we can tell you is what each plan does: Core keeps your site working and set up to be found, Autopilot replies to every new lead and follows up, and Front Desk answers the calls you miss. Your monthly report shows what came in.'] },
+      { q: 'Can you promise a number of leads?', a: [`No. What we can tell you is what each plan does: ${N.leadCatch} keeps your site working, set up to be found, and emails you quote requests as they come in. ${N.frontDesk} answers the calls you miss. Your monthly report shows what came in.`] },
     ],
   },
   {
     title: 'Ownership and cancelling', items: [
       { q: 'Do I own my domain?', a: ['Yes. Your domain is always yours.'] },
-      { q: 'Do I own my website?', a: [OWN_WEBSITE] },
+      { q: 'Do I own my website?', a: [OWN_WEBSITE], extra: filesTable() },
+      { q: 'When do my site files unlock?', a: [FILES_RULE], extra: filesTable() },
       { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal. Your site stays online through the end of the period you’ve paid for. ${FILES_RULE} The <a href="/terms.html">terms</a> have the details.`] },
     ],
   },
@@ -687,8 +608,8 @@ export function about() {
   <div class="wrap promise">
     <h2 id="promise-h">What you can count on</h2>
     <div class="pledges">
-      <article class="pledge"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan at ${P.core}, ${P.autopilot} or ${P.frontDesk} a month. Bigger builds get a free quote first. The price on the page is the price.</p></article>
-      <article class="pledge"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan. ${FILES_RULE}</p></article>
+      <article class="pledge"><h3>Prices stated plainly</h3><p>${P.onePager} or ${P.website} one-time for the build, then your plan, from ${P.leadCatch} a month. Bigger builds get a free quote first. The price on the page is the price.</p></article>
+      <article class="pledge"><h3>Your domain stays yours</h3><p>100% yours, forever, registered in your name. The website is built and run as part of your plan. ${FILES_RULE_SHORT} <a href="/plans/#files">See the table</a>.</p></article>
       <article class="pledge"><h3>A refund window</h3><p>Cancel within 30 days of your site going live and your build fee is refunded.</p></article>
     </div>
     <p class="promise__cta">${btn('/contact/?need=preview', 'Get your free preview')}</p>
@@ -749,6 +670,7 @@ export function contact() {
           <option value="build-onepager">A one-pager build, ${P.onePager} one-time</option>
           <option value="build-website">A website build, ${P.website} one-time</option>
           <option value="${AMBITIOUS.need}">${AMBITIOUS.name} (custom — free quote)</option>
+          <option value="${REVENUE.ask}">${N.revenueRecovery} (limited pilot — ask us)</option>
           <option value="portal">A client portal</option>
           <option value="unsure">Not sure yet</option>
         </select>
@@ -914,8 +836,8 @@ export function welcomeFiles() {
 // from you" email). The review days are the preview's own (netlify/lib/previews.js REVIEW_DAYS);
 // a test checks these pages against it. One page per build, and per Front Desk.
 const BUILD_PAGES = {
-  'one-pager': { word: 'one-pager', days: 5, noPlan: P.onePagerNoPlan },
-  website: { word: 'website', days: 10, noPlan: P.websiteNoPlan },
+  'one-pager': { word: 'one-pager', days: REVIEW_DAYS.onePager, noPlan: P.onePagerNoPlan },
+  website: { word: 'website', days: REVIEW_DAYS.website, noPlan: P.websiteNoPlan },
 };
 const reviewStep = (b, extra = '') => [`Your finished ${b.word} is ready for review within ${b.days} business days`, `The ${b.days} business days start once we have everything we need from you. We email you the moment it’s ready to look at.${extra}`];
 function welcomeBuildPage(slug, frontDesk) {

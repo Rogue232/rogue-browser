@@ -19,7 +19,10 @@ const sb = require('./supabase');
 const retell = require('./retell');
 const email = require('./email');
 
-const PLAN_NAMES = { core: 'Core', autopilot: 'Autopilot', front_desk: 'Front Desk', upkeep: 'Upkeep', upkeep_large: 'Priority', managed: 'Managed' };
+// Plan names come from the catalog (the one place they live). A key that is no longer sold carries the
+// name of the plan whose rules it follows.
+const { PLANS } = require('./catalog');
+const PLAN_NAMES = Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, p.name]));
 const RELEASE_ORDER = { phone_number: 0, agent: 1, llm: 2 }; // the number first, so no call reaches a deleted agent
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clientName = (acc, row) => (acc && (acc.business_name || acc.email)) || (row && row.business_name) || 'No client';

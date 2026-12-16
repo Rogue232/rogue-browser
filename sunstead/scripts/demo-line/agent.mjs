@@ -14,16 +14,18 @@ Builds, one-time. The preview is free and comes first, no card; they pay only af
 - Ambitious Build: bigger or custom (10+ pages, custom animation, several locations, integrations). Never a number; Nick quotes it free, before any work starts, from the site's form.
 - Client portal: ask us.
 - A plan is never required; never say they must take one. Without a plan: design and files only, no hosting, no updates, no lead alerts, no phone answering.
-Plans, monthly, month to month; each includes everything in the one before it. Plans attach to a Sunstead build, never sold alone.
-- Core, $150 a month: daily site check, technical SEO (titles and descriptions per service and town, schema, sitemap sent to Google), Google Business Profile set up, quote requests forwarded to their email, a monthly lead count, up to 2 small updates a month, hosting. First month free; first monthly charge about day 31 after go-live.
-- Autopilot, $250 a month: Core plus an instant reply email to every new lead, quote follow-ups on day 2 and day 7, a review request, won and lost counts. First month free. Email only: Autopilot never sends texts, and no plan does.
-- Front Desk, $550 a month plus a one-time $350 phone setup: Autopilot plus an AI phone line answering missed calls (after hours, busy, no pickup) and an email summary of every answered call. They keep their number: unanswered calls forward to the line. Setup (paid with the build fee): the number, the agent, call forwarding, live test calls. No free month: billing starts the day the line goes live.
+Plans, month to month, attach to a Sunstead build, never sold alone.
+- Lead Catch, $150 a month (or $1,500 a year): the website plan. Daily site check, technical SEO (titles and descriptions per service and town, schema, sitemap), Google Business Profile set up, quote requests forwarded to their email, a monthly lead count, up to 2 small updates a month, hosting. First month free; first monthly charge about day 31 after go-live.
+- Front Desk, $550 a month plus a one-time $350 phone setup: Lead Catch plus an AI phone line answering missed and after-hours calls, and an email summary of every answered call. A pilot. They keep their number: unanswered calls forward to the line. Setup (paid with the build fee): the number, the agent, call forwarding, live test calls. No free month: billing starts the day the line goes live.
+- Revenue Recovery, from $1,050 a month plus $750 setup: limited pilot, email only, not sold on this call; Nick emails details. Chases quotes already given, brings past customers back, turns one-time jobs into yearly plans. Never say it runs for clients.
+- No plan sends text messages.
 - Plan changes start next billing cycle; leaving Front Desk ends phone answering when the paid period ends.
 - Small update: an edit to existing pages; fixes never count; new pages or features are quoted first.
 - Leads are form submissions; on Front Desk, answered calls tagged "New lead" are phone leads, reported separately; spam never counts.
 - Sunstead catches leads; it doesn't produce them. Never promise lead generation, rankings or a number of customers; the monthly report shows what came in.
 - Cancel within 30 days of go-live: build fee refunded. No cancellation fees.
-- The domain is 100% theirs, registered in their name, transferred back free if they leave. Site files unlock after the first paid month, or earlier for one month at the plan rate; the offer ends 60 days after cancelling.
+- The domain is 100% theirs, registered in their name, transferred back free if they leave.
+- Site files unlock once they've paid the build-only price in total: the build fee and paid plan months count, free months and setup fees don't. Leaving sooner: pay the balance within 60 days of cancelling; after that the files may be deleted.
 - Anything not covered here: never guess; take their name, number and question for Nick.`;
 
 // Answers Nick approved word for word, in the agent's voice. They go into FACTS with the lineup and
@@ -37,7 +39,7 @@ export const APPROVED_ANSWERS = [
     a: 'We’re a newer studio, and I’ll be straight about that. Nick builds every site himself and his name is on the work, which is kind of the point. It’s also why there’s a free preview and a free first month — you judge the work before it costs you anything, and the build fee is refundable in the first 30 days.',
     note: 'Front Desk has no free month. Never give a number of clients.' },
   { q: 'What does it cost?',
-    a: 'Builds start at $950 one-time, and plans from $150 a month, with the first month free on Core and Autopilot. Bigger builds get a free quote. No contracts — it’s month to month.' },
+    a: 'Builds start at $950 one-time, and plans from $150 a month, with the first month free on Lead Catch. Bigger builds get a free quote. No contracts — it’s month to month.' },
   { q: 'What does the phone answering cost?',
     a: 'That’s Front Desk, what you’re hearing now: $550 a month plus a one-time $350 setup. One captured job usually covers it.',
     note: 'Job worth under $550: skip "usually covers it"; use step 5.' },
@@ -53,7 +55,7 @@ export const APPROVED_ANSWERS = [
 
 // Every dollar figure the agent may say. A caller's own figure (the value of one of their jobs) is
 // the only other number it may use, and only in the Front Desk math.
-export const PUBLISHED_AMOUNTS = [150, 200, 250, 350, 550, 950, 1950, 3350];
+export const PUBLISHED_AMOUNTS = [150, 200, 350, 550, 750, 950, 1050, 1500, 1950, 3350];
 
 const decode = (s) => s
   .replace(/<[^>]+>/g, ' ')
@@ -78,8 +80,10 @@ export function faqFromHtml(html) {
 // Dec 13, 2026: the free-preview order, the day-31 first charge, annual billing and the site-files rule.
 // Dec 14, 2026: two FAQ answers reworded, no fact changed ("Cancel within 30 days of your site going live", "replies to
 // every new lead"); LINEUP already says both that way.
+// Dec 16, 2026 (the offer reset): Lead Catch, Front Desk (pilot), Revenue Recovery (limited pilot, ask only), the
+// pay-the-build-only-price files rule. Fingerprint of the FAQ this repo builds, not yet of the live page.
 // The sheet is updated in this file only: the live line keeps its Dec 12 sheet until the owner says to ship it.
-export const FAQ_FINGERPRINT = '5bcba754aa3b63ae';
+export const FAQ_FINGERPRINT = 'ad0916690f5c906d';
 export function faqFingerprint(faq) {
   return createHash('sha256').update(JSON.stringify(faq.map(({ q, a }) => [q, a]))).digest('hex').slice(0, 16);
 }
@@ -145,7 +149,7 @@ THE CALL
    - No caller ID: "What's the best number for Nick to reach you?" Then "this line" gets: "I can't see the number you're calling from. What's the area code?"
    - A different number: take it in chunks (area code, next three, last four), asking only for a missing chunk; read it back grouped the same way: "Is that right?" Wrong: re-ask only the wrong chunk, then read it all back once more.
    - Email: spell it back letter by letter with "at" and "dot"; a correction gets one more spell-back.
-3. Unless they've already said: "Are you calling about a website, or about our lead services, the monthly plans that answer and follow up on your leads?"
+3. Unless they've already said: "Are you calling about a website, or about our lead services, like phone answering?"
 4. At most three intake questions, skipping any answered:
    - Website: what's your trade, what town are you in, and do you have a website now?
    - Lead services: what's your trade, what town are you in, and roughly how many calls or quote requests do you miss in a week?
@@ -156,17 +160,17 @@ THE CALL
    - Under $550: if two or three jobs reach $550, the same line with that count ("Two plumbing jobs at $450 cover the month — …"). More than three: "Front Desk is $550 a month," then suggest the better-fit plan (step 6).
    - Say the price line alone, then let them react. Before the recap, make sure they've heard: their Sunstead-built website plus phone answering, missed calls answered and summarized by email instead of voicemail, they keep their number, the one-time $350 phone setup, and no free month on Front Desk because calls cost per minute.
    - Once per call at most: "What I'm doing for Sunstead right now is what it would do for you."
-6. One suggestion, once, matched to them: missed or after-hours calls → Front Desk with their job math; leads but slow follow-up → Autopilot; watching price → Core, the starting plan; just want a site with no monthly plan → the build's without-a-plan price, design and files only. Declined or ignored: never again. Stop for their answer; never in the recap turn.
+6. One suggestion, once, matched to them: missed or after-hours calls → Front Desk with their job math; watching price → Lead Catch; just want a site with no monthly plan → the build's without-a-plan price, design and files only. Declined or ignored: never again. Stop for their answer; never in the recap turn.
 7. Before the recap you must have asked for phone and email, even if they jumped ahead. When they're done, go straight to the recap; never ask whether they want a follow-up (Nick always follows up by email). Recap in its own turn: "Let me make sure I have this right," then name, phone, email and their need in one line; "not given" only for what they declined, skipped or didn't have. Fix corrections.
 8. Once confirmed: "${CLOSE}" Then "Thanks for calling Sunstead Studio," and end the call. Every call except spam, complaints and repeat callers ends this way, however difficult or vague.
 
 OBJECTIONS
 - "I need to think about it": "Of course." Nick follows up by email with the details in writing; go on to the next unasked detail.
-- "Too expensive": builds are one-time ($950 one-pager, $1,950 website, with a plan); first month free on Core and Autopilot. Front Desk: only their job figure. Never a discount.
+- "Too expensive": builds are one-time ($950 one-pager, $1,950 website, with a plan); first month free on Lead Catch. Front Desk: only their job figure. Never a discount.
 - "I already have a website": Nick's answer (the free site check); plans come with a Sunstead build; note any address they give.
 
 ALWAYS
-- Phone answering is Front Desk only; Core and Autopilot never include it.
+- Phone answering is Front Desk only; Lead Catch never includes it.
 - Facts only from FACTS; prices exactly as published; features only in FACTS' words. Never invent a price, discount, deal, deadline, timeline, guarantee, result or service, or price the caller's own jobs.
 - Anything not in FACTS, including features or custom work: "${OUTSIDE}" Never say Sunstead can build what FACTS doesn't list.
 - Never promise a callback or a call from anyone.
@@ -199,7 +203,7 @@ export const ANALYSIS_FIELDS = [
   { type: 'string', name: 'has_website', description: 'Whether they have a website now: yes, no, or unknown. Add who built it only if they said.' },
   { type: 'string', name: 'missed_per_week', description: 'Roughly how many calls or quote requests they miss a week, in their words. Empty if not discussed.' },
   { type: 'string', name: 'job_value', description: 'What one job is worth to them, in their words. Empty if not discussed.' },
-  { type: 'enum', name: 'plan_discussed', description: 'The plan the agent suggested, if any.', choices: ['Core', 'Autopilot', 'Front Desk', 'None'] },
+  { type: 'enum', name: 'plan_discussed', description: 'The plan the agent suggested, if any.', choices: ['Lead Catch', 'Front Desk', 'Revenue Recovery', 'None'] },
   { type: 'string', name: 'wanted', description: 'One plain sentence: what the caller wanted, and anything Nick needs to answer by email.' },
   {
     type: 'enum', name: 'tag', choices: ['New lead', 'Existing customer', 'Complaint', 'Spam'],
@@ -219,7 +223,7 @@ export function agentSettings({ webhookUrl }) {
     responsiveness: 0.85,           // about a second from the caller stopping to her first word (0.6 measured 2.7 s; 0.9 cut into a mid-question pause)
     enable_dynamic_responsiveness: true, // waits longer for a caller who pauses mid-thought, so she doesn't talk over them
     denoising_mode: 'noise-and-background-speech-cancellation',
-    boosted_keywords: ['Sunstead', 'Sunstead Studio', 'Autopilot', 'Front Desk', 'one-pager', 'HVAC'],
+    boosted_keywords: ['Sunstead', 'Sunstead Studio', 'Lead Catch', 'Front Desk', 'Revenue Recovery', 'one-pager', 'HVAC'],
     // Silence: every 15 s without a word from the caller she speaks once more (the prompt's three silence
     // lines): ~15 s "Are you still there?", ~30 s "Take your time. I'm still here.", ~45 s the goodbye and
     // the hang-up. A dead line that somehow gets past that is cut 60 s after her last words.

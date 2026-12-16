@@ -122,7 +122,7 @@ async function identifySession(s, sub) {
   return { product, paymentLinkId, priceId };
 }
 
-// The "your plan is active" email is for legacy (grandfathered) plans only. New Core clients hear from
+// The "your plan is active" email is for legacy (grandfathered) plans only. New Lead Catch clients hear from
 // us at go-live instead (the site-live email), so they don't get two welcomes.
 async function afterPlanActivated(account, result) {
   const plan = PLANS[result.plan];
@@ -367,7 +367,7 @@ async function onCheckoutCompleted(s) {
   }
 }
 
-// A plan subscription started outside a checkout (for example Core created by hand at go-live, with its
+// A plan subscription started outside a checkout (for example Lead Catch created by hand at go-live, with its
 // free month set to end 30 days later) is attached to the client through their Stripe customer, once.
 // Only for a client with no active plan, so this can never replace or cancel a running subscription.
 async function attachByCustomer(sub) {

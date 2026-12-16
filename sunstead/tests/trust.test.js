@@ -93,11 +93,16 @@ test('legal (Dec 13 alignment): free preview, one charge date, the files rule, a
   // the files rule: the same three conditions as the site and the cancellation emails
   for (const part of ['Your site files unlock after your first paid month', 'your files unlock for one month at your plan rate', 'Either way, the offer expires 60 days after cancellation']) {
     assert.ok(terms.includes(part), `Terms: ${part}`);
-    assert.ok(part === 'your files unlock for one month at your plan rate' ? lib.FILES_RULE.includes(part) : lib.FILES_RULE.includes(part), `FILES_RULE: ${part}`);
   }
+  // Dec 16, 2026 (the offer reset): the site's files rule changed; the Terms were left word for word as they were
+  // (owner: "Do NOT touch Terms or Privacy in this job"), and both ship together with the Terms rebuild. Until then
+  // the Terms above are the Dec 13 text and the site's sentence is the new rule.
+  for (const part of ['paid the build-only price in total', '60 days', 'domain is always yours']) assert.ok(lib.FILES_RULE.includes(part), `FILES_RULE: ${part}`);
+  assert.doesNotMatch(lib.FILES_RULE, /first paid month|one month at your plan rate/);
   assert.doesNotMatch(terms, /one month of your plan|this buyout does not apply|first monthly plan payment has gone through/);
   // annual billing, in the owner's words, and month-to-month scoped to monthly plans
-  assert.ok(terms.includes(lib.ANNUAL), 'the annual clause is the owner\'s text');
+  assert.match(terms, /Core and Autopilot may be billed annually: 10× your locked monthly rate/, 'the Terms keep their Dec 13 annual clause until the Terms rebuild');
+  assert.match(lib.ANNUAL, /Lead Catch/); assert.doesNotMatch(lib.ANNUAL, /Autopilot|two months free/);
   assert.match(terms, /Front Desk is not offered on annual billing/);
   for (const hit of terms.match(/[^.>]*month-to-month[^.<]*/g) || []) assert.match(hit, /Monthly plans are month-to-month/);
   // build-only: every inclusion that needs a plan is named as not included

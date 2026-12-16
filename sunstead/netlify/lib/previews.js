@@ -4,14 +4,16 @@
 // Prices are never stored on the row: they are read from the catalog when the quote is shown and
 // again when checkout is made, so a preview can never charge a price the catalog doesn't know.
 const crypto = require('node:crypto');
-const { PLANS, BUILDS, EXTRAS, BUNDLES } = require('./catalog');
+const { PLANS, BUILDS, EXTRAS, BUNDLES, OFFERED_PLANS, YEARLY_PLANS, ANNUAL_MULTIPLE, setupCents: planSetupCents } = require('./catalog');
 
 const TOKEN = /^[a-f0-9]{32}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HOST = /^(?!-)[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$/i;
 const BUILD_KEYS = ['one_pager_launch', 'website_launch'];
-const PLAN_KEYS = ['core', 'autopilot', 'front_desk'];
-const YEARLY_PLANS = ['core', 'autopilot'];
+// The plans a preview can sell and the ones billed yearly are the catalog's lists: a plan that is no
+// longer offered can't be put on a preview, and a preview that still names one can't be approved.
+const PLAN_KEYS = OFFERED_PLANS;
+const namesOf = (keys) => keys.map((k) => PLANS[k].name).join(' and ');
 const OPEN = ['open', 'changes_requested', 'approved'];
 const STEM = { one_pager_launch: 'one_pager', website_launch: 'website' };
 const BUILD_WORD = { one_pager_launch: 'one-pager', website_launch: 'website' };
@@ -33,10 +35,11 @@ function quote(p) {
   if (!build) throw new Error('preview: unknown build');
   const plan = p.plan ? PLANS[p.plan] : null;
   if (p.plan && !plan) throw new Error('preview: unknown plan');
+  if (p.plan && !PLAN_KEYS.includes(p.plan)) throw new Error('preview: plan not offered');
   const bundle = BUNDLES[bundleKey(p)];
   const extraPages = plan ? Math.max(0, Number(p.extra_pages) || 0) : 0;
   const extraCents = extraPages * EXTRAS.extra_page.cents;
-  const setupCents = p.plan === 'front_desk' ? EXTRAS.phone_setup.cents : 0;
+  const setupCents = plan ? planSetupCents(p.plan) : 0;
   const buildCents = plan ? build.cents : bundle.cents;
   const yearly = !!plan && p.billing === 'year' && YEARLY_PLANS.includes(p.plan);
   const rateCents = plan ? plan.cents : 0;
@@ -48,7 +51,7 @@ function quote(p) {
     plan: plan ? plan.key : null, planName: plan ? plan.name : null,
     rateCents,                                  // the monthly rate that is locked at signup
     interval: yearly ? 'year' : 'month',
-    chargeCents: yearly ? rateCents * 10 : rateCents, // what each plan charge is
+    chargeCents: yearly ? rateCents * ANNUAL_MULTIPLE : rateCents, // what each plan charge is
     freeMonth: !!plan && plan.freeMonth === true,
     launch: plan && p.launch === 'ready' ? 'ready' : 'mockup',
     reviewDays: REVIEW_DAYS[p.build],
@@ -69,7 +72,7 @@ function words(p) {
   } else {
     today = parts.length > 1 ? `${money(q.todayCents)} when you approve: ${list}.` : `${money(q.todayCents)} when you approve, for your ${q.buildWord}.`;
     if (q.plan === 'front_desk') then = `Then ${q.planName} at ${money(q.rateCents)} a month, starting the day your phone line goes live. Front Desk has no free month.`;
-    else if (q.interval === 'year') then = `Then ${q.planName} at ${money(q.chargeCents)} a year (10× the ${money(q.rateCents)} monthly rate). First charged about day 31 after your site goes live, then yearly.`;
+    else if (q.interval === 'year') then = `Then ${q.planName} at ${money(q.chargeCents)} a year (${ANNUAL_MULTIPLE}× the ${money(q.rateCents)} monthly rate). First charged about day 31 after your site goes live, then yearly.`;
     else then = `Then ${q.planName} at ${money(q.rateCents)} a month. First month free. Your first monthly charge lands about day 31 after your site goes live.`;
   }
   const after = q.launch === 'ready'
@@ -128,7 +131,7 @@ function validate(input = {}, { partial = false } = {}) {
   if (need('domain_mode')) { row.domain_mode = ['register', 'own'].includes(input.domain_mode) ? input.domain_mode : null; }
 
   // Rules that span fields (checked on the values this call sets).
-  if (row.billing === 'year' && has('plan') && !YEARLY_PLANS.includes(row.plan)) fields.billing = 'Yearly billing is for Core and Autopilot only';
+  if (row.billing === 'year' && has('plan') && !YEARLY_PLANS.includes(row.plan)) fields.billing = `Yearly billing is for ${namesOf(YEARLY_PLANS)} only`;
   if (has('plan') && !row.plan) {
     // Design and files only: no plan, so no extra-page price and nothing goes live with us.
     if (row.extra_pages) fields.extra_pages = 'Extra pages are priced with a plan; quote a build-only extra by email';

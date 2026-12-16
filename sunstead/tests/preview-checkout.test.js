@@ -114,7 +114,7 @@ test('quote: every price comes from the catalog, and the sentences match the loc
   const core = previews.words(row());
   assert.equal(core.free, 'Your preview is free. Nothing is charged until you approve it.');
   assert.equal(core.today, '$950 when you approve, for your one-pager.');
-  assert.equal(core.then, 'Then Core at $150 a month. First month free. Your first monthly charge lands about day 31 after your site goes live.');
+  assert.equal(core.then, 'Then Lead Catch at $150 a month. First month free. Your first monthly charge lands about day 31 after your site goes live.');
   assert.match(core.after, /ready for your review within 5 business days/);
 
   const fd = previews.words(row({ build: 'website_launch', plan: 'front_desk', extra_pages: 2, launch: 'ready' }));
@@ -122,8 +122,8 @@ test('quote: every price comes from the catalog, and the sentences match the loc
   assert.equal(fd.then, 'Then Front Desk at $550 a month, starting the day your phone line goes live. Front Desk has no free month.');
   assert.equal(fd.after, 'Once you approve and pay, your site goes live within 1 hour.');
 
-  const yearly = previews.words(row({ plan: 'autopilot', billing: 'year' }));
-  assert.equal(yearly.then, 'Then Autopilot at $2,500 a year (10× the $250 monthly rate). First charged about day 31 after your site goes live, then yearly.');
+  const yearly = previews.words(row({ plan: 'core', billing: 'year' }));
+  assert.equal(yearly.then, 'Then Lead Catch at $1,500 a year (10× the $150 monthly rate). First charged about day 31 after your site goes live, then yearly.');
 
   const files = previews.words(row({ build: 'website_launch', plan: null }));
   assert.equal(files.today, '$3,350 one-time for your website: design and files only.');
@@ -147,7 +147,9 @@ test('validate: the owner\'s form is checked on the server, with the error besid
   assert.ok(previews.validate({ ...base, preview_url: 'javascript:alert(1)' }).fields.preview_url);
   assert.ok(previews.validate({ ...base, preview_url: 'https://user:pw@p.example/' }).fields.preview_url, 'no credentials in the address');
   assert.ok(previews.validate({ ...base, plan: 'front_desk', billing: 'year' }).fields.billing, 'Front Desk is not offered yearly');
-  assert.equal(previews.validate({ ...base, plan: 'autopilot', billing: 'year' }).row.billing, 'year');
+  assert.equal(previews.validate({ ...base, plan: 'core', billing: 'year' }).row.billing, 'year');
+  assert.ok(previews.validate({ ...base, plan: 'autopilot' }).fields.plan, 'Autopilot is not sold: a preview cannot carry it');
+  assert.ok(previews.validate({ ...base, plan: 'revenue_recovery' }).fields.plan, 'Revenue Recovery has no checkout: a preview cannot carry it');
   assert.ok(previews.validate({ ...base, plan: '', extra_pages: 2 }).fields.extra_pages, 'extra pages are priced with a plan');
   assert.ok(previews.validate({ ...base, extra_pages: 21 }).fields.extra_pages);
   assert.ok(previews.validate({ ...base, plan: 'platinum' }).fields.plan);
@@ -183,7 +185,7 @@ test('after payment: each kind of preview lands on the page that says what happe
   // The Google tag reports a page's query string whatever page_location it is given (measured Dec 14,
   // 2026), so the one page with a token in its address carries no tag at all.
   assert.doesNotMatch(read('preview/index.html'), /googletagmanager|gtag\(/);
-  assert.match(read('index.html'), /gtag\('config','G-FQL6ZLLMZ0'\)/);
+  assert.match(read('index.html'), /gtag\('config','G-FQL6ZLLMZ0'[,)]/);
   assert.match(read('preview/index.html'), /<meta name="referrer" content="origin">/);
   assert.doesNotMatch(read('index.html'), /page_location|name="referrer"/);
 });
@@ -228,10 +230,10 @@ test('checkout: Front Desk adds the $350 setup, yearly is 10x the monthly rate, 
   assert.match(params.custom_text.submit.message, /Front Desk has no free month/);
   assert.equal(params.success_url, 'https://sunsteadstudio.com/welcome/front-desk/');
 
-  const yr = { id: crypto.randomUUID(), ...row({ plan: 'autopilot', billing: 'year' }) };
+  const yr = { id: crypto.randomUUID(), ...row({ plan: 'core', billing: 'year' }) };
   prices = await checkout.resolvePrices(yr, { request: priceRequest, key: 'k', now: T0 });
   params = checkout.sessionParams(yr, prices, {}, 'https://sunsteadstudio.com');
-  assert.deepEqual(params.line_items[1], { price_data: { currency: 'usd', product: 'prod_autopilot', unit_amount: 250000, recurring: { interval: 'year' } }, quantity: 1 });
+  assert.deepEqual(params.line_items[1], { price_data: { currency: 'usd', product: 'prod_core', unit_amount: 150000, recurring: { interval: 'year' } }, quantity: 1 });
   assert.equal(params.metadata.billing, 'year');
 
   const files = { id: crypto.randomUUID(), ...row({ build: 'website_launch', plan: null }) };
@@ -247,7 +249,7 @@ test('checkout: Front Desk adds the $350 setup, yearly is 10x the monthly rate, 
 
 test('checkout: a Stripe price that disagrees with the catalog stops the checkout; nothing is charged', async () => {
   const p = { id: crypto.randomUUID(), ...row() };
-  PRICES.price_test_core = rec(13000, 'prod_core');                           // a stale $130 price behind the Core ID
+  PRICES.price_test_core = rec(13000, 'prod_core');                           // a stale $130 price behind the Lead Catch ID
   await assert.rejects(checkout.resolvePrices(p, { request: priceRequest, key: 'k', now: T0 }), (e) => e.code === 'price_mismatch' && /plan/.test(e.message));
   checkout._cache.clear();
   PRICES.price_test_core = rec(15000, 'prod_core', { active: false });        // archived
@@ -461,7 +463,7 @@ test('go-live: Front Desk holds its charge for the line; a client already billin
 });
 
 test('go-live: if Stripe refuses the date nothing is saved; if the save fails it says so and can be repeated', async () => {
-  const profile = { id: 'p1', plan: 'autopilot', plan_status: 'active', account_type: 'paid', stripe_subscription_id: 'sub_1', go_live_at: null, trial_ends_at: null };
+  const profile = { id: 'p1', plan: 'core', plan_status: 'active', account_type: 'paid', stripe_subscription_id: 'sub_1', go_live_at: null, trial_ends_at: null };
   let saves = 0;
   const refuse = async (m) => { if (m === 'GET') return { id: 'sub_1', status: 'trialing', trial_end: 1 }; const e = new Error('Stripe is down'); e.status = 503; throw e; };
   await assert.rejects(goLive.anchor(profile, { now: T0, request: refuse, key: 'k', save: async () => { saves++; } }), /Stripe is down/);
@@ -485,7 +487,7 @@ test('mirror: what a Stripe event may do to trial_ends_at', () => {
   assert.equal(goLive.mirror(live, { id: 'sub_1', status: 'active' }, 'core', T0), undefined);
   assert.equal(goLive.mirror({ ...live, trial_ends_at: new Date(T0 - DAY).toISOString() }, trialing, 'core', T0), undefined, 'a later trial never reopens a passed deadline');
   // Another subscription (an upgrade bought on a plan link) is not a second free month.
-  assert.equal(goLive.mirror(live, { ...trialing, id: 'sub_2' }, 'autopilot', T0), undefined);
+  assert.equal(goLive.mirror(live, { ...trialing, id: 'sub_2' }, 'core', T0), undefined);
   // Front Desk: set at go-live as the refund deadline only.
   assert.equal(goLive.mirror({ ...live, plan: 'front_desk' }, trialing, 'front_desk', T0), undefined);
 });
@@ -536,7 +538,7 @@ test('plan change on a live account: the new subscription\'s trial is not a seco
 test('billing guard: a hold about to run out is pushed, logged, flagged and emailed to the owner only', async () => {
   const account = { id: crypto.randomUUID(), email: 'dana@harborlight.example', business_name: 'Harbor Light Plumbing', plan: 'core', plan_status: 'active', account_type: 'paid', stripe_subscription_id: 'sub_1', go_live_at: null, trial_ends_at: null };
   const liveOne = { id: crypto.randomUUID(), email: 'live@example.com', business_name: 'Live Co', plan: 'core', plan_status: 'active', account_type: 'paid', stripe_subscription_id: 'sub_live', go_live_at: new Date(T0 - DAY).toISOString() };
-  const broken = { id: crypto.randomUUID(), email: 'b@example.com', business_name: 'Broken Co', plan: 'autopilot', plan_status: 'active', account_type: 'paid', stripe_subscription_id: 'sub_404', go_live_at: null };
+  const broken = { id: crypto.randomUUID(), email: 'b@example.com', business_name: 'Broken Co', plan: 'core', plan_status: 'active', account_type: 'paid', stripe_subscription_id: 'sub_404', go_live_at: null };
   fake.tables.profiles = [account, liveOne, broken];
   const posts = [];
   const request = async (m, p, params) => {
@@ -656,18 +658,18 @@ test('payment on a build-only preview: the build, no plan, no charge date, the f
 });
 
 test('payment on a yearly preview: billed yearly, the locked rate stays the monthly rate', async () => {
-  const p = await seed({ plan: 'autopilot', billing: 'year', launch: 'ready', status: 'approved' });
-  const sub = { id: 'sub_new', status: 'trialing', customer: 'cus_new', trial_end: holdEnd(), current_period_end: holdEnd(), items: { data: [{ quantity: 1, price: { id: 'price_adhoc_yearly', unit_amount: 250000, recurring: { interval: 'year' } } }] } };
+  const p = await seed({ plan: 'core', billing: 'year', launch: 'ready', status: 'approved' });
+  const sub = { id: 'sub_new', status: 'trialing', customer: 'cus_new', trial_end: holdEnd(), current_period_end: holdEnd(), items: { data: [{ quantity: 1, price: { id: 'price_adhoc_yearly', unit_amount: 150000, recurring: { interval: 'year' } } }] } };
   stripeImpl = async (m, pth) => { if (m === 'GET' && pth === 'subscriptions/sub_new') return sub; if (m === 'POST') return {}; const e = new Error('not found'); e.status = 404; throw e; };
   await webhook.handler(signed('checkout.session.completed', paidSession(p)));
   const acct = fake.rows('profiles').find((x) => x.email === 'dana@harborlight.example');
-  assert.equal(acct.plan, 'autopilot'); assert.equal(acct.billing_interval, 'year');
-  assert.equal(acct.locked_rate_cents, 25000, 'the locked rate is the monthly rate; each yearly charge is 10x that');
+  assert.equal(acct.plan, 'core'); assert.equal(acct.billing_interval, 'year');
+  assert.equal(acct.locked_rate_cents, 15000, 'the locked rate is the monthly rate; each yearly charge is 10x that');
   const welcome = sent.find((m) => m.to === 'dana@harborlight.example');
   assert.match(welcome.text, /live within 1 hour/);
   // A later subscription event with the yearly price changes neither the plan nor the locked rate.
   await webhook.handler(signed('customer.subscription.updated', sub));
-  assert.equal(acct.plan, 'autopilot'); assert.equal(acct.locked_rate_cents, 25000); assert.equal(acct.trial_ends_at, null);
+  assert.equal(acct.plan, 'core'); assert.equal(acct.locked_rate_cents, 15000); assert.equal(acct.trial_ends_at, null);
 });
 
 test('a session with someone else\'s metadata can\'t pass for a preview purchase', async () => {

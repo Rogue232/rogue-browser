@@ -15,7 +15,8 @@ const pack = require('./email-pack');
 const mailer = require('./mailer');
 const tiers = require('./tiers');
 const { audit } = require('./audit');
-const { EXTRAS } = require('./catalog');
+const catalog = require('./catalog');
+const { EXTRAS } = catalog;
 const P = require('../../portal/lib/plan-core.js');
 
 const HOUR = 3600000, DAY = 86400000;
@@ -39,8 +40,11 @@ const paidPreview = (db, id) => one(db, `previews?select=*&business_id=eq.${id}&
 const first = (p) => text(p && p.owner_first_name);
 const tier = (p) => P.tier(p);
 const rate = (p) => (p && Number(p.locked_rate_cents) > 0 ? pack.money(p.locked_rate_cents) : null);
-const annual = (p) => (p && Number(p.locked_rate_cents) > 0 ? pack.money(Number(p.locked_rate_cents) * 10) : null);
+const annual = (p) => (p && Number(p.locked_rate_cents) > 0 ? pack.money(Number(p.locked_rate_cents) * catalog.ANNUAL_MULTIPLE) : null);
 const setupFee = (p) => pack.money(p && p.setup_fee_cents != null ? p.setup_fee_cents : null);
+const BUILD_KEY = { 'one-pager': 'one_pager_launch', website: 'website_launch' };
+// A plan that starts with a free month (the catalog says which), sold today or carried from before.
+const hasFreeMonth = (t) => !!(catalog.PLANS[t] && catalog.PLANS[t].kind === 'plan' && catalog.PLANS[t].freeMonth);
 const buildType = (p, preview) => {
   if (p && pack.BUILD_TYPES.includes(p.build_type)) return p.build_type;
   const b = preview && preview.build;
@@ -110,7 +114,7 @@ const BUILDERS = {
     const facts = await cancelFacts(account, db);
     return {
       first: first(account), end_date: pack.day(account.cancel_effective_at),
-      files_line: pack.filesLine({ paidMonthCompleted: facts.paidMonthCompleted, monthly_rate: rate(account), files_offer_expiry_date: facts.filesExpiry }),
+      files_line: pack.filesLine({ unlocked: facts.files ? facts.files.unlocked : null, files_balance: facts.files && pack.money(facts.files.remainingCents), files_offer_expiry_date: facts.filesExpiry }),
       domain_line: facts.domainLine, balance_line: pack.balanceLine(facts.openInvoice),
     };
   },
@@ -119,7 +123,7 @@ const BUILDERS = {
     return {
       first: first(account), refund_amount: facts.refund && facts.refund.amount, refund_date: facts.refund && facts.refund.date,
       charge_status_line: pack.chargeStatusLine('F5B', { plan: tier(account), end_date: pack.day(account.cancel_effective_at), setup_fee: setupFee(account) }),
-      files_line: pack.filesLine({ paidMonthCompleted: false, monthly_rate: rate(account), files_offer_expiry_date: facts.filesExpiry }),
+      files_line: pack.filesLine({ unlocked: facts.files ? facts.files.unlocked : null, files_balance: facts.files && pack.money(facts.files.remainingCents), files_offer_expiry_date: facts.filesExpiry }),
       domain_line: facts.domainLine,
     };
   },
@@ -154,7 +158,8 @@ function missingIntake(account, setup, preview) {
 }
 
 // What the record says about a cancellation: the refund (if one was issued), an unpaid invoice, the
-// first plan charge, the 60-day files date and the domain sentence.
+// files balance (what is left to pay before the site files unlock), the 60-day files date and the
+// domain sentence.
 async function cancelFacts(account, db, { neverLive = false } = {}) {
   const preview = await paidPreview(db, account.id);
   const pays = await many(db, `payments?select=kind,amount_cents,occurred_at,stripe_object_id&business_id=eq.${account.id}&order=occurred_at.asc&limit=500`);
@@ -166,16 +171,27 @@ async function cancelFacts(account, db, { neverLive = false } = {}) {
   const failed = pays.filter((p) => p.kind === 'invoice_failed' && !paidIds.has(p.stripe_object_id));
   const open = failed[failed.length - 1];
   const openInvoice = open ? { amount: pack.money(open.amount_cents), invoice_date: pack.day(open.occurred_at) } : null;
-  // The first charge for the plan itself: at or after the day billing began (the build fee's own
-  // invoice comes before it). One paid month is complete when the paid period it bought has run out.
+  // The files rule (owner, Dec 16, 2026): the files unlock once the build fee kept and the plan charges
+  // paid have reached the build-only price (catalog.filesBalance). Plan charges are the paid invoices
+  // at or after the day billing began: the build fee's own invoice, and a setup fee charged with it,
+  // come before that day and are counted once, as the build fee, or not at all. A free month has no
+  // invoice. A refund comes off what was paid. files is null when the build isn't on record, and the
+  // email that needs it is then held and flagged.
   const start = billingStart(account, tier(account) === 'front_desk' ? await setupOf(db, account.id) : null);
-  const firstCharge = start == null ? null : pays.find((p) => p.kind === 'invoice_paid' && Number(p.amount_cents) > 0 && Date.parse(p.occurred_at) >= start - HOUR);
-  const end = account.cancel_effective_at ? Date.parse(account.cancel_effective_at) : null;
-  const paidMonthCompleted = !!(firstCharge && end && end >= Date.parse(firstCharge.occurred_at) + 27 * DAY);
-  const filesExpiry = account.cancelled_at ? pack.day(Date.parse(account.cancelled_at) + 60 * DAY) : null;
-  return { refund, openInvoice, paidMonthCompleted, filesExpiry, domainLine: pack.domainLine(domainHold(account, preview), domainOf(account, preview), { neverLive }) };
+  const planPaid = start == null ? 0 : pays.filter((p) => p.kind === 'invoice_paid' && Number(p.amount_cents) > 0 && Date.parse(p.occurred_at) >= start - HOUR)
+    .reduce((n, p) => n + Number(p.amount_cents), 0);
+  const refunded = refunds.reduce((n, p) => n + Number(p.amount_cents), 0);
+  const build = BUILD_KEY[buildType(account, preview)];
+  const buildFee = Math.max(0, Number(account.build_fee_cents) || 0);
+  const extraPages = !build ? 0 : preview && preview.build === build ? Math.max(0, Number(preview.extra_pages) || 0)
+    : Math.max(0, Math.round((buildFee - catalog.BUILDS[build].cents) / catalog.EXTRAS.extra_page.cents));
+  // A build-only purchase already paid the build-only price: nothing to unlock later.
+  const files = !build || !account.build_fee_paid_at ? null
+    : catalog.filesBalance({ build, extraPages, buildPaidCents: Math.max(0, buildFee + planPaid - refunded), planPaidCents: 0 });
+  const filesExpiry = account.cancelled_at ? pack.day(Date.parse(account.cancelled_at) + catalog.FILES_WINDOW_DAYS * DAY) : null;
+  return { refund, openInvoice, files, filesExpiry, domainLine: pack.domainLine(domainHold(account, preview), domainOf(account, preview), { neverLive }) };
 }
-// When the plan's own billing began: the end of the free month (Core, Autopilot), or the day the
+// When the plan's own billing began: the end of the free month, or the day the
 // phone line went live (Front Desk, which has no free month).
 function billingStart(account, setup) {
   if (tier(account) === 'front_desk') return setup && setup.front_desk_live_at ? Date.parse(setup.front_desk_live_at) : null;
@@ -243,12 +259,12 @@ async function siteLive(account, deps = {}) {
 }
 
 // #20: the free month is about to end. Stripe says so three days before (trial_will_end); the
-// scheduled run asks again in case that event never arrived. Monthly Core and Autopilot only.
+// scheduled run asks again in case that event never arrived. Monthly plans with a free month only.
 async function trialEnding(account, { now = Date.now(), db = sb.db, ...deps } = {}) {
   if (!account || !account.go_live_at || !account.trial_ends_at) return { status: 'none', why: 'no charge date' };
   if (!P.isActive(account) || account.account_type === 'comp') return { status: 'none', why: 'no paid plan' };
   const t = tier(account);
-  if (t !== 'core' && t !== 'autopilot') return { status: 'none', why: 'Front Desk has no free month' };
+  if (!hasFreeMonth(t)) return { status: 'none', why: 'Front Desk has no free month' };
   if (account.cancelled_at) return { status: 'none', why: 'already cancelled' };
   const end = Date.parse(account.trial_ends_at);
   if (end <= now) return { status: 'none', why: 'the date has passed' };
@@ -350,7 +366,7 @@ async function run({ now = Date.now(), db = sb.db, sendEmail = mail.sendEmail } 
     const setup = setups[p.id] || null;
     const t = tier(p);
     // 2. #20, the backup: three days (and a little) before the charge.
-    if (p.go_live_at && p.trial_ends_at && (t === 'core' || t === 'autopilot') && !p.cancelled_at) {
+    if (p.go_live_at && p.trial_ends_at && hasFreeMonth(t) && !p.cancelled_at) {
       const left = Date.parse(p.trial_ends_at) - now;
       if (left > 0 && left <= 3 * DAY + 4 * HOUR) count('trialEnding', await trialEnding(p, { now, ...deps, setup }));
       // The gate: a charge within two days and no reminder on its way is the owner's problem today.

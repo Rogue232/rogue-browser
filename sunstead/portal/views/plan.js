@@ -1,8 +1,7 @@
 /* Plan & billing: the plan the client is on, what it includes (word for word as /plans/ says it),
    the billing facts, Stripe's billing page, and the plans above theirs. Prices are the locked ladder
-   (netlify/lib/catalog.js; a test checks portal/app.js against it): Core $150/mo, Autopilot $250/mo,
-   Front Desk $550/mo plus $350 one-time phone setup. Core and Autopilot start with a free month;
-   Front Desk has no free month. */
+   (netlify/lib/catalog.js; `npm run build` writes them into portal/app.js and a test checks it). Lead Catch
+   starts with a free month; Front Desk has no free month and a one-time phone setup. */
 (function () {
   'use strict';
   var SS = window.SS, C = window.SSC, P = window.SSPlanCore, esc = SS.esc;
@@ -37,7 +36,7 @@
     else if (plan) rows.push(['Monthly rate', SS.money(p.locked_rate_cents || plan.cents) + '/mo' + (p.locked_rate_cents && p.locked_rate_cents !== plan.cents ? ' <span class="muted">(your locked rate)</span>' : '')]);
     var paid = P.isActive(p) && p.account_type !== 'comp' && plan;
     var yearly = paid && p.billing_interval === 'year';
-    if (yearly) rows.push(['Billed', 'Yearly: ' + SS.money((p.locked_rate_cents || plan.cents) * 10) + ' a year']);
+    if (yearly) rows.push(['Billed', 'Yearly: ' + SS.money((p.locked_rate_cents || plan.cents) * SS.OFFER.annualMultiple) + ' a year']);
     // The free month starts at go-live: until then there is no charge date, only the rule.
     if (paid && p.plan === 'front_desk') {
       // Front Desk has no free month. With no payment date on file the phone line isn't live yet.
@@ -70,10 +69,10 @@
       if (!ro && p.stripe_customer_id) actions += '<button class="btn btn-ghost" type="button" data-billing>Update card or see invoices</button>';
       if (!ro && paying && !ending) actions += '<button class="btn btn-ghost" type="button" data-plan-cancel>Cancel plan</button>';
       out += '<section class="panel plan-now" aria-labelledby="planNowH"><div class="pn-top"><div><h2 id="planNowH">' + esc(plan.name) + '</h2><p class="pn-tag">' + esc(plan.tagline) + '</p></div>' +
-        '<p class="pn-price"><b>' + (comp ? SS.money(0) : SS.money((p.locked_rate_cents || plan.cents) * (yearly ? 10 : 1))) + '</b><span>' + (yearly ? '/yr' : '/mo') + '</span></p></div>' +
+        '<p class="pn-price"><b>' + (comp ? SS.money(0) : SS.money((p.locked_rate_cents || plan.cents) * (yearly ? SS.OFFER.annualMultiple : 1))) + '</b><span>' + (yearly ? '/yr' : '/mo') + '</span></p></div>' +
         '<div class="pn-body"><div><h3>What\'s included</h3>' + perks(plan.perks) + '</div><div><h3>Billing</h3>' + billingFacts(p) +
         (actions ? '<div class="actions">' + actions + '</div>' : '') +
-        (st.ent.legacy ? '<p class="small muted">You\'re on an earlier plan at a locked rate. It works like Core. To change it, email <a class="link" href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>.</p>' : '') +
+        (st.ent.legacy ? '<p class="small muted">You\'re on an earlier plan at a locked rate. It works like ' + esc(SS.PLANS.core.name) + '. To change it, email <a class="link" href="mailto:hello@sunsteadstudio.com">hello@sunsteadstudio.com</a>.</p>' : '') +
         '<p class="small muted">' + (comp ? '' : 'If you move to another plan, the new rate starts on your next billing cycle.') + (plan.key === 'front_desk' ? ' Moving down from Front Desk ends phone answering at the end of the paid period.' : '') + '</p></div></div></section>';
       var ups = SS.upgradeTargets(p.plan);
       if (ups.length && p.account_type !== 'comp') {
@@ -83,7 +82,7 @@
     } else {
       var pending = p.plan_status === 'pending' && SS.PLANS[p.pending_plan];
       out += '<section class="panel callout"><h2>' + (pending ? 'Your payment isn\'t finished yet' : p.plan_status === 'inactive' ? 'Your plan isn\'t active' : 'Pick your plan') + '</h2>' +
-        '<p>' + (pending ? 'Your ' + esc(pending.name) + ' plan starts as soon as the payment goes through.' : 'Three plans. Each one includes everything in the plan before it.') + '</p>' +
+        '<p>' + (pending ? 'Your ' + esc(pending.name) + ' plan starts as soon as the payment goes through.' : 'Each plan includes everything in the plan before it.') + '</p>' +
         (pending && !ro ? '<div class="actions"><button class="btn" type="button" data-start-plan="' + esc(pending.key) + '">Finish checkout</button></div>' : '') + '</section>' +
         (plan || p.stripe_customer_id ? C.panel({ id: 'planBill', title: 'Billing', body: billingFacts(p) + (!ro && p.stripe_customer_id ? '<div class="actions"><button class="btn btn-ghost" type="button" data-billing>Update card or see invoices</button></div>' : '') }) : '') +
         '<div class="plan-cards">' + SS.OFFERED_PLANS.map(function (k) { var x = SS.PLANS[k]; return planCard(x, ro ? '' : '<button class="btn btn-block" type="button" data-start-plan="' + esc(k) + '">Start ' + esc(x.name) + '</button>'); }).join('') + '</div>';

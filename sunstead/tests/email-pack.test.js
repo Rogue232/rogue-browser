@@ -1,4 +1,4 @@
-// The email pack (v3.6, Dec 13, 2026): every approved text, compared with the pack file word for word,
+// The email pack (v3.7, Dec 16, 2026: the offer reset; v3.6 is kept beside it as history): every approved text, compared with the pack file word for word,
 // every conditional field against the glossary, and the rule that nothing is sent with a blank in it.
 // Run with: npm test
 const { test } = require('node:test');
@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const pack = require(path.join(ROOT, 'netlify', 'lib', 'email-pack.js'));
-const DOC = fs.readFileSync(path.join(ROOT, 'docs', 'email-pack-v3.6.md'), 'utf8');
+const DOC = fs.readFileSync(path.join(ROOT, 'docs', 'email-pack-v3.7.md'), 'utf8');
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 const NDOC = norm(DOC.replace(/^> ?/gm, ''));
 
@@ -112,12 +112,14 @@ test('every template matches the pack word for word: subject and body', () => {
 
 test('every conditional field says exactly what the glossary allows', () => {
   const inDoc = (s, what) => assert.ok(NDOC.includes(norm(s)), `${what}: not in the pack: ${s}`);
-  inDoc(pack.freeMonthLine('core'), 'free_month_line Core'); assert.equal(pack.freeMonthLine('autopilot'), pack.freeMonthLine('Core'));
+  inDoc(pack.freeMonthLine('core'), 'free_month_line Lead Catch'); assert.equal(pack.freeMonthLine('Lead Catch'), pack.freeMonthLine('core'));
+  assert.equal(pack.freeMonthLine('Core'), null, 'the old plan name is no longer a plan');
+  assert.equal(pack.freeMonthLine('autopilot'), pack.freeMonthLine('core'), 'the dark key keeps its free-month wording for an account that still carries it');
   inDoc(pack.freeMonthLine('front_desk'), 'free_month_line Front Desk');
   assert.equal(pack.freeMonthLine('platinum'), null);
   const h = holes(['monthly_rate', 'trial_end_date', 'annual_amount', 'setup_fee', 'next_charge_date', 'end_date', 'files_offer_expiry_date', 'refund_amount', 'refund_date', 'build_fee_amount', 'build_fee_date']);
   inDoc(pack.firstChargeLine({ plan: 'core', ...h }), 'first_charge_line monthly');
-  inDoc(pack.firstChargeLine({ plan: 'autopilot', interval: 'year', ...h }), 'first_charge_line annual');
+  inDoc(pack.firstChargeLine({ plan: 'core', interval: 'year', ...h }), 'first_charge_line annual');
   inDoc(pack.firstChargeLine({ plan: 'front_desk', ...h }), 'first_charge_line Front Desk');
   for (const plan of ['core', 'front_desk']) for (const t of ['F5B', 'F5C']) inDoc(pack.chargeStatusLine(t, { plan, ...h }), `charge_status_line ${plan} ${t}`);
   assert.notEqual(pack.chargeStatusLine('F5B', { plan: 'core' }), pack.chargeStatusLine('F5C', { plan: 'core' }));
@@ -125,8 +127,11 @@ test('every conditional field says exactly what the glossary allows', () => {
   inDoc(pack.domainLine('sunstead_registered', '{domain}', { neverLive: true }), 'domain_line never live');
   assert.equal(pack.domainLine('none'), '', 'no domain involved: an empty string');
   assert.doesNotMatch(pack.domainLine('transferred_in', 'x.com'), /stays exactly where it is/, 'never said of a domain the client does not hold');
-  inDoc(pack.filesLine({ paidMonthCompleted: true, ...h }), 'files_line unlocked');
-  inDoc(pack.filesLine({ paidMonthCompleted: false, ...h }), 'files_line one month');
+  inDoc(pack.filesLine({ unlocked: true, ...h }), 'files_line unlocked');
+  inDoc(pack.filesLine({ unlocked: false, files_balance: '{files_balance}', ...h }), 'files_line balance to pay');
+  assert.equal(pack.filesLine({ unlocked: false, ...h }), null, 'a balance that could not be worked out holds the email');
+  assert.equal(pack.filesLine({ unlocked: null, files_balance: '$1,000', ...h }), null);
+  assert.doesNotMatch(pack.filesLine({ unlocked: false, files_balance: '$1,000', ...h }), /first paid month|one month of your plan/);
   inDoc(pack.balanceLine(null), 'balance_line nothing owed');
   inDoc(pack.balanceLine({ amount: '{amount}', invoice_date: '{invoice_date}' }), 'balance_line open invoice');
   inDoc(pack.refundLine(h), 'refund_line'); inDoc(pack.noRefundLine(h), 'no_refund_line');
@@ -169,7 +174,7 @@ test('no field is ever sent undefined: a missing value holds the send and names 
 });
 
 test('every client email ends with the studio and its address, no personal name, no texting, no lead promises', () => {
-  const sample = { first: 'Dana', business: 'Harbor Light Plumbing', business_suffix: ' for Harbor Light Plumbing', plan: 'Core', title: 'New hours', id: 'a1b2c3d4', status: 'done',
+  const sample = { first: 'Dana', business: 'Harbor Light Plumbing', business_suffix: ' for Harbor Light Plumbing', plan: 'Lead Catch', title: 'New hours', id: 'a1b2c3d4', status: 'done',
     quoted_reply_text: '> Done.', quoted_message_text: '> Hello.', names: ['logo.png'], submitted_fields: 'Name: Sam', submitter_name: ' — Sam', trial_end_date: 'January 13, 2027', monthly_rate: '$150',
     domain_line: 'x', build_type: 'website', review_days: 10, free_month_line: pack.freeMonthLine('core'), missing_items: '- Your logo', domain: 'harborlight.example', domain_step: pack.domainStep('client_owned', 'harborlight.example'),
     guide_link: 'https://sunsteadstudio.com/guide', site_address: 'https://harborlight.example', first_charge_line: 'c', end_date: 'January 31, 2027', files_line: 'f', balance_line: 'b', refund_amount: '$950', refund_date: 'December 20, 2026',

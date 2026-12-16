@@ -14,7 +14,6 @@ const LIVE = {
   one_pager_files:  { url: 'https://buy.stripe.com/00wfZa3nRa9U5ID92b9Zm0o', charges: 195000 },
   website_files:    { url: 'https://buy.stripe.com/aFacMYaQjbdY3Av7Y79Zm0p', charges: 335000 },
   core:             { url: 'https://buy.stripe.com/00w5kw3nR1Doef92DN9Zm0q', charges: 15000 },
-  autopilot:        { url: 'https://buy.stripe.com/14A28k9Mfgyi6MHfqz9Zm0r', charges: 25000 },
   front_desk:       { url: 'https://buy.stripe.com/cNi28kaQj81MgnhguD9Zm0s', charges: 55000 + 35000 },
 };
 const product = (k) => catalog.PLANS[k] || catalog.BUILDS[k] || catalog.EXTRAS[k] || catalog.BUNDLES[k];
@@ -29,6 +28,18 @@ test('every live link resolves, by its plink_ ID, to the product whose price it 
     const cents = key === 'front_desk' ? p.cents + catalog.EXTRAS.phone_setup.cents : p.cents;
     assert.equal(cents, live.charges, `${key}: catalog price matches what the link charges`);
   }
+});
+
+test('Autopilot is not sold (Dec 16 offer reset): no link is handed out; its old link is still recognised for a purchase in flight', () => {
+  assert.equal(IDS.autopilot.url, '');
+  assert.equal(catalog.PLANS.autopilot.link, '');
+  assert.equal(catalog.PLANS.autopilot.offered, false);
+  assert.equal(IDS.revenue_recovery, undefined, 'Revenue Recovery has no Stripe entry');
+  for (const f of ['link', 'mode', 'linkIds', 'priceIds']) assert.equal(catalog.PLANS.revenue_recovery[f], undefined, `Revenue Recovery has no ${f}`);
+  const old = IDS.autopilot.retired[0];
+  assert.match(old.linkId, /^plink_/);
+  const found = catalog.identify({ paymentLinkId: old.linkId });
+  assert.equal(found && found.key, 'autopilot');
 });
 
 test('no live url points at a retired link, and no two products share a link', () => {

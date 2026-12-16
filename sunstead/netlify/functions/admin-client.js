@@ -65,9 +65,11 @@ async function upsert(table, conflict, row) {
 
 const longDay = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
 // What marking a website live did to the client's dates, in the owner's words.
+// Front Desk's monthly rate as the catalog prints it (no price is typed in this file).
+const FD_RATE = (() => { const c = require('../lib/catalog'); return c.dollars(c.PLANS.front_desk.cents); })();
 const GO_LIVE_WORDS = {
   set: (g) => `free month runs to ${longDay(g.trialEndsAt)}; Stripe will take the first charge that day, and it is the build-fee refund deadline`,
-  line_hold: (g) => `build-fee refund deadline is ${longDay(g.trialEndsAt)}; the $550 stays held until the phone line is marked live`,
+  line_hold: (g) => `build-fee refund deadline is ${longDay(g.trialEndsAt)}; the ${FD_RATE} stays held until the phone line is marked live`,
   already_billing: () => 'the plan was already billing in Stripe, so no dates were changed',
   no_subscription: (g) => `free month runs to ${longDay(g.trialEndsAt)} on our side; there is no Stripe subscription on file, so nothing was set in Stripe`,
   none: () => 'no paid plan, so no charge date was set',
@@ -167,7 +169,7 @@ const ACTIONS = {
     if (b.status === 'live' && P.tier(p) !== 'front_desk') return { status: 422, body: { error: 'Only a Front Desk client has a phone line.' } };
     const row = { business_id: p.id, front_desk_status: b.status, front_desk_live_at: b.status === 'live' ? new Date().toISOString() : null, updated_at: new Date().toISOString(), updated_by: admin.email };
     const saved = await upsert('client_setup', 'business_id', row);
-    // Front Desk has no free month: its checkout holds the $550 on a trial until the line goes live.
+    // Front Desk has no free month: its checkout holds the monthly rate on a trial until the line goes live.
     // Marking the line live ends that trial, so billing starts today. A failure is shown, never hidden.
     let billing = null;
     if (b.status === 'live' && p.stripe_subscription_id) {
@@ -186,7 +188,7 @@ const ACTIONS = {
     // The site-live email states the phone billing: it goes once the line is live and Stripe has dated
     // the next charge (the webhook and the scheduled run ask again; it is sent once).
     if (b.status === 'live' && p.go_live_at) await triggers.siteLive(p, { setup: saved, sendEmail: deps && deps.sendEmail }).catch(() => {});
-    const note = billing === 'started' ? '; $550 billing started today' : billing === 'failed' ? '; billing could NOT be started in Stripe: end the trial by hand' : '';
+    const note = billing === 'started' ? `; ${FD_RATE} billing started today` : billing === 'failed' ? '; billing could NOT be started in Stripe: end the trial by hand' : '';
     return { status: 200, body: { setup: saved, billing }, log: { kind: 'frontdesk.status', detail: `Front Desk line: ${b.status.replace('_', ' ')}${note}` } };
   },
 
@@ -536,7 +538,7 @@ const ACTIONS = {
     else if (b.set === 'reopen') { patch.status = 'open'; what = 'reopened'; }
     else {
       const fields = ['business_name', 'first_name', 'email', 'preview_url', 'build', 'plan', 'billing', 'extra_pages', 'launch', 'domain', 'domain_mode'];
-      // Rules span fields (yearly needs Core or Autopilot, extra pages need a plan), so check the whole row.
+      // Rules span fields (yearly is for Lead Catch only, extra pages need a plan), so check the whole row.
       const merged = {};
       for (const k of fields) merged[k] = b[k] !== undefined ? b[k] : cur[k];
       const v = previews.validate(merged);

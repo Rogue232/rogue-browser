@@ -77,7 +77,8 @@ beforeEach(() => {
 
 test('catalog amounts: combined links, build-only links, extra page; the plans have their own links (Dec 13)', () => {
   const b = catalog.BUNDLES;
-  assert.deepEqual(Object.keys(b).sort(), ['one_pager_autopilot', 'one_pager_core', 'one_pager_files', 'one_pager_front_desk', 'website_autopilot', 'website_core', 'website_files', 'website_front_desk']);
+  assert.deepEqual(Object.keys(b).sort(), ['one_pager_core', 'one_pager_files', 'one_pager_front_desk', 'website_core', 'website_files', 'website_front_desk'],
+    'no Autopilot and no Revenue Recovery order path (Dec 16 offer reset)');
   assert.equal(b.one_pager_core.cents, 95000);
   assert.equal(b.website_core.cents, 195000);
   assert.equal(b.one_pager_front_desk.cents, 95000 + 35000, 'Front Desk charges the build and the $350 setup at checkout');
@@ -87,7 +88,8 @@ test('catalog amounts: combined links, build-only links, extra page; the plans h
   assert.equal(b.one_pager_files.mode, 'payment');
   assert.equal(b.one_pager_files.plan, null);
   assert.equal(catalog.EXTRAS.extra_page.cents, 20000);
-  for (const k of ['core', 'autopilot', 'front_desk']) assert.equal(require(path.join(__dirname, '..', 'netlify', 'lib', 'stripe-ids.js'))[k] && /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(IDS[k].url), true);
+  assert.equal(IDS.revenue_recovery, undefined, 'Revenue Recovery has no Stripe entry at all');
+  for (const k of ['core', 'front_desk']) assert.equal(require(path.join(__dirname, '..', 'netlify', 'lib', 'stripe-ids.js'))[k] && /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(IDS[k].url), true);
 });
 
 test('payment is the signup: a new buyer on Website + Front Desk gets an account, the build, the plan, consent and a sign-in link', async () => {
@@ -165,10 +167,10 @@ test('matched by the Payment Link, never the amount: an unknown link with a fami
 });
 
 test('a checkout without the Terms box ticked still applies the purchase but records no consent', async () => {
-  subs.sub_ap = planSub('sub_ap', 'autopilot');
-  await webhook.handler(signed('checkout.session.completed', session('website_autopilot', { subscription: 'sub_ap', consent: null })));
+  subs.sub_ap = planSub('sub_ap', 'core');
+  await webhook.handler(signed('checkout.session.completed', session('website_core', { subscription: 'sub_ap', consent: null })));
   const p = Object.values(profiles)[0];
-  assert.equal(p.plan, 'autopilot');
+  assert.equal(p.plan, 'core');
   assert.equal(tables.consent_records.length, 0);
   assert.equal(p.terms_version_accepted, undefined);
 });
@@ -209,7 +211,7 @@ test('success pages: the wording the owner asked for, and accurate next steps fo
   assert.match(launch, /noindex/);
 });
 
-test('separate links (Dec 13): a new buyer on the One-pager link gets an account and sign-in link; their Core link later adds the plan with no second welcome', async () => {
+test('separate links (Dec 13): a new buyer on the One-pager link gets an account and sign-in link; their Lead Catch link later adds the plan with no second welcome', async () => {
   const r = await webhook.handler(signed('checkout.session.completed', session('one_pager_launch', { mode: 'payment', amount_total: 95000 })));
   assert.equal(r.statusCode, 200);
   assert.deepEqual(generated.map((g) => g.type), ['invite']);
@@ -229,7 +231,7 @@ test('separate links (Dec 13): a new buyer on the One-pager link gets an account
   assert.equal(sent.length, before, 'no second welcome');
 });
 
-test('separate links: a new buyer on the Core link alone gets an account, Core and the sign-in link', async () => {
+test('separate links: a new buyer on the Lead Catch link alone gets an account, Lead Catch and the sign-in link', async () => {
   subs.sub_c2 = planSub('sub_c2', 'core');
   await webhook.handler(signed('checkout.session.completed', session('core', { subscription: 'sub_c2', payment_status: 'no_payment_required', amount_total: 0 })));
   const p = Object.values(profiles)[0];

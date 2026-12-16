@@ -1,9 +1,9 @@
 // The five trade-and-town pages and the Instagram landing page (/ig/), plus their thanks page.
 // Their compact form keeps the live wiring: form "sunstead-inquiry", fields source, business, city,
 // contact (and website on website-management-tampa), honeypot bot-field, posting to /ig/thanks/.
-import { P, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, EMAIL, INSTAGRAM, CHEVRON, ORIGIN, OWN_WEBSITE } from './lib.mjs';
+import { P, N, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, EMAIL, INSTAGRAM, CHEVRON, ORIGIN, OWN_WEBSITE } from './lib.mjs';
 
-const PRICE_LINE = `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.core} a month.`;
+const PRICE_LINE = `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.leadCatch} a month.`;
 const OWN = { q: 'Do I own my website?', a: [OWN_WEBSITE] };
 const CANCEL = { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal: cancel from your dashboard or by emailing ${EMAIL}, and your site stays online through the end of the period you’ve paid for.`] };
 
@@ -193,7 +193,7 @@ export const pressureWashing = () => landing({
   ],
   faq: [
     { q: 'Can customers send photos with a quote request?', a: ['Yes. The quote form on your site can take photos of the job along with the address and the service they want, so your first look at the job is the actual driveway.'] },
-    { q: 'Can the site answer leads while I’m on a job?', a: [`On Autopilot (${P.autopilot} a month), every new lead gets a reply email in your name within a minute, and two follow-ups go out on day 2 and day 7 until you mark the job won or lost. On Front Desk (${P.frontDesk} a month), an AI phone line answers the calls you miss and emails you a summary of each one.`] },
+    { q: 'Can someone answer my calls while I’m on a job?', a: [`On ${N.frontDesk} (${P.frontDesk} a month plus ${P.phoneSetup} setup), an AI phone line answers the calls you miss and emails you a summary of each one. On ${N.leadCatch} (${P.leadCatch} a month), quote requests from your site are emailed to you as they come in; it does not answer calls.`] },
     OWN, CANCEL,
   ],
 });
@@ -234,7 +234,7 @@ export const management = () => landing({
   path: '/website-management-tampa/', crumb: 'Website management in Tampa', serviceType: 'Website management',
   areas: ['Tampa', 'St. Petersburg', 'Clearwater', 'Brandon', 'Riverview'],
   title: 'Website Management in Tampa, Handled | Sunstead Studio',
-  description: `Website management for Tampa Bay small businesses: a daily site check, quote requests forwarded to your email and hosting, from ${P.core} a month.`,
+  description: `Website management for Tampa Bay small businesses: a daily site check, quote requests emailed to you and hosting, from ${P.leadCatch} a month.`,
   h1: 'Website management for Tampa small businesses',
   intro: [
     'A website keeps changing after it goes live. Security certificates expire, booking links move, a phone number changes. Every Sunstead plan checks your site every day, so changes like these get caught and fixed, and your updates are made from one dashboard.',
@@ -242,12 +242,12 @@ export const management = () => landing({
   ],
   form: { source: 'website-management-tampa', nameLabel: 'Business name', button: 'Get my free site check', website: true },
   photo: 'tampa-skyline-small-business-websites', photoAlt: 'Downtown Tampa towers above palm trees and a park',
-  listTitle: 'What every plan looks after', listIntro: `Core is ${P.core} a month. Autopilot and Front Desk add lead replies, follow-ups and phone answering on top.`,
+  listTitle: 'What every plan looks after', listIntro: `${N.leadCatch} is ${P.leadCatch} a month. ${N.frontDesk} adds an AI phone line for the calls you miss.`,
   list: [
     ['A daily automatic check', 'that your site is up and its forms work'],
     ['Search basics built in', 'titles and descriptions for each service and town, LocalBusiness schema, and your sitemap submitted to Google'],
     ['Your Google Business Profile', 'set up correctly, matching the site'],
-    ['Quote requests forwarded to your email', 'as they come in, plus your lead count every month'],
+    ['Quote requests emailed to you', 'as they come in, plus your lead count every month'],
     ['Up to 2 small updates a month', 'hours, prices, a new service, a seasonal special'],
     ['Hosting', 'included while your plan is active'],
   ],
@@ -312,7 +312,7 @@ export function ig() {
 
 <section class="section section--alt" aria-labelledby="plans-h">
   <div class="wrap">
-    <div class="head"><h2 id="plans-h">Three plans. Each one includes everything in the plan before it.</h2><p>Core and Autopilot start with a free month.</p></div>
+    <div class="head"><h2 id="plans-h">Three plans. Each one includes everything in the plan before it.</h2><p>${N.leadCatch} starts with a free month.</p></div>
     ${planCards()}
   </div>
 </section>

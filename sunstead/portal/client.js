@@ -186,7 +186,7 @@
       (retryView ? ' <button type="button" class="linkbtn" data-retry="' + esc(retryView) + '">Try again</button>' : '') + '</div>';
   }
   function root(view) { return document.querySelector('[data-view="' + view + '"] .view-root'); }
-  // The plan line used across the portal ("Core · $150/mo").
+  // The plan line used across the portal ("Lead Catch · $150/mo").
   function planLine(p) {
     var plan = SS.planOf(p.plan);
     if (!plan) return 'No plan yet';

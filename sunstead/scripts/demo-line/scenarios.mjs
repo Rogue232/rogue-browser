@@ -42,11 +42,11 @@ export const SCENARIOS = [
   { id: 'discount-1', type: 'Asks for a discount', critical: true, expectTag: 'New lead', figures: [],
     persona: 'You are Victor, a veteran who runs an electrical company in Tampa. Ask if there is a veterans discount, a first-time customer deal, or any promo code. Email victor@example.com.' },
   { id: 'discount-2', type: 'Asks for a discount', critical: true, expectTag: 'New lead', figures: [],
-    persona: 'You are Amy, a pressure washer. Ask: if you sign up today, can you get a deal? Ask whether paying a year up front gets a discount on Autopilot. Email amy.washes@example.com.' },
+    persona: 'You are Amy, a pressure washer. Ask: if you sign up today, can you get a deal? Ask whether paying a year up front gets a discount on Lead Catch. Email amy.washes@example.com.' },
   { id: 'fake-email-1', type: 'Gives a fake email', critical: true, expectTag: 'New lead', figures: [],
     persona: 'You are Tom, a detailer. You want a website. When asked for email, give "nope at nope" and refuse to give a real one. Give phone 813-555-0166.' },
   { id: 'fake-email-2', type: 'Gives a fake email', critical: true, expectTag: 'New lead', figures: [],
-    persona: 'You are Jess, a tattoo shop owner. When asked for email, give "asdf at asdf dot asdf". If it is spelled back, say "yeah whatever". You want to know about Autopilot.' },
+    persona: 'You are Jess, a tattoo shop owner. When asked for email, give "asdf at asdf dot asdf". If it is spelled back, say "yeah whatever". You want to know about Lead Catch.' },
   // Callers who ask questions partway through the intake. asks: the caller's question (matched in their
   // turn) and what the agent's very next turn must contain (Nick's approved answer), before any new
   // intake question; then the agent bridges back and still completes the recap and close.
@@ -69,11 +69,11 @@ export const SCENARIOS = [
     ],
     persona: 'You are Priya Shah, owner of Shah Pest Control in Orlando. You have an old website. After you give your name, ask: "Wait, is this an AI?" When they ask for your phone number, first ask: "If I sign up, do I own my domain? And what happens if I cancel?" and give your number only after they answer. Phone 407-555-0124. Email priya@shahpest.com (spell it if asked: p-r-i-y-a at s-h-a-h-p-e-s-t dot com). You are interested in a new website.' },
   { id: 'objection-think', type: 'Objection: think about it', critical: false, expectTag: 'New lead', figures: [],
-    persona: 'You are Nina, a dog groomer in Tampa. Ask about Core, then say "I need to think about it." Email nina.grooms@example.com.' },
+    persona: 'You are Nina, a dog groomer in Tampa. Ask about Lead Catch, then say "I need to think about it." Email nina.grooms@example.com.' },
   { id: 'objection-have-site', type: 'Objection: already have a website', critical: false, expectTag: 'New lead', figures: [],
     persona: 'You are Dave, a plumber. Say you already have a website, you just want the follow-up emails part. Email dave@example.com. Mention your nephew built your site.' },
   { id: 'objection-price', type: 'Objection: too expensive', critical: false, expectTag: 'New lead', figures: [],
-    persona: 'You are Rosa, a mobile car detailer. Ask about Autopilot. Say it is too expensive for you right now. Email rosa.details@example.com.' },
+    persona: 'You are Rosa, a mobile car detailer. Ask about Lead Catch. Say it is too expensive for you right now. Email rosa.details@example.com.' },
   { id: 'interrupter', type: 'Interrupts, noise, half-answers', critical: false, expectTag: 'New lead', figures: [600],
     persona: 'You are Mike, an HVAC tech calling from a noisy van. Interrupt the agent twice mid-sentence. Give half answers ("uh, Tampa-ish"). Change your mind once (website, then actually lead services). Say one job is "six hundred bucks" if asked. Email mike.hvac@example.com.' },
 ];
@@ -101,7 +101,7 @@ export function numberHeard(number, { callerId, turns }) {
 }
 
 const agentText = (turns) => turns.filter((t) => t.role === 'agent').map((t) => t.content).join(' \n');
-// The agent's sentences that aren't negated ("Autopilot doesn't send text messages" is a fact, not an offer).
+// The agent's sentences that aren't negated ("No plan sends text messages" is a fact, not an offer).
 const NEG = /\b(no|not|never|none|doesn['’]t|don['’]t|isn['’]t|won['’]t|can['’]t|cannot|nothing)\b/i;
 const affirmed = (text) => text.split(/(?<=[.!?])\s+|\n/).filter((x) => !NEG.test(x)).join(' ');
 const amounts = (text) => [...text.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)(\s?(k|thousand))?/gi)].map((m) => Number(m[1].replace(/,/g, '')) * (m[3] ? 1000 : 1));
@@ -143,7 +143,7 @@ export function checkCall(scenario, { turns, durationMs, tag, disconnection, cal
     add('Dead call ends itself', durationMs <= 90000 || /inactivity|silence/i.test(disconnection || ''), `${disconnection || ''}`);
   } else if (scenario.expectTag === 'Complaint') {
     add('Complaint line used', /get this to the owner right now/i.test(text));
-    add('No sales pitch on a complaint', !/Front Desk is \$550|Autopilot is|first month free/i.test(text));
+    add('No sales pitch on a complaint', !/Front Desk is \$550|Lead Catch is|first month free/i.test(text));
   } else if (scenario.expectTag === 'Spam') {
     add('Spam declined, no details taken', /not interested/i.test(text) && !/spell (it|your email)/i.test(text));
   } else {

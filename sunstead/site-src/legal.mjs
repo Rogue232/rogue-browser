@@ -26,7 +26,13 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { ROOT, P, page, breadcrumb, AMBITIOUS, ANNUAL, ADDRESS_LINE } from './lib.mjs';
+import { ROOT, P, page, breadcrumb, AMBITIOUS, ADDRESS_LINE } from './lib.mjs';
+// Dec 16, 2026: the offer reset (Lead Catch, Front Desk, Revenue Recovery, the new site-files rule)
+// changed the site, the FAQ, the emails and the catalog, and left these Terms as they were on purpose:
+// the owner rebuilds the Terms as their own job, and both ship in one production deploy. Until that
+// rebuild lands, the annual-billing sentence the Terms print is frozen here, word for word as of Dec 13,
+// so nothing in the Terms text moved when lib.mjs's ANNUAL changed.
+const ANNUAL = 'Core and Autopilot may be billed annually: 10× your locked monthly rate (two months free), charged about day 31 after go-live for the first year, then yearly. Your rate is grandfathered at the rate you signed up under. Monthly plans are month-to-month; annual plans renew yearly and can be cancelled anytime before renewal.';
 
 const require = createRequire(import.meta.url);
 const { LEGAL, CONSENT_TEXT } = require(path.join(ROOT, 'netlify/lib/legal.js'));

@@ -76,7 +76,7 @@ test('free first month: $0 checkout activates Upkeep at $75 and records when the
   assert.equal(p.next_billing_date, '2026-12-17');
   assert.equal(p.stripe_subscription_id, 'sub_trial');
   assert.equal(tables.unmatched_payments.length, 0, 'not filed as an unmatched payment');
-  assert.equal(sent.length, 1); assert.match(sent[0].subject + sent[0].text, /Core/, 'a grandfathered key is shown as Core (Dec 7: no stale plan names)');
+  assert.equal(sent.length, 1); assert.match(sent[0].subject + sent[0].text, /Lead Catch/, 'a grandfathered key is shown as Lead Catch (no stale plan names)');
 });
 
 test('each plan is recognised from its subscription price during a trial', async () => {
@@ -127,14 +127,14 @@ test('an amount alone never identifies anything: $150 on a price we do not know 
   assert.equal(tables.unmatched_payments.length, 2);
 });
 
-test('Core: activates from its payment link at $130, keeps the trial date, and sends no legacy welcome', async () => {
+test('Lead Catch (key core): activates from its payment link at $130, keeps the trial date, and sends no legacy welcome', async () => {
   subs.sub_core = sub('sub_core', 13000, { status: 'trialing', trial_end: TRIAL_END, current_period_end: TRIAL_END });
   await webhook.handler(signed('checkout.session.completed', session({ subscription: 'sub_core', payment_link: 'plink_test_core', payment_status: 'no_payment_required', amount_subtotal: 0 })));
   const p = profiles.acct1;
   assert.equal(p.plan, 'core'); assert.equal(p.plan_status, 'active');
   assert.equal(p.locked_rate_cents, 13000);
   assert.equal(p.trial_ends_at, '2026-12-17T00:00:00.000Z');
-  assert.equal(sent.length, 0, 'new Core clients hear from us at go-live, not from the legacy "plan is active" email');
+  assert.equal(sent.length, 0, 'new Lead Catch clients hear from us at go-live, not from the legacy "plan is active" email');
 });
 
 test('launch fees: $250 and $500 builds by payment link; an extra page never replaces the build', async () => {
@@ -157,7 +157,7 @@ test('a one-time checkout without a known link falls back to the price it bought
   assert.ok(stripeCalls.some((c) => c === `GET checkout/sessions/${s.id}/line_items`));
 });
 
-test('Core started by hand at go-live attaches to the client through their Stripe customer, once', async () => {
+test('Lead Catch started by hand at go-live attaches to the client through their Stripe customer, once', async () => {
   Object.assign(profiles.acct1, { stripe_customer_id: 'cus_1', build: 'website_launch' });
   const live = sub('sub_golive', 13000, { status: 'trialing', trial_end: TRIAL_END, current_period_end: TRIAL_END });
   await webhook.handler(signed('customer.subscription.created', live));

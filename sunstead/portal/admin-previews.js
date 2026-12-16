@@ -75,7 +75,7 @@
   function field(id, label, input, hint) { return '<div class="field" data-f="' + id + '"><label for="' + id + '">' + label + '</label>' + input + (hint ? '<span class="hint">' + hint + '</span>' : '') + '<span class="err" hidden></span></div>'; }
   function formHtml(p) {
     p = p || {};
-    var plans = P.PLAN_ORDER.filter(function (k) { return ['core', 'autopilot', 'front_desk'].indexOf(k) !== -1; }).map(function (k) { return [k, P.PLAN_NAMES[k] + ' · ' + SS.money(P.PLAN_CENTS[k]) + '/mo']; });
+    var plans = P.PLAN_ORDER.map(function (k) { return [k, P.PLAN_NAMES[k] + ' · ' + SS.money(P.PLAN_CENTS[k]) + '/mo']; });
     plans.push(['', 'No plan: design and files only']);
     return '<h2>' + (p.id ? 'Edit this preview' : 'New preview') + '</h2>' +
       '<p class="muted small" style="margin-top:0.5rem">Pick what approving would buy. The prices come from the catalog, and the next screen shows the exact sentences the client will see.</p>' +
@@ -86,7 +86,7 @@
       field('pvUrl', 'Preview address', '<input id="pvUrl" name="preview_url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" value="' + esc(p.preview_url || '') + '">', 'Where the preview is published.') +
       '<div class="row two">' + field('pvBuild', 'Build', '<select id="pvBuild" name="build">' + opt(BUILDS, p.build || 'one_pager_launch') + '</select>') +
         field('pvPlan', 'Plan', '<select id="pvPlan" name="plan">' + opt(plans, p.id ? (p.plan || '') : 'core') + '</select>') + '</div>' +
-      '<div class="row two" data-needs-plan>' + field('pvBilling', 'Billing', '<select id="pvBilling" name="billing">' + opt([['month', 'Monthly'], ['year', 'Yearly, at 10× the monthly rate']], p.billing || 'month') + '</select>', 'Yearly is for Core and Autopilot.') +
+      '<div class="row two" data-needs-plan>' + field('pvBilling', 'Billing', '<select id="pvBilling" name="billing">' + opt([['month', 'Monthly'], ['year', 'Yearly, at ' + P.OFFER.annualMultiple + '× the monthly rate']], p.billing || 'month') + '</select>', 'Yearly is for ' + P.OFFER.yearlyPlans.map(function (k) { return P.PLAN_NAMES[k]; }).join(' and ') + ' only.') +
         field('pvExtra', 'Extra pages', '<input id="pvExtra" name="extra_pages" inputmode="numeric" autocomplete="off" value="' + esc(String(p.extra_pages || 0)) + '">', SS.money(SS.EXTRA_PAGE_CENTS) + ' each, with a plan.') + '</div>' +
       '<div data-needs-plan>' + field('pvLaunch', 'After they pay', '<select id="pvLaunch" name="launch">' + opt([['mockup', 'Mockup: the finished site is ready for review in 5 or 10 business days'], ['ready', 'Ready to launch: this preview goes live within 1 hour']], p.launch || 'mockup') + '</select>',
         'Pick "ready" only when the preview is the finished site.') + '</div>' +
@@ -98,7 +98,7 @@
   function syncForm(form) {
     var plan = form.querySelector('#pvPlan').value, billing = form.querySelector('#pvBilling');
     Array.prototype.forEach.call(form.querySelectorAll('[data-needs-plan]'), function (el) { el.hidden = !plan; });
-    var yearlyOk = plan === 'core' || plan === 'autopilot';
+    var yearlyOk = P.OFFER.yearlyPlans.indexOf(plan) !== -1;
     billing.querySelector('option[value="year"]').disabled = !yearlyOk;
     if (!yearlyOk) billing.value = 'month';
   }

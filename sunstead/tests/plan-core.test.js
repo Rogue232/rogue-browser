@@ -1,6 +1,6 @@
 // Plan rules (portal/lib/plan-core.js), the single map the portal page, the portal-data function and
-// the owner view all use. The published offering is the source of truth: Core $150, Autopilot $250,
-// Front Desk $550; every plan includes up to 2 small updates a month; fixes and quoted work never count.
+// the owner view all use. The catalog is the source of truth: Lead Catch $150 and
+// Front Desk $550 (the Autopilot key is kept dark, not sold); every plan includes up to 2 small updates a month; fixes and quoted work never count.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -9,14 +9,14 @@ const P = require(path.join(__dirname, '..', 'portal', 'lib', 'plan-core.js'));
 const NOW = new Date('2026-12-07T15:00:00Z');
 const active = (plan) => ({ plan, plan_status: 'active' });
 
-test('a plan includes everything in the plan before it, and nothing above it', () => {
+test('Front Desk is Lead Catch plus call answering; the dark follow-up features stay on the retired key only', () => {
   const core = P.entitlements(active('core'));
   assert.equal(core.changes, true); assert.equal(core.leads, true); assert.equal(core.reports, true); assert.equal(core.google, true);
   assert.equal(core.followups, false); assert.equal(core.wonLost, false); assert.equal(core.calls, false); assert.equal(core.phoneLeads, false);
   const auto = P.entitlements(active('autopilot'));
   assert.equal(auto.followups, true); assert.equal(auto.wonLost, true); assert.equal(auto.reviewRequests, true); assert.equal(auto.calls, false);
   const fd = P.entitlements(active('front_desk'));
-  assert.equal(fd.followups, true); assert.equal(fd.calls, true); assert.equal(fd.phoneLeads, true);
+  assert.equal(fd.followups, false); assert.equal(fd.wonLost, false); assert.equal(fd.calls, true); assert.equal(fd.phoneLeads, true);
   for (const e of [core, auto, fd]) assert.equal(e.updatesPerMonth, 2, 'every plan: up to 2 small updates a month');
 });
 
@@ -28,17 +28,18 @@ test('an inactive plan keeps its name and unlocks nothing; no plan unlocks nothi
   assert.equal(P.entitlements({ plan: 'bogus', plan_status: 'active' }).active, false);
 });
 
-test('grandfathered plan keys get Core rules and are shown as Core', () => {
+test('grandfathered plan keys get Lead Catch rules and are shown as Lead Catch', () => {
   for (const k of ['upkeep', 'upkeep_large', 'managed']) {
     const e = P.entitlements(active(k));
-    assert.equal(e.plan, 'core'); assert.equal(e.name, 'Core'); assert.equal(e.legacy, true);
+    assert.equal(e.plan, 'core'); assert.equal(e.name, 'Lead Catch'); assert.equal(e.legacy, true);
     assert.equal(e.calls, false); assert.equal(e.followups, false); assert.equal(e.updatesPerMonth, 2);
   }
 });
 
 test('prices are the published ladder', () => {
-  assert.deepEqual(P.PLAN_ORDER, ['core', 'autopilot', 'front_desk']);
-  assert.deepEqual(P.PLAN_CENTS, { core: 15000, autopilot: 25000, front_desk: 55000 });
+  assert.deepEqual(P.PLAN_ORDER, ['core', 'front_desk']);
+  assert.equal(P.PLAN_CENTS.core, 15000); assert.equal(P.PLAN_CENTS.front_desk, 55000);
+  assert.equal(P.PLAN_NAMES.core, 'Lead Catch');
   assert.equal(P.PHONE_SETUP_CENTS, 35000);
 });
 

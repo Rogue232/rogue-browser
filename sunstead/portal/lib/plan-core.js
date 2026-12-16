@@ -3,13 +3,14 @@
    portal-data function uses it to decide what to send, the page uses it to decide what to draw.
    Hiding a button is never the security: the server applies the same rules.
 
-   The published offering is the source of truth (site-src/pages.mjs, netlify/lib/catalog.js):
-     Core $150/mo        built to be found: daily site check, technical SEO, Google Business Profile set up,
-                         quote requests forwarded to the owner's email as they come in, a monthly lead count (real requests
-                         only), up to 2 small updates a month, hosting.
-     Autopilot $250/mo   Core, plus: instant reply to every lead, day-2 and day-7 follow-ups, a review request
-                         when a job is marked done, won/lost counts in the monthly report. Email only.
-     Front Desk $550/mo  Autopilot, plus an AI phone line for missed calls and an email summary of each call.
+   The published offer is netlify/lib/catalog.js. Its browser copy is the generated OFFER block below
+   (site-src/offer-sync.mjs writes it; never type a name or a price here):
+     Lead Catch (key `core`)   a website plan: hosting, daily site check, SEO basics, Google Business Profile set
+                               up, quote requests emailed to the owner, a monthly lead count, up to 2 small updates.
+     Front Desk                Lead Catch, plus an AI phone line for missed and after-hours calls and an email
+                               summary of each call. Nothing else: no follow-ups, no review requests.
+     Revenue Recovery          shown on the site, sold by hand, never an account plan here.
+     Autopilot (not sold)      the key still resolves for the dark follow-up engine and its test business.
    "Fixes such as a broken link or a typo are always included and never count. Extra pages, redesigns and
    new features are quoted before any work starts." (FAQ, "What counts as a small update?")
 
@@ -21,38 +22,44 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var PLAN_ORDER = ['core', 'autopilot', 'front_desk'];
-  var PLAN_NAMES = { core: 'Core', autopilot: 'Autopilot', front_desk: 'Front Desk' };
-  var PLAN_CENTS = { core: 15000, autopilot: 25000, front_desk: 55000 };
-  var PHONE_SETUP_CENTS = 35000;
-  // Keys a grandfathered account may still carry from before the Dec 6 ladder. They get Core's rules
-  // and are shown as Core at their own locked rate; nothing from those older plans is promised here.
-  var LEGACY_TO = { upkeep: 'core', upkeep_large: 'core', managed: 'core' };
+  /* offer:start (generated from netlify/lib/catalog.js by `npm run build`; never edit by hand) */
+  var OFFER = {"planOrder":["core","front_desk"],"offeredPlans":["core","front_desk"],"shownPlans":["core","front_desk","revenue_recovery"],"yearlyPlans":["core"],"plans":{"core":{"key":"core","name":"Lead Catch","cents":15000,"freeMonth":true,"yearly":true,"tagline":"A website that catches the people already trying to reach you.","scope":"A website plan. No phone answering.","perks":["Your website, with hosting included","A daily automatic check that the site is up and its forms work","SEO basics: titles and descriptions for each service and town, schema, sitemap submitted","Google Business Profile set up","Quote requests emailed to you as they come in","A monthly report of the leads your site caught","Up to 2 small updates a month"]},"front_desk":{"key":"front_desk","name":"Front Desk","cents":55000,"freeMonth":false,"yearly":false,"tagline":"Answers the calls you miss.","label":"Pilot","setupCents":35000,"perks":["Everything in Lead Catch","Maya, an AI that answers your missed and after-hours calls","An email summary of every call she answers","You keep your number: calls you don’t answer forward to the line"]},"revenue_recovery":{"key":"revenue_recovery","name":"Revenue Recovery","cents":105000,"freeMonth":false,"yearly":false,"tagline":"Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.","label":"Limited pilot","setupCents":75000,"from":true,"askOnly":true,"perks":["Everything in Front Desk","Follow-up emails on the estimates you already sent","Seasonal and past-customer reminder emails","A maintenance-plan signup page, billed through your own Stripe","A monthly dollars-recovered report","Email only"]},"autopilot":{"key":"autopilot","name":"Autopilot","cents":25000,"freeMonth":true,"yearly":false,"perks":[]}},"legacyTo":{"upkeep":"core","upkeep_large":"core","managed":"core"},"builds":{"one_pager_launch":{"name":"One-pager","cents":95000,"noPlanCents":195000},"website_launch":{"name":"Website","cents":195000,"noPlanCents":335000}},"offeredBuilds":["one_pager_launch","website_launch"],"extraPageCents":20000,"phoneSetupCents":35000,"annualMultiple":10,"filesWindowDays":60,"filesTable":[{"plan":"core","name":"Lead Catch","onePager":7,"website":10},{"plan":"front_desk","name":"Front Desk","onePager":2,"website":3},{"plan":"revenue_recovery","name":"Revenue Recovery","onePager":1,"website":2}],"quotedBuilds":[{"key":"ambitious","name":"Ambitious Build","note":"Custom scope, quoted free"}]};
+  /* offer:end */
+  // PLAN_ORDER: the plans sold today, cheapest first. TIERS: every key an account may carry.
+  var PLAN_ORDER = OFFER.planOrder;
+  var TIERS = ['core', 'autopilot', 'front_desk'];
+  var PLAN_NAMES = {}, PLAN_CENTS = {};
+  TIERS.forEach(function (k) { PLAN_NAMES[k] = OFFER.plans[k].name; PLAN_CENTS[k] = OFFER.plans[k].cents; });
+  var PHONE_SETUP_CENTS = OFFER.phoneSetupCents;
+  // Keys a grandfathered account may still carry from before the Dec 6 ladder. They get Lead Catch's rules
+  // and are shown as Lead Catch at their own locked rate; nothing from those older plans is promised here.
+  var LEGACY_TO = OFFER.legacyTo;
   var UPDATES_PER_MONTH = 2;
   var TZ = 'America/New_York';
 
-  /* What each plan includes. A plan includes everything in the plan before it. */
+  /* What each plan unlocks, plan by plan (Dec 16, 2026: Front Desk is Lead Catch plus the phone line,
+     nothing more; the follow-up features belong to the unsold Autopilot key only). */
+  var EVERY = TIERS, FOLLOW = ['autopilot'], PHONE = ['front_desk'];
   var FEATURES = {
-    site_check: 'core', technical_seo: 'core', gbp_setup: 'core', lead_alerts: 'core', lead_count: 'core',
-    small_updates: 'core', hosting: 'core', monthly_report: 'core', google_numbers: 'core',
-    instant_reply: 'autopilot', followups: 'autopilot', review_requests: 'autopilot', won_lost: 'autopilot',
-    calls: 'front_desk', call_summaries: 'front_desk', phone_leads: 'front_desk'
+    site_check: EVERY, technical_seo: EVERY, gbp_setup: EVERY, lead_alerts: EVERY, lead_count: EVERY,
+    small_updates: EVERY, hosting: EVERY, monthly_report: EVERY, google_numbers: EVERY,
+    instant_reply: FOLLOW, followups: FOLLOW, review_requests: FOLLOW, won_lost: FOLLOW,
+    calls: PHONE, call_summaries: PHONE, phone_leads: PHONE
   };
 
   // The plan's rule key: core | autopilot | front_desk, or null when there is no plan.
   function tier(profileOrKey) {
     if (!profileOrKey) return null;
     var k = typeof profileOrKey === 'string' ? profileOrKey : profileOrKey.plan;
-    if (PLAN_ORDER.indexOf(k) !== -1) return k;
+    if (TIERS.indexOf(k) !== -1) return k;
     return LEGACY_TO[k] || null;
   }
+  // Where a plan sits on the ladder sold today (-1: no plan, or a key that is not sold).
   function rank(profileOrKey) { return PLAN_ORDER.indexOf(tier(profileOrKey) || ''); }
   function isActive(profile) { return !!(profile && profile.plan_status === 'active' && tier(profile)); }
   function hasFeature(profileOrKey, feature) {
-    var need = FEATURES[feature];
-    if (!need) return false;
-    var r = rank(profileOrKey);
-    return r !== -1 && r >= PLAN_ORDER.indexOf(need);
+    var plans = FEATURES[feature], t = tier(profileOrKey);
+    return !!(plans && t && plans.indexOf(t) !== -1);
   }
   function planName(profileOrKey) { var t = tier(profileOrKey); return t ? PLAN_NAMES[t] : null; }
 
@@ -199,7 +206,7 @@
   }
 
   return {
-    PLAN_ORDER: PLAN_ORDER, PLAN_NAMES: PLAN_NAMES, PLAN_CENTS: PLAN_CENTS, PHONE_SETUP_CENTS: PHONE_SETUP_CENTS,
+    OFFER: OFFER, PLAN_ORDER: PLAN_ORDER, TIERS: TIERS, PLAN_NAMES: PLAN_NAMES, PLAN_CENTS: PLAN_CENTS, PHONE_SETUP_CENTS: PHONE_SETUP_CENTS,
     LEGACY_TO: LEGACY_TO, UPDATES_PER_MONTH: UPDATES_PER_MONTH, FEATURES: FEATURES, TZ: TZ,
     tier: tier, rank: rank, isActive: isActive, hasFeature: hasFeature, planName: planName, entitlements: entitlements,
     monthOf: monthOf, addMonths: addMonths, lastMonth: lastMonth, monthName: monthName, monthShort: monthShort,

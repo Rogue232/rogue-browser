@@ -84,7 +84,7 @@ test('leads: a stored lead drops the device fields and keeps the source page', a
 });
 
 /* ---------------- portal-data: the plan decides what is sent ---------------- */
-test('portal-data: a Core client gets no follow-ups and no calls; Front Desk gets calls', async () => {
+test('portal-data: a Lead Catch client gets no follow-ups and no calls; Front Desk gets calls', async () => {
   fake.tables.leads = [{ id: 'l1', business_id: OWN, received_at: new Date().toISOString(), classification: 'real', contact_name: 'Ana', autopilot_lead_id: null }];
   fake.tables.calls = [{ id: 'c1', business_id: FD, started_at: new Date().toISOString(), caller_name: 'Pat', transcript: 'Agent: Hi', summary: 'Leak', tag: 'New lead', is_lead: true, duration_s: 90 }];
   const core = out(await portalData(get('tok_own', { view: 'home' })));
@@ -93,10 +93,10 @@ test('portal-data: a Core client gets no follow-ups and no calls; Front Desk get
   assert.equal(core.numbers.leads.now, 1);
   assert.equal(core.allowance.line, '2 of 2 changes left this month');
   const locked = await portalData(get('tok_own', { view: 'calls' }));
-  assert.equal(locked.statusCode, 403, 'a Core client never receives call data');
+  assert.equal(locked.statusCode, 403, 'a Lead Catch client never receives call data');
   assert.equal(out(locked).calls, undefined);
   const leads = out(await portalData(get('tok_own', { view: 'leads' })));
-  assert.equal(leads.leads[0].followup, undefined, 'no follow-up fields on Core');
+  assert.equal(leads.leads[0].followup, undefined, 'no follow-up fields on Lead Catch');
   const fd = out(await portalData(get('tok_fd', { view: 'calls' })));
   assert.equal(fd.calls.length, 1);
   assert.equal(fd.calls[0].transcript, 'Agent: Hi');
@@ -153,7 +153,7 @@ test('report: email stays off until REPORTS_EMAIL=on (recorded as dry run)', asy
 });
 
 test('report PDF: a real one-page PDF with the sample label only on samples', () => {
-  const data = { month: '2026-11-01', business: 'Sample Co (sample)', planName: 'Core', sample: true, leads: { real: 3, prev: 2, byService: [['Fade', 2]] }, google: { connected: { ga4: false, gbp: false } }, work: { updates: 1, checks: 30, checksOk: 30 } };
+  const data = { month: '2026-11-01', business: 'Sample Co (sample)', planName: 'Lead Catch', sample: true, leads: { real: 3, prev: 2, byService: [['Fade', 2]] }, google: { connected: { ga4: false, gbp: false } }, work: { updates: 1, checks: 30, checksOk: 30 } };
   const pdf = renderReport(R.view(data));
   const text = pdf.toString('latin1');
   assert.match(text, /^%PDF-1\.4/);

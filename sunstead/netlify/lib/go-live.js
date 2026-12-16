@@ -3,7 +3,7 @@
 // The free month starts when the website goes live, never at checkout. The owner's "Mark live" action
 // calls anchor(): it writes go_live_at and trial_ends_at on the profile and sets the Stripe
 // subscription's trial_end to the same moment. From then on trial_ends_at is the single date that
-// decides both the first monthly charge (Core, Autopilot) and the build-fee refund deadline, and every
+// decides both the first monthly charge (plans with a free month) and the build-fee refund deadline, and every
 // other piece of code only reads it. Nothing else adds days to a date.
 //
 // Before go-live the checkout's trial is only a hold. hold() pushes it out while a client is still
@@ -47,8 +47,8 @@ function mirror(account, sub, planKey = account && account.plan, now = Date.now(
 
 // Go-live. Idempotent: a site that already has go_live_at keeps its dates.
 // Returns { anchored, goLiveAt, trialEndsAt, billing } where billing is one of
-//   set              Stripe's trial_end now equals trial_ends_at (Core, Autopilot)
-//   line_hold        Front Desk: the $550 stays held until the phone line is marked live
+//   set              Stripe's trial_end now equals trial_ends_at (plans with a free month)
+//   line_hold        Front Desk: the monthly rate stays held until the phone line is marked live
 //   already_billing  the subscription was already past its trial; no date was changed anywhere
 //   no_subscription  a paid plan with no Stripe subscription on file; the date is saved here only
 //   none             no paid plan (complimentary, or design and files only); no date is set

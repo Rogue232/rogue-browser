@@ -100,7 +100,7 @@ test('teardown: a cancel REQUEST (still running to period end) releases nothing'
   assert.equal(fake.rows('vendor_teardowns').length, 0);
 });
 
-test('teardown: moving off Front Desk (to Core) releases the line in the same run', async () => {
+test('teardown: moving off Front Desk (to Lead Catch) releases the line in the same run', async () => {
   await webhook(signed('customer.subscription.updated', sub('sub_fd', 'core')));
   assert.equal(fdProfile().plan, 'core');
   assert.equal(fdProfile().plan_status, 'active');
@@ -108,7 +108,7 @@ test('teardown: moving off Front Desk (to Core) releases the line in the same ru
   assert.ok(fake.rows('vendor_teardowns').every((x) => x.trigger === 'moved_off_front_desk'));
 });
 
-test('teardown: a Core client ending touches no Retell resource', async () => {
+test('teardown: a Lead Catch client ending touches no Retell resource', async () => {
   await webhook(signed('customer.subscription.deleted', sub('sub_core', 'core', { status: 'canceled' })));
   assert.deepEqual(deletes(), []);
   assert.equal(fake.rows('vendor_teardowns').length, 0);

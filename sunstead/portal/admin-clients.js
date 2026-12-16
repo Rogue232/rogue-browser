@@ -10,7 +10,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var filter = 'all', query = '';
   var detail = { id: null, data: null, error: null };
-  var FILTERS = [['all', 'All'], ['attention', 'Need you'], ['setup', 'Setup not finished'], ['core', 'Core'], ['autopilot', 'Autopilot'], ['front_desk', 'Front Desk']];
+  var FD_RATE = SS.money(P.PLAN_CENTS.front_desk); // the catalog's price, via the generated offer
+  var FILTERS = [['all', 'All'], ['attention', 'Need you'], ['setup', 'Setup not finished']].concat(P.PLAN_ORDER.map(function (k) { return [k, P.PLAN_NAMES[k]]; }));
   var CLASS_WORDS = { real: 'Lead', test: 'Test', spam: 'Spam', duplicate: 'Duplicate', other: 'Other form' };
   var CLASS_TONE = { real: 's-lead', test: 'none', spam: 's-spam', duplicate: 'none', other: 'none' };
   var PAY_WORDS = { invoice_paid: ['Paid', 'ok'], invoice_failed: ['Failed', 'bad'], refund: ['Refunded', 'none'], dispute: ['Disputed', 'bad'] };
@@ -22,7 +23,7 @@
   function matches(c) {
     if (filter === 'attention') return needsYou(c);
     if (filter === 'setup') return c.setup && !c.setup.complete && c.billing.key !== 'ended';
-    if (filter === 'core' || filter === 'autopilot' || filter === 'front_desk') return c.plan === filter;
+    if (P.PLAN_ORDER.indexOf(filter) !== -1) return c.plan === filter;
     return true;
   }
   function phoneHref(n) { return 'tel:' + String(n || '').replace(/[^\d+]/g, ''); }
@@ -116,7 +117,7 @@
     var p = d.profile, e = d.entitlements, month = d.month || P.monthOf(), fd = e.plan === 'front_desk';
     window.SSShell.setSub(p.business_name || p.email);
     var since = p.created_at ? new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '';
-    var kicker = (e.plan ? esc(U.planLine(p)) + (e.legacy ? ' (older plan, Core rules)' : '') : 'No plan') + (since ? ' · client since ' + esc(since) : '');
+    var kicker = (e.plan ? esc(U.planLine(p)) + (e.legacy ? ' (older plan, ' + P.PLAN_NAMES.core + ' rules)' : '') : 'No plan') + (since ? ' · client since ' + esc(since) : '');
     var contact = [p.owner_first_name ? esc(p.owner_first_name) : '', p.email ? '<a class="link" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '', p.phone ? '<a class="link" href="' + esc(phoneHref(p.phone)) + '">' + esc(p.phone) + '</a>' : '',
       (d.setup.site_url || p.domain) ? '<a class="link" href="' + esc(siteUrl(d.setup.site_url || p.domain)) + '" target="_blank" rel="noopener">' + esc(String(d.setup.site_url || p.domain).replace(/^https?:\/\//, '')) + '</a>' : ''].filter(Boolean).join(' · ');
 
@@ -136,7 +137,7 @@
 
   function statusLedger(d, month, fd) {
     var b = d.billing, s = d.site, p = d.profile, a = d.allowance, lc = d.leadCounts || { real: 0, spam: 0, test: 0 };
-    var billFoot = b.key === 'held' ? (b.why === 'line' ? 'The $550 starts when you mark the line live' : 'The free month starts when you mark the site live') : b.key === 'free_month' ? 'First charge ' + U.day(b.until || p.trial_ends_at) : p.next_billing_date && (b.key === 'active' || b.key === 'failed') ? 'Next charge ' + U.day(p.next_billing_date) : b.key === 'comp' ? 'No charge' : '';
+    var billFoot = b.key === 'held' ? (b.why === 'line' ? 'The ' + FD_RATE + ' starts when you mark the line live' : 'The free month starts when you mark the site live') : b.key === 'free_month' ? 'First charge ' + U.day(b.until || p.trial_ends_at) : p.next_billing_date && (b.key === 'active' || b.key === 'failed') ? 'Next charge ' + U.day(p.next_billing_date) : b.key === 'comp' ? 'No charge' : '';
     var siteFoot = s.at ? 'Checked ' + U.when(s.at) : s.since ? 'Down since ' + U.when(s.since) : s.key === 'not_live' ? 'Being built' : 'No check yet';
     var leadFoot = (fd && d.callCounts ? '<b>' + d.callCounts.leads + '</b> phone ' + (d.callCounts.leads === 1 ? 'lead' : 'leads') + ', counted separately' : (lc.spam || lc.test ? (lc.spam + lc.test) + ' spam or test not counted' : 'Spam and tests never count'));
     var useFoot = !d.entitlements.changes ? 'Not part of their plan' : a.queued.length ? a.queued.length + ' waiting for a later month' : a.extra ? 'Includes ' + a.extra + ' extra from you' : 'Fixes never count';
@@ -354,14 +355,14 @@
         '<div><dt>Rate</dt><dd>' + (p.plan ? esc(SS.money(p.locked_rate_cents || P.PLAN_CENTS[P.tier(p)] || 0)) + '/mo' : '—') + '</dd></div>' +
         '<div><dt>Billing</dt><dd>' + U.billingPill(b) + '</dd></div>' +
         (p.next_billing_date ? '<div><dt>Next charge</dt><dd>' + esc(U.day(p.next_billing_date)) + '</dd></div>' : '') +
-        (p.billing_interval === 'year' ? '<div><dt>Billed</dt><dd>Yearly, at 10× the monthly rate</dd></div>' : '') +
+        (p.billing_interval === 'year' ? '<div><dt>Billed</dt><dd>Yearly, at ' + P.OFFER.annualMultiple + '× the monthly rate</dd></div>' : '') +
         (p.go_live_at ? '<div><dt>Went live</dt><dd>' + esc(U.day(p.go_live_at)) + '</dd></div>' : '') +
         (p.trial_ends_at ? '<div><dt>' + (p.plan === 'front_desk' ? 'Build-fee refund deadline' : 'Free month ends') + '</dt><dd>' + esc(U.day(p.trial_ends_at)) + (p.plan === 'front_desk' ? '' : ' <span class="muted">(first charge and refund deadline)</span>') + '</dd></div>' : '') +
         '<div><dt>Stripe customer</dt><dd>' + (p.stripe_customer_id ? 'Linked' : '<span class="muted">Not linked</span>') + '</dd></div></dl>' +
         '<h3 class="group-head">Billing history<span>' + (d.invoices ? 'From Stripe' : 'Payments recorded') + '</span></h3>' +
         (hist.length ? '<ul class="items compact">' + hist.slice(0, 12).join('') + '</ul>' : '<p class="muted small">Nothing billed yet.</p>') +
         '<details class="fix-hand"><summary>Change the plan by hand</summary><p class="small muted">Stripe normally sets these. Change them only to fix something; the change is written to the audit trail.</p>' +
-        '<form class="form" id="acctForm" novalidate><div class="row two"><div class="field"><label for="ep">Plan</label><select id="ep"><option value="">No plan</option>' + opt(P.PLAN_ORDER.map(function (k) { return [k, P.PLAN_NAMES[k] + ' · ' + SS.money(P.PLAN_CENTS[k]) + '/mo']; }), p.plan) + '</select></div>' +
+        '<form class="form" id="acctForm" novalidate><div class="row two"><div class="field"><label for="ep">Plan</label><select id="ep"><option value="">No plan</option>' + opt(P.PLAN_ORDER.concat(p.plan && P.PLAN_ORDER.indexOf(p.plan) === -1 && P.PLAN_NAMES[p.plan] ? [p.plan] : []).map(function (k) { return [k, P.PLAN_NAMES[k] + ' · ' + SS.money(P.PLAN_CENTS[k]) + '/mo' + (P.PLAN_ORDER.indexOf(k) === -1 ? ' (not sold)' : '')]; }), p.plan) + '</select></div>' +
         '<div class="field"><label for="es">Plan status</label><select id="es">' + opt([['none', 'No plan'], ['pending', 'Checkout not finished'], ['active', 'Active'], ['inactive', 'Ended']], p.plan_status) + '</select></div></div>' +
         '<div class="row two"><div class="field"><label for="ea">Account type</label><select id="ea">' + opt([['free', 'Free'], ['paid', 'Paid'], ['comp', 'Complimentary']], p.account_type) + '</select></div>' +
         '<div class="field"><label for="er">Locked rate, $ a month</label><input id="er" inputmode="decimal" autocomplete="off" value="' + (p.locked_rate_cents ? p.locked_rate_cents / 100 : '') + '" placeholder="Plan price"></div></div>' +
@@ -370,7 +371,7 @@
 
   function linePanel(d, fd) {
     var l = d.line;
-    return U.panel({ id: 'linePanel', title: 'Front Desk line', sub: fd ? 'The AI line that answers missed calls. $550 a month starts the day it goes live.' : 'They are no longer on Front Desk; the line should be released.',
+    return U.panel({ id: 'linePanel', title: 'Front Desk line', sub: fd ? 'The AI line that answers missed calls. ' + FD_RATE + ' a month starts the day it goes live.' : 'They are no longer on Front Desk; the line should be released.',
       body: '<p class="rt-line"><span class="dot ' + (l.status === 'live' ? 'up' : l.status === 'setting_up' ? 'warn' : '') + '" aria-hidden="true"></span> <b>' + esc(LINE_WORDS[l.status] || l.status) + '</b>' + (l.liveAt ? ' since ' + esc(U.day(l.liveAt)) : '') + '</p>' +
         (l.items.length ? '<ul class="items compact">' + l.items.map(function (v) {
           return '<li class="item"><div class="item-main"><b>' + esc(v.label || v.kind) + '</b><span class="item-meta">Retell ' + esc(v.kind) + '</span></div><span class="item-side">' + U.pill(v.status === 'active' ? 'Active' : v.status === 'released' ? 'Released' : v.status, v.status === 'active' ? 'ok' : 'none') + '</span></li>';
@@ -680,9 +681,9 @@
         await act({ action: 'google_pull' }, b, 'Pulled from Google', $('gMsg'));
       } else if (a === 'line') {
         var v = $('lineState').value;
-        if (v === 'live' && !(await U.ask('Mark the line live?', 'Only after the live test calls pass. This starts their $550 a month in Stripe today, and the client sees the line as answering.', 'Mark live', true))) return;
+        if (v === 'live' && !(await U.ask('Mark the line live?', 'Only after the live test calls pass. This starts their ' + FD_RATE + ' a month in Stripe today, and the client sees the line as answering.', 'Mark live', true))) return;
         var fdr = await act({ action: 'front_desk', status: v }, b, 'Line status saved');
-        if (fdr && fdr.billing === 'started') U.toast('Line live. Their $550 a month started in Stripe today.', 'ok');
+        if (fdr && fdr.billing === 'started') U.toast('Line live. Their ' + FD_RATE + ' a month started in Stripe today.', 'ok');
         if (fdr && fdr.billing === 'failed') U.toast('Line saved, but Stripe didn\'t start the billing. End their trial in Stripe by hand.', 'warn');
       } else if (a === 'reset_mfa') {
         if (!(await U.ask('Reset their two-step sign-in?', 'Their authenticator and backup codes are removed. Until they set up a new one, their password alone signs in. Do this only after confirming it\'s them.', 'Reset it'))) return;

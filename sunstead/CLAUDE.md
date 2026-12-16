@@ -20,12 +20,9 @@ calls, editing photos on a schedule). If it can't be built once and run by itsel
 - Named trades are **examples, never the limit**. The real qualifier is a business that runs on calls and
   quote requests. Pattern: "HVAC, plumbing, roofing, barbers, tattoo shops, detailers, and any service
   business that runs on quote requests."
-- Home's industry grid (owner, Dec 14, 2026) is headed "Built for businesses customers find online
-  first": its cards are Sunstead concept templates (card shops, med spas and jewelers among them), and the
-  heading must stay true of every card in it. Since Dec 15, 2026 it is the second row of "Sites we built",
-  under the two client sites, as an h3 with the line "Concept templates, not client sites" right below it:
-  never let a concept card read as a client. Home's meta description follows it ("Websites for businesses
-  customers find online first: …").
+- The concept-template grid ("Built for businesses customers find online first") was taken off the site in the Dec 16,
+  2026 offer reset: Home's "Sites we built" is two cards, Lincoln and Carone, one line each. The `.ind-*` styles are
+  still in `assets/site.css`, unused. If the grid ever comes back, a concept card must never read as a client.
 - Tampa Bay appears as **home base** ("I run Sunstead Studio from Tampa Bay", the footer's "Tampa Bay,
   Florida") and in the **five local SEO pages** (Tampa barbershop, Tampa tattoo, Tampa Bay pressure washing,
   St. Petersburg small business, Tampa website management). Those five are search assets: leave them as they are. No page body carries a trade-and-town link block (owner, Dec 14, 2026):
@@ -40,7 +37,8 @@ charged until the client approves it; on approval they pay the build fee and sta
 build-only fee). Requesting changes or walking away before approval costs nothing. The finished site is
 ready for review within 5 business days (one-pager) or 10 (website) once everything is in. The owner's
 sentences for this live once, in `site-src/lib.mjs` (`FREE_PREVIEW`, `FIRST_CHARGE`, `FILES_RULE`, `ANNUAL`,
-`LEADS_FORWARD`, `BUILD_ONLY`): pages, the FAQ and the Terms use those constants, never a rewording.
+`LEADS_FORWARD`, `BUILD_ONLY`): pages and the FAQ use those constants, never a rewording. (The Terms keep their own
+frozen Dec 13 copies in `site-src/legal.mjs` until the Terms rebuild.)
 The public mailing address is `ADDRESS` in the same file: Sunstead Studio, 26246 Wesley Chapel Blvd,
 Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an email.
 
@@ -49,8 +47,8 @@ Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an ema
 - Website: **$1,950 one-time, then your plan.** Up to 6 pages: Home, Services, Gallery, About, Contact, and one service-area page.
 - Extra pages: **$200 each.**
 - Without a plan (design and files only): **$1,950** for the one-pager, **$3,350** for the website (owner, Dec 11, 2026).
-  Shown only as a muted footnote under "one-time, then your plan" on the One-pager and Website cards
-  (`P.onePagerNoPlan` / `P.websiteNoPlan` in `site-src/lib.mjs`). The plan price stays the headline price.
+  Shown on Plans (and in the FAQ), never on Home: Home says only "Builds: one-pager $950, website $1,950, with any
+  plan. Free preview first." (`BUILDS_LINE`). The plan price stays the headline price.
 - **Ambitious Build:** custom scope (10 or more pages, custom animation, more than one location,
   integrations). No fixed price and no Stripe product: Nick quotes it free from the form
   (`need=build-ambitious`), then invoices it. CTA: "Fill out the form for a free quote". It runs on a plan.
@@ -60,29 +58,38 @@ Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an ema
 - Public pages never say "launch fee". Say "$950 one-time" / "$1,950 one-time".
 - Every build runs on a plan. Plans are never bought on their own, and plan cards never link to checkout.
 
-**Plans (monthly).** Headline: "Three plans. Each one includes everything in the plan before it."
-- **Core, $150/mo.** "Built to be found." Daily automatic site check; technical SEO built in (titles and
-  descriptions for each service and town, LocalBusiness schema, sitemap submitted); Google Business
-  Profile set up correctly; quote requests forwarded to the owner's email as they come in (never "every
-  quote request": owner, Dec 13); a monthly lead count (real
-  requests only); up to 2 small updates a month; hosting included.
-- **Autopilot, $250/mo.** Everything in Core, plus: an instant reply email to every new lead, in the
-  owner's name, within a minute; two automatic quote follow-ups (day 2 and day 7) that stop when the job
-  is marked won or lost; an automatic review request when a job is marked done; won/lost counts in the
-  monthly report. **Email only.** (No chat assistant: Nick cut it on Dec 7, 2026, because we don't build
-  or deliver one. Don't add it back to any page, catalog entry or portal view.)
-- **Front Desk, $550/mo.** "Never miss a lead." Everything in Autopilot, plus an AI phone line that
-  answers missed calls (after hours, busy, no answer) and an email summary of every call. The owner keeps
-  their number (call forwarding). The tagline is about answering calls, nothing more.
-- Annual billing (owner, Dec 13, 2026): Core and Autopilot may be billed yearly at 10× the locked monthly
-  rate, first charged on the day the free month ends, then yearly. Front Desk is not offered yearly. It is
-  in the Terms, the plans fine print and the FAQ. "Month-to-month" is only ever said of monthly plans.
+**The offer (owner, Dec 16, 2026: "the offer reset").** Every name and price is in ONE file,
+`netlify/lib/catalog.js`, and read everywhere. No price is typed into a page, a portal script, a function or an
+email (`tests/offer.test.js` fails if one is). To change a price or a name: change the catalog, run `npm run build`.
+- **Lead Catch, $150/mo or $1,500/yr, first month free.** Renamed from Core; **the database key stays `core`**.
+  It is a website that catches people already trying to reach the business. It is not phone answering, and every
+  page that shows $150 says so by what it lists: daily automatic site check; technical SEO built in; Google Business
+  Profile set up correctly; quote requests forwarded to the owner's email as they come in (never "every quote
+  request"); a monthly lead count (real requests only); up to 2 small updates a month; hosting included.
+- **Front Desk, $550/mo + $350 one-time setup, no free month. Label: "Pilot".** Lead Catch plus Maya answering
+  missed and after-hours calls, and an email summary of each call. Tagline "Answers the calls you miss." The only
+  plan with call answering. The owner keeps their number (call forwarding). **No urgent-call flag and no emergency
+  alert email**: it isn't built, so nothing claims it (owner, Dec 16). It no longer includes follow-up emails.
+- **Revenue Recovery, from $1,050/mo + $750 setup. Label: "Limited pilot".** `REVENUE_RECOVERY_MONTHLY = 1050`,
+  `REVENUE_RECOVERY_SETUP = 750`. Email only. Card line, exact: "Chase the quotes you already gave, bring past
+  customers back, and turn one-time jobs into yearly plans." Price line, exact: "From $1,050/mo + $750 setup.
+  Limited pilot, ask us." **No buy button, no Stripe ID, no checkout, not an account plan**: its only link is
+  "Ask us" to the form (`need=revenue-recovery`). The features behind it are not built yet.
+- **Never say or imply Front Desk or Revenue Recovery is running for clients.** Both are pilots.
+- **Autopilot is not sold.** It is off Home, Plans, the FAQ, checkout and every order path. Its code is kept dark,
+  not deleted: the key stays in the catalog (`offered: false, shown: false, dark: true`), the engine and its tests
+  stay, its old Stripe link is in `retired` so a purchase in flight is still recognised. Don't put it back on a page.
+- **Email only.** No plan sends text messages. (No chat assistant either: cut Dec 7, 2026.)
+- Annual billing: Lead Catch only, 10× the monthly rate (`ANNUAL_MULTIPLE`), first charged on the day the free
+  month ends, then yearly. Front Desk and Revenue Recovery are monthly only. Never "two months free", never "save".
+- Plans shows a one-line "Pick this if…" under each plan, so a reader on a phone knows which fits in ten seconds.
 
 **Free month and setup fee:**
-- Core and Autopilot: first month free. One timestamp, `trial_ends_at`, set at go-live, is both the first
+- Lead Catch: first month free. One timestamp, `trial_ends_at`, set at go-live, is both the first
   monthly charge and the refund deadline. In plain words: "about day 31 after your site goes live", always
   with the exact date emailed a few days before. Code reads the date from `trial_ends_at` and never does
-  its own day math. Never write "30 days after" or "day 30" for the charge.
+  its own day math. Never write "30 days after" or "day 30" for the charge. (Whether a plan has a free month is
+  `freeMonth` in the catalog; code asks the catalog, never a list of plan names.)
 - Where the date comes from (Dec 13, 2026): the owner pressing **Mark live** on a client (Owner view →
   client → Setup) writes `go_live_at` and `trial_ends_at` (go-live plus 30 days) once, and sets the Stripe
   subscription's `trial_end` to the same second (`netlify/lib/go-live.js`). **Mark live is a money action**:
@@ -91,17 +98,28 @@ Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an ema
   `billing-guard` (the `customer.subscription.trial_will_end` event plus a daily run) pushes a hold that is
   about to end out 30 days, logs it, flags it and emails the owner. No client is ever charged a monthly
   fee before their site is live. A Stripe event never writes a charge date for a client who isn't live.
-- Front Desk: **no free month.** $550/mo starts the day the phone line goes live.
-- Front Desk phone setup: **$350 one-time**, charged with the build fee when the client approves their
+- Front Desk: **no free month.** Its monthly rate starts the day the phone line goes live.
+- Front Desk phone setup: one-time, charged with the build fee when the client approves their
   preview; not refundable once the line is set up. It covers the number,
   the agent built on the business's details, call forwarding set up with the carrier, and live test calls.
 
 **Ownership and refunds:** build fee refunded if they cancel before `trial_ends_at` (within 30 days of
 go-live; on Front Desk, within 30 days of the website going live); the domain is always theirs (registered
-in their name, transferred back free if they leave); the website is built and run as part of the plan.
-Site files: they unlock after the first paid month; cancelling before that, they unlock for one month at
-the plan rate; either way the offer expires 60 days after cancellation (`FILES_RULE`; Terms sections 3, 9
-and 10, the FAQ and the cancellation emails say the same three things).
+in their name, transferred back free if they leave, never held).
+
+**Files unlock (owner, Dec 16, 2026; replaces the old "first paid month / one month at the plan rate" rule
+everywhere).** The site files unlock when the client has paid the **build-only price in total**. The build fee and
+paid plan months count. Free months and setup fees do not. An extra page adds $200 to both sides. Leaving sooner
+means paying the remaining balance. After cancelling, the client has **60 days** to pay it and take the files;
+after that we may delete them. The domain is theirs no matter what. In paid months: Lead Catch 7 (one-pager) or 10
+(website); Front Desk 2 or 3; Revenue Recovery 1 or 2. A year of Lead Catch counts in full the day it is paid.
+The arithmetic is `catalog.filesBalance()` / `filesTable()` and `FILES_WINDOW_DAYS`; the sentences are `FILES_RULE`
+and `FILES_RULE_SHORT` in `site-src/lib.mjs` and `filesLine()` in the email pack. The cancellation email states the
+client's own remaining balance, worked out from their payments (`cancelFacts` in `netlify/lib/email-triggers.js`);
+if the build or the payments aren't on record the email is held and flagged, never sent with a guess.
+**The Terms still carry the Dec 13 files rule, the Core/Autopilot names and the old annual clause.** The owner
+ruled the Terms and Privacy out of the offer-reset job; a separate Terms rebuild fixes them, and **both ship in
+one production deploy** so the FAQ and the Terms never disagree on the live site. Don't deploy one without the other.
 
 **Plan changes:** a new rate starts on the next billing cycle. Moving down from Front Desk ends phone
 answering at the end of the paid period.
@@ -158,22 +176,24 @@ to hello@ with reply-to the sender. Lincoln's three forms are in `netlify/lib/fo
 alert address until the owner saves one (Owner view → client → Lead form routes); its crew and
 subcontractor forms are forwarded but stored as `other`, never counted as leads. A submission with
 TEST-SWEEP in it goes to hello@ only and is never counted. Lead alerts send from the alerts address and are never held by Fleet Pause.
-Core clients' alerts are unchanged: the WON / LOST / JOB DONE links appear only for a business with
-Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause like any client email.)
+Lead Catch clients' alerts are unchanged: the WON / LOST / JOB DONE links appear only for a business with
+the dark Autopilot engine switched on (today, the test business only). (Autopilot's own emails to leads are held by Fleet Pause like any client email.)
 
 ## Where things live
 
-- **Prices and plans:** `netlify/lib/catalog.js` (source of truth). Browser copies: `portal/app.js`,
-  `portal/lib/admin-core.js`, `portal/lib/plan-core.js`. A test checks they agree.
+- **Prices and plans:** `netlify/lib/catalog.js`, the only place a name or a price lives. The portal runs in the
+  browser and can't read it, so `portal/app.js`, `portal/lib/admin-core.js` and `portal/lib/plan-core.js` carry a
+  copy between `offer:start` / `offer:end` markers that is **generated, never typed**: `site-src/offer-sync.mjs`
+  writes it on every `npm run build`, and `tests/offer.test.js` fails if a copy is stale or a price is typed anywhere.
 - **Stripe IDs:** only `netlify/lib/stripe-ids.js`. An entry's `url`/`linkId`/`priceId` are what is sold now;
-  its `retired` list keeps earlier links and prices (the $250 / $500 / $100 builds, the $130 Core) recognised
-  for any purchase still in flight. Only `url` is ever handed out. A blank `url` means checkout isn't open yet.
+  its `retired` list keeps earlier links and prices (the first build prices, the first Lead Catch price, the
+  Autopilot link) recognised for any purchase still in flight. Revenue Recovery has no entry at all. Only `url` is ever handed out. A blank `url` means checkout isn't open yet.
   The Stripe webhook endpoint is `https://sunsteadstudio.com/.netlify/functions/stripe-webhook`, never
   another host, and must be subscribed to `customer.subscription.trial_will_end` as well as the checkout,
   subscription and invoice events. Stripe's own trial-ending email stays off (ours carries the exact date).
 - **Free previews and their checkout (Dec 13, 2026):** a preview is a row in `previews` made in Owner view →
   Previews (`portal/admin-previews.js`, actions `preview_create` / `preview_update` in `admin-client`). It
-  holds the client's email, the preview's address, the build, the plan (or none), extra pages, monthly or
+  holds the client's email, the preview's address, the build, the plan (Lead Catch, Front Desk or none: a plan without a checkout is refused), extra pages, monthly or
   yearly, and whether it is **ready** (live within 1 hour of payment) or a **mockup** (5 or 10 business
   days). It never holds a price: `netlify/lib/previews.js` reads the catalog and writes the client's
   sentences. The client sees the bar (`preview-bar.js`, one script tag on the preview, shadow DOM) or the
@@ -186,8 +206,9 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   with the address that pressed Approve, and marks the preview paid. After payment the client lands on
   `/welcome/` (ready), `/welcome/build/…` (mockup) or `/welcome/files/…` (build-only). The tag and its
   notes for a client's preview are in `client-site-kit/preview-bar/`.
-- **Client emails (pack v3.6, Dec 13, 2026):** the approved texts are `netlify/lib/email-pack.js`, word for
-  word from `docs/email-pack-v3.6.md`. Never reword one in code: change the pack, then the file. Every
+- **Client emails (pack v3.7, Dec 16, 2026):** the approved texts are `netlify/lib/email-pack.js`, word for
+  word from `docs/email-pack-v3.7.md` (its changelog lists the nine sentences the offer reset changed; v3.6 is kept
+  beside it as history). Plan names in an email come from the catalog. Never reword one in code: change the pack, then the file. Every
   pack email goes through `netlify/lib/mailer.js`: one send per event (`email_sends`, unique on template
   and event key), and an email with a missing field is **held and flagged, never sent with a blank**. A
   send cut off mid-way is never re-sent by a machine. `netlify/lib/email-triggers.js` decides when each
@@ -297,7 +318,8 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   The opening (`OPENING_REST` in `agent.mjs`) is Nick's text, said word for word on every call; it asks
   only for the caller's name, and the prompt asks every other detail once, in order (phone, email,
   website or lead services, the intake questions, the job value). The facts sit in the prompt as a
-  condensed sheet (`LINEUP`); `setup.mjs` stops if the live FAQ no longer matches `FAQ_FINGERPRINT`, so
+  condensed sheet (`LINEUP`), rewritten for the Dec 16 offer in the repo only: **the live line keeps its old sheet
+  until the owner says "ship Maya"**, and nobody runs `setup.mjs` before that. `setup.mjs` stops if the live FAQ no longer matches `FAQ_FINGERPRINT`, so
   update the sheet when the FAQ changes. Keep the prompt under 16,000 characters (a test checks): Retell
   bills extra when a call's average request passes 4,000 tokens. Cost guardrails on the agent: calls cut
   off at five minutes; silence gets a check-in at about 15 s and 30 s and a goodbye and hang-up at about
@@ -328,7 +350,7 @@ Autopilot switched on. (Autopilot's own emails to leads are held by Fleet Pause 
   the committed pages differ from the generator). The review button, map and `sameAs` go on a client's
   site by hand, then the owner marks "Website links to it now". Limit: `client.gbp`, 15 an hour and 40 a
   day per account.
-- **Autopilot engine (built dark):** `netlify/lib/autopilot.js` with `autopilot-tap` (signed WON / LOST /
+- **Autopilot engine (built dark, not sold since Dec 16, 2026):** `netlify/lib/autopilot.js` with `autopilot-tap` (signed WON / LOST /
   JOB DONE links in lead alerts), `autopilot-run` (day 2 and day 7, every 15 minutes) and
   `autopilot-reply` (a lead's reply stops the sequence). It runs only when `AUTOPILOT_ENABLED=on` and
   `AUTOPILOT_LINK_SECRET` are set in Netlify AND the business's row in `netlify/lib/form-owners.js` has
@@ -453,12 +475,27 @@ Tampa Bay, building for businesses across the US." instead (the five local pages
 pages on sunsteadstudio.com still show the credit; that's allowed, not required. GA tag
 `G-FQL6ZLLMZ0` on every public page.
 
-**Home ("two-tone dawn", owner, Dec 15, 2026).** Reader: a trade owner on a phone in the truck. Order: hero; "The jobs
-you never hear about"; How it works (free preview, approve, go live; no card until approval); "Prices, printed" (builds,
-then the three plans side by side, "Hear the demo" inside the Front Desk card, no separate demo section); "Sites we built"
-(Lincoln and Carone labelled "Client site", then the concept-template row); the founder photos and note; a short FAQ
-(ownership, domain, cancel, what's included); the closing band. The headline is the owner's: "Your site built right. Your
-leads sent straight to you. One guy from the trades keeping it running." Any $950 or $150 near the hero says "with a plan".
+**Home ("two-tone dawn", owner, Dec 15, 2026; conversion pass Dec 16, 2026).** Reader: a trade owner on a phone in
+the truck, who scrolls once and taps "See your free preview". **The hero is the owner's and is not to be changed.**
+Everything below it is short: **400 words or fewer below the hero** (383 on Dec 16; a test holds it near that). Order:
+hero; three pain cards (headline + one sentence each, the owner's copy); How it works (three short steps, one row on
+desktop, a compact list with small inline numbers on a phone); pricing (three compact cards: Lead Catch, Front Desk
+with "Pilot" and "Hear the demo", Revenue Recovery with "Limited pilot" and "Ask us"; then the one builds line and
+"See full plans"); "Sites we built" (Lincoln and Carone, one line each); the founder photos and note; three short
+FAQs (the rest live on the FAQ page); the closing band. Build-only prices, annual billing, the files table, setup
+details and the compare table are on Plans, not Home. No Autopilot.
+- **One call to action, the same words everywhere: "See your free preview"** (`previewCta(location)` in
+  `site-src/lib.mjs`, to `/contact/?need=preview`): in the hero, after the pain cards, after How it works, after
+  pricing, in the closing band. **On a phone a sticky bar** carries the same button: it appears once the hero has
+  scrolled away, sits above the safe area, and hides while any inline button, the preview form or the footer is on
+  screen (`.sticky-cta`, `assets/site.js`). Never a second competing button below the hero.
+- **Analytics (GA4, `assets/site.js`):** `cta_click` (`location`: hero / pain / steps / pricing / sticky, plus
+  `close` and `plans`), `scroll_depth` at 25/50/75/90 with `device`, `preview_form_start`, `demo_call_click`, and
+  `generate_lead` on a real form send, reported from the thanks page (a session flag carries it across the page
+  change; a TEST-SWEEP submission never reports one). `generate_lead` must be marked a key event in GA4 Admin by
+  hand. `?ga_debug=1` on any page marks that visit's events for GA4 DebugView.
+- The headline is the owner's: "Your site built right. Your leads sent straight to you. One guy from the trades
+  keeping it running." Any $950 or $150 near the hero says "with a plan".
 - **The sun** is `LOGO` itself (paths and colours untouched; only classes are added in `home()`), rising once in about
   2 seconds: the bands light blue → teal-green → gold → orange, the chrome line draws across, the night lifts off.
   Inline SVG and CSS only, `transform` and `opacity` only, no video, canvas or library. The finished state is the default
@@ -487,10 +524,9 @@ leads sent straight to you. One guy from the trades keeping it running." Any $95
 - **Home-only look:** Archivo Expanded 800 (`assets/fonts/archivo-expanded-800-latin.woff2`, self-hosted, OFL in
   `archivo-OFL.txt`) for h1/h2 and prices, and the chrome line as the section divider. Never a vehicle maker's logo,
   badge or model name, no neon, VHS grain, chrome text or purple. No stat grids, icon-feature grids, chips or "Why choose us".
-- **Ownership FAQ (TODO, owner):** Home's "Do I own my website?" answer says only that the domain is theirs, in their
-  name from day one. The owner shipped this Home to production with that domain-only answer on Dec 15, 2026; the files
-  and buyout wording comes with the Terms rebuild. `<!-- TODO(owner): files and buyout rule -->` stays in the built HTML
-  as the marker until then: don't write that wording yourself.
+- **Ownership FAQ:** Home's "Do I own my website?" now carries the short files rule (`FILES_RULE_SHORT`, Dec 16,
+  2026): the domain is theirs from day one, the files unlock at the build-only price, 60 days after cancelling. The
+  full rule and its table are on Plans and in the FAQ.
 
 ## Before you call it done
 

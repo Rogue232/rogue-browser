@@ -19,6 +19,7 @@ const { resolveBusiness } = require('../lib/access');
 const { audit } = require('../lib/audit');
 const triggers = require('../lib/email-triggers');
 const pack = require('../lib/email-pack');
+const catalog = require('../lib/catalog');
 const mail = require('../lib/email');
 const { json, bearer, parseBody } = require('../lib/http');
 const abuse = require('../lib/abuse');
@@ -27,6 +28,10 @@ const P = require('../../portal/lib/plan-core.js');
 const enc = encodeURIComponent;
 const periodEnd = (sub) => sub && (sub.current_period_end ?? (sub.items && sub.items.data && sub.items.data[0] && sub.items.data[0].current_period_end));
 const iso = (unix) => (unix ? new Date(unix * 1000).toISOString() : null);
+
+// The files rule, said the same way wherever cancelling is explained. The amount is in the confirmation
+// email, worked out from the record (email-triggers.js), never here.
+const FILES = `Your site files unlock once you've paid the build-only price in total. Your confirmation email says where that stands. You have ${catalog.FILES_WINDOW_DAYS} days from today to pay any balance and take them; after that we may delete them.`;
 
 // The sentences the client reads before they confirm. Every date comes from the record or Stripe.
 function plan(profile, sub, now = Date.now()) {
@@ -51,7 +56,7 @@ function plan(profile, sub, now = Date.now()) {
     } else if (inWindow) {
       lines.push(`You're cancelling before ${pack.day(profile.trial_ends_at)}, so your build fee is refunded. We'll email you once the refund is issued.`);
       lines.push('Your site comes down today. No monthly charge has been taken, and none will be.');
-      lines.push('Your site files unlock for one month at your plan rate, if you\'d like them. That offer lasts 60 days.');
+      lines.push(FILES);
     } else {
       lines.push('Your plan stops today. No monthly charge has been taken, and none will be.');
       lines.push('Your site comes down today.');
@@ -67,6 +72,7 @@ function plan(profile, sub, now = Date.now()) {
     lines: [
       `Your plan runs to ${on}, which is already paid for. Nothing is charged after that.`,
       `After ${on} your site goes offline unless you've moved it.${frontDesk ? ' Phone answering ends the same day.' : ''}`,
+      FILES,
       'Your domain stays yours.',
       `You can change your mind any time before ${on}.`,
     ],

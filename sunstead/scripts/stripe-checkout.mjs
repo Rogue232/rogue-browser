@@ -5,7 +5,7 @@
 //
 //   node scripts/stripe-checkout.mjs --dry-run       print the plan, call nothing
 //   node scripts/stripe-checkout.mjs                 create what's missing, write stripe-ids.js
-//   node scripts/stripe-checkout.mjs --deactivate-old  also switch off the retired $250/$500/$100/$130 links
+//   node scripts/stripe-checkout.mjs --deactivate-old  also switch off the retired links (earlier build and plan prices)
 //
 // The key: STRIPE_SECRET_KEY from the environment (never printed, never written anywhere).
 // Nothing here charges anyone. Payment Links only take money when a buyer completes one.
@@ -27,18 +27,15 @@ const PRICES = {
   website_files:    { product: 'Website, design and files only', amount: 335000, lookup: 'sunstead_2026_12_website_files' },
   extra_page:       { product: 'Extra page', amount: 20000, lookup: 'sunstead_2026_12_extra_page' },
   phone_setup:      { product: 'Front Desk phone setup', amount: 35000, lookup: 'sunstead_2026_12_phone_setup' },
-  core:             { product: 'Core plan', amount: 15000, lookup: 'sunstead_2026_12_core', monthly: true },
-  autopilot:        { product: 'Autopilot plan', amount: 25000, lookup: 'sunstead_2026_12_autopilot', monthly: true },
+  core:             { product: 'Lead Catch plan', amount: 15000, lookup: 'sunstead_2026_12_core', monthly: true },
   front_desk:       { product: 'Front Desk plan', amount: 55000, lookup: 'sunstead_2026_12_front_desk', monthly: true },
 };
 
 // The links (catalog.js BUNDLES + the extra page). items: price keys; trial: days before the plan bills.
 const LINKS = {
   one_pager_core:       { items: ['one_pager_launch', 'core'], trial: 30, done: '/welcome/' },
-  one_pager_autopilot:  { items: ['one_pager_launch', 'autopilot'], trial: 30, done: '/welcome/' },
   one_pager_front_desk: { items: ['one_pager_launch', 'phone_setup', 'front_desk'], trial: FRONT_DESK_HOLD_DAYS, done: '/welcome/front-desk/' },
   website_core:         { items: ['website_launch', 'core'], trial: 30, done: '/welcome/' },
-  website_autopilot:    { items: ['website_launch', 'autopilot'], trial: 30, done: '/welcome/' },
   website_front_desk:   { items: ['website_launch', 'phone_setup', 'front_desk'], trial: FRONT_DESK_HOLD_DAYS, done: '/welcome/front-desk/' },
   one_pager_files:      { items: ['one_pager_files'], done: '/welcome/files/' },
   website_files:        { items: ['website_files'], done: '/welcome/files/' },
@@ -146,7 +143,8 @@ for (const [key, spec] of Object.entries(LINKS)) {
 }
 // The plans, builds and phone setup are sold only inside the links above; their price IDs are filled so
 // renewals, trial ends and billing-portal plan switches still match (url stays blank: no standalone link).
-for (const k of ['core', 'autopilot', 'front_desk', 'phone_setup', 'one_pager_launch', 'website_launch']) ids[k] = { url: '', linkId: '', priceId: priceIds[k] };
+// Autopilot and Revenue Recovery are not here on purpose (Dec 16, 2026): neither has a checkout.
+for (const k of ['core', 'front_desk', 'phone_setup', 'one_pager_launch', 'website_launch']) ids[k] = { url: '', linkId: '', priceId: priceIds[k] };
 
 if (DRY) { console.log('Dry run: nothing created, stripe-ids.js unchanged.'); process.exit(0); }
 writeIds(ids);
