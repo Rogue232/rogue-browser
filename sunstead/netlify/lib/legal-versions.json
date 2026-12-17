@@ -22,7 +22,7 @@
     "version": "2026-12-17",
     "number": 2,
     "effective": "2026-12-17",
-    "sha256": "2777c6af0cc0f537e185f41e2b3e6bb549ab0c263413e8600ee119d42d33da95",
+    "sha256": "b7abcc86d725d117062ea237ba69b2d4744c9082e0328f134bf02a89e780aa78",
     "path": "/privacy/",
     "current": true
   },
@@ -40,7 +40,7 @@
     "version": "2026-12-17",
     "number": 2,
     "effective": "2026-12-17",
-    "sha256": "6d6330c5bce3e49b6f8026d4e5c050b522907762a44e85bbdd958db95bfe0c66",
+    "sha256": "931999cb69a7aa2ed6b4480201dc9e6bb0cd34c188c4ae9475e4df42803ecacc",
     "path": "/terms/",
     "current": true
   }

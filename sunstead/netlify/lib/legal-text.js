@@ -21,7 +21,7 @@ const { PLANS, BUILDS, EXTRAS, FILES_WINDOW_DAYS, ANNUAL_MULTIPLE, dollars } = c
 
 // Shown wherever the entity or the county belongs, until the owner confirms them. Never guessed.
 const ENTITY = '[LEGAL ENTITY NAME]';
-const COUNTY = '[COUNTY]';
+const COUNTY = 'Hillsborough County';
 const EMAIL = 'hello@sunsteadstudio.com';
 const ADDRESS = 'Sunstead Studio, 26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559';
 const MAIL = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
@@ -79,7 +79,7 @@ const PRICE_TABLE = {
 function terms() {
   return {
     key: 'terms', title: 'Terms of Service', path: '/terms/',
-    intro: `These are the terms between you and Sunstead Studio (${ENTITY}, Lutz, Florida). They are written to be read. If anything here is unclear, email ${MAIL} before you pay.`,
+    intro: `These are the terms between you and ${ENTITY}, doing business as Sunstead Studio (Lutz, Florida). They are written to be read. If anything here is unclear, email ${MAIL} before you pay.`,
     summary: {
       title: 'The short version',
       items: [
@@ -90,8 +90,8 @@ function terms() {
     },
     sections: [
       { id: 'service', title: 'The service', blocks: [
-        { p: `Sunstead Studio (${ENTITY}, Lutz, Florida) builds and runs websites for local businesses.`, src: 'L44' },
-        { todo: `The legal entity name. It reads ${ENTITY} until the owner confirms it.`, src: 'L44' },
+        { p: `${ENTITY}, doing business as Sunstead Studio (Lutz, Florida), builds and runs websites for local businesses.`, src: 'L44, owner Dec 17 (sole proprietor)' },
+        { todo: `The owner’s full legal name. It reads ${ENTITY} until the owner gives it.`, src: 'L44' },
         { p: 'Every plan is month-to-month, or yearly if you pay yearly. There is no contract term.', src: 'L46' },
         { p: 'We do not send text messages for you or to you.', src: 'L48' },
       ] },
@@ -171,8 +171,7 @@ function terms() {
         { p: 'Each version has a date and a number at the top of this page, and the version before it stays readable.', src: 'owner Dec 17' },
       ] },
       { id: 'law', title: 'Governing law', blocks: [
-        { p: `Florida law governs these terms. Disputes are handled in ${COUNTY}, Florida.`, src: 'L134', lawyer: 'Governing law and venue.' },
-        { todo: `The county. It reads ${COUNTY} until the owner confirms it.`, src: 'L134' },
+        { p: `Florida law governs these terms. Disputes are handled in ${COUNTY}, Florida.`, src: 'L134, owner Dec 17 (Hillsborough County)', lawyer: 'Governing law and venue.' },
       ] },
       { id: 'contact', title: 'Contact', blocks: [
         { p: `Email ${MAIL}, or write to ${ADDRESS}.`, src: 'kept' },
@@ -207,7 +206,7 @@ const RETENTION = [
 function privacy() {
   return {
     key: 'privacy', title: 'Privacy Policy', path: '/privacy/',
-    intro: `What Sunstead Studio (${ENTITY}, Lutz, Florida) collects, why, who handles it, and how long we keep it.`,
+    intro: `What ${ENTITY}, doing business as Sunstead Studio (Lutz, Florida), collects, why, who handles it, and how long we keep it.`,
     summary: {
       title: 'The short version',
       items: [

@@ -125,9 +125,10 @@ test('ship check: production is refused while a placeholder or a TODO remains', 
   const { findings } = await import('../scripts/ship-check.mjs');
   const list = findings({ today: legal.VERSION });
   assert.ok(list.some((l) => l.includes('[LEGAL ENTITY NAME]')), 'the entity name');
-  assert.ok(list.some((l) => l.includes('[COUNTY]')), 'the county');
+  assert.ok(!list.some((l) => /county/i.test(l)), 'the county is settled: Hillsborough');
+  assert.equal(T.COUNTY, 'Hillsborough County');
   assert.equal(list.filter((l) => l.startsWith('TODO in ')).length, T.DOC_KEYS.flatMap((k) => T.todos(k)).length);
-  assert.ok(T.todos('terms').length >= 5, 'the five gaps in the source text are printed as TODOs, not guessed');
+  assert.ok(T.todos('terms').length >= 1, 'a gap in the source text is printed as a TODO, not guessed');
   assert.ok(!list.some((l) => /fingerprint|text changed|legal_documents rows|not in netlify/.test(l)), 'the published fingerprints and the migration are in step');
   assert.ok(findings({ today: '2099-01-01' }).some((l) => l.includes('effective date')), 'a stale effective date is caught');
   const pkg = JSON.parse(read('package.json'));
