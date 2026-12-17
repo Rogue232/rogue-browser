@@ -278,10 +278,12 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
   renders it; prices and the worked examples come from the catalog. Both files start with
   `// PENDING ATTORNEY REVIEW before first paying client`: **a lawyer has not reviewed them; never say or imply
   they are legally approved.** Keep the owner's wording and meaning: never add a promise or a clause the owner did
-  not give. A gap is a visible `TODO` box on the page, not a guess. The owner is a **sole proprietor, no LLC**
-  (owner, Dec 17, 2026): the Terms and Privacy name the business as "<full legal name>, doing business as Sunstead
-  Studio", and `ENTITY` stays the placeholder `[LEGAL ENTITY NAME]` until the owner gives that name (never guess it,
-  and never put a personal name anywhere else). Governing law and venue: Florida, Hillsborough County.
+  not give. A new gap is a visible `TODO` box on the page, not a guess (none are open: the owner settled the
+  build-only, acceptable-use and "as is" wording on Dec 17, 2026, each taken from the Dec 13 Terms; there is no
+  indemnity clause, left to the attorney). The owner is a **sole proprietor, no LLC**, and **no personal name is
+  printed in the Terms, Privacy Policy or cancellation page** (owner, Dec 17, 2026): the business is named
+  "Sunstead Studio, a Florida business" (`ENTITY`), and refunds are made "by the owner". Never add a legal name.
+  Governing law and venue: Florida, Hillsborough County.
   **Versions:** `netlify/lib/legal.js` (`VERSION`, `PREVIOUS`, `LEGAL`) and the generated
   `netlify/lib/legal-versions.json` (document, version, number, effective date, SHA-256 of the text, path). After
   any change to the text run `npm run legal:publish`: it writes the fingerprints and the `legal_documents` rows in

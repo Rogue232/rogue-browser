@@ -143,7 +143,7 @@ function lawyerPack({ greeting, recoveryEmail, schemaSql, generatedAt = new Date
   d.p('PENDING ATTORNEY REVIEW before first paying client. Nothing in this pack has been reviewed by a lawyer. It was written from the owner\'s plain-language terms; where something was missing it is marked TODO instead of guessed.', { bold: true });
   d.pairs([
     ['Generated', stamp(generatedAt)],
-    ['Business', `${T.ENTITY}, doing business as Sunstead Studio (a sole proprietor, no LLC), ${T.ADDRESS}`],
+    ['Business', `${T.ENTITY} (the owner is a sole proprietor with no LLC; no personal name is printed, at the owner's request), ${T.ADDRESS}`],
     ['Governing law', `Florida; venue ${T.COUNTY}`],
     ['Contact', T.EMAIL],
   ]);
@@ -155,12 +155,12 @@ function lawyerPack({ greeting, recoveryEmail, schemaSql, generatedAt = new Date
   for (const key of T.DOC_KEYS) writeDocument(d, key);
 
   d.newPage();
+  const todos0 = T.DOC_KEYS.flatMap((k) => T.todos(k));
   d.h1('Open TODOs and placeholders');
-  d.p('Each of these is printed on the page as a visible TODO. The production deploy is refused while any remain (npm run ship:check).');
-  const todos = T.DOC_KEYS.flatMap((k) => T.todos(k));
-  todos.forEach((t, i) => { d.h3(`${i + 1}. ${DOC_NAME[t.document]}, section ${t.section}`); d.p(t.todo); });
-  d.h3('Placeholders');
-  d.p(`The owner is a sole proprietor (no LLC). The business is named as "${T.ENTITY}, doing business as Sunstead Studio". Venue: ${T.COUNTY}, Florida.`);
+  d.p(todos0.length ? 'Each of these is printed on the page as a visible TODO. The production deploy is refused while any remain (npm run ship:check).' : 'None. Every gap in the source text was settled by the owner on December 17, 2026; the notes by clause below say which wording that was.');
+  todos0.forEach((t, i) => { d.h3(`${i + 1}. ${DOC_NAME[t.document]}, section ${t.section}`); d.p(t.todo); });
+  d.h3('How the business is named');
+  d.p(`The owner is a sole proprietor (no LLC) and asked that no personal name be printed. The business is named as "${T.ENTITY}". Venue: ${T.COUNTY}, Florida.`);
 
   d.h2('Notes and questions for the lawyer, by clause');
   const notes = T.DOC_KEYS.flatMap((k) => T.clauses(k)).filter((c) => c.lawyer);

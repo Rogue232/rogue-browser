@@ -19,8 +19,9 @@ const catalog = require('./catalog');
 
 const { PLANS, BUILDS, EXTRAS, FILES_WINDOW_DAYS, ANNUAL_MULTIPLE, dollars } = catalog;
 
-// Shown wherever the entity or the county belongs, until the owner confirms them. Never guessed.
-const ENTITY = '[LEGAL ENTITY NAME]';
+// How the business is named (owner, Dec 17, 2026): a sole proprietor with no LLC, and no personal name printed
+// anywhere on the site, the Terms or the Privacy Policy.
+const ENTITY = 'Sunstead Studio, a Florida business';
 const COUNTY = 'Hillsborough County';
 const EMAIL = 'hello@sunsteadstudio.com';
 const ADDRESS = 'Sunstead Studio, 26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559';
@@ -79,7 +80,7 @@ const PRICE_TABLE = {
 function terms() {
   return {
     key: 'terms', title: 'Terms of Service', path: '/terms/',
-    intro: `These are the terms between you and ${ENTITY}, doing business as Sunstead Studio (Lutz, Florida). They are written to be read. If anything here is unclear, email ${MAIL} before you pay.`,
+    intro: `These are the terms between you and ${ENTITY} in Lutz, Florida. They are written to be read. If anything here is unclear, email ${MAIL} before you pay.`,
     summary: {
       title: 'The short version',
       items: [
@@ -90,8 +91,7 @@ function terms() {
     },
     sections: [
       { id: 'service', title: 'The service', blocks: [
-        { p: `${ENTITY}, doing business as Sunstead Studio (Lutz, Florida), builds and runs websites for local businesses.`, src: 'L44, owner Dec 17 (sole proprietor)' },
-        { todo: `The owner’s full legal name. It reads ${ENTITY} until the owner gives it.`, src: 'L44' },
+        { p: `${ENTITY} in Lutz, Florida, builds and runs websites for local businesses.`, src: 'L44, owner Dec 17 (named as a Florida business)', lawyer: 'The owner is a sole proprietor with no LLC and asked that no personal name be printed. How the business should be named, and Florida fictitious-name registration.' },
         { p: 'Every plan is month-to-month, or yearly if you pay yearly. There is no contract term.', src: 'L46' },
         { p: 'We do not send text messages for you or to you.', src: 'L48' },
       ] },
@@ -103,7 +103,8 @@ function terms() {
         { h3: `${rr.name}: ${P.rr} a month plus ${P.rrSetup} setup, while in pilot`, id: 'revenue-recovery' },
         { p: `${fd.name} plus follow-up emails on estimates you gave, reminder emails to past customers, a maintenance-plan signup page that bills through your own Stripe account, and a monthly report of jobs you mark as won from those emails. Setup does not count toward your files.`, src: 'L55' },
         { table: PRICE_TABLE, src: 'catalog' },
-        { todo: 'Buying a build with no plan (design and files only). The source text gives the build-only prices and no terms for that purchase.', src: 'gap' },
+        { h3: 'Build-only (design and files only)', id: 'build-only' },
+        { p: `Without a plan, a one-pager is ${P.onePagerOnly} and a website is ${P.websiteOnly}. Your preview is free: nothing is charged until you approve it. When you approve, you pay the build-only price and we deliver the finished site and its complete files. Hosting, updates, form alerts and phone answering are not included without a plan.`, src: 'owner Dec 17 (approved; from the Dec 13 Terms)', lawyer: 'No refund rule is stated for a build-only purchase.' },
       ] },
       { id: 'billing', title: 'Billing and your free month', blocks: [
         { p: 'Your build fee is due when you approve your preview and we start the live site.', src: 'L60' },
@@ -119,7 +120,7 @@ function terms() {
         { p: 'If you cancel within 30 days of go-live, we refund your build fee. You keep your domain. The site files stay with us unless you pay the files balance.', src: 'L73' },
         { p: `<strong>Yearly ${lc.name}.</strong> Cancel anytime; it runs to the end of the paid year. Unused months are not refunded. The full year counts toward your files the day you pay.`, src: 'L75, owner Dec 17' },
         { p: 'Setup fees are refunded only if you cancel before we start setup work.', src: 'L77' },
-        { p: 'We never refund by automated process; refunds are made by Nick.', src: 'L79' },
+        { p: 'We never refund by automated process; refunds are made by the owner.', src: 'L79, owner Dec 17 (no personal name printed)' },
         { p: 'The <a href="/cancel/">cancellation page</a> walks through each step, with an example for every plan.', src: 'pointer' },
       ] },
       { id: 'files', title: 'Your site files', blocks: [
@@ -156,12 +157,12 @@ function terms() {
         { p: 'You set your plan prices and terms and handle your customers’ refunds and cancellations. We help you write clear terms for your plan page.', src: 'L116', lawyer: 'State auto-renewal laws for the client’s maintenance plans.' },
       ] },
       { id: 'acceptable-use', title: 'Acceptable use', blocks: [
-        { todo: 'Acceptable-use terms. The source text has none.', src: 'gap' },
+        { p: 'We don’t build or run websites for illegal activity, defamation or deceptive practices. We may decline or end service for a site that falls into those.', src: 'owner Dec 17 (approved; from the Dec 13 Terms)' },
       ] },
       { id: 'limits', title: 'No guarantee and limits of liability', blocks: [
         { p: 'We help people who are already trying to reach you get through to you. We don’t promise a number of leads, calls, jobs, rankings or revenue.', src: 'L57' },
         { p: 'Our total liability is capped at what you paid us in the 3 months before a claim.', src: 'L130', lawyer: 'Cap, warranty disclaimer, indemnity.' },
-        { todo: 'Warranty disclaimer and indemnity. The source text leaves both to the attorney.', src: 'L130' },
+        { p: 'The service is provided as is. We are not liable for indirect losses such as lost profits or lost customers. Nothing in these terms limits liability that the law does not allow to be limited.', src: 'owner Dec 17 (approved; from the Dec 13 Terms)', lawyer: 'Warranty disclaimer wording. There is no indemnity clause on the page: the owner left it to the attorney.' },
       ] },
       { id: 'price-changes', title: 'Price changes', blocks: [
         { p: 'We won’t raise your monthly price while you stay on your plan. If prices change for new clients, yours stays.', src: 'L68' },
@@ -206,7 +207,7 @@ const RETENTION = [
 function privacy() {
   return {
     key: 'privacy', title: 'Privacy Policy', path: '/privacy/',
-    intro: `What ${ENTITY}, doing business as Sunstead Studio (Lutz, Florida), collects, why, who handles it, and how long we keep it.`,
+    intro: `What ${ENTITY} in Lutz, Florida, collects, why, who handles it, and how long we keep it.`,
     summary: {
       title: 'The short version',
       items: [
@@ -281,7 +282,7 @@ function cancellation() {
       { id: 'refunds', title: 'Refunds', blocks: [
         { p: 'If you cancel within 30 days of go-live, we refund your build fee. You keep your domain. The site files stay with us unless you pay the files balance.', src: 'L73' },
         { p: 'Setup fees are refunded only if you cancel before we start setup work.', src: 'L77' },
-        { p: 'We never refund by automated process; refunds are made by Nick.', src: 'L79' },
+        { p: 'We never refund by automated process; refunds are made by the owner.', src: 'L79, owner Dec 17 (no personal name printed)' },
       ] },
       { id: 'files-balance', title: 'Your files balance', blocks: [
         { p: `Your site files unlock when your total paid reaches the build-only price: ${P.onePagerOnly} for a one-pager, ${P.websiteOnly} for a website, plus ${P.page} per extra page. Your build fee and your paid plan months count. Free months and setup fees don’t.`, src: 'L82' },

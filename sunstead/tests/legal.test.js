@@ -121,14 +121,20 @@ test('pages: version, effective date and the previous version are at the top; th
   for (const plan of ['Lead Catch', 'Front Desk', 'Revenue Recovery']) assert.match(cancel, new RegExp(`on ${plan}`), `an example on ${plan}`);
 });
 
-test('ship check: production is refused while a placeholder or a TODO remains', async () => {
+test('ship check: production is refused while a placeholder or a TODO remains; today nothing remains', async () => {
   const { findings } = await import('../scripts/ship-check.mjs');
   const list = findings({ today: legal.VERSION });
-  assert.ok(list.some((l) => l.includes('[LEGAL ENTITY NAME]')), 'the entity name');
-  assert.ok(!list.some((l) => /county/i.test(l)), 'the county is settled: Hillsborough');
+  assert.deepEqual(list, [], 'nothing blocks production: the owner settled the name, the county and the three gaps on Dec 17, 2026');
   assert.equal(T.COUNTY, 'Hillsborough County');
-  assert.equal(list.filter((l) => l.startsWith('TODO in ')).length, T.DOC_KEYS.flatMap((k) => T.todos(k)).length);
-  assert.ok(T.todos('terms').length >= 1, 'a gap in the source text is printed as a TODO, not guessed');
+  assert.equal(T.DOC_KEYS.flatMap((k) => T.todos(k)).length, 0);
+  // The check itself still refuses a placeholder, a TODO on a built page and a stale date.
+  const src = read('scripts/ship-check.mjs');
+  assert.match(src, /PLACEHOLDER = \/\\\[\[A-Z\]\[A-Z \]\+\\\]\//);
+  assert.ok(/\[[A-Z][A-Z ]+\]/.test('[LEGAL ENTITY NAME]') && !/\[[A-Z][A-Z ]+\]/.test(T.ENTITY));
+  assert.match(src, /TODO in /); assert.match(src, /still shows a TODO/); assert.match(src, /still shows a placeholder/);
+  // No personal name is printed (owner, Dec 17): the business is named, and that is all.
+  for (const k of ['terms', 'privacy']) assert.ok(T.plainText(k).includes('Sunstead Studio, a Florida business in Lutz, Florida'), k);
+  for (const k of T.DOC_KEYS) assert.doesNotMatch(T.plainText(k), /doing business as|\bNick\b|TODO/, k);
   assert.ok(!list.some((l) => /fingerprint|text changed|legal_documents rows|not in netlify/.test(l)), 'the published fingerprints and the migration are in step');
   assert.ok(findings({ today: '2099-01-01' }).some((l) => l.includes('effective date')), 'a stale effective date is caught');
   const pkg = JSON.parse(read('package.json'));
@@ -360,7 +366,7 @@ test('PDFs: one client\'s agreement history and the lawyer\'s pack are real PDFs
   for (const s of ['Agreement history', 'Bayside Barber \\(test\\)', 'checkout checkbox', T.hash('terms'), '203.0.113.9', 'cs_test_1', 'Cancelled the plan under', legal.noticeKey()]) assert.ok(pdf.includes(s), `the history shows ${s}`);
 
   const lawyer = legalPdf.lawyerPack({ greeting: 'Hi, this is Maya, an AI assistant, on a recorded line.', recoveryEmail: { status: 'DRAFT, not in use', subject: 'S', text: 'Body' }, schemaSql: 'create table x ();' }).toString('latin1');
-  for (const s of ['PENDING ATTORNEY REVIEW before first paying client', 'Terms of Service', 'Privacy Policy', 'How cancelling works', 'Open TODOs and placeholders', 'on a recorded line', 'DRAFT, not in use', 'Retention schedule', 'create table x', '[LEGAL ENTITY NAME]']) {
+  for (const s of ['PENDING ATTORNEY REVIEW before first paying client', 'Terms of Service', 'Privacy Policy', 'How cancelling works', 'Open TODOs and placeholders', 'on a recorded line', 'DRAFT, not in use', 'Retention schedule', 'create table x', 'Sunstead Studio, a Florida business', 'How the business is named']) {
     assert.ok(lawyer.includes(s), `the lawyer's pack carries: ${s}`);
   }
   const src = read('scripts/legal-export.mjs');
@@ -379,5 +385,5 @@ test('wording: no texting clause, no old files rule, no banned promise in any cu
   }
   for (const t of texts.concat(emails.filter((e) => !/replaces the old rule/.test(e)))) assert.doesNotMatch(t, /first paid month|one month at your plan rate|one month of (?:your )?plan fee/i, 'the old files rule');
   for (const t of texts.concat(emails)) assert.doesNotMatch(t, /ADA compliant|generate leads|more leads|every quote request|every call is answered|every email is delivered|guarantee[ds]? (?:leads|calls|rankings|revenue)/i);
-  assert.equal(T.ENTITY, '[LEGAL ENTITY NAME]', 'the entity name stays a TODO until the owner confirms it');
+  assert.equal(T.ENTITY, 'Sunstead Studio, a Florida business', 'the owner\'s wording; no personal name');
 });

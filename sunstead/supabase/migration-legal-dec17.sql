@@ -45,11 +45,11 @@ create trigger legal_documents_no_change before update or delete on public.legal
 -- netlify/lib/legal-versions.json, and a test fails if they differ.
 -- legal_documents:start
 insert into public.legal_documents (document, version, number, effective_on, sha256, path) values
-  ('cancellation', '2026-12-17', 1, '2026-12-17', '9779cff756c7b0c0e01f82ba6825767805eebc18a5c9d5b028310a55946a4a06', '/cancel/'),
+  ('cancellation', '2026-12-17', 1, '2026-12-17', 'c1d61f028d2bc0d1cc86f1e85ce73f9724991763983058fc41aaeea13f122850', '/cancel/'),
   ('privacy', '2026-12-13', 1, '2026-12-13', 'faa5f605ca9a82f044f0ab153c72da7290527eac1fd0d30b3706e51b4c117f68', '/privacy/2026-12-13/'),
-  ('privacy', '2026-12-17', 2, '2026-12-17', 'b7abcc86d725d117062ea237ba69b2d4744c9082e0328f134bf02a89e780aa78', '/privacy/'),
+  ('privacy', '2026-12-17', 2, '2026-12-17', 'fb8a112d1e53f47ad70839accb06d24d8bdabc9a41f6b652e5a3d90d1b290609', '/privacy/'),
   ('terms', '2026-12-13', 1, '2026-12-13', '071a4f9f659a35d3bdf0595b6db49a6f15d6a85101e92e442939a36edce31e88', '/terms/2026-12-13/'),
-  ('terms', '2026-12-17', 2, '2026-12-17', '931999cb69a7aa2ed6b4480201dc9e6bb0cd34c188c4ae9475e4df42803ecacc', '/terms/')
+  ('terms', '2026-12-17', 2, '2026-12-17', '0210d96da1c144c3ecc9d35d9512b44489e6de59203f66a72dab7e72690445f7', '/terms/')
 on conflict (document, version) do nothing;
 -- legal_documents:end
 
