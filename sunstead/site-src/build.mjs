@@ -8,7 +8,7 @@ import {
   welcomeBuildOnePager, welcomeBuildWebsite, welcomeBuildOnePagerFrontDesk, welcomeBuildWebsiteFrontDesk, welcomeFilesOnePager, welcomeFilesWebsite,
 } from './pages.mjs';
 import { barbershop, tattoo, pressureWashing, stPete, management, ig, igThanks } from './seo.mjs';
-import { terms, privacy } from './legal.mjs';
+import { terms, privacy, cancel, ARCHIVE } from './legal.mjs';
 
 // [url path, render, file, in sitemap]
 const PAGES = [
@@ -36,8 +36,11 @@ const PAGES = [
   ['/website-management-tampa/', management, 'website-management-tampa/index.html', true],
   ['/ig/', ig, 'ig/index.html', true],
   ['/ig/thanks/', igThanks, 'ig/thanks/index.html', false],
-  ['/terms.html', terms, 'terms.html', true],
-  ['/privacy.html', privacy, 'privacy.html', true],
+  ['/terms/', terms, 'terms/index.html', true],
+  ['/privacy/', privacy, 'privacy/index.html', true],
+  ['/cancel/', cancel, 'cancel/index.html', true],
+  // the version before each legal page: readable, never in the sitemap
+  ...ARCHIVE.map(([p, render, file]) => [p, render, file, false]),
   ['/404.html', notFound, '404.html', false],
 ];
 
@@ -49,7 +52,7 @@ for (const [, render, file] of PAGES) {
   console.log('wrote', file);
 }
 
-const priority = (p) => (p === '/' ? '1.0' : ['/plans/', '/contact/'].includes(p) ? '0.9' : p.endsWith('.html') ? '0.3' : '0.8');
+const priority = (p) => (p === '/' ? '1.0' : ['/plans/', '/contact/'].includes(p) ? '0.9' : ['/terms/', '/privacy/', '/cancel/'].includes(p) ? '0.3' : '0.8');
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${PAGES.filter((p) => p[3]).map(([p]) => `  <url>

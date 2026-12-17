@@ -1,11 +1,11 @@
 // The five trade-and-town pages and the Instagram landing page (/ig/), plus their thanks page.
 // Their compact form keeps the live wiring: form "sunstead-inquiry", fields source, business, city,
 // contact (and website on website-management-tampa), honeypot bot-field, posting to /ig/thanks/.
-import { P, N, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, EMAIL, INSTAGRAM, CHEVRON, ORIGIN, OWN_WEBSITE } from './lib.mjs';
+import { P, N, html, img, btn, page, planCards, faqList, faqSchema, breadcrumb, EMAIL, INSTAGRAM, CHEVRON, ORIGIN, OWN_WEBSITE, CANCEL_RULE } from './lib.mjs';
 
 const PRICE_LINE = `A one-pager is ${P.onePager} one-time, then your plan. A website is ${P.website} one-time, then your plan. Plans start at ${P.leadCatch} a month.`;
 const OWN = { q: 'Do I own my website?', a: [OWN_WEBSITE] };
-const CANCEL = { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal: cancel from your dashboard or by emailing ${EMAIL}, and your site stays online through the end of the period you’ve paid for.`] };
+const CANCEL = { q: 'What if I cancel?', a: [`${CANCEL_RULE} <a href="/cancel/">How cancelling works</a>`] };
 
 function compactForm({ source, nameLabel, button, website = false }) {
   return html`<form class="form" name="sunstead-inquiry" method="POST" action="/ig/thanks/" data-netlify="true" netlify-honeypot="bot-field" id="form">
@@ -20,7 +20,7 @@ function compactForm({ source, nameLabel, button, website = false }) {
         <button class="btn btn--primary btn--full" type="submit" data-label="${button}"><span class="btn__label">${button}</span>${CHEVRON}</button>
         <p class="field__error" data-send-error role="alert" hidden></p>
         <p class="small">Nick replies within one business day. ${website ? 'You get the findings either way, with no obligation to switch.' : 'The preview costs nothing, and there’s no obligation to launch it.'}</p>
-        <p class="small">By submitting, you agree Sunstead Studio may contact you about your request. <a href="/privacy.html">Privacy policy</a></p>
+        <p class="small">By submitting, you agree Sunstead Studio may contact you about your request. <a href="/privacy/">Privacy policy</a></p>
       </div>
     </form>`;
 }

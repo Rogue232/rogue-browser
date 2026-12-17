@@ -36,9 +36,6 @@ export const P = {
   // A build without a plan: design and files only (owner's prices, Dec 11, 2026).
   onePagerNoPlan: dollars(BUILDS.one_pager_launch.noPlanCents),
   websiteNoPlan: dollars(BUILDS.website_launch.noPlanCents),
-  // Read only by the Terms source (site-src/legal.mjs), whose text waits for the Terms rebuild.
-  core: dollars(LC.cents),
-  autopilot: dollars(PLANS.autopilot.cents),
 };
 // Plan names, as the catalog has them.
 export const N = { leadCatch: LC.name, frontDesk: FD.name, revenueRecovery: RR.name };
@@ -69,11 +66,14 @@ export const filesTable = () => `<div class="files-wrap"><table class="files-tab
 </table></div>
 <p class="small muted files-note">The build-only price is ${P.onePagerNoPlan} for a one-pager and ${P.websiteNoPlan} for a website. An extra page adds ${P.extraPage} to both sides, so the months stay the same. An annual ${LC.name} payment counts in full the day it’s paid.</p>`;
 export const ANNUAL = `${LC.name} may be billed annually: ${P.leadCatchYear} a year, which is 10× the monthly rate, charged about day 31 after go-live for the first year, then yearly. Your rate is grandfathered at the rate you signed up under. Monthly plans are month-to-month; annual plans renew yearly and can be cancelled anytime before renewal. ${FD.name} and ${RR.name} are monthly only.`;
+// Cancelling, in the words of the Terms (/terms/#cancelling): the FAQ, Plans and the trade pages say this and nothing else.
+export const CANCEL_RULE = `Cancel anytime from your account or by email. Cancelling stops the next charge, and service runs to the end of the period you paid for, with no refunds for partial months. Cancel within 30 days of go-live and we refund your build fee. Yearly ${LC.name} runs to the end of the paid year, and unused months are not refunded. Your site stays up to the end of the period you paid for, then goes offline. Your domain stays yours.`;
 export const LEADS_FORWARD = 'Quote requests from your site are emailed to you as they come in.';
 export const BUILD_ONLY = 'Build-only: design and files only. Your preview is free, same as plan builds — nothing charged until you approve it. On approval you pay the build-only fee and we deliver the finished site and complete files. Hosting, updates, lead alerts, and phone answering are not included without a monthly plan.';
 // What "Pilot" means, said once beside the label. No claim that a client line is running.
 export const PILOT_NOTE = `Pilot means it’s new. Our own demo line runs on it, and the first client lines come next.`;
-export const RR_PRICE_LINE = `From ${P.revenueRecovery}/mo + ${P.revenueSetup} setup. ${RR.label}, ask us.`;
+// The owner's wording (Dec 17, 2026): the price is stated flat, "while in pilot". Never "from".
+export const RR_PRICE_LINE = `${P.revenueRecovery} a month ${RR.priceNote}, plus ${P.revenueSetup} setup. Ask us.`;
 export const BUILDS_LINE = `Builds: one-pager ${P.onePager}, website ${P.website}, with any plan. Free preview first.`;
 // The public mailing address. No personal name beside it.
 export const ADDRESS = { name: 'Sunstead Studio', street: '26246 Wesley Chapel Blvd, Unit #270', city: 'Lutz', region: 'FL', zip: '33559' };
@@ -227,7 +227,7 @@ function footer(local = false) {
           <li><a href="/plans/#builds">One-pager</a><span>${P.onePager} one-time, with a plan</span></li>
           <li><a href="/plans/#builds">Website</a><span>${P.website} one-time, with a plan</span></li>
           <li><a href="/plans/#builds">${AMBITIOUS.name}</a><span>Free quote</span></li>
-          ${SHOWN.map((p) => `<li><a href="/plans/#${p.id}">${p.name}</a><span>${p.from ? 'from ' : ''}${p.price}/mo</span></li>`)}
+          ${SHOWN.map((p) => `<li><a href="/plans/#${p.id}">${p.name}</a><span>${p.price}/mo${p.note ? ` ${p.note}` : ''}</span></li>`)}
         </ul>
       </div>
       <nav aria-label="Websites by trade">
@@ -238,8 +238,9 @@ function footer(local = false) {
     <div class="foot-base">
       <p>© ${YEAR} Sunstead Studio</p>
       <ul>
-        <li><a href="/privacy.html">Privacy</a></li>
-        <li><a href="/terms.html">Terms</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/cancel/">Cancelling</a></li>
       </ul>
     </div>
   </div>
@@ -376,7 +377,7 @@ export const PLAN_CARDS = catalog.SHOWN_PLANS.map((k, i) => {
   const p = PLANS[k];
   return {
     key: p.key, id: p.id, n: i + 1, name: p.name, label: p.label || '', tag: p.tagline, pick: p.pick, scope: p.scope || '', carry: p.carry || '',
-    price: dollars(p.cents), from: !!p.from, askOnly: !!p.askOnly, ask: p.ask || '', setup: catalog.setupCents(k) ? dollars(catalog.setupCents(k)) : '',
+    price: dollars(p.cents), note: p.priceNote || '', askOnly: !!p.askOnly, ask: p.ask || '', setup: catalog.setupCents(k) ? dollars(catalog.setupCents(k)) : '',
     bullets: p.bullets, items: p.perks,
     terms: k === 'core' ? FIRST_CHARGE_SHORT
       : k === 'front_desk' ? `Plus ${P.phoneSetup} one-time phone setup. No free month: billing starts the day your phone line goes live.`
@@ -396,7 +397,7 @@ export function planCards({ link = true, headingLevel = 3 } = {}) {
     <div class="plan__top"><${h} class="plan__name" id="plan-${p.id}">${p.name}${planLabel(p)}</${h}>${glyph(p.n)}</div>
     <p class="plan__tag">${p.tag}</p>
     <div>
-      <p class="price">${p.from ? '<span class="price__from">From</span>' : ''}<span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
+      <p class="price"><span class="price__n">${p.price}</span><span class="price__unit">a month${p.note ? ` ${p.note}` : ''}</span></p>
     </div>
     <p class="plan__terms">${p.terms}</p>
     <ul class="checks">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.items.map((i) => `<li>${i}</li>`)}</ul>

@@ -25,6 +25,7 @@ const LABELS = {
   F5B: 'Cancelled in the first 30 days (F5-B)', F5C: 'Cancelled, legacy promise (F5-C)', F5D: 'Cancelled before going live (F5-D)',
   F6: 'We fixed a problem (F6)', F7: 'Change preview waiting (F7)', F8: 'Domain renewal (F8)', F9: 'Annual renewal (F9)',
   digest: 'Daily digest', checkoutSignIn: 'Sign-in link', ownerCancelled: 'Cancellation note to the owner', F10: 'Onboarding stalled (F10)', F11: 'No leads in 60 days (F11)', F12: 'Cancellation reply (F12)',
+  servicesPaused: 'Plan services paused (H1)', legalNotice: 'Terms change notice (H2)',
   B1: 'Build-only confirmed (B1)', B2: 'Build-only review (B2)', B3: 'Build-only delivered (B3)',
 };
 const label = (id) => LABELS[id] || id;

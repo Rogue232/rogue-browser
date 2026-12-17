@@ -129,7 +129,7 @@
       statusLedger(d, month, fd) +
       '<div class="grid-main">' +
         '<div class="col">' + setupPanel(d) + emailsPanel(d) + changesPanel(d, month) + leadsPanel(d, month) + (e.calls ? callsPanel(d) : '') + reportsPanel(d) + '</div>' +
-        '<div class="col">' + planPanel(d) + previewsPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + gbpPanel(d) + googlePanel(d) + routesPanel(d) + signinPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
+        '<div class="col">' + planPanel(d) + previewsPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + gbpPanel(d) + googlePanel(d) + routesPanel(d) + signinPanel(d) + legalPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
       '</div>';
     loadFiles(id);
   }
@@ -367,6 +367,23 @@
         '<div class="row two"><div class="field"><label for="ea">Account type</label><select id="ea">' + opt([['free', 'Free'], ['paid', 'Paid'], ['comp', 'Complimentary']], p.account_type) + '</select></div>' +
         '<div class="field"><label for="er">Locked rate, $ a month</label><input id="er" inputmode="decimal" autocomplete="off" value="' + (p.locked_rate_cents ? p.locked_rate_cents / 100 : '') + '" placeholder="Plan price"></div></div>' +
         '<div class="notice" id="acctMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Save plan</button></div></form></details>' });
+  }
+
+  // Legal records and cancelling on the client's behalf. Every press here restates and waits for a yes.
+  function legalPanel(d) {
+    var p = d.profile, active = p.plan && p.plan_status === 'active', comp = p.account_type === 'comp';
+    var today = new Date().toISOString().slice(0, 10);
+    var paused = p.services_paused_at
+      ? '<div class="notice warn small"><b>Plan services paused ' + esc(U.day(p.services_paused_at)) + '.</b> An invoice has been unpaid 14 days. Their site and form alerts are still on. It lifts by itself when the invoice is paid. After 30 days unpaid the terms allow cancelling.</div>' +
+        '<div class="actions" style="margin-top:0.625rem"><button type="button" class="btn btn-ghost btn-sm" data-legal="unpaid">Cancel for non-payment</button></div>'
+      : '';
+    return U.panel({ id: 'legalClientPanel', title: 'Legal and cancelling', sub: 'What they agreed to and when, and cancelling for them when they ask by email.',
+      body: '<div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-legal="history">Agreement history (PDF)</button></div>' +
+        '<p class="small muted">Every agreement, cancellation and notice on record: version, fingerprint, method, time, IP and browser.</p>' + paused +
+        (active && !comp ? '<details class="fix-hand"><summary>Record an emailed cancellation</summary><p class="small muted">Use this when they cancel by email. It cancels exactly as their own button would, sends their confirmation and logs it as an email reply.</p>' +
+          '<form class="form" id="emailCancelForm" novalidate><div class="row two"><div class="field"><label for="ecDate">Date their email arrived</label><input id="ecDate" name="received_on" type="date" required max="' + today + '" value="' + today + '"></div>' +
+          '<div class="field"><label for="ecNote">Note (optional)</label><input id="ecNote" name="note" maxlength="500" autocomplete="off"></div></div>' +
+          '<div class="notice" id="ecMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Cancel their plan</button></div></form></details>' : '') });
   }
 
   function linePanel(d, fd) {
@@ -644,6 +661,28 @@
       if (!nr.ok) { U.busy(b, false); U.toast(nr.data.error || 'That note didn\'t remove. Try again', 'warn'); return; }
       await reload(); return;
     }
+    if ((b = t.closest('[data-legal]'))) {
+      var what = b.getAttribute('data-legal');
+      if (what === 'history') {
+        U.busy(b, true, 'Preparing PDF…');
+        var hr = await SS.api('admin-client', { action: 'agreement_history', business_id: detail.id });
+        U.busy(b, false);
+        if (!hr.ok) { U.toast((hr.data && hr.data.error) || 'The PDF didn\'t build. Try again in a moment.', 'warn'); return; }
+        var bin = atob(hr.data.pdf), bytes = new Uint8Array(bin.length);
+        for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); link.download = hr.data.filename;
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 4000);
+        U.toast(hr.data.entries ? 'Downloaded: ' + hr.data.entries + (hr.data.entries === 1 ? ' entry.' : ' entries.') : 'Downloaded. Nothing is on record for them yet.', 'ok');
+      } else if (what === 'unpaid') {
+        var ur = await U.intent(b, 'admin-client', { action: 'dunning_cancel', business_id: detail.id }, { title: 'Cancel for non-payment?', yes: 'Cancel their plan today' });
+        if (ur.cancelled) return;
+        if (!ur.ok) { U.toast((ur.data && ur.data.error) || 'Nothing was cancelled. Try again in a moment.', 'warn'); return; }
+        U.toast('Cancelled for non-payment. Their confirmation email is on its way.', 'ok'); await reload();
+      }
+      return;
+    }
     if ((b = t.closest('[data-admin-dl]'))) {
       b.disabled = true;
       SS.client.storage.from('request-files').createSignedUrl(b.getAttribute('data-admin-dl'), 300, { download: b.getAttribute('data-name') }).then(function (r) { b.disabled = false; if (r.data) location.assign(r.data.signedUrl); });
@@ -719,6 +758,14 @@
       if (!ta.value.trim()) { ta.focus(); return; }
       await act({ action: 'report_note', report_id: form.getAttribute('data-note-form'), note: ta.value.trim() }, btn, 'Note saved on the report');
       return;
+    }
+    if (form.id === 'emailCancelForm') {
+      var ecd = $('ecDate');
+      if (!ecd.value) { U.showMsg($('ecMsg'), 'Enter the date their email arrived.', 'warn'); ecd.focus(); return; }
+      var ec = await U.intent(btn, 'admin-client', { action: 'email_cancel', business_id: detail.id, received_on: ecd.value, note: $('ecNote').value.trim() }, { title: 'Cancel their plan?', yes: 'Cancel their plan' });
+      if (ec.cancelled) return;
+      if (!ec.ok) { U.showMsg($('ecMsg'), (ec.data && ec.data.error) || 'Nothing was cancelled. Try again in a moment.', 'warn'); return; }
+      U.toast(ec.data.mode === 'now' ? 'Cancelled. Their plan stopped today.' : 'Cancelled. Their plan runs to ' + ec.data.endsOn + '.', 'ok'); await reload(); return;
     }
     if (form.id === 'acctForm') {
       var rate = $('er').value.trim();

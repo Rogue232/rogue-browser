@@ -1075,11 +1075,11 @@ Fleet Pause stops every send dead.
 - **Trigger:** Stripe `invoice.payment_failed`; follow-ups on day 3 and day 7 (settings).
 - **Inputs:** the invoice; the billing portal link.
 - **Task:** tell the client the payment didn't go through and give them the link to update their card; Stripe retries the charge on its own schedule. After the last failure, flag churn risk (D8.4).
-- **Self-check:** stops the moment `invoice.paid` arrives; never cuts service by itself (decision 10).
+- **Self-check:** stops the moment `invoice.paid` arrives. Decision 10 (owner, Dec 17, 2026): after 14 days unpaid, plan services pause by themselves (small updates, the monthly report, call answering); the website and form alerts stay on and the client is emailed once (pack H1). After 30 days one item goes in the owner's queue; only the owner cancels, with one confirmed press. A paid invoice lifts the pause.
 - **Output:** emails (templates `paymentFailed`, new: X5 first use); a risk flag.
 - **Gate:** automatic.
 - **Next:** D8.4.
-- **Code:** `netlify/lib/stations/billing/billing-events.js` `[exists, part: records the failed payment and opens a risk flag in the admin exception queue]`; the client emails `netlify/lib/stations/billing/dunning.js` `[to build]`
+- **Code:** `netlify/lib/stations/billing/billing-events.js` `[exists, part: records the failed payment and opens a risk flag in the admin exception queue]`; `netlify/lib/dunning.js` `[exists, part: the 14-day pause, its client email and the 30-day owner item]`; the day 3 and day 7 reminder emails `[to build]`
 
 ### D7.5 · refund-request
 - **Trigger:** triage finds a refund or cancellation-within-30-days request (D5.3, D12.5).
@@ -1634,8 +1634,9 @@ decision is needed before the phase that uses it.
 9. **Exceptions the standing rules already imply.** Confirm each: switching Autopilot on for a real
    client (CLAUDE.md); the free site-check findings reply (a sales reply in Nick's name; recommend
    owner tap); data and deletion requests (recommend owner tap).
-10. **A client whose last payment failed.** Nothing on file says what happens to their site. Recommend
-    no automatic shutdown: the risk goes to Nick in the digest.
+10. ~~**A client whose last payment failed.**~~ Decided Dec 17, 2026: after 14 days unpaid plan services pause
+    by themselves (the site and form alerts stay on); after 30 days the plan may be cancelled, by the owner only,
+    with one confirmed press. The site is never taken down by a machine.
 11. **Outreach cadence.** Bump days (proposed day 3 and day 7) and whether each day's bump batch needs
     its own tap (recommended, as the brief reads) or the campaign launch tap covers them.
 12. ~~**"Up to 2 small updates a month."**~~ Decided Dec 7: the published copy wins. Up to 2 small updates

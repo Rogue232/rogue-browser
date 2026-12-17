@@ -355,7 +355,7 @@
       ? 'Please read the updated ' + esc(docsName(st.legal.docs)) + ' and agree to keep using your dashboard. Your website and lead alerts keep running either way.'
       : 'They now spell out that your business and lead data are yours, which services process it, and when it\'s deleted. Please read them and agree by ' + esc(lastDay(st.legal.blockFrom)) + '.';
     return '<p class="tbanner-lead">' + lead + '</p>' +
-      '<p class="tbanner-links"><a class="link" href="/terms.html" target="_blank" rel="noopener">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a><a class="link" href="/privacy.html" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a></p>' +
+      '<p class="tbanner-links"><a class="link" href="/terms/" target="_blank" rel="noopener">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a><a class="link" href="/privacy/" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a></p>' +
       '<form class="tbanner-form" novalidate><label class="checkline" for="' + ck + '"><input type="checkbox" id="' + ck + '" required><span>' + esc(REACCEPT_TEXT) + '</span></label>' +
       '<button class="btn btn-sm" type="submit">Accept</button><div class="notice warn" role="alert" hidden></div></form>';
   }

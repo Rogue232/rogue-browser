@@ -37,7 +37,7 @@ const severityTier = (sev) => BY_SEVERITY[sev] || 'digest';
 // Things that move money, carry legal weight, are a refund, or launch something. Acting on one of
 // these in the queue always shows a sentence saying exactly what will happen, and needs a second press.
 const CAREFUL_KINDS = new Set(['payment_failed', 'refund', 'dispute', 'unmatched_payment', 'teardown_failed', 'review_reply', 'spam_review']);
-const CAREFUL_SOURCES = new Set(['hold']);
+const CAREFUL_SOURCES = new Set(['hold', 'dunning']);
 function careful(item) {
   if (!item) return false;
   if (CAREFUL_KINDS.has(item.kind)) return true;
@@ -52,6 +52,7 @@ function restateResolve(flag) {
   if (flag.kind === 'payment_failed') return `This closes the failed-payment item "${what}". It does not retry the charge, refund anything or change their plan. Stripe keeps retrying on its own schedule; anything else is done in Stripe.`;
   if (flag.kind === 'refund') return `This closes the refund item "${what}". The refund itself was made in Stripe and stays as it is. Nothing is sent to the client.`;
   if (flag.kind === 'dispute') return `This closes the dispute item "${what}". It does not answer the dispute: that is done in Stripe before its deadline, and closing this here changes nothing there.`;
+  if (src === 'dunning') return `This closes the unpaid-invoice item "${what}". It does not cancel their plan, lift the pause or change anything in Stripe. To cancel for non-payment, press "Cancel for non-payment" on their page instead.`;
   if (src === 'hold') return `This closes the note "${what}". The hold on their first charge stays exactly as it is in Stripe; the charge date is only ever set by Mark live.`;
   return `This closes "${what}". Nothing else changes.`;
 }

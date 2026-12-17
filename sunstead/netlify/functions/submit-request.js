@@ -9,6 +9,7 @@
 // reads. portal/lib/plan-core.js holds the rule for both sides.
 const sb = require('../lib/supabase');
 const { validateRequest, validateAttachments, maxFilesFor, canSubmit } = require('../lib/validate');
+const dunning = require('../lib/dunning');
 const { hoursDiff, folderFor, fileName } = require('../../portal/lib/request-core.js');
 const planCore = require('../../portal/lib/plan-core.js');
 const { sendEmail, templates, OWNER } = require('../lib/email');
@@ -28,6 +29,9 @@ exports.handler = async (event) => {
   if (!canSubmit(profile)) {
     return json(403, { error: 'That needs an active plan — pick one and you\'re live.', code: 'plan_required' });
   }
+
+  // An invoice unpaid 14 days pauses small updates (netlify/lib/dunning.js). The site and form alerts stay on.
+  if (!profile.is_admin && dunning.paused(profile)) return json(403, { error: dunning.PAUSED_MESSAGE, code: 'services_paused' });
 
   const body = parseBody(event);
   if (body === null) return json(400, { error: 'Something went wrong with the form. Please try again.' });

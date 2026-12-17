@@ -1,4 +1,4 @@
-// The email pack (v3.7, Dec 16, 2026: the offer reset; v3.6 is kept beside it as history): every approved text, compared with the pack file word for word,
+// The email pack (v3.8, Dec 17, 2026: the legal rebuild; v3.7 and v3.6 are kept beside it as history): every approved text, compared with the pack file word for word,
 // every conditional field against the glossary, and the rule that nothing is sent with a blank in it.
 // Run with: npm test
 const { test } = require('node:test');
@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const pack = require(path.join(ROOT, 'netlify', 'lib', 'email-pack.js'));
-const DOC = fs.readFileSync(path.join(ROOT, 'docs', 'email-pack-v3.7.md'), 'utf8');
+const DOC = fs.readFileSync(path.join(ROOT, 'docs', 'email-pack-v3.8.md'), 'utf8');
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 const NDOC = norm(DOC.replace(/^> ?/gm, ''));
 
@@ -57,6 +57,8 @@ const SIMPLE = [
   ['B1. ', 'B1', ['first', 'build_type', 'build_only_fee', 'review_days']],
   ['B2. ', 'B2', ['first', 'build_type', 'review_link', 'files_delivery_link']],
   ['B3. ', 'B3', ['first', 'files_delivery_link', 'build_type']],
+  ['H1. ', 'servicesPaused', ['first', 'amount', 'invoice_date', 'paused_list', 'cancel_date']],
+  ['H2. ', 'legalNotice', ['first', 'effective_date', 'comp_line']],
 ];
 
 test('every template matches the pack word for word: subject and body', () => {
@@ -104,9 +106,9 @@ test('every template matches the pack word for word: subject and body', () => {
     assert.equal(norm(got.text), norm(sec.blocks[0]), `${id} body`);
   }
   // Nothing in the pack was left out: 9 client texts + #20 + 16 trigger texts (F1 to F12, with F3's
-  // reminder and the four F5 versions) + 3 build-only. 26 of them go to clients.
-  assert.equal(pack.IDS.length, 9 + 1 + 16 + 3);
-  assert.equal(pack.CLIENT_IDS.length, 26);
+  // reminder and the four F5 versions) + 3 build-only + 2 notices (H1, H2). 28 of them go to clients.
+  assert.equal(pack.IDS.length, 9 + 1 + 16 + 3 + 2);
+  assert.equal(pack.CLIENT_IDS.length, 28);
   assert.deepEqual(pack.IDS.filter((k) => !pack.CLIENT_IDS.includes(k)), ['F10', 'F11', 'F12']);
 });
 
@@ -134,6 +136,10 @@ test('every conditional field says exactly what the glossary allows', () => {
   assert.doesNotMatch(pack.filesLine({ unlocked: false, files_balance: '$1,000', ...h }), /first paid month|one month of your plan/);
   inDoc(pack.balanceLine(null), 'balance_line nothing owed');
   inDoc(pack.balanceLine({ amount: '{amount}', invoice_date: '{invoice_date}' }), 'balance_line open invoice');
+  for (const plan of ['core', 'front_desk']) inDoc(pack.pausedList(plan), `paused_list ${plan}`);
+  assert.equal(pack.pausedList('revenue_recovery'), null, 'no account plan, no sentence');
+  inDoc(pack.compLine('comp'), 'comp_line complimentary'); inDoc(pack.compLine('client'), 'comp_line paying');
+  assert.doesNotMatch(pack.compLine('comp'), /your price|your rate|you pay \$/i, 'a complimentary account is never told it pays');
   inDoc(pack.refundLine(h), 'refund_line'); inDoc(pack.noRefundLine(h), 'no_refund_line');
   assert.equal(pack.issueList([{ issue: 'your site was unreachable', date_found: 'December 3, 2026', date_fixed: 'December 3, 2026' }]), '- your site was unreachable: found December 3, 2026, fixed December 3, 2026');
   inDoc('- {plain-words issue}: found {date_found}, fixed {date_fixed}', 'issue_list format');
@@ -179,11 +185,15 @@ test('every client email ends with the studio and its address, no personal name,
     domain_line: 'x', build_type: 'website', review_days: 10, free_month_line: pack.freeMonthLine('core'), missing_items: '- Your logo', domain: 'harborlight.example', domain_step: pack.domainStep('client_owned', 'harborlight.example'),
     guide_link: 'https://sunsteadstudio.com/guide', site_address: 'https://harborlight.example', first_charge_line: 'c', end_date: 'January 31, 2027', files_line: 'f', balance_line: 'b', refund_amount: '$950', refund_date: 'December 20, 2026',
     charge_status_line: 's', refund_line: 'r', issue_list: '- x: found a, fixed b', request_title: 'New hours', date: 'December 12, 2026', renewal_date: 'December 1, 2027', annual_amount: '$1,500', build_only_fee: '$3,350',
-    review_link: 'https://review.example', files_delivery_link: 'https://files.example' };
+    review_link: 'https://review.example', files_delivery_link: 'https://files.example',
+    amount: '$150', invoice_date: 'January 13, 2027', paused_list: pack.pausedList('core'), cancel_date: 'February 12, 2027', effective_date: 'January 16, 2027', comp_line: pack.compLine('comp') };
   for (const id of pack.CLIENT_IDS) {
     const r = pack.render(id, sample);
     assert.equal(r.ok, true, `${id}: ${JSON.stringify(r.missing)}`);
-    assert.ok(r.text.endsWith('\n26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559'), `${id} ends with the address`);
+    // v3.8: the address, then the three legal links. The lead alert alone keeps the short footer.
+    const tail = '\n26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559';
+    const links = '\nTerms: https://sunsteadstudio.com/terms/\nPrivacy: https://sunsteadstudio.com/privacy/\nCancelling: https://sunsteadstudio.com/cancel/';
+    assert.ok(r.text.endsWith(id === 'formLeadOwner' ? tail : tail + links), `${id} ends with the address${id === 'formLeadOwner' ? '' : ' and the legal links'}`);
     assert.match(r.text, /— Sunstead Studio( \(we keep your website working; this alert is part of it\))?\n26246/, `${id} footer`);
     assert.doesNotMatch(r.text + r.subject, /\bNick\b|Codsworth|\bSMS\b|\btext message|\btexting\b|more leads|generate leads|ADA compliant|agency/i, `${id} wording`);
     assert.doesNotMatch(r.subject, /\n/, `${id} subject is one line`);

@@ -87,6 +87,7 @@ async function runMonth({ now = new Date(), deps }) {
   }
   for (const p of clients) {
     if (!P.tier(p)) continue;
+    if (p.services_paused_at) { out.paused = (out.paused || 0) + 1; continue; } // invoice unpaid 14 days: the report is a paused plan service
     try {
       const report = await generate(p, month);
       out.generated++;

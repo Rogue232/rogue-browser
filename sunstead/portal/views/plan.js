@@ -63,6 +63,11 @@
     if (active && plan) {
       var actions = '';
       var ending = endingOn(p), paying = p.account_type !== 'comp' && p.stripe_customer_id;
+      // An invoice unpaid 14 days pauses plan services; the site and form alerts stay on (Terms, section 3).
+      if (p.services_paused_at && !comp) out += '<section class="panel callout callout-bad" aria-labelledby="planPausedH"><h2 id="planPausedH">Your plan services are paused</h2>' +
+        '<p>An invoice has been unpaid for 14 days, so small updates and your monthly report' + (plan.key === 'front_desk' ? ', and call answering,' : '') + ' are paused. Your website and form alerts are still on. Services come back once the invoice is paid.</p>' +
+        (!ro && p.stripe_customer_id ? '<div class="actions"><button class="btn" type="button" data-billing>Pay the open invoice</button></div>' : '') +
+        '<p class="small muted"><a href="/terms/#billing" target="_blank" rel="noopener">What the terms say about unpaid invoices</a></p></section>';
       if (ending) out += '<section class="panel callout" aria-labelledby="planEndH"><h2 id="planEndH">Your plan is cancelled</h2>' +
         '<p>It runs to ' + esc(C.day(ending)) + ', which is already paid for. Nothing is charged after that. You can change your mind any time before then.</p>' +
         (ro ? '' : '<div class="actions"><button class="btn" type="button" data-plan-keep>Keep my plan</button></div>') + '</section>';
@@ -123,7 +128,14 @@
         body.querySelector('[data-no]').addEventListener('click', function () { close(); });
         return;
       }
-      body.innerHTML = '<ul class="dlg-list">' + d.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      // Two taps: this is the first, with the two facts a client asks for (when service ends, and their
+      // files balance) above what cancelling does. The second press cancels.
+      var bal = d.balance;
+      body.innerHTML = '<dl class="dlg-facts"><div><dt>Service ends</dt><dd>' + esc(d.mode === 'now' ? 'Today' : d.endsOn) + '</dd></div>' +
+        (bal ? '<div><dt>Files balance</dt><dd>' + esc(bal.known ? bal.balance : 'Not on record yet') + '</dd></div>' : '') + '</dl>' +
+        '<ul class="dlg-list">' + d.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+        '<p class="dlg-links"><a class="link" href="/cancel/" target="_blank" rel="noopener">How cancelling works<span class="sr-only"> (opens in a new tab)</span></a>' +
+        '<a class="link" href="/terms/#cancelling" target="_blank" rel="noopener">Terms<span class="sr-only"> (opens in a new tab)</span></a></p>' +
         '<div class="notice warn" role="alert" hidden></div>' +
         '<div class="actions"><button type="button" class="btn btn-danger" data-yes>' + (d.mode === 'now' ? 'Cancel my plan today' : 'Cancel my plan') + '</button>' +
         '<button type="button" class="btn btn-ghost" data-no>Keep my plan</button></div>';
@@ -132,8 +144,8 @@
       body.querySelector('[data-no]').focus();
       yes.addEventListener('click', async function () {
         yes.disabled = true; yes.textContent = 'Cancelling…'; msg.hidden = true;
-        var call = function () { return SS.api('plan-cancel', { action: 'cancel', confirm: 'CANCEL' }); };
-        var c = window.SSTrust ? await window.SSTrust.guarded(call) : await call();
+        // No "Confirm it's you" step here: cancelling is two taps (owner, Dec 17, 2026).
+        var c = await SS.api('plan-cancel', { action: 'cancel', confirm: 'CANCEL' });
         if (c.ok && c.data.cancelled) {
           close();
           window.SSShell.toast(c.data.mode === 'now' ? 'Your plan is cancelled. We emailed you to confirm.' : 'Your plan is cancelled. It runs to ' + c.data.endsOn + '.', 'ok');

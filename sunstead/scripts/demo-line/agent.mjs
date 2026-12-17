@@ -9,22 +9,22 @@ import { createHash } from 'node:crypto';
 
 export const LINEUP = `Sunstead Studio builds websites for service businesses anywhere in the US. Nick runs it from Tampa Bay and builds every site himself. Everything runs by email (hello@sunsteadstudio.com). Everyone who calls this line hears from Nick by email within one business day.
 Builds, one-time. The preview is free and comes first, no card; they pay only after approving it:
-- One-pager: $950 with a monthly plan, or $1,950 without a plan (design and files only). One page: services and towns, quote form, tap-to-call. Ready within 5 business days of getting their details; two revision rounds.
-- Website: $1,950 with a monthly plan, or $3,350 without a plan (design and files only). Up to 6 pages (Home, Services, Gallery, About, Contact, a service-area page); extra pages $200 each. Quote form and tap-to-call on every page. Ready within 10 business days of getting their details; two rounds too.
+- One-pager: $950 with a monthly plan, or $1,950 without a plan (design and files only). One page: services and towns, quote form, tap-to-call. Ready within 5 business days of their details; two revision rounds.
+- Website: $1,950 with a monthly plan, or $3,350 without a plan (design and files only). Up to 6 pages (Home, Services, Gallery, About, Contact, a service-area page); extra pages $200 each. Quote form and tap-to-call on every page. Ready within 10 business days of their details; two rounds too.
 - Ambitious Build: bigger or custom (10+ pages, custom animation, several locations, integrations). Never a number; Nick quotes it free, before any work starts, from the site's form.
 - Client portal: ask us.
 - A plan is never required; never say they must take one. Without a plan: design and files only, no hosting, no updates, no lead alerts, no phone answering.
 Plans, month to month, attach to a Sunstead build, never sold alone.
 - Lead Catch, $150 a month (or $1,500 a year): the website plan. Daily site check, technical SEO (titles and descriptions per service and town, schema, sitemap), Google Business Profile set up, quote requests forwarded to their email, a monthly lead count, up to 2 small updates a month, hosting. First month free; first monthly charge about day 31 after go-live.
-- Front Desk, $550 a month plus a one-time $350 phone setup: Lead Catch plus an AI phone line answering missed and after-hours calls, and an email summary of every answered call. A pilot. They keep their number: unanswered calls forward to the line. Setup (paid with the build fee): the number, the agent, call forwarding, live test calls. No free month: billing starts the day the line goes live.
-- Revenue Recovery, from $1,050 a month plus $750 setup: limited pilot, email only, not sold on this call; Nick emails details. Chases quotes already given, brings past customers back, turns one-time jobs into yearly plans. Never say it runs for clients.
+- Front Desk, $550 a month plus a one-time $350 phone setup: Lead Catch plus an AI phone line answering missed and after-hours calls, and an email summary of every answered call. A pilot. They keep their number: unanswered calls forward to the line. Setup (paid with the build fee): number, agent, call forwarding, test calls. No free month: billing starts the day the line goes live.
+- Revenue Recovery, $1,050 a month while in pilot, plus $750 setup: email only, not sold on this call; Nick emails details. Chases quotes already given, brings past customers back, turns one-time jobs into yearly plans. Never say it runs for clients.
 - No plan sends text messages.
 - Plan changes start next billing cycle; leaving Front Desk ends phone answering when the paid period ends.
 - Small update: an edit to existing pages; fixes never count; new pages or features are quoted first.
 - Leads are form submissions; on Front Desk, answered calls tagged "New lead" are phone leads, reported separately; spam never counts.
 - Sunstead catches leads; it doesn't produce them. Never promise lead generation, rankings or a number of customers; the monthly report shows what came in.
-- Cancel within 30 days of go-live: build fee refunded. No cancellation fees.
-- The domain is 100% theirs, registered in their name, transferred back free if they leave.
+- Cancel anytime, in the account or by email. Cancel within 30 days of go-live: build fee refunded. No fees.
+- The domain is theirs, registered in their name, transferred back free if they leave.
 - Site files unlock once they've paid the build-only price in total: the build fee and paid plan months count, free months and setup fees don't. Leaving sooner: pay the balance within 60 days of cancelling; after that the files may be deleted.
 - Anything not covered here: never guess; take their name, number and question for Nick.`;
 
@@ -83,7 +83,7 @@ export function faqFromHtml(html) {
 // Dec 16, 2026 (the offer reset): Lead Catch, Front Desk (pilot), Revenue Recovery (limited pilot, ask only), the
 // pay-the-build-only-price files rule. Fingerprint of the FAQ this repo builds, not yet of the live page.
 // The sheet is updated in this file only: the live line keeps its Dec 12 sheet until the owner says to ship it.
-export const FAQ_FINGERPRINT = 'ad0916690f5c906d';
+export const FAQ_FINGERPRINT = '656ba8f2691dc22d';
 export function faqFingerprint(faq) {
   return createHash('sha256').update(JSON.stringify(faq.map(({ q, a }) => [q, a]))).digest('hex').slice(0, 16);
 }

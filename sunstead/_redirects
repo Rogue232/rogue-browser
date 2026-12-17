@@ -25,3 +25,11 @@
 /CLAUDE.md       /404  404!
 # The share card moved to a new file name (Dec 14, 2026) so link previews fetch it fresh.
 /og-image.png    /og-image.jpg  301
+# Terms and Privacy moved to their own folders (Dec 17, 2026); each keeps the version before it one level down.
+/terms.html      /terms/    301
+/privacy.html    /privacy/  301
+/terms           /terms/    301
+/privacy         /privacy/  301
+/cancel          /cancel/   301
+/cancellation    /cancel/   301
+/cancellation/   /cancel/   301

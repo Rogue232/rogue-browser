@@ -7,6 +7,7 @@
 // account gets the same answer the portal always gave ("there's already an account"), and no record.
 const gotrue = require('../lib/gotrue');
 const consent = require('../lib/consent');
+const agreements = require('../lib/agreements');
 const guard = require('../lib/auth-guard');
 const { audit } = require('../lib/audit');
 const { CONSENT_TEXT, current } = require('../lib/legal');
@@ -82,6 +83,10 @@ exports.handler = async (event) => {
         portfolioOk, ip: guard.clientIp(event), userAgent: guard.userAgent(event), sourceRef: `portfolio:${user.id}`,
       });
     }
+    await agreements.accepted({
+      clientId: user.id, userId: user.id, email: f.email, method: 'portal', versions, detail: CONSENT_TEXT.signup,
+      ip: guard.clientIp(event), userAgent: guard.userAgent(event), sourceRef: `user:${user.id}`,
+    });
     await consent.markAccepted(user.id, versions, { portfolioOk });
   } catch (e) {
     // The account exists; without its consent record it would be asked to accept at first sign-in

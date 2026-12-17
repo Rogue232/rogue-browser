@@ -16,8 +16,10 @@ const gotrue = require('../lib/gotrue');
 const guard = require('../lib/auth-guard');
 const mfa = require('../lib/mfa');
 const consent = require('../lib/consent');
+const agreements = require('../lib/agreements');
 const sb = require('../lib/supabase');
-const { acceptance, current, CONSENT_TEXT } = require('../lib/legal');
+const { acceptance, current, CONSENT_TEXT, noticeKey } = require('../lib/legal');
+const NOTICE = () => noticeKey();
 const { audit } = require('../lib/audit');
 const { notify } = require('../lib/security-email');
 const { json, bearer, parseBody } = require('../lib/http');
@@ -34,12 +36,17 @@ function nudgeFor(profile, user, now) {
 }
 
 async function status(user, profile, db, now) {
-  const [backupLeft, stepRows, deletions, required] = await Promise.all([
+  const [backupLeft, stepRows, deletions, required, notices] = await Promise.all([
     user.mfa_enrolled ? mfa.backupCodesLeft(user.id, { db }) : 0,
     db('GET', `auth_step_ups?select=method,until&user_id=eq.${enc(user.id)}&limit=1`).catch(() => []),
     db('GET', `deletion_requests?select=id,status,requested_at,plan_ends_at,export_until,delete_after&business_id=eq.${enc(user.id)}&status=eq.scheduled&limit=1`).catch(() => []),
     profile.is_admin ? mfa.adminMfaRequired({ db }) : false,
+    // The notice of the current versions, if this client was sent one: the 30 days run from that email.
+    db('GET', `legal_notices?select=sent_at&client_id=eq.${enc(user.id)}&notice=eq.${enc(NOTICE())}&order=sent_at.desc&limit=1`).catch(() => undefined),
   ]);
+  // No table yet (before the migration): the clock runs from the publish date, as it always did. A table
+  // with no row for this client: they have not been told yet, so the banner shows and nothing blocks.
+  const noticeAt = notices === undefined ? undefined : notices && notices[0] ? notices[0].sent_at : null;
   const step = stepRows && stepRows[0];
   return {
     email: user.email,
@@ -49,7 +56,7 @@ async function status(user, profile, db, now) {
       backup_left: backupLeft,
     },
     nudge: nudgeFor(profile, user, now),
-    legal: { ...acceptance({ terms: profile.terms_version_accepted, privacy: profile.privacy_version_accepted }, new Date(now)), current: current() },
+    legal: { ...acceptance({ terms: profile.terms_version_accepted, privacy: profile.privacy_version_accepted }, new Date(now), { noticeAt }), current: current() },
     deletion: (deletions && deletions[0]) || null,
     step_up: { method: mfa.stepUpMethod(user), until: step && Date.parse(step.until) > now && (step.method === 'totp' || !user.mfa_enrolled) ? step.until : null },
     admin: { is_admin: !!profile.is_admin, mfa_required: !!required },
@@ -89,6 +96,10 @@ exports.handler = async (event, context, deps = {}) => {
     await consent.record({
       surface: 'reaccept', businessId: user.id, userId: user.id, email: user.email, text: CONSENT_TEXT.reaccept, versions,
       ip, userAgent: guard.userAgent(event), sourceRef: `reaccept:${user.id}:${versions.terms}:${versions.privacy}`,
+    }, { db });
+    await agreements.accepted({
+      clientId: user.id, userId: user.id, email: user.email, method: 'portal', versions, detail: CONSENT_TEXT.reaccept,
+      ip, userAgent: guard.userAgent(event), sourceRef: `reaccept:${user.id}:${versions.terms}:${versions.privacy}`, at: new Date(now).toISOString(),
     }, { db });
     await consent.markAccepted(user.id, versions, { db, now });
     await audit({ station: 'CONSENT', kind: 'consent.reaccept', outcome: 'done', actor: user.id, businessId: user.id, detail: `Terms ${versions.terms}, Privacy ${versions.privacy}` });

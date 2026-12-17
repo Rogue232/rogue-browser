@@ -5,7 +5,7 @@ import {
   P, N, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
   CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton, AMBITIOUS, WEBSITE_PAGES, OWN_WEBSITE, catalog,
   FREE_PREVIEW, FIRST_CHARGE, FIRST_CHARGE_PLANS, FILES_RULE, FILES_RULE_SHORT, ANNUAL, LEADS_FORWARD, BUILD_ONLY, LOGO, demoLink,
-  REVIEW_DAYS, PILOT_NOTE, RR_PRICE_LINE, BUILDS_LINE, planLabel, askLink, filesTable, previewCta, PREVIEW_CTA,
+  REVIEW_DAYS, PILOT_NOTE, RR_PRICE_LINE, CANCEL_RULE, BUILDS_LINE, planLabel, askLink, filesTable, previewCta, PREVIEW_CTA,
 } from './lib.mjs';
 import { STREET_LEFT, STREET_RIGHT } from './skyline.mjs';
 
@@ -251,8 +251,9 @@ export function plans() {
       ${glyph(p.n)}
       <h2 id="${p.id}-h">${p.name}${planLabel(p)}</h2>
       <p class="plan-block__tag">${p.tag}</p>
-      <p class="price">${p.from ? '<span class="price__from">From</span>' : ''}<span class="price__n">${p.price}</span><span class="price__unit">a month</span></p>
+      <p class="price"><span class="price__n">${p.price}</span><span class="price__unit">a month${p.note ? ` ${p.note}` : ''}</span></p>
       <p class="price-note">${billing}</p>
+      <p class="plan-block__terms"><a href="/terms/#${p.id}">Read the ${p.name} terms</a></p>
       <div class="plan-block__who">
         <h3>Who it’s for</h3>
         <p>${who}</p>
@@ -275,7 +276,7 @@ export function plans() {
     ['Your website, hosting included', 1], ['Daily automatic site check', 1], ['SEO basics for each service and town', 1],
     ['Google Business Profile set up', 1], ['Quote requests emailed to you', 1], ['Monthly report of leads caught', 1], ['Up to 2 small updates a month', 1],
     ['AI answers missed and after-hours calls', 2], ['Email summary of every call', 2],
-    ['Follow-up emails on estimates you sent', 3], ['Seasonal and past-customer reminders', 3], ['Maintenance-plan signup page', 3], ['Monthly dollars-recovered report', 3],
+    ['Follow-up emails on estimates you sent', 3], ['Seasonal and past-customer reminders', 3], ['Maintenance-plan signup page', 3], ['Monthly report of jobs you mark as won', 3],
   ];
   const mark = (on) => (on ? '<span class="yes" role="img" aria-label="Included"></span>' : '<span class="no"><span aria-hidden="true">–</span><span class="visually-hidden">Not included</span></span>');
 
@@ -288,7 +289,7 @@ export function plans() {
         <li>
           <a class="chooser__row" href="#${p.id}">
             <span class="chooser__name">${glyph(p.n)}<span>${p.name}${planLabel(p)}</span></span>
-            <span class="chooser__price">${p.from ? 'from ' : ''}${p.price}<span>/mo</span></span>
+            <span class="chooser__price">${p.price}<span>/mo</span></span>
             <span class="chooser__pick">${p.pick}${p.scope ? ` <strong>${p.scope}</strong>` : ''}</span>
           </a>
         </li>`)}
@@ -355,7 +356,7 @@ ${section(REVENUE, {
     <div class="compare-wrap">
       <table class="compare">
         <caption class="visually-hidden">What each plan includes</caption>
-        <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th>${PLAN_CARDS.map((p) => `<th scope="col">${p.name}<span>${p.from ? 'from ' : ''}${p.price}/mo</span></th>`)}</tr></thead>
+        <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th>${PLAN_CARDS.map((p) => `<th scope="col">${p.name}<span>${p.price}/mo</span></th>`)}</tr></thead>
         <tbody>${compareRows.map(([label, from]) => `<tr><th scope="row">${label}</th><td>${mark(from <= 1)}</td><td>${mark(from <= 2)}</td><td>${mark(from <= 3)}</td></tr>`)}
           <tr><th scope="row">First month free</th><td>${mark(1)}</td><td>${mark(0)}</td><td>${mark(0)}</td></tr>
           <tr><th scope="row">How you start</th><td>Free preview</td><td>Free preview</td><td>${askLink(REVENUE)}</td></tr>
@@ -372,9 +373,9 @@ ${section(REVENUE, {
       <div><dt>Free preview</dt><dd>${FREE_PREVIEW}</dd></div>
       <div><dt>Free month</dt><dd>${FIRST_CHARGE_PLANS} ${FD_BILLING}</dd></div>
       <div><dt>Annual billing</dt><dd>${ANNUAL}</dd></div>
-      <div><dt>Setup fees</dt><dd>${N.frontDesk}: ${P.phoneSetup} one-time, charged with your build fee when you approve your preview, and not refundable once the line is set up. ${N.revenueRecovery}: ${P.revenueSetup} one-time. Setup fees don’t count toward your site files.</dd></div>
+      <div><dt>Setup fees</dt><dd>${N.frontDesk}: ${P.phoneSetup} one-time, charged with your build fee when you approve your preview. ${N.revenueRecovery}: ${P.revenueSetup} one-time. Setup fees are refunded only if you cancel before we start setup work, and they don’t count toward your site files.</dd></div>
       <div><dt>Changing plans</dt><dd>The new rate starts on your next billing cycle. If you move off Front Desk, phone answering ends at the end of the period you’ve paid for.</dd></div>
-      <div><dt>Refund</dt><dd>Cancel within 30 days of your site going live and your build fee is refunded.</dd></div>
+      <div><dt>Cancelling</dt><dd>${CANCEL_RULE} <a href="/cancel/">How cancelling works</a></dd></div>
       <div><dt>Your domain</dt><dd>100% yours, forever: we register the one you pick, in your name, and if you ever leave it transfers back to you free. It is never held.</dd></div>
       <div><dt>How leads are counted</dt><dd>${LEADS_RULE}</dd></div>
     </dl>
@@ -525,7 +526,7 @@ export const FAQ_GROUPS = [
       { q: 'Do I own my domain?', a: ['Yes. Your domain is always yours.'] },
       { q: 'Do I own my website?', a: [OWN_WEBSITE], extra: filesTable() },
       { q: 'When do my site files unlock?', a: [FILES_RULE], extra: filesTable() },
-      { q: 'What if I cancel?', a: [`Cancel within 30 days of your site going live and your build fee is refunded. After that, monthly plans are month-to-month with no cancellation fees, and annual plans can be cancelled anytime before renewal. Your site stays online through the end of the period you’ve paid for. ${FILES_RULE} The <a href="/terms.html">terms</a> have the details.`] },
+      { q: 'What if I cancel?', a: [CANCEL_RULE, `${FILES_RULE}`, 'There is an example for each plan on <a href="/cancel/">how cancelling works</a>, and the full wording is in the <a href="/terms/#cancelling">terms</a>.'] },
     ],
   },
   {
@@ -742,7 +743,7 @@ export function contact() {
       <div class="form__foot">
         <button class="btn btn--primary btn--full" type="submit" data-label="Send my request"><span class="btn__label">Send my request</span>${CHEVRON}</button>
         <p class="field__error" data-send-error role="alert" hidden></p>
-        <p class="small">Nick replies within one business day at the email you give. By submitting, you agree Sunstead Studio may contact you about your request. We use your details only to reply; see our <a href="/privacy.html">privacy policy</a>.</p>
+        <p class="small">Nick replies within one business day at the email you give. By submitting, you agree Sunstead Studio may contact you about your request. We use your details only to reply; see our <a href="/privacy/">privacy policy</a>.</p>
       </div>
     </form>
   </div>

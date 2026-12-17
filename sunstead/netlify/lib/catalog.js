@@ -13,7 +13,7 @@ const IDS = require('./stripe-ids');
 //   Front Desk         $550/mo + $350 setup. Lead Catch plus an AI that answers missed and after-hours
 //                      calls. No free month. Labelled "Pilot" until the owner says a client line has
 //                      run 30 days.
-//   Revenue Recovery   from $1,050/mo + $750 setup. Limited pilot, ask us: no Stripe product, no
+//   Revenue Recovery   $1,050 a month while in pilot, plus $750 setup. Ask us: no Stripe product, no
 //                      checkout, no account plan. Sold by hand from the contact form.
 // The database key of Lead Catch stays `core` (profiles.plan, Stripe metadata, every stored row).
 // Autopilot is no longer sold: its key stays here, unoffered, only so its dark engine, its test business
@@ -77,12 +77,12 @@ const PLANS = {
   // contact-form option its "Ask us" link opens. Its setup fee is the whole setup, phone line included.
   revenue_recovery: {
     key: 'revenue_recovery', id: 'revenue-recovery', kind: 'plan', name: 'Revenue Recovery', cents: REVENUE_RECOVERY_MONTHLY * 100, setupCents: REVENUE_RECOVERY_SETUP * 100,
-    offered: false, shown: true, from: true, askOnly: true, ask: 'revenue-recovery', freeMonth: false, label: 'Limited pilot',
+    offered: false, shown: true, priceNote: 'while in pilot', askOnly: true, ask: 'revenue-recovery', freeMonth: false, label: 'Limited pilot',
     tagline: 'Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.',
     pick: 'Pick this if you send a lot of quotes and have past customers you never get back to.',
     carry: 'Everything in Front Desk',
     bullets: ['Follow-ups on quotes you already gave', 'Reminders that bring past customers back', 'Yearly maintenance plans'],
-    perks: ['Follow-up emails on the estimates you already sent', 'Seasonal and past-customer reminder emails', 'A maintenance-plan signup page, billed through your own Stripe', 'A monthly dollars-recovered report', 'Email only'],
+    perks: ['Follow-up emails on the estimates you already sent', 'Seasonal and past-customer reminder emails', 'A maintenance-plan signup page, billed through your own Stripe', 'A monthly report of jobs you mark as won from those emails', 'Email only'],
   },
   // No longer sold (Dec 16, 2026). Kept, unoffered and unshown, for the dark engine and its test business.
   autopilot: withStripe({

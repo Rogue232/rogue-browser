@@ -19,7 +19,7 @@ export function offer() {
   const plan = (p) => ({
     key: p.key, name: p.name, cents: p.cents, freeMonth: !!p.freeMonth, yearly: !!p.yearly,
     ...(p.tagline ? { tagline: p.tagline } : {}), ...(p.label ? { label: p.label } : {}), ...(p.scope ? { scope: p.scope } : {}),
-    ...(c.setupCents(p.key) ? { setupCents: c.setupCents(p.key) } : {}), ...(p.from ? { from: true } : {}), ...(p.askOnly ? { askOnly: true } : {}),
+    ...(c.setupCents(p.key) ? { setupCents: c.setupCents(p.key) } : {}), ...(p.priceNote ? { priceNote: p.priceNote } : {}), ...(p.askOnly ? { askOnly: true } : {}),
     perks: [...(p.carry ? [p.carry] : []), ...(p.perks || [])],
   });
   // Every key an account may carry: the shown plans, plus the unsold Autopilot key (dark engine, test business).

@@ -574,7 +574,7 @@ const cancelCall = (body, stripeLog, sub, stepUp = true) => {
 };
 const body = (r) => JSON.parse(r.body);
 
-test('Cancel plan, before any monthly charge: says what happens, needs a fresh sign-in check, stops the plan today', async () => {
+test('Cancel plan, before any monthly charge: says what happens with the end date and the files balance, two taps, stops the plan today', async () => {
   const ends = iso(NOW + 10 * DAY);
   const p = seed({ go_live_at: iso(NOW - 20 * DAY), trial_ends_at: ends });
   const sub = { id: 'sub_1', status: 'trialing', trial_end: Math.floor(Date.parse(ends) / 1000), current_period_end: Math.floor(Date.parse(ends) / 1000) };
@@ -585,14 +585,24 @@ test('Cancel plan, before any monthly charge: says what happens, needs a fresh s
   assert.ok(body(r).lines[0].includes(pack.day(ends)), 'the refund deadline is the date on record');
   assert.match(body(r).lines.join(' '), /build fee is refunded/);
   assert.equal(calls.filter((c) => c[0] !== 'GET').length, 0, 'looking changes nothing');
-  // No fresh sign-in check: refused, and the portal is told how to ask for one.
-  r = await cancelCall({ action: 'cancel', confirm: 'CANCEL' }, calls, sub, false);
-  assert.equal(r.statusCode, 403); assert.equal(body(r).error, 'step_up_required');
+  // The first tap shows the date service ends and the files balance, read from the record.
+  assert.equal(body(r).endsOn, 'today');
+  assert.ok(body(r).balance, 'a live site has a files line');
+  assert.match(body(r).lines.join(' '), body(r).balance.known ? /Files balance: \$[\d,]+\./ : /files balance isn't on record yet/);
+  assert.match(body(r).lines.join(' '), /Your domain stays yours\./);
   r = await cancelCall({ action: 'cancel' }, calls, sub);
-  assert.equal(r.statusCode, 400);
+  assert.equal(r.statusCode, 400, 'the second tap carries the confirmation');
   assert.equal(calls.filter((c) => c[0] !== 'GET').length, 0);
-  r = await cancelCall({ action: 'cancel', confirm: 'CANCEL' }, calls, sub);
+  // Two taps (owner, Dec 17, 2026): no password or code is asked for a cancel.
+  r = await cancelCall({ action: 'cancel', confirm: 'CANCEL' }, calls, sub, false);
   assert.equal(r.statusCode, 200, r.body);
+  // The cancel is in the agreement log, against the Cancellation page of that day and its hash.
+  const logged = fake.rows('agreements').filter((a) => a.kind === 'cancelled');
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0].document, 'cancellation'); assert.equal(logged[0].method, 'portal');
+  assert.equal(logged[0].version, require('../netlify/lib/legal').LEGAL.cancellation.version);
+  assert.equal(logged[0].hash, require('../netlify/lib/legal-text').hash('cancellation'));
+  assert.match(logged[0].detail, /Service ends today/);
   assert.equal(body(r).cancelled, true); assert.equal(body(r).mode, 'now');
   assert.deepEqual(calls.filter((c) => c[0] !== 'GET').map((c) => [c[0], c[1]]), [['DELETE', 'subscriptions/sub_1']]);
   assert.equal(p.plan_status, 'inactive'); assert.ok(p.cancelled_at);
@@ -626,6 +636,7 @@ test('Cancel plan, with a paid period running: runs to the end of what is paid f
   assert.deepEqual(calls[calls.length - 1][2], { cancel_at_period_end: 'false' });
   assert.equal(p.cancelled_at, null); assert.equal(p.cancel_effective_at, null);
   assert.ok(toOwner().find((m) => /^Kept their plan/.test(m.subject)));
+  assert.deepEqual(fake.rows('agreements').map((a) => a.kind), ['cancelled', 'cancel_withdrawn'], 'the cancel and the change of mind are both on the log');
   // Nothing to keep when nothing is pending.
   assert.equal((await cancelCall({ action: 'keep' }, calls, sub)).statusCode, 409);
 });
@@ -782,7 +793,8 @@ test('every client-facing text in the pack carries the mailing address and no pe
   const sample = { first: 'Sam', business_suffix: '', plan: 'Lead Catch', title: 'T', id: 'abc12345', status: 'in_progress', quoted_reply_text: '> hi', quoted_message_text: '> hi', names: ['a.png'], submitted_fields: 'Name: A',
     trial_end_date: 'January 15, 2027', monthly_rate: '$150', domain_line: 'D.', build_type: 'website', review_days: '10', free_month_line: 'F.', missing_items: '- x', domain: 'x.example', domain_step: 'S.', guide_link: 'https://x.example/g',
     business: 'B', site_address: 'https://x.example', first_charge_line: 'C.', end_date: 'January 1, 2027', files_line: 'F.', balance_line: 'B.', refund_amount: '$950', refund_date: 'January 2, 2027', charge_status_line: 'C.',
-    refund_line: 'R.', no_refund_line: '', issue_list: '- x', request_title: 'T', date: 'January 1, 2027', renewal_date: 'January 1, 2027', annual_amount: '$1,500', build_only_fee: '$1,950', review_link: 'https://x.example/r', files_delivery_link: 'https://x.example/f', submitter_name: 'A' };
+    refund_line: 'R.', no_refund_line: '', issue_list: '- x', request_title: 'T', date: 'January 1, 2027', renewal_date: 'January 1, 2027', annual_amount: '$1,500', build_only_fee: '$1,950', review_link: 'https://x.example/r', files_delivery_link: 'https://x.example/f', submitter_name: 'A',
+    amount: '$150', invoice_date: 'January 13, 2027', paused_list: pack.pausedList('core'), cancel_date: 'February 12, 2027', effective_date: 'January 16, 2027', comp_line: pack.compLine('comp') };
   for (const id of pack.CLIENT_IDS) {
     const r = pack.render(id, sample);
     assert.equal(r.ok, true, `${id}: ${r.missing}`);

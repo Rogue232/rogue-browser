@@ -1,5 +1,5 @@
-// The approved email texts: Approval Pack v3.7 (Dec 16, 2026: the offer reset on top of v3.6, Dec 13),
-// word for word. The pack itself is docs/email-pack-v3.7.md and a test compares every text here against it, so a wording change has to be
+// The approved email texts: Approval Pack v3.8 (Dec 17, 2026: the legal rebuild on top of v3.7, Dec 16),
+// word for word. The pack itself is docs/email-pack-v3.8.md and a test compares every text here against it, so a wording change has to be
 // made there first, with the owner's approval, and then here.
 //
 // Rules this file keeps (the pack's Fields Glossary and build notes):
@@ -12,10 +12,15 @@
 //   - Class 1 texts only. A Class 2 message (price, refund or cancellation conversation) is written by
 //     the owner; nothing in this file starts one.
 const ADDRESS = '26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559';
-const FOOTER = `— Sunstead Studio\n${ADDRESS}`;
-const ALERT_FOOTER = `— Sunstead Studio (we keep your website working; this alert is part of it)\n${ADDRESS}`;
 const SITE = 'https://sunsteadstudio.com'; // printed in full in the pack
+// Every account email links the three legal pages under the address (v3.8). The lead alert keeps its own
+// short footer: the business owner replies to it and forwards it to customers.
+const LEGAL_LINKS = `Terms: ${SITE}/terms/\nPrivacy: ${SITE}/privacy/\nCancelling: ${SITE}/cancel/`;
+const FOOTER = `— Sunstead Studio\n${ADDRESS}\n${LEGAL_LINKS}`;
+const ALERT_FOOTER = `— Sunstead Studio (we keep your website working; this alert is part of it)\n${ADDRESS}`;
 const DASH = `${SITE}/portal/dashboard.html`;
+// One line on cancelling and files, in the welcome emails (#1 and F1).
+const CANCEL_SUMMARY = `Cancelling stops the next charge, and your site files unlock once you've paid the build-only price in total. How it works: ${SITE}/cancel/`;
 const TZ = 'America/New_York';             // the studio's time zone: every date in an email is read in it
 
 // Plan names are the catalog's (netlify/lib/catalog.js), never typed here. An account may still carry a
@@ -159,6 +164,18 @@ function noRefundLine({ build_fee_amount, build_fee_date } = {}) {
   return `Your ${build_fee_amount} build fee was paid on ${build_fee_date}. Under the terms you agreed to, it isn't refunded in this case, and nothing further is owed by either side.`;
 }
 // items: [{ issue, date_found, date_fixed }]
+// H1: what a 14-day-unpaid invoice pauses, by plan. The site and the form alerts are never in this list.
+function pausedList(plan) {
+  if (plan === 'front_desk') return 'small updates, your monthly report and call answering';
+  if (plan === 'core' || plan === 'autopilot') return 'small updates and your monthly report';
+  return null;
+}
+// H2: one sentence on money. A complimentary account is never told it pays anything.
+function compLine(accountType) {
+  return accountType === 'comp'
+    ? 'Your account is complimentary, so nothing here changes what you pay: nothing is billed to you.'
+    : 'Your plan and your price stay the same.';
+}
 function issueList(items) {
   if (!Array.isArray(items) || !items.length) return null;
   if (items.some((i) => !text(i.issue) || !text(i.date_found) || !text(i.date_fixed))) return null;
@@ -184,6 +201,8 @@ Your preview is free. If you like it, you'll see the exact price before you pay 
 Open your dashboard: ${DASH}
 
 When your site goes live, your first month of ${PLAN_NAMES.core} is free. The free month starts then, not before. Your plan is month-to-month and you can cancel anytime from your dashboard or by replying to this email. Your domain and your content always stay yours.
+
+${CANCEL_SUMMARY}
 
 Questions? Reply to this email or write to hello@sunsteadstudio.com.
 
@@ -325,6 +344,8 @@ Your build-fee payment is in. Thank you. Stripe emails your receipt separately. 
 Send what you have; it doesn't need to be perfect. Once we have it all, your finished ${f.build_type} site is ready for your review within ${f.review_days} business days, and we'll email you the moment it's ready to look at.
 
 ${f.free_month_line}
+
+${CANCEL_SUMMARY}
 
 Your dashboard: ${DASH}
 
@@ -543,6 +564,55 @@ If you'd like us to host it, keep it updated, and forward quote requests to your
 
 ${FOOTER}`,
   },
+  /* ---- H. legal and billing notices (v3.8) ---- */
+  servicesPaused: {
+    need: ['first', 'amount', 'invoice_date', 'paused_list', 'cancel_date'],
+    subject: () => 'Your plan services are paused until your invoice is paid',
+    body: (f) => `Hi ${f.first},
+
+Your invoice of ${f.amount} from ${f.invoice_date} is still unpaid after 14 days, so your plan services are paused as of today. Your website stays online and your form alerts keep coming to your email.
+
+Paused until the invoice is paid: ${f.paused_list}.
+
+To pay it, open Plan & billing in your dashboard: ${DASH}
+Services come back on once the payment goes through.
+
+If the invoice is still unpaid on ${f.cancel_date}, 30 days after it first failed, your plan may be cancelled.
+
+If anything above looks wrong, reply to this email.
+
+${FOOTER}`,
+  },
+  legalNotice: {
+    need: ['first', 'effective_date', 'comp_line'],
+    subject: (f) => `Our terms are changing on ${f.effective_date}`,
+    body: (f) => `Hi ${f.first},
+
+We rewrote our Terms, Privacy Policy and cancellation page in plain language. They apply to your account from ${f.effective_date}, 30 days from today. Until then your current terms stay in force.
+
+What changed:
+
+- Site files. They now unlock once you've paid the build-only price in total (your build fee plus paid plan months), and you have 60 days after cancelling to pay any balance and take them. This replaces the old rule tied to one month of your plan fee.
+- Cancelling. You can cancel in your account in two taps, or by email. Your site stays up to the end of the period you paid for, then goes offline. Your domain stays yours.
+- Unpaid invoices. After 14 days unpaid, plan services pause while your site and form alerts stay on. After 30 days the plan may be cancelled.
+- Yearly billing. A paid year runs to its end, and unused months are not refunded.
+- Plan names. Core is now called ${PLAN_NAMES.core}. The service is the same.
+- Privacy. The policy now lists every provider we use and how long we keep each kind of record.
+
+${f.comp_line}
+
+Read the new versions:
+${SITE}/terms/
+${SITE}/privacy/
+${SITE}/cancel/
+The version you agreed to stays at ${SITE}/terms/${f.previous_version || '2026-12-13'}/
+
+The next time you sign in, your account asks you to accept the new terms. If you don't want to continue under them, you can cancel before ${f.effective_date}: ${SITE}/cancel/
+
+Questions? Reply to this email.
+
+${FOOTER}`,
+  },
 };
 
 // Values code computes (dates, amounts, chosen sentences). A blank or a leaked placeholder in one of
@@ -575,5 +645,6 @@ module.exports = {
   _T: T, // the raw texts, for the test that compares them with the pack
   render, IDS, CLIENT_IDS, ADDRESS, FOOTER, ALERT_FOOTER, SITE, DASH, TZ, PLAN_NAMES, BUILD_TYPES, REVIEW_DAYS, STATUSES,
   money, day, businessSuffix, submitterName, fileCountPhrase, fileList, reviewDays,
-  f1Domain, freeMonthLine, firstChargeLine, chargeStatusLine, domainLine, domainStep, filesLine, balanceLine, refundLine, noRefundLine, issueList,
+  f1Domain, freeMonthLine, firstChargeLine, chargeStatusLine, domainLine, domainStep, filesLine, balanceLine, refundLine, noRefundLine, issueList, pausedList, compLine,
+  LEGAL_LINKS, CANCEL_SUMMARY,
 };

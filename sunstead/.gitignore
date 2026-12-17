@@ -3,3 +3,4 @@
 .env.*
 scripts/demo-line/.env
 scripts/demo-line/.state.json
+legal-export/

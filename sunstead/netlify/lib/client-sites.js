@@ -13,7 +13,7 @@ const sites = {
     pages: ['/', '/plans/', '/how-it-works/', '/faq/', '/about/', '/contact/', '/ig/',
       '/barbershop-websites-tampa/', '/tattoo-shop-websites-tampa/', '/pressure-washing-websites-tampa/',
       '/small-business-websites-st-petersburg/', '/website-management-tampa/',
-      '/terms.html', '/privacy.html', '/welcome/', '/welcome/front-desk/', '/welcome/build/one-pager/',
+      '/terms/', '/privacy/', '/cancel/', '/welcome/', '/welcome/front-desk/', '/welcome/build/one-pager/',
       '/welcome/build/one-pager/front-desk/', '/welcome/build/website/', '/welcome/build/website/front-desk/',
       '/welcome/files/', '/welcome/files/one-pager/', '/welcome/files/website/'],
     // Pages whose address carries a private token get no tag at all (the tag reports the query string).

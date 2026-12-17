@@ -4,7 +4,9 @@
 // risk flag in the admin exception queue, oldest first. A paid invoice closes its own failed-payment flag.
 //
 // Read-only toward Stripe and the client: nothing here charges, refunds, cancels, responds to a dispute
-// or emails a client. A failed payment and a dispute email the studio inbox once, when first seen. Those stay Nick's decision (ORCHESTRA X3; decision 10: never cut service by itself).
+// or emails a client. A failed payment and a dispute email the studio inbox once, when first seen. Those stay Nick's decision (ORCHESTRA X3).
+// Decision 10 (owner, Dec 17, 2026): an invoice unpaid 14 days pauses plan services (the site and form alerts stay on), and after
+// 30 days the owner gets one item to cancel. That clock is netlify/lib/dunning.js, run daily; a paid invoice lifts the pause from here.
 const sb = require('../../supabase');
 const { audit } = require('../../audit');
 
@@ -59,7 +61,7 @@ async function handle(evt) {
   const who = account && account.business_name ? account.business_name : 'A client';
   if (kind === 'invoice_failed') {
     const title = `${who}: payment of ${dollars(amount)} failed`;
-    if (await flag('payment_failed', objectId, account, title, description)) await tellOwner(title, `${description}. Stripe retries on its own schedule. Nothing is cut off automatically: what happens next is your call.`);
+    if (await flag('payment_failed', objectId, account, title, description)) await tellOwner(title, `${description}. Stripe retries on its own schedule. If it is still unpaid after 14 days their plan services pause by themselves (the site and form alerts stay on) and they are emailed; after 30 days you get an item asking whether to cancel.`);
   }
   if (kind === 'refund') await flag('refund', objectId, account, `${who}: ${dollars(amount)} refunded`, 'Check the reason and whether the plan should change.');
   if (kind === 'dispute') {
@@ -70,6 +72,7 @@ async function handle(evt) {
     await sb.db('PATCH', `risk_flags?kind=eq.payment_failed&source_id=eq.${encodeURIComponent(objectId)}&resolved_at=is.null`, {
       body: { resolved_at: new Date().toISOString(), resolved_by: 'stripe: invoice paid' }, prefer: 'return=minimal',
     }).catch(() => {});
+    await require('../../dunning').lift(objectId).catch((e) => console.error('[billing-events] pause not lifted:', e.message));
   }
   await audit({ station: STATION[kind], kind: `billing.${kind}`, item: objectId, businessId: account ? account.id : null, outcome: 'done', payload: { id: evt.id, type: evt.type, amount }, detail: description });
   return { kind };

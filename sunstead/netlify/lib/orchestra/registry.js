@@ -13,7 +13,7 @@ const STATIONS = [
   { id: 'D4.13', name: 'gbp-checklist', files: ['netlify/functions/gbp-profile.js', 'netlify/lib/gbp.js'], parts: 'the three-step card, the packs and the owner\'s Manager confirmation; the site embeds are added by hand and the Google API sync stays to build' },
   { id: 'D6.3', name: 'call-summary-routing', files: ['netlify/functions/retell-webhook.js', 'netlify/lib/stations/frontdesk/call-record.js'] },
   { id: 'D7.3', name: 'payment-recorded', files: ['netlify/functions/stripe-webhook.js', 'netlify/lib/stations/billing/billing-events.js'] },
-  { id: 'D7.4', name: 'dunning', files: ['netlify/lib/stations/billing/billing-events.js'], parts: 'recording and the exception-queue flag; the client emails are to build' },
+  { id: 'D7.4', name: 'dunning', files: ['netlify/lib/stations/billing/billing-events.js', 'netlify/lib/dunning.js'], parts: 'recording and the exception-queue flag; the 14-day pause with its client email and the 30-day owner item (Dec 17, 2026); the day 3 and day 7 reminders are to build' },
   { id: 'D7.5', name: 'refund-request', files: ['netlify/lib/stations/billing/billing-events.js'], parts: 'recording Stripe refunds and flagging them; issuing a refund stays to build' },
   { id: 'D7.6', name: 'dispute', files: ['netlify/lib/stations/billing/billing-events.js'], parts: 'recording and flagging; the evidence pack stays to build' },
   { id: 'D8.0', name: 'google-pull', files: ['netlify/functions/google-pull-run.js', 'netlify/lib/stations/product/google-pull.js'], dark: 'GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN' },

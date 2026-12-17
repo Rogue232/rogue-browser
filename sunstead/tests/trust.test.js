@@ -52,71 +52,57 @@ test('legal: a profile behind the last material version must accept; blocks afte
   assert.equal(legal.acceptance({}, new Date(Date.parse(v) + 31 * 86400000)).blocking, true);
 });
 
-test('legal: the built Terms and Privacy carry the agreed content and no texting wording', async () => {
+test('legal: the built Terms and Privacy name every provider, the address and the retention times, with no texting clause', async () => {
   const m = await import('../site-src/legal.mjs');
   const terms = m.terms(), privacy = m.privacy();
-  for (const html of [terms, privacy]) {
-    assert.doesNotMatch(html, /text messag|\bSMS\b|reply STOP/i);
-    for (const vendor of ['Supabase', 'Stripe', 'Resend', 'Netlify', 'Cloudflare', 'Google', 'Porkbun', 'Anthropic', 'Retell', 'Telnyx', 'ElevenLabs', 'OpenAI']) assert.match(html, new RegExp(vendor));
-    assert.match(html, new RegExp(LEGAL.terms.updated));
-    assert.match(html, /26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559/);
+  // The only two sentences about texting are the owner's own negations.
+  const allowed = [/We do not send text messages for you or to you\./, /She never makes outbound calls or sends texts\./];
+  for (const html of [terms, privacy, m.cancel()]) {
+    let rest = html.replace(/<[^>]+>/g, ' ');
+    for (const a of allowed) rest = rest.replace(a, '');
+    assert.doesNotMatch(rest, /text messag|\bSMS\b|reply STOP|(?<!source )\btexts?\b/i);
   }
-  assert.match(terms, /7\. Your data/);
-  for (const price of ['\\$950', '\\$1,950', '\\$150\\/month', '\\$250\\/month', '\\$550\\/month', '\\$350', '\\$3,350']) assert.match(terms, new RegExp(price));
-  assert.doesNotMatch(terms, /\$130|launch fee/);
-  assert.match(terms, /download your leads and call records/);
-  assert.match(terms, /Within 60 days after your plan ends/);
-  assert.match(privacy, /recorded and transcribed, and the line tells you so at the start of the call/);
+  for (const html of [terms, privacy]) assert.match(html.replace(/<[^>]+>/g, ' '), /26246 Wesley Chapel Blvd, Unit #270, Lutz, FL 33559/);
+  for (const vendor of ['Supabase', 'Stripe', 'Resend', 'Netlify', 'Cloudflare', 'Google', 'Porkbun', 'Anthropic', 'Retell', 'Telnyx', 'ElevenLabs', 'OpenAI']) assert.match(privacy, new RegExp(vendor));
+  for (const price of ['\\$950', '\\$1,950', '\\$150 a month', '\\$550 a month', '\\$350', '\\$3,350', '\\$1,050 a month']) assert.match(terms, new RegExp(price));
+  assert.doesNotMatch(terms, /\$130|\$250|launch fee|Autopilot|\bCore\b/);
   assert.match(privacy, /14 months/);
-  assert.match(privacy, /Call recordings and full transcripts\.<\/strong> 90 days/);
+  assert.match(privacy, /Call recordings and transcripts<\/th>\s*<td>90 days|Call recordings and transcripts[\s\S]{0,80}90 days/);
   assert.match(privacy, /7 years/);
-  assert.match(privacy, /Server logs, sign-in records and abuse-protection counts\.<\/strong> 30 days/);
-  assert.match(privacy, /a separate GA4 property for each business/);
+  assert.match(privacy, /30 days/);
 });
 
-test('legal (Dec 13 alignment): free preview, one charge date, the files rule, annual billing, build-only, optional portfolio', async () => {
+test('legal (Dec 17 rebuild): the charge date, the files rule, cancelling, yearly billing and unpaid invoices, as the owner approved them', async () => {
   const m = await import('../site-src/legal.mjs');
   const lib = await import('../site-src/lib.mjs');
-  const terms = m.terms().replace(/&amp;/g, '&');
-  // the preview is free and nothing is owed before approval
-  assert.match(terms, /The build fee becomes due only when you approve your preview: before approval there is no charge, no card hold and no obligation/);
-  assert.doesNotMatch(terms, /in full when you start|before we build your preview|payment to begin/);
-  // one date: the first monthly charge and the refund deadline
-  assert.match(terms, /Your first monthly charge lands on the day your free month ends, about day 31 after your site goes live/);
-  assert.match(terms, /Cancel before that date and the plan costs you nothing, and your build fee is refunded/);
-  assert.doesNotMatch(terms, /30 days after your site goes live|day 30\b/);
-  assert.match(terms, /If you cancel within 30 days of your website going live, we refund your build fee in full/);
-  // Front Desk stated separately
-  assert.match(terms, /Front Desk plan \(\$550\/month\) has no free month: its monthly billing starts the day your phone service goes live/);
-  assert.match(terms, /charged with your build fee when you approve your preview/);
-  assert.doesNotMatch(terms, /charged at signup/);
-  // the files rule: the same three conditions as the site and the cancellation emails
-  for (const part of ['Your site files unlock after your first paid month', 'your files unlock for one month at your plan rate', 'Either way, the offer expires 60 days after cancellation']) {
-    assert.ok(terms.includes(part), `Terms: ${part}`);
+  const plain = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const terms = plain(m.terms()), cancel = plain(m.cancel());
+  // one date: the first monthly charge
+  assert.match(terms, /Your card is charged on day 31, the day your free month ends/);
+  assert.doesNotMatch(terms, /day 30\b|30 days after your site goes live/);
+  // Front Desk: setup with the build fee at approval, the monthly rate from the day the line is live (answer 1)
+  assert.match(terms, /Front Desk[^.]*\$550 a month plus \$350 setup/);
+  // the files rule is the Dec 16 rule and the old one is gone everywhere
+  for (const page of [terms, cancel]) {
+    assert.match(page, /build-only price/);
+    assert.doesNotMatch(page, /first paid month|one month at your plan rate|one month of (?:your )?plan fee|files unlock for one month/i, 'the old files rule');
   }
-  // Dec 16, 2026 (the offer reset): the site's files rule changed; the Terms were left word for word as they were
-  // (owner: "Do NOT touch Terms or Privacy in this job"), and both ship together with the Terms rebuild. Until then
-  // the Terms above are the Dec 13 text and the site's sentence is the new rule.
   for (const part of ['paid the build-only price in total', '60 days', 'domain is always yours']) assert.ok(lib.FILES_RULE.includes(part), `FILES_RULE: ${part}`);
-  assert.doesNotMatch(lib.FILES_RULE, /first paid month|one month at your plan rate/);
-  assert.doesNotMatch(terms, /one month of your plan|this buyout does not apply|first monthly plan payment has gone through/);
-  // annual billing, in the owner's words, and month-to-month scoped to monthly plans
-  assert.match(terms, /Core and Autopilot may be billed annually: 10× your locked monthly rate/, 'the Terms keep their Dec 13 annual clause until the Terms rebuild');
-  assert.match(lib.ANNUAL, /Lead Catch/); assert.doesNotMatch(lib.ANNUAL, /Autopilot|two months free/);
-  assert.match(terms, /Front Desk is not offered on annual billing/);
-  for (const hit of terms.match(/[^.>]*month-to-month[^.<]*/g) || []) assert.match(hit, /Monthly plans are month-to-month/);
-  // build-only: every inclusion that needs a plan is named as not included
-  assert.match(terms, /Hosting, updates, lead alerts, and phone answering are not included without a monthly plan/);
-  // portfolio permission is an optional question (a box at signup, a Yes/No on Stripe's checkout), never a default
-  assert.match(terms, /Showing your website in our marketing is your choice/);
-  assert.match(terms, /you are asked an optional question/);
-  assert.match(terms, /Saying no, or leaving it unanswered, changes nothing about your service/);
-  assert.doesNotMatch(terms, /If you tick it|optional box/);
-  assert.match(terms, new RegExp(CONSENT_TEXT.portfolio));
-  assert.doesNotMatch(terms, /By working with us, you give Sunstead permission/);
+  // cancelling (answers 4 and 5)
+  assert.match(terms, /Cancel anytime from your account or by email/);
+  assert.match(cancel, /two taps/i);
+  assert.match(lib.CANCEL_RULE, /unused months are not refunded/);
+  assert.match(lib.CANCEL_RULE, /stays up to the end of the period you paid for, then goes offline/);
+  // unpaid invoices (answer 3): pause at 14 days, "may be cancelled" after 30
+  assert.match(terms, /still unpaid after 14 days, plan services pause/);
+  assert.match(terms, /After 30 days unpaid the plan may be cancelled/);
+  // never promised
+  for (const page of [terms, cancel, plain(m.privacy())]) assert.doesNotMatch(page, /ADA compliant|every call is answered|every email (?:is )?delivered|more leads|guaranteed? (?:leads|calls|rankings|revenue)/i);
+  // the wording a pilot price carries (answer 2)
+  assert.match(terms, /\$1,050 a month plus \$750 setup, while in pilot|\$1,050 a month while in pilot/);
+  assert.match(terms, /a monthly report of jobs you mark as won from those emails/);
 });
 
-// ---------------------------------------------------------------- cooldowns
 test('auth-guard: 5 misses pause the account 15 minutes; the next pause in a day is 1 hour', async () => {
   seed();
   const account = guard.accountKey('Owner-A@Example.test ');

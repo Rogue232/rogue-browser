@@ -73,7 +73,8 @@ test('no buy button on Revenue Recovery: its card and its Plans block link only 
     assert.doesNotMatch(html, /buy\.stripe\.com|checkout\.stripe\.com|\/\.netlify\/functions\/preview/, `${f} carries no checkout link at all`);
     assert.match(html, /href="\/contact\/\?need=revenue-recovery"[^>]*>(?:<[^>]+>)*\s*Ask us/, `${f}: the Revenue Recovery button is "Ask us", to the form`);
   }
-  assert.match(text(read('plans/index.html')), /From \$1,050\/mo \+ \$750 setup\. Limited pilot, ask us\./);
+  assert.match(text(read('plans/index.html')), /\$1,050 a month while in pilot, plus \$750 setup\. Ask us\./);
+  assert.doesNotMatch(text(read('plans/index.html')), /From \$1,050/, 'no "from" on the pilot price (owner, Dec 17, 2026)');
   assert.match(text(read('plans/index.html')), /Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans\./);
 });
 

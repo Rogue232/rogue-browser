@@ -45,7 +45,7 @@ const LINKS = {
 // The retired links: switched off only with --deactivate-old. Grandfathered subscriptions keep running.
 const OLD_LINKS = ['plink_1UiNdZ2OAFCAfHDMpL36bxQw', 'plink_1UiNfS2OAFCAfHDMIXibTYvx', 'plink_1UiNhU2OAFCAfHDMOwaFGJOM', 'plink_1UiNil2OAFCAfHDMFMHH4ECO'];
 
-const TERMS_TEXT = `I agree to the [Terms of Service](${SITE}/terms.html) and [Privacy Policy](${SITE}/privacy.html).`;
+const TERMS_TEXT = `I agree to the [Terms of Service](${SITE}/terms/) and [Privacy Policy](${SITE}/privacy/).`;
 
 function form(obj, prefix = '', out = new URLSearchParams()) {
   for (const [k, v] of Object.entries(obj)) {

@@ -19,6 +19,7 @@ const { json } = require('../lib/http');
 const { teardownFrontDesk } = require('../lib/vendors');
 const billingEvents = require('../lib/stations/billing/billing-events');
 const consent = require('../lib/consent');
+const agreements = require('../lib/agreements');
 const { LEGAL, CONSENT_TEXT } = require('../lib/legal');
 const gotrue = require('../lib/gotrue');
 const { BUNDLES, BUILDS, EXTRAS } = require('../lib/catalog');
@@ -151,6 +152,15 @@ async function recordCheckoutConsent(s, account, preview = null) {
       text: CONSENT_TEXT.checkout + renewalShown(s, preview), versions: { terms: LEGAL.terms.version, privacy: LEGAL.privacy.version },
       sourceRef: s.id, at: s.created ? new Date(s.created * 1000).toISOString() : undefined,
       // The webhook comes from Stripe, not the buyer: the connection that pressed "Approve & launch" is the evidence.
+      ip: preview ? preview.approved_ip : null, userAgent: preview ? preview.approved_ua : null,
+    });
+    // The agreement log: one row for the Terms and one for the Privacy Policy, each with the hash of the
+    // version in force, the checkout session and the renewal line the buyer was shown.
+    await agreements.accepted({
+      clientId: account ? account.id : null, userId: account ? account.id : null, email, method: 'checkout checkbox',
+      versions: { terms: LEGAL.terms.version, privacy: LEGAL.privacy.version }, checkoutSessionId: s.id,
+      detail: CONSENT_TEXT.checkout + renewalShown(s, preview), recordedBy: 'stripe', sourceRef: s.id,
+      at: s.created ? new Date(s.created * 1000).toISOString() : undefined,
       ip: preview ? preview.approved_ip : null, userAgent: preview ? preview.approved_ua : null,
     });
     return true;

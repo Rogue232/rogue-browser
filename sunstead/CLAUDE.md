@@ -37,8 +37,8 @@ charged until the client approves it; on approval they pay the build fee and sta
 build-only fee). Requesting changes or walking away before approval costs nothing. The finished site is
 ready for review within 5 business days (one-pager) or 10 (website) once everything is in. The owner's
 sentences for this live once, in `site-src/lib.mjs` (`FREE_PREVIEW`, `FIRST_CHARGE`, `FILES_RULE`, `ANNUAL`,
-`LEADS_FORWARD`, `BUILD_ONLY`): pages and the FAQ use those constants, never a rewording. (The Terms keep their own
-frozen Dec 13 copies in `site-src/legal.mjs` until the Terms rebuild.)
+`LEADS_FORWARD`, `BUILD_ONLY`, `CANCEL_RULE`): pages and the FAQ use those constants, never a rewording. The Terms,
+Privacy Policy and cancellation page have their own source, `netlify/lib/legal-text.js` (see "Terms, Privacy and cancelling").
 The public mailing address is `ADDRESS` in the same file: Sunstead Studio, 26246 Wesley Chapel Blvd,
 Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an email.
 
@@ -70,10 +70,11 @@ email (`tests/offer.test.js` fails if one is). To change a price or a name: chan
   missed and after-hours calls, and an email summary of each call. Tagline "Answers the calls you miss." The only
   plan with call answering. The owner keeps their number (call forwarding). **No urgent-call flag and no emergency
   alert email**: it isn't built, so nothing claims it (owner, Dec 16). It no longer includes follow-up emails.
-- **Revenue Recovery, from $1,050/mo + $750 setup. Label: "Limited pilot".** `REVENUE_RECOVERY_MONTHLY = 1050`,
-  `REVENUE_RECOVERY_SETUP = 750`. Email only. Card line, exact: "Chase the quotes you already gave, bring past
-  customers back, and turn one-time jobs into yearly plans." Price line, exact: "From $1,050/mo + $750 setup.
-  Limited pilot, ask us." **No buy button, no Stripe ID, no checkout, not an account plan**: its only link is
+- **Revenue Recovery, $1,050 a month while in pilot, plus $750 setup. Label: "Limited pilot".**
+  `REVENUE_RECOVERY_MONTHLY = 1050`, `REVENUE_RECOVERY_SETUP = 750`. Email only. Card line, exact: "Chase the quotes
+  you already gave, bring past customers back, and turn one-time jobs into yearly plans." Price line, exact (owner,
+  Dec 17, 2026): "$1,050 a month while in pilot, plus $750 setup. Ask us." **Never "from"** (a test checks). What it
+  reports, exact: "a monthly report of jobs you mark as won from those emails". **No buy button, no Stripe ID, no checkout, not an account plan**: its only link is
   "Ask us" to the form (`need=revenue-recovery`). The features behind it are not built yet.
 - **Never say or imply Front Desk or Revenue Recovery is running for clients.** Both are pilots.
 - **Autopilot is not sold.** It is off Home, Plans, the FAQ, checkout and every order path. Its code is kept dark,
@@ -117,9 +118,21 @@ The arithmetic is `catalog.filesBalance()` / `filesTable()` and `FILES_WINDOW_DA
 and `FILES_RULE_SHORT` in `site-src/lib.mjs` and `filesLine()` in the email pack. The cancellation email states the
 client's own remaining balance, worked out from their payments (`cancelFacts` in `netlify/lib/email-triggers.js`);
 if the build or the payments aren't on record the email is held and flagged, never sent with a guess.
-**The Terms still carry the Dec 13 files rule, the Core/Autopilot names and the old annual clause.** The owner
-ruled the Terms and Privacy out of the offer-reset job; a separate Terms rebuild fixes them, and **both ship in
-one production deploy** so the FAQ and the Terms never disagree on the live site. Don't deploy one without the other.
+The Terms say the same since the Dec 17, 2026 legal rebuild. **The offer reset, the Stripe wiring and the legal
+rebuild ship as ONE production deploy**, so the FAQ and the Terms never disagree on the live site.
+
+**Cancelling, yearly billing and unpaid invoices (owner, Dec 17, 2026).** Cancelling is **two taps** in Plan &
+billing (no "Confirm it's you" for this one action) or an email to hello@; the dialog shows the date service ends
+and the client's own files balance before the second tap. Inside the free month the plan ends that day; after it,
+at the end of the paid period. The site stays up to the end of the paid period, then goes offline; the domain
+stays theirs; the files are kept 60 days. No refunds for partial months. Yearly Lead Catch: no refund of unused
+months, it runs to the end of the paid year, and the whole year counts toward the files balance when paid. Front
+Desk: the $350 setup is billed with the build fee at approval and $550/mo starts the day the line goes live.
+**Unpaid invoice:** at 14 days plan services pause by themselves (small updates, the monthly report, and on Front
+Desk call answering; **the site and form alerts stay on**) and the client gets one email; at 30 days the owner
+gets one item and cancels with one confirmed press. **No machine ever cancels for non-payment**, and the Terms say
+"may be cancelled". A complimentary account is never touched. (`netlify/lib/dunning.js`, run daily by
+`billing-guard-run`; paying lifts the pause. A Front Desk line is paused by hand from an owner item.)
 
 **Plan changes:** a new rate starts on the next billing cycle. Moving down from Front Desk ends phone
 answering at the end of the paid period.
@@ -206,9 +219,11 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
   with the address that pressed Approve, and marks the preview paid. After payment the client lands on
   `/welcome/` (ready), `/welcome/build/…` (mockup) or `/welcome/files/…` (build-only). The tag and its
   notes for a client's preview are in `client-site-kit/preview-bar/`.
-- **Client emails (pack v3.7, Dec 16, 2026):** the approved texts are `netlify/lib/email-pack.js`, word for
-  word from `docs/email-pack-v3.7.md` (its changelog lists the nine sentences the offer reset changed; v3.6 is kept
-  beside it as history). Plan names in an email come from the catalog. Never reword one in code: change the pack, then the file. Every
+- **Client emails (pack v3.8, Dec 17, 2026):** the approved texts are `netlify/lib/email-pack.js`, word for
+  word from `docs/email-pack-v3.8.md` (its changelog lists what the legal rebuild changed; v3.7 and v3.6 are kept
+  beside it as history). Every account email's footer carries the address and the Terms, Privacy and Cancelling
+  links (the lead alert keeps its short footer: owners reply to it and forward it). Two new ones wait for the
+  owner's approval of their wording: H1 `servicesPaused` and H2 `legalNotice` (a draft until the owner sends it). Plan names in an email come from the catalog. Never reword one in code: change the pack, then the file. Every
   pack email goes through `netlify/lib/mailer.js`: one send per event (`email_sends`, unique on template
   and event key), and an email with a missing field is **held and flagged, never sent with a blank**. A
   send cut off mid-way is never re-sent by a machine. `netlify/lib/email-triggers.js` decides when each
@@ -217,8 +232,9 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
   email is a gate:** a charge within 2 days with no reminder sent flags and emails the owner. Prices and
   dates in an email come from the account's fields, never typed. No code path issues a refund or writes
   free text to a client about price, refunds or cancelling. Clients cancel in Plan & billing → Cancel plan
-  (`plan-cancel`, needs "Confirm it's you"): inside the free month it stops today, after it at the end of
-  the paid period. The owner sees each client's emails in Owner view → client → Emails.
+  (`plan-cancel`, two taps, no step-up; the shared logic is `netlify/lib/cancel.js`): inside the free month it
+  stops today, after it at the end of the paid period. An emailed cancellation is recorded by the owner (Owner view
+  → client → Legal and cancelling), which runs the same code and logs it as an email reply. The owner sees each client's emails in Owner view → client → Emails.
 - **Limits (abuse protection, Dec 13, 2026):** every action that sends email or files a request is
   limited, and the whole list is one object, `LIMITS` in `netlify/lib/abuse.js` (counted in `rate_events`
   by `netlify/lib/rate-limit.js`; the owner's block list is `ip_blocks`). A function calls
@@ -256,13 +272,35 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
 - **Public pages:** generated from `site-src/` by `npm run build` (writes the HTML, `sitemap.xml`, and
   re-inlines the portal scripts and CSS into `portal/*.html`). Edit `site-src/`, never the generated
   HTML. Styles: `assets/site.css`; script: `assets/site.js`.
-- **Terms and Privacy:** `site-src/legal/*.live.html` are the live text word for word; `site-src/legal.mjs`
-  applies the agreed edits (the Dec 12 "Your data" section, subprocessors, lead data, call recording,
-  retention, GA4; the Dec 13 free-preview order, charge date, files rule, annual billing, build-only and
-  optional portfolio permission). The build fails if an old payment-order or files line comes back.
-  A lawyer has not reviewed them: never say or imply they are legally approved. Don't rewrite them. Their versions and the exact checkbox wording live in
-  `netlify/lib/legal.js`: a material change bumps `lastMaterial` (clients see the re-accept banner and the
-  portal blocks 30 days later); a wording fix bumps only `version`.
+- **Terms, Privacy and cancelling (legal rebuild, Dec 17, 2026):** three pages, `/terms/`, `/privacy/` and
+  `/cancel/`, written from the owner's plain-language source. **The text lives once**, in
+  `netlify/lib/legal-text.js` (blocks tagged with the source line they came from); `site-src/legal.mjs` only
+  renders it; prices and the worked examples come from the catalog. Both files start with
+  `// PENDING ATTORNEY REVIEW before first paying client`: **a lawyer has not reviewed them; never say or imply
+  they are legally approved.** Keep the owner's wording and meaning: never add a promise or a clause the owner did
+  not give. A gap is a visible `TODO` box on the page, not a guess. The entity is `[LEGAL ENTITY NAME]` and the
+  county `[COUNTY], Florida` until the owner gives the real names.
+  **Versions:** `netlify/lib/legal.js` (`VERSION`, `PREVIOUS`, `LEGAL`) and the generated
+  `netlify/lib/legal-versions.json` (document, version, number, effective date, SHA-256 of the text, path). After
+  any change to the text run `npm run legal:publish`: it writes the fingerprints and the `legal_documents` rows in
+  `supabase/migration-legal-dec17.sql` and `supabase/schema.sql`. The version and effective date sit at the top of
+  each page with a link to the one before; the Dec 13 pages are kept word for word at `/terms/2026-12-13/` and
+  `/privacy/2026-12-13/` (`site-src/legal/*-2026-12-13.html`, noindex). `/terms.html` and `/privacy.html` redirect.
+  **Agreement log:** `netlify/lib/agreements.js` writes one append-only row per document to `agreements` (client,
+  document, version, hash, time, method, IP, user agent, checkout session id) from the checkout checkbox, the
+  portal and a cancellation. Methods: `checkout checkbox`, `portal`, `email reply`, and `owner action` (only when
+  the owner cancels for non-payment). It never throws: a missing table must not break a payment. Owner view →
+  client → Legal and cancelling → **Agreement history (PDF)** exports one client's full record
+  (`netlify/lib/legal-pdf.js`).
+  **Material change:** bump `lastMaterial`; Owner view → Security → Terms change notice shows who is waiting, the
+  exact draft, and sends only on the owner's confirmed press (`netlify/lib/legal-notice.js`, table
+  `legal_notices`). A client is held to new terms 30 days after **their own** notice; with no notice sent they see
+  the banner and are never blocked.
+  **Before production:** `npm run ship:check` fails while a placeholder or TODO remains, a fingerprint is stale, or
+  `VERSION` is not the deploy date (set `VERSION` to the deploy date, then `npm run legal:publish` and build).
+  `npm run legal:export` writes one PDF for the lawyer into `legal-export/` (git-ignored): every current document,
+  the open TODOs, the log schema, Maya's greeting, a sample recovery email marked "DRAFT, not in use" and the
+  retention schedule. The exact checkbox wording also lives in `netlify/lib/legal.js`.
 - **Quote form:** Netlify Forms, form name `sunstead-inquiry`. Keep the form name and every field name.
   A hidden copy of the form with every field is on each page so Netlify keeps all fields.
   `assets/site.js` sends each visible form with a POST to `/` and then opens the form's own `action`
@@ -415,7 +453,8 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
   sign-in records 30 days, call recordings and transcripts 90 days, due deletions. Leads stay for the
   account's life plus 60 days, billing 7 years, GA4 14 months (set in GA4 itself). Every Front Desk
   greeting must say the call is recorded. The admin two-step requirement is `app_settings.admin_mfa_required`:
-  it stays `off` until the owner says they have enrolled and saved their backup codes. Every public table
+  it stays `off` until the owner says they have enrolled and saved their backup codes. (Since Dec 17 each
+  acceptance is also a row in `agreements`, with the document's fingerprint.) Every public table
   sits behind `mfa_ok()`: after creating a table, run `select public.enforce_mfa_policies();`.
   The two-account proof is in `supabase/proof-trust-dec12/` (README first; 78 isolation rows since the Fleet checks of Dec 14); the snippet and privacy page
   template for a client's own site are in `client-site-kit/` (never in the deploy zip).
@@ -435,6 +474,13 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
   `risk_flags.tier`; its check row should read `new_tables_with_rls` = 11 and `fleet_rules_in_place` = 3.
   Until then the checks still run and alert, a "now" item shows as "today", and the Board and the review
   drafts say the migration is needed.
+  The Dec 17 legal rebuild needs `supabase/migration-legal-dec17.sql` run once (after the finish one): it makes
+  `legal_documents`, `agreements` and `legal_notices` (append-only, row-level security on, no client write policy)
+  and adds `profiles.services_paused_at` / `services_paused_invoice`. Its check row should read
+  `new_tables_with_rls` 3, `legal_versions` 5, `append_only_triggers` 3, `profile_columns_added` 2,
+  `client_write_policies` 0, `public_tables_without_rls` 0. Until it has run: payments and cancelling still work
+  (the agreement is not logged and the gap is flagged), the unpaid-invoice clock skips, the notice can't be sent
+  and nobody is held to the new terms.
   As of Dec 12, 2026 production has never run `migration-fleet-dec6.sql`, `migration-autopilot-dec6.sql`
   or `migration-vendors-dec6.sql` (no HQ Fleet, Autopilot or vendor tables). Code that touches them
   must carry on without them; after running any of them, run `select public.enforce_mfa_policies();`.
@@ -545,9 +591,9 @@ details and the compare table are on Plans, not Home. No Autopilot.
 
 - Deploy **once**, to the existing Netlify site for sunsteadstudio.com. No test deploys.
 - Manual deploys replace the whole site. Upload **one zip with every file at the zip root**: all pages,
-  `assets/`, `img/`, `portal/`, `preview/`, `preview-bar.js`, `welcome/`, favicons, `og-image.jpg`, `robots.txt`,
+  `assets/`, `img/`, `portal/`, `preview/`, `preview-bar.js`, `welcome/`, `terms/`, `privacy/`, `cancel/`, favicons, `og-image.jpg`, `robots.txt`,
   `sitemap.xml`, `_redirects`, `netlify.toml`, `package.json` and the `netlify/` folder. Never upload `index.html` alone.
-- Run `npm run build` and `npm test` before zipping.
+- Run `npm run build`, `npm test` and `npm run ship:check` before zipping. A failed ship check stops the deploy.
 - The site uses Netlify Drop's build mode ("Build from drop deployment"): Netlify builds the zip, which
   is what bundles `netlify/functions` and registers the schedules. Dropping the zip on the site's Deploys
   page does this; so does `POST https://api.netlify.com/api/v1/sites/<site_id>/builds` with the zip as

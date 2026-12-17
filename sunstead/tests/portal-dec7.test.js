@@ -180,7 +180,9 @@ test('billing: a failed payment emails the studio inbox once, never the client; 
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, email.OWNER, 'to the studio inbox, not the client');
   assert.match(sent[0].subject, /payment of \$150 failed/);
-  assert.match(sent[0].text, /Nothing is cut off automatically/);
+  // Dec 17, 2026 (decision 10): the note tells the owner what the 14- and 30-day clock will do.
+  assert.match(sent[0].text, /after 14 days their plan services pause by themselves \(the site and form alerts stay on\)/);
+  assert.match(sent[0].text, /after 30 days you get an item asking whether to cancel/);
   await billing.handle(failed('evt_1b'));   // Stripe retried the same invoice and it failed again
   assert.equal(sent.length, 1, 'one alert per invoice');
 

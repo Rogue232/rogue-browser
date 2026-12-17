@@ -1253,6 +1253,18 @@ mark{background:#FBE39A;color:inherit;border-radius:3px;padding:0 1px;box-shadow
 .sec-act{display:flex;flex-wrap:wrap;gap:0.5rem}
 .sec-row.is-due .sec-main b{color:var(--sun-ink)}
 .dlg-list{margin:0.75rem 0 1.25rem;padding-left:1.25rem;display:grid;gap:0.5rem;color:var(--ink-2)}
+/* legal: a version's fingerprint, and the notice draft read before sending */
+.item-meta.hash{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.6875rem;overflow-wrap:anywhere;color:var(--ink-3)}
+.draft-mail{border:1px solid var(--line);border-radius:0.625rem;padding:0.625rem 0.875rem;margin-top:0.625rem}
+.draft-mail summary{cursor:pointer;font-weight:600;min-height:2.75rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
+.draft-mail .mail-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:0.875rem;line-height:1.55;color:var(--ink-2);margin:0.5rem 0 0.25rem;max-height:22rem;overflow:auto}
+/* the cancel dialog: when service ends and the files balance, above what cancelling does */
+.dlg-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:0.75rem 1.5rem;margin:0.75rem 0 1rem;padding:0.875rem 0;border-block:1px solid var(--line)}
+.dlg-facts div{display:grid;gap:0.125rem}
+.dlg-facts dt{font-size:0.8125rem;color:var(--ink-3)}
+.dlg-facts dd{margin:0;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.dlg-links{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:0 0 1rem}
+.dlg-links .link{display:inline-flex;align-items:center;min-height:2.75rem}
 .req-state{display:flex;align-items:flex-start;gap:0.5rem;margin:0 0 0.375rem;font-weight:500}
 .req-state .dot{flex:none;margin-top:.5em}
 #reqPanel .actions{margin-top:1rem}
@@ -2103,7 +2115,7 @@ window.SUNSTEAD_CONFIG = {
   'use strict';
 
   /* offer:start (generated from netlify/lib/catalog.js by `npm run build`; never edit by hand) */
-  var OFFER = {"planOrder":["core","front_desk"],"offeredPlans":["core","front_desk"],"shownPlans":["core","front_desk","revenue_recovery"],"yearlyPlans":["core"],"plans":{"core":{"key":"core","name":"Lead Catch","cents":15000,"freeMonth":true,"yearly":true,"tagline":"A website that catches the people already trying to reach you.","scope":"A website plan. No phone answering.","perks":["Your website, with hosting included","A daily automatic check that the site is up and its forms work","SEO basics: titles and descriptions for each service and town, schema, sitemap submitted","Google Business Profile set up","Quote requests emailed to you as they come in","A monthly report of the leads your site caught","Up to 2 small updates a month"]},"front_desk":{"key":"front_desk","name":"Front Desk","cents":55000,"freeMonth":false,"yearly":false,"tagline":"Answers the calls you miss.","label":"Pilot","setupCents":35000,"perks":["Everything in Lead Catch","Maya, an AI that answers your missed and after-hours calls","An email summary of every call she answers","You keep your number: calls you don’t answer forward to the line"]},"revenue_recovery":{"key":"revenue_recovery","name":"Revenue Recovery","cents":105000,"freeMonth":false,"yearly":false,"tagline":"Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.","label":"Limited pilot","setupCents":75000,"from":true,"askOnly":true,"perks":["Everything in Front Desk","Follow-up emails on the estimates you already sent","Seasonal and past-customer reminder emails","A maintenance-plan signup page, billed through your own Stripe","A monthly dollars-recovered report","Email only"]},"autopilot":{"key":"autopilot","name":"Autopilot","cents":25000,"freeMonth":true,"yearly":false,"perks":[]}},"legacyTo":{"upkeep":"core","upkeep_large":"core","managed":"core"},"builds":{"one_pager_launch":{"name":"One-pager","cents":95000,"noPlanCents":195000},"website_launch":{"name":"Website","cents":195000,"noPlanCents":335000}},"offeredBuilds":["one_pager_launch","website_launch"],"extraPageCents":20000,"phoneSetupCents":35000,"annualMultiple":10,"filesWindowDays":60,"filesTable":[{"plan":"core","name":"Lead Catch","onePager":7,"website":10},{"plan":"front_desk","name":"Front Desk","onePager":2,"website":3},{"plan":"revenue_recovery","name":"Revenue Recovery","onePager":1,"website":2}],"quotedBuilds":[{"key":"ambitious","name":"Ambitious Build","note":"Custom scope, quoted free"}]};
+  var OFFER = {"planOrder":["core","front_desk"],"offeredPlans":["core","front_desk"],"shownPlans":["core","front_desk","revenue_recovery"],"yearlyPlans":["core"],"plans":{"core":{"key":"core","name":"Lead Catch","cents":15000,"freeMonth":true,"yearly":true,"tagline":"A website that catches the people already trying to reach you.","scope":"A website plan. No phone answering.","perks":["Your website, with hosting included","A daily automatic check that the site is up and its forms work","SEO basics: titles and descriptions for each service and town, schema, sitemap submitted","Google Business Profile set up","Quote requests emailed to you as they come in","A monthly report of the leads your site caught","Up to 2 small updates a month"]},"front_desk":{"key":"front_desk","name":"Front Desk","cents":55000,"freeMonth":false,"yearly":false,"tagline":"Answers the calls you miss.","label":"Pilot","setupCents":35000,"perks":["Everything in Lead Catch","Maya, an AI that answers your missed and after-hours calls","An email summary of every call she answers","You keep your number: calls you don’t answer forward to the line"]},"revenue_recovery":{"key":"revenue_recovery","name":"Revenue Recovery","cents":105000,"freeMonth":false,"yearly":false,"tagline":"Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.","label":"Limited pilot","setupCents":75000,"priceNote":"while in pilot","askOnly":true,"perks":["Everything in Front Desk","Follow-up emails on the estimates you already sent","Seasonal and past-customer reminder emails","A maintenance-plan signup page, billed through your own Stripe","A monthly report of jobs you mark as won from those emails","Email only"]},"autopilot":{"key":"autopilot","name":"Autopilot","cents":25000,"freeMonth":true,"yearly":false,"perks":[]}},"legacyTo":{"upkeep":"core","upkeep_large":"core","managed":"core"},"builds":{"one_pager_launch":{"name":"One-pager","cents":95000,"noPlanCents":195000},"website_launch":{"name":"Website","cents":195000,"noPlanCents":335000}},"offeredBuilds":["one_pager_launch","website_launch"],"extraPageCents":20000,"phoneSetupCents":35000,"annualMultiple":10,"filesWindowDays":60,"filesTable":[{"plan":"core","name":"Lead Catch","onePager":7,"website":10},{"plan":"front_desk","name":"Front Desk","onePager":2,"website":3},{"plan":"revenue_recovery","name":"Revenue Recovery","onePager":1,"website":2}],"quotedBuilds":[{"key":"ambitious","name":"Ambitious Build","note":"Custom scope, quoted free"}]};
   /* offer:end */
   // PLAN_ORDER: the plans sold today, cheapest first. TIERS: every key an account may carry.
   var PLAN_ORDER = OFFER.planOrder;
@@ -2695,7 +2707,7 @@ window.SUNSTEAD_CONFIG = {
 
   var DAY = 86400000;
   /* offer:start (generated from netlify/lib/catalog.js by `npm run build`; never edit by hand) */
-  var OFFER = {"planOrder":["core","front_desk"],"offeredPlans":["core","front_desk"],"shownPlans":["core","front_desk","revenue_recovery"],"yearlyPlans":["core"],"plans":{"core":{"key":"core","name":"Lead Catch","cents":15000,"freeMonth":true,"yearly":true,"tagline":"A website that catches the people already trying to reach you.","scope":"A website plan. No phone answering.","perks":["Your website, with hosting included","A daily automatic check that the site is up and its forms work","SEO basics: titles and descriptions for each service and town, schema, sitemap submitted","Google Business Profile set up","Quote requests emailed to you as they come in","A monthly report of the leads your site caught","Up to 2 small updates a month"]},"front_desk":{"key":"front_desk","name":"Front Desk","cents":55000,"freeMonth":false,"yearly":false,"tagline":"Answers the calls you miss.","label":"Pilot","setupCents":35000,"perks":["Everything in Lead Catch","Maya, an AI that answers your missed and after-hours calls","An email summary of every call she answers","You keep your number: calls you don’t answer forward to the line"]},"revenue_recovery":{"key":"revenue_recovery","name":"Revenue Recovery","cents":105000,"freeMonth":false,"yearly":false,"tagline":"Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.","label":"Limited pilot","setupCents":75000,"from":true,"askOnly":true,"perks":["Everything in Front Desk","Follow-up emails on the estimates you already sent","Seasonal and past-customer reminder emails","A maintenance-plan signup page, billed through your own Stripe","A monthly dollars-recovered report","Email only"]},"autopilot":{"key":"autopilot","name":"Autopilot","cents":25000,"freeMonth":true,"yearly":false,"perks":[]}},"legacyTo":{"upkeep":"core","upkeep_large":"core","managed":"core"},"builds":{"one_pager_launch":{"name":"One-pager","cents":95000,"noPlanCents":195000},"website_launch":{"name":"Website","cents":195000,"noPlanCents":335000}},"offeredBuilds":["one_pager_launch","website_launch"],"extraPageCents":20000,"phoneSetupCents":35000,"annualMultiple":10,"filesWindowDays":60,"filesTable":[{"plan":"core","name":"Lead Catch","onePager":7,"website":10},{"plan":"front_desk","name":"Front Desk","onePager":2,"website":3},{"plan":"revenue_recovery","name":"Revenue Recovery","onePager":1,"website":2}],"quotedBuilds":[{"key":"ambitious","name":"Ambitious Build","note":"Custom scope, quoted free"}]};
+  var OFFER = {"planOrder":["core","front_desk"],"offeredPlans":["core","front_desk"],"shownPlans":["core","front_desk","revenue_recovery"],"yearlyPlans":["core"],"plans":{"core":{"key":"core","name":"Lead Catch","cents":15000,"freeMonth":true,"yearly":true,"tagline":"A website that catches the people already trying to reach you.","scope":"A website plan. No phone answering.","perks":["Your website, with hosting included","A daily automatic check that the site is up and its forms work","SEO basics: titles and descriptions for each service and town, schema, sitemap submitted","Google Business Profile set up","Quote requests emailed to you as they come in","A monthly report of the leads your site caught","Up to 2 small updates a month"]},"front_desk":{"key":"front_desk","name":"Front Desk","cents":55000,"freeMonth":false,"yearly":false,"tagline":"Answers the calls you miss.","label":"Pilot","setupCents":35000,"perks":["Everything in Lead Catch","Maya, an AI that answers your missed and after-hours calls","An email summary of every call she answers","You keep your number: calls you don’t answer forward to the line"]},"revenue_recovery":{"key":"revenue_recovery","name":"Revenue Recovery","cents":105000,"freeMonth":false,"yearly":false,"tagline":"Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.","label":"Limited pilot","setupCents":75000,"priceNote":"while in pilot","askOnly":true,"perks":["Everything in Front Desk","Follow-up emails on the estimates you already sent","Seasonal and past-customer reminder emails","A maintenance-plan signup page, billed through your own Stripe","A monthly report of jobs you mark as won from those emails","Email only"]},"autopilot":{"key":"autopilot","name":"Autopilot","cents":25000,"freeMonth":true,"yearly":false,"perks":[]}},"legacyTo":{"upkeep":"core","upkeep_large":"core","managed":"core"},"builds":{"one_pager_launch":{"name":"One-pager","cents":95000,"noPlanCents":195000},"website_launch":{"name":"Website","cents":195000,"noPlanCents":335000}},"offeredBuilds":["one_pager_launch","website_launch"],"extraPageCents":20000,"phoneSetupCents":35000,"annualMultiple":10,"filesWindowDays":60,"filesTable":[{"plan":"core","name":"Lead Catch","onePager":7,"website":10},{"plan":"front_desk","name":"Front Desk","onePager":2,"website":3},{"plan":"revenue_recovery","name":"Revenue Recovery","onePager":1,"website":2}],"quotedBuilds":[{"key":"ambitious","name":"Ambitious Build","note":"Custom scope, quoted free"}]};
   /* offer:end */
   // Every key an account may carry (the unsold Autopilot key included), with the catalog's names and rates.
   var PLAN_CENTS = {}, PLAN_NAMES = {};
@@ -2963,7 +2975,7 @@ window.SUNSTEAD_CONFIG = {
   // The offer, as netlify/lib/catalog.js has it (names, prices, what each plan includes). Generated, never
   // typed. Payment links are NOT here: start-checkout returns the link from the server's one Stripe ID list.
   /* offer:start (generated from netlify/lib/catalog.js by `npm run build`; never edit by hand) */
-  var OFFER = {"planOrder":["core","front_desk"],"offeredPlans":["core","front_desk"],"shownPlans":["core","front_desk","revenue_recovery"],"yearlyPlans":["core"],"plans":{"core":{"key":"core","name":"Lead Catch","cents":15000,"freeMonth":true,"yearly":true,"tagline":"A website that catches the people already trying to reach you.","scope":"A website plan. No phone answering.","perks":["Your website, with hosting included","A daily automatic check that the site is up and its forms work","SEO basics: titles and descriptions for each service and town, schema, sitemap submitted","Google Business Profile set up","Quote requests emailed to you as they come in","A monthly report of the leads your site caught","Up to 2 small updates a month"]},"front_desk":{"key":"front_desk","name":"Front Desk","cents":55000,"freeMonth":false,"yearly":false,"tagline":"Answers the calls you miss.","label":"Pilot","setupCents":35000,"perks":["Everything in Lead Catch","Maya, an AI that answers your missed and after-hours calls","An email summary of every call she answers","You keep your number: calls you don’t answer forward to the line"]},"revenue_recovery":{"key":"revenue_recovery","name":"Revenue Recovery","cents":105000,"freeMonth":false,"yearly":false,"tagline":"Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.","label":"Limited pilot","setupCents":75000,"from":true,"askOnly":true,"perks":["Everything in Front Desk","Follow-up emails on the estimates you already sent","Seasonal and past-customer reminder emails","A maintenance-plan signup page, billed through your own Stripe","A monthly dollars-recovered report","Email only"]},"autopilot":{"key":"autopilot","name":"Autopilot","cents":25000,"freeMonth":true,"yearly":false,"perks":[]}},"legacyTo":{"upkeep":"core","upkeep_large":"core","managed":"core"},"builds":{"one_pager_launch":{"name":"One-pager","cents":95000,"noPlanCents":195000},"website_launch":{"name":"Website","cents":195000,"noPlanCents":335000}},"offeredBuilds":["one_pager_launch","website_launch"],"extraPageCents":20000,"phoneSetupCents":35000,"annualMultiple":10,"filesWindowDays":60,"filesTable":[{"plan":"core","name":"Lead Catch","onePager":7,"website":10},{"plan":"front_desk","name":"Front Desk","onePager":2,"website":3},{"plan":"revenue_recovery","name":"Revenue Recovery","onePager":1,"website":2}],"quotedBuilds":[{"key":"ambitious","name":"Ambitious Build","note":"Custom scope, quoted free"}]};
+  var OFFER = {"planOrder":["core","front_desk"],"offeredPlans":["core","front_desk"],"shownPlans":["core","front_desk","revenue_recovery"],"yearlyPlans":["core"],"plans":{"core":{"key":"core","name":"Lead Catch","cents":15000,"freeMonth":true,"yearly":true,"tagline":"A website that catches the people already trying to reach you.","scope":"A website plan. No phone answering.","perks":["Your website, with hosting included","A daily automatic check that the site is up and its forms work","SEO basics: titles and descriptions for each service and town, schema, sitemap submitted","Google Business Profile set up","Quote requests emailed to you as they come in","A monthly report of the leads your site caught","Up to 2 small updates a month"]},"front_desk":{"key":"front_desk","name":"Front Desk","cents":55000,"freeMonth":false,"yearly":false,"tagline":"Answers the calls you miss.","label":"Pilot","setupCents":35000,"perks":["Everything in Lead Catch","Maya, an AI that answers your missed and after-hours calls","An email summary of every call she answers","You keep your number: calls you don’t answer forward to the line"]},"revenue_recovery":{"key":"revenue_recovery","name":"Revenue Recovery","cents":105000,"freeMonth":false,"yearly":false,"tagline":"Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans.","label":"Limited pilot","setupCents":75000,"priceNote":"while in pilot","askOnly":true,"perks":["Everything in Front Desk","Follow-up emails on the estimates you already sent","Seasonal and past-customer reminder emails","A maintenance-plan signup page, billed through your own Stripe","A monthly report of jobs you mark as won from those emails","Email only"]},"autopilot":{"key":"autopilot","name":"Autopilot","cents":25000,"freeMonth":true,"yearly":false,"perks":[]}},"legacyTo":{"upkeep":"core","upkeep_large":"core","managed":"core"},"builds":{"one_pager_launch":{"name":"One-pager","cents":95000,"noPlanCents":195000},"website_launch":{"name":"Website","cents":195000,"noPlanCents":335000}},"offeredBuilds":["one_pager_launch","website_launch"],"extraPageCents":20000,"phoneSetupCents":35000,"annualMultiple":10,"filesWindowDays":60,"filesTable":[{"plan":"core","name":"Lead Catch","onePager":7,"website":10},{"plan":"front_desk","name":"Front Desk","onePager":2,"website":3},{"plan":"revenue_recovery","name":"Revenue Recovery","onePager":1,"website":2}],"quotedBuilds":[{"key":"ambitious","name":"Ambitious Build","note":"Custom scope, quoted free"}]};
   /* offer:end */
   var PLANS = OFFER.plans;
   var PLAN_ORDER = OFFER.planOrder;
@@ -3550,7 +3562,7 @@ window.SUNSTEAD_CONFIG = {
       ? 'Please read the updated ' + esc(docsName(st.legal.docs)) + ' and agree to keep using your dashboard. Your website and lead alerts keep running either way.'
       : 'They now spell out that your business and lead data are yours, which services process it, and when it\'s deleted. Please read them and agree by ' + esc(lastDay(st.legal.blockFrom)) + '.';
     return '<p class="tbanner-lead">' + lead + '</p>' +
-      '<p class="tbanner-links"><a class="link" href="/terms.html" target="_blank" rel="noopener">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a><a class="link" href="/privacy.html" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a></p>' +
+      '<p class="tbanner-links"><a class="link" href="/terms/" target="_blank" rel="noopener">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a><a class="link" href="/privacy/" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a></p>' +
       '<form class="tbanner-form" novalidate><label class="checkline" for="' + ck + '"><input type="checkbox" id="' + ck + '" required><span>' + esc(REACCEPT_TEXT) + '</span></label>' +
       '<button class="btn btn-sm" type="submit">Accept</button><div class="notice warn" role="alert" hidden></div></form>';
   }
@@ -4905,7 +4917,7 @@ window.SUNSTEAD_CONFIG = {
       statusLedger(d, month, fd) +
       '<div class="grid-main">' +
         '<div class="col">' + setupPanel(d) + emailsPanel(d) + changesPanel(d, month) + leadsPanel(d, month) + (e.calls ? callsPanel(d) : '') + reportsPanel(d) + '</div>' +
-        '<div class="col">' + planPanel(d) + previewsPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + gbpPanel(d) + googlePanel(d) + routesPanel(d) + signinPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
+        '<div class="col">' + planPanel(d) + previewsPanel(d) + (fd || d.line.status !== 'not_started' ? linePanel(d, fd) : '') + gbpPanel(d) + googlePanel(d) + routesPanel(d) + signinPanel(d) + legalPanel(d) + flagsPanel(d) + notesPanel(d) + filesPanel() + trailPanel(d) + '</div>' +
       '</div>';
     loadFiles(id);
   }
@@ -5143,6 +5155,23 @@ window.SUNSTEAD_CONFIG = {
         '<div class="row two"><div class="field"><label for="ea">Account type</label><select id="ea">' + opt([['free', 'Free'], ['paid', 'Paid'], ['comp', 'Complimentary']], p.account_type) + '</select></div>' +
         '<div class="field"><label for="er">Locked rate, $ a month</label><input id="er" inputmode="decimal" autocomplete="off" value="' + (p.locked_rate_cents ? p.locked_rate_cents / 100 : '') + '" placeholder="Plan price"></div></div>' +
         '<div class="notice" id="acctMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Save plan</button></div></form></details>' });
+  }
+
+  // Legal records and cancelling on the client's behalf. Every press here restates and waits for a yes.
+  function legalPanel(d) {
+    var p = d.profile, active = p.plan && p.plan_status === 'active', comp = p.account_type === 'comp';
+    var today = new Date().toISOString().slice(0, 10);
+    var paused = p.services_paused_at
+      ? '<div class="notice warn small"><b>Plan services paused ' + esc(U.day(p.services_paused_at)) + '.</b> An invoice has been unpaid 14 days. Their site and form alerts are still on. It lifts by itself when the invoice is paid. After 30 days unpaid the terms allow cancelling.</div>' +
+        '<div class="actions" style="margin-top:0.625rem"><button type="button" class="btn btn-ghost btn-sm" data-legal="unpaid">Cancel for non-payment</button></div>'
+      : '';
+    return U.panel({ id: 'legalClientPanel', title: 'Legal and cancelling', sub: 'What they agreed to and when, and cancelling for them when they ask by email.',
+      body: '<div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-legal="history">Agreement history (PDF)</button></div>' +
+        '<p class="small muted">Every agreement, cancellation and notice on record: version, fingerprint, method, time, IP and browser.</p>' + paused +
+        (active && !comp ? '<details class="fix-hand"><summary>Record an emailed cancellation</summary><p class="small muted">Use this when they cancel by email. It cancels exactly as their own button would, sends their confirmation and logs it as an email reply.</p>' +
+          '<form class="form" id="emailCancelForm" novalidate><div class="row two"><div class="field"><label for="ecDate">Date their email arrived</label><input id="ecDate" name="received_on" type="date" required max="' + today + '" value="' + today + '"></div>' +
+          '<div class="field"><label for="ecNote">Note (optional)</label><input id="ecNote" name="note" maxlength="500" autocomplete="off"></div></div>' +
+          '<div class="notice" id="ecMsg" hidden></div><div class="actions"><button class="btn btn-sm" type="submit">Cancel their plan</button></div></form></details>' : '') });
   }
 
   function linePanel(d, fd) {
@@ -5420,6 +5449,28 @@ window.SUNSTEAD_CONFIG = {
       if (!nr.ok) { U.busy(b, false); U.toast(nr.data.error || 'That note didn\'t remove. Try again', 'warn'); return; }
       await reload(); return;
     }
+    if ((b = t.closest('[data-legal]'))) {
+      var what = b.getAttribute('data-legal');
+      if (what === 'history') {
+        U.busy(b, true, 'Preparing PDF…');
+        var hr = await SS.api('admin-client', { action: 'agreement_history', business_id: detail.id });
+        U.busy(b, false);
+        if (!hr.ok) { U.toast((hr.data && hr.data.error) || 'The PDF didn\'t build. Try again in a moment.', 'warn'); return; }
+        var bin = atob(hr.data.pdf), bytes = new Uint8Array(bin.length);
+        for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); link.download = hr.data.filename;
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 4000);
+        U.toast(hr.data.entries ? 'Downloaded: ' + hr.data.entries + (hr.data.entries === 1 ? ' entry.' : ' entries.') : 'Downloaded. Nothing is on record for them yet.', 'ok');
+      } else if (what === 'unpaid') {
+        var ur = await U.intent(b, 'admin-client', { action: 'dunning_cancel', business_id: detail.id }, { title: 'Cancel for non-payment?', yes: 'Cancel their plan today' });
+        if (ur.cancelled) return;
+        if (!ur.ok) { U.toast((ur.data && ur.data.error) || 'Nothing was cancelled. Try again in a moment.', 'warn'); return; }
+        U.toast('Cancelled for non-payment. Their confirmation email is on its way.', 'ok'); await reload();
+      }
+      return;
+    }
     if ((b = t.closest('[data-admin-dl]'))) {
       b.disabled = true;
       SS.client.storage.from('request-files').createSignedUrl(b.getAttribute('data-admin-dl'), 300, { download: b.getAttribute('data-name') }).then(function (r) { b.disabled = false; if (r.data) location.assign(r.data.signedUrl); });
@@ -5495,6 +5546,14 @@ window.SUNSTEAD_CONFIG = {
       if (!ta.value.trim()) { ta.focus(); return; }
       await act({ action: 'report_note', report_id: form.getAttribute('data-note-form'), note: ta.value.trim() }, btn, 'Note saved on the report');
       return;
+    }
+    if (form.id === 'emailCancelForm') {
+      var ecd = $('ecDate');
+      if (!ecd.value) { U.showMsg($('ecMsg'), 'Enter the date their email arrived.', 'warn'); ecd.focus(); return; }
+      var ec = await U.intent(btn, 'admin-client', { action: 'email_cancel', business_id: detail.id, received_on: ecd.value, note: $('ecNote').value.trim() }, { title: 'Cancel their plan?', yes: 'Cancel their plan' });
+      if (ec.cancelled) return;
+      if (!ec.ok) { U.showMsg($('ecMsg'), (ec.data && ec.data.error) || 'Nothing was cancelled. Try again in a moment.', 'warn'); return; }
+      U.toast(ec.data.mode === 'now' ? 'Cancelled. Their plan stopped today.' : 'Cancelled. Their plan runs to ' + ec.data.endsOn + '.', 'ok'); await reload(); return;
     }
     if (form.id === 'acctForm') {
       var rate = $('er').value.trim();
@@ -6755,6 +6814,8 @@ window.SUNSTEAD_CONFIG = {
      own two-step is on, this session signed in with the code, and backup codes are saved.
    - Sign-in pauses running now, each with Clear (written to the audit log).
    - Clients who haven't accepted the current Terms and Privacy Policy, and when their portal blocks.
+   - The terms change notice: who is waiting, the draft word for word, and Send (asks first).
+   - Legal documents: every published version with its fingerprint.
    - Accounts scheduled for deletion, with their dates.
    - New accounts to check: ones that appeared without a payment or an invite and don't look real.
    - Blocked connections: the block list, with a form to add one and Lift on each.
@@ -6770,6 +6831,64 @@ window.SUNSTEAD_CONFIG = {
   function docs(p) {
     var t = p.state.docs.indexOf('terms') !== -1, pv = p.state.docs.indexOf('privacy') !== -1;
     return t && pv ? 'Terms and Privacy Policy' : t ? 'Terms' : 'Privacy Policy';
+  }
+
+  // Every published version of the legal documents, with the fingerprint a client's agreement stores.
+  function documentsPanel(s) {
+    var NAMES = { terms: 'Terms of Service', privacy: 'Privacy Policy', cancellation: 'Cancellation page' };
+    var rows = (s.documents || []).slice().sort(function (a, b) { return a.document.localeCompare(b.document) || b.version.localeCompare(a.version); }).map(function (v) {
+      return '<li class="item"><div class="item-main"><b>' + esc(NAMES[v.document] || v.document) + ', ' + esc(U.day(v.version + 'T12:00:00Z')) + '</b>' +
+        '<span class="item-meta"><a class="link" href="' + esc(v.path) + '" target="_blank" rel="noopener">' + esc(v.path) + '</a></span>' +
+        '<span class="item-meta hash" title="SHA-256 of this version\'s text">' + esc(v.sha256) + '</span></div>' +
+        '<span class="item-side">' + U.pill(v.current ? 'Current' : 'Earlier', v.current ? 'ok' : 'none') + '</span></li>';
+    });
+    return U.panel({ id: 'docsPanel', title: 'Legal documents', sub: 'A lawyer has not reviewed these. Each version is published once; an agreement stores the version and its fingerprint.',
+      body: '<ul class="items compact">' + rows.join('') + '</ul>' });
+  }
+
+  // The 30-day notice of new terms. Nothing sends until the owner reads the draft and presses Send.
+  function noticePanel(s) {
+    var n = s.notice;
+    if (!n) return '';
+    if (!n.available) return U.panel({ id: 'noticePanel', title: 'Terms change notice', body: '<p class="notice small">The record of who was sent the notice starts once <code>supabase/migration-legal-dec17.sql</code> has run. Until then nothing can be sent, and no client is held to the new terms.</p>' });
+    var sent = n.sent.map(function (x) {
+      return '<li class="item"><div class="item-main"><b>' + esc(x.business) + '</b><span class="item-meta">' + esc(x.email) + '</span><span class="item-meta">Sent ' + esc(U.day(x.sent_at)) + '. The new terms apply to them on ' + esc(U.day(x.effective_on + 'T12:00:00Z')) + '.</span></div><span class="item-side">' + U.pill('Sent', 'ok') + '</span></li>';
+    });
+    var wait = n.waiting.map(function (x) {
+      return '<li class="item"><div class="item-main"><b>' + esc(x.business) + '</b><span class="item-meta">' + esc(x.email) + (x.comp ? ' · complimentary' : '') + '</span></div><span class="item-side">' + U.pill('Not sent', 'pending') + '</span></li>';
+    });
+    return U.panel({ id: 'noticePanel', title: 'Terms change notice', sub: 'The email that gives clients 30 days before the ' + U.day(n.version + 'T12:00:00Z') + ' terms apply to them. A draft until you send it.',
+      body: (wait.length ? '<h3 class="group-head">Waiting<span>' + wait.length + '</span></h3><ul class="items compact">' + wait.join('') + '</ul>' +
+          '<p class="small muted">Sent today, the new terms would apply to them on ' + esc(U.day(n.effectiveIfSentToday + 'T12:00:00Z')) + '.</p>' +
+          '<div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-notice="draft">Read the draft</button><button type="button" class="btn btn-sm" data-notice="send">Send the notice</button></div>'
+        : U.emptyState('Nobody is waiting', sent.length ? 'Every client with an active plan has been sent this notice.' : 'There are no clients with an active plan.')) +
+        (sent.length ? '<h3 class="group-head">Sent<span>' + sent.length + '</span></h3><ul class="items compact">' + sent.join('') + '</ul>' : '') });
+  }
+
+  async function noticeDraft(btn) {
+    U.busy(btn, true, 'Loading…');
+    var r = await SS.api('admin-client', { action: 'legal_notice_draft' });
+    U.busy(btn, false);
+    if (!r.ok) { fail(r, 'The draft didn\'t load. Try again in a moment.'); return; }
+    var list = r.data.notice.emails || [];
+    if (!list.length) { U.toast('Nobody is waiting for this notice.', 'ok'); return; }
+    var body = list.map(function (e) {
+      return '<details class="draft-mail"' + (e === list[0] ? ' open' : '') + '><summary>' + esc(e.business) + ' <span class="muted">' + esc(e.to) + '</span></summary>' +
+        (e.ok ? '<p class="small"><b>Subject:</b> ' + esc(e.subject) + '</p><pre class="mail-text">' + esc(e.text) + '</pre>'
+          : '<p class="notice warn small">This one can\'t be sent yet. Missing: ' + esc(e.missing.join(', ').replace(/_/g, ' ')) + '.</p>') + '</details>';
+    }).join('');
+    SS.openDialog('<h2>Terms change notice: draft</h2><p class="small muted" style="margin-right:2.75rem">Not sent. This is exactly what each client would get.</p>' + body +
+      '<div class="actions" style="margin-top:1.125rem"><button type="button" class="btn btn-ghost btn-sm" data-close>Close</button></div>', function (dialog, close) {
+      dialog.querySelector('[data-close]').addEventListener('click', close);
+    });
+  }
+  async function noticeSend(btn) {
+    var r = await U.intent(btn, 'admin-client', { action: 'legal_notice_send' }, { title: 'Send the terms change notice?', yes: 'Send it' });
+    if (r.cancelled) return;
+    if (!r.ok) { fail(r, 'Nothing was sent. Try again in a moment.'); return; }
+    var o = r.data.result;
+    U.toast(o.sent + (o.sent === 1 ? ' notice sent.' : ' notices sent.') + (o.held ? ' ' + o.held + ' held: see Emails on their page.' : '') + (o.failed ? ' ' + o.failed + ' failed.' : ''), o.failed || o.held ? 'warn' : 'ok');
+    U.refresh();
   }
 
   function requirementPanel(s) {
@@ -6881,7 +7000,7 @@ window.SUNSTEAD_CONFIG = {
     root.innerHTML = head +
       '<div class="grid-main">' +
         '<div class="col">' + U.panel({ id: 'mySecPanel', title: 'Your sign-in', body: '<div id="mySecBody">' + '<div class="skel-block" aria-hidden="true"><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:50%"></div></div>' + '</div>' }) + requirementPanel(s) + (ab ? limitPanel(ab) : '') + '</div>' +
-        '<div class="col">' + (ab ? suspectPanel(ab) : '') + locksPanel(s) + (ab ? blockPanel(ab) : '') + legalPanel(s) + deletionPanel(s) + '</div>' +
+        '<div class="col">' + (ab ? suspectPanel(ab) : '') + locksPanel(s) + (ab ? blockPanel(ab) : '') + legalPanel(s) + noticePanel(s) + documentsPanel(s) + deletionPanel(s) + '</div>' +
       '</div>';
     mine = await T.status();
     var body = $('mySecBody');
@@ -6978,6 +7097,8 @@ window.SUNSTEAD_CONFIG = {
 
   document.addEventListener('click', function (e) {
     if (window.SSShell.current() !== 'security') return;
+    var nt = e.target.closest('[data-notice]');
+    if (nt) { if (nt.getAttribute('data-notice') === 'send') noticeSend(nt); else noticeDraft(nt); return; }
     var l = e.target.closest('[data-lift]');
     if (l) { liftIp(l); return; }
     var k = e.target.closest('[data-block]');

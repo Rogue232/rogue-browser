@@ -4,6 +4,8 @@
      own two-step is on, this session signed in with the code, and backup codes are saved.
    - Sign-in pauses running now, each with Clear (written to the audit log).
    - Clients who haven't accepted the current Terms and Privacy Policy, and when their portal blocks.
+   - The terms change notice: who is waiting, the draft word for word, and Send (asks first).
+   - Legal documents: every published version with its fingerprint.
    - Accounts scheduled for deletion, with their dates.
    - New accounts to check: ones that appeared without a payment or an invite and don't look real.
    - Blocked connections: the block list, with a form to add one and Lift on each.
@@ -19,6 +21,64 @@
   function docs(p) {
     var t = p.state.docs.indexOf('terms') !== -1, pv = p.state.docs.indexOf('privacy') !== -1;
     return t && pv ? 'Terms and Privacy Policy' : t ? 'Terms' : 'Privacy Policy';
+  }
+
+  // Every published version of the legal documents, with the fingerprint a client's agreement stores.
+  function documentsPanel(s) {
+    var NAMES = { terms: 'Terms of Service', privacy: 'Privacy Policy', cancellation: 'Cancellation page' };
+    var rows = (s.documents || []).slice().sort(function (a, b) { return a.document.localeCompare(b.document) || b.version.localeCompare(a.version); }).map(function (v) {
+      return '<li class="item"><div class="item-main"><b>' + esc(NAMES[v.document] || v.document) + ', ' + esc(U.day(v.version + 'T12:00:00Z')) + '</b>' +
+        '<span class="item-meta"><a class="link" href="' + esc(v.path) + '" target="_blank" rel="noopener">' + esc(v.path) + '</a></span>' +
+        '<span class="item-meta hash" title="SHA-256 of this version\'s text">' + esc(v.sha256) + '</span></div>' +
+        '<span class="item-side">' + U.pill(v.current ? 'Current' : 'Earlier', v.current ? 'ok' : 'none') + '</span></li>';
+    });
+    return U.panel({ id: 'docsPanel', title: 'Legal documents', sub: 'A lawyer has not reviewed these. Each version is published once; an agreement stores the version and its fingerprint.',
+      body: '<ul class="items compact">' + rows.join('') + '</ul>' });
+  }
+
+  // The 30-day notice of new terms. Nothing sends until the owner reads the draft and presses Send.
+  function noticePanel(s) {
+    var n = s.notice;
+    if (!n) return '';
+    if (!n.available) return U.panel({ id: 'noticePanel', title: 'Terms change notice', body: '<p class="notice small">The record of who was sent the notice starts once <code>supabase/migration-legal-dec17.sql</code> has run. Until then nothing can be sent, and no client is held to the new terms.</p>' });
+    var sent = n.sent.map(function (x) {
+      return '<li class="item"><div class="item-main"><b>' + esc(x.business) + '</b><span class="item-meta">' + esc(x.email) + '</span><span class="item-meta">Sent ' + esc(U.day(x.sent_at)) + '. The new terms apply to them on ' + esc(U.day(x.effective_on + 'T12:00:00Z')) + '.</span></div><span class="item-side">' + U.pill('Sent', 'ok') + '</span></li>';
+    });
+    var wait = n.waiting.map(function (x) {
+      return '<li class="item"><div class="item-main"><b>' + esc(x.business) + '</b><span class="item-meta">' + esc(x.email) + (x.comp ? ' · complimentary' : '') + '</span></div><span class="item-side">' + U.pill('Not sent', 'pending') + '</span></li>';
+    });
+    return U.panel({ id: 'noticePanel', title: 'Terms change notice', sub: 'The email that gives clients 30 days before the ' + U.day(n.version + 'T12:00:00Z') + ' terms apply to them. A draft until you send it.',
+      body: (wait.length ? '<h3 class="group-head">Waiting<span>' + wait.length + '</span></h3><ul class="items compact">' + wait.join('') + '</ul>' +
+          '<p class="small muted">Sent today, the new terms would apply to them on ' + esc(U.day(n.effectiveIfSentToday + 'T12:00:00Z')) + '.</p>' +
+          '<div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-notice="draft">Read the draft</button><button type="button" class="btn btn-sm" data-notice="send">Send the notice</button></div>'
+        : U.emptyState('Nobody is waiting', sent.length ? 'Every client with an active plan has been sent this notice.' : 'There are no clients with an active plan.')) +
+        (sent.length ? '<h3 class="group-head">Sent<span>' + sent.length + '</span></h3><ul class="items compact">' + sent.join('') + '</ul>' : '') });
+  }
+
+  async function noticeDraft(btn) {
+    U.busy(btn, true, 'Loading…');
+    var r = await SS.api('admin-client', { action: 'legal_notice_draft' });
+    U.busy(btn, false);
+    if (!r.ok) { fail(r, 'The draft didn\'t load. Try again in a moment.'); return; }
+    var list = r.data.notice.emails || [];
+    if (!list.length) { U.toast('Nobody is waiting for this notice.', 'ok'); return; }
+    var body = list.map(function (e) {
+      return '<details class="draft-mail"' + (e === list[0] ? ' open' : '') + '><summary>' + esc(e.business) + ' <span class="muted">' + esc(e.to) + '</span></summary>' +
+        (e.ok ? '<p class="small"><b>Subject:</b> ' + esc(e.subject) + '</p><pre class="mail-text">' + esc(e.text) + '</pre>'
+          : '<p class="notice warn small">This one can\'t be sent yet. Missing: ' + esc(e.missing.join(', ').replace(/_/g, ' ')) + '.</p>') + '</details>';
+    }).join('');
+    SS.openDialog('<h2>Terms change notice: draft</h2><p class="small muted" style="margin-right:2.75rem">Not sent. This is exactly what each client would get.</p>' + body +
+      '<div class="actions" style="margin-top:1.125rem"><button type="button" class="btn btn-ghost btn-sm" data-close>Close</button></div>', function (dialog, close) {
+      dialog.querySelector('[data-close]').addEventListener('click', close);
+    });
+  }
+  async function noticeSend(btn) {
+    var r = await U.intent(btn, 'admin-client', { action: 'legal_notice_send' }, { title: 'Send the terms change notice?', yes: 'Send it' });
+    if (r.cancelled) return;
+    if (!r.ok) { fail(r, 'Nothing was sent. Try again in a moment.'); return; }
+    var o = r.data.result;
+    U.toast(o.sent + (o.sent === 1 ? ' notice sent.' : ' notices sent.') + (o.held ? ' ' + o.held + ' held: see Emails on their page.' : '') + (o.failed ? ' ' + o.failed + ' failed.' : ''), o.failed || o.held ? 'warn' : 'ok');
+    U.refresh();
   }
 
   function requirementPanel(s) {
@@ -130,7 +190,7 @@
     root.innerHTML = head +
       '<div class="grid-main">' +
         '<div class="col">' + U.panel({ id: 'mySecPanel', title: 'Your sign-in', body: '<div id="mySecBody">' + '<div class="skel-block" aria-hidden="true"><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:50%"></div></div>' + '</div>' }) + requirementPanel(s) + (ab ? limitPanel(ab) : '') + '</div>' +
-        '<div class="col">' + (ab ? suspectPanel(ab) : '') + locksPanel(s) + (ab ? blockPanel(ab) : '') + legalPanel(s) + deletionPanel(s) + '</div>' +
+        '<div class="col">' + (ab ? suspectPanel(ab) : '') + locksPanel(s) + (ab ? blockPanel(ab) : '') + legalPanel(s) + noticePanel(s) + documentsPanel(s) + deletionPanel(s) + '</div>' +
       '</div>';
     mine = await T.status();
     var body = $('mySecBody');
@@ -227,6 +287,8 @@
 
   document.addEventListener('click', function (e) {
     if (window.SSShell.current() !== 'security') return;
+    var nt = e.target.closest('[data-notice]');
+    if (nt) { if (nt.getAttribute('data-notice') === 'send') noticeSend(nt); else noticeDraft(nt); return; }
     var l = e.target.closest('[data-lift]');
     if (l) { liftIp(l); return; }
     var k = e.target.closest('[data-block]');

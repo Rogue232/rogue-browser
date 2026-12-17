@@ -559,7 +559,7 @@ test('agent: the price sheet matches the live /plans/ page and carries no retire
     'Ready within 5 business days', 'Ready within 10 business days', 'two revision rounds', 'quotes it free, before any work starts',
     'A plan is never required', 'no hosting, no updates, no lead alerts, no phone answering', 'never sold alone',
     'Lead Catch, $150 a month (or $1,500 a year): the website plan', 'first monthly charge about day 31 after go-live', 'The preview is free and comes first, no card',
-    'answering missed and after-hours calls', 'A pilot.', 'Revenue Recovery, from $1,050 a month plus $750 setup: limited pilot, email only, not sold on this call',
+    'answering missed and after-hours calls', 'A pilot.', 'Revenue Recovery, $1,050 a month while in pilot, plus $750 setup: email only, not sold on this call',
     'Never say it runs for clients', 'No plan sends text messages', 'Phone answering is Front Desk only; Lead Catch never includes it',
     'Front Desk, $550 a month plus a one-time $350 phone setup', 'No free month', 'billing starts the day the line goes live',
     'Cancel within 30 days of go-live: build fee refunded', 'registered in their name, transferred back free',

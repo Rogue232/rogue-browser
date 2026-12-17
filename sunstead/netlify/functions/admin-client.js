@@ -51,6 +51,12 @@ const triggers = require('../lib/email-triggers');
 const pack = require('../lib/email-pack');
 const gbp = require('../lib/gbp');
 const G = require('../../portal/lib/gbp-core.js');
+const cancel = require('../lib/cancel');
+const agreements = require('../lib/agreements');
+const dunning = require('../lib/dunning');
+const legalPdf = require('../lib/legal-pdf');
+const legalNotice = require('../lib/legal-notice');
+const { settleFlag } = require('../lib/fleet-pods');
 
 const STATION = 'ADMIN';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -496,6 +502,84 @@ const ACTIONS = {
     return { status: ok ? 200 : r.outcome === 'gated' ? 409 : 502, body: ok ? { outcome: r.outcome, message: words[r.outcome] } : { error: words[r.outcome] || 'That didn\'t send.' }, log: null }; // deliver writes its own audit row
   },
 
+  // ---- legal records (Dec 17, 2026)
+  // One client's full agreement history as a PDF: every agreement, cancellation and notice on record.
+  async agreement_history(b, admin) {
+    const profile = await sb.getProfile(b.business_id);
+    if (!profile) return { status: 404, body: { error: 'That client was not found.' } };
+    let h;
+    try { h = await agreements.history(profile.id); }
+    catch (e) { return { status: 409, body: { error: 'The agreement log starts once supabase/migration-legal-dec17.sql has run.' } }; }
+    const buf = legalPdf.agreementHistory({ client: { id: profile.id, business: profile.business_name, email: profile.email }, agreements: h.agreements, notices: h.notices, generatedBy: admin.email });
+    const slug = String(profile.business_name || 'client').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'client';
+    return { status: 200, body: { pdf: buf.toString('base64'), filename: `agreement-history-${slug}.pdf`, entries: h.agreements.length, notices: h.notices.length },
+      log: { kind: 'legal.history_exported', item: profile.id, businessId: profile.id, detail: `Agreement history exported as a PDF (${h.agreements.length} entries, ${h.notices.length} notices)` } };
+  },
+  // The terms-change notice, word for word, for everyone it would go to. Sends nothing.
+  async legal_notice_draft() {
+    const d = await legalNotice.draft();
+    return { status: 200, body: { notice: { available: d.available, key: d.key, version: d.version, effectiveIfSentToday: d.effectiveIfSentToday, sent: d.sent, emails: d.emails } }, log: null };
+  },
+  async legal_notice_send(b, admin) {
+    const d = await legalNotice.draft();
+    if (!d.available) return { status: 409, body: { error: 'Run supabase/migration-legal-dec17.sql first: the record of who was sent the notice lives there.' } };
+    const ready = d.emails.filter((e) => e.ok);
+    if (!ready.length) return { status: 409, body: { error: d.emails.length ? 'Every remaining notice is missing a field (a first name). Fix those and try again.' : 'Everyone with an active plan has already been sent this notice.' } };
+    const ask = confirm.need(b, `This emails the terms change notice to ${ready.length} ${ready.length === 1 ? 'client' : 'clients'} now: ${ready.map((e) => e.business).slice(0, 8).join(', ')}${ready.length > 8 ? ' and more' : ''}. It tells them the new Terms and Privacy Policy apply to them on ${pack.day(`${d.effectiveIfSentToday}T12:00:00Z`)}. It can't be unsent, and each client gets it once.`, ['legal_notice_send', d.key, ready.length]);
+    if (ask) return { status: 409, body: ask, log: null };
+    const out = await legalNotice.send({ by: admin.email });
+    return { status: 200, body: { result: out }, log: { kind: 'legal.notice_sent', item: d.key, detail: `Terms change notice: ${out.sent} sent, ${out.held} held, ${out.failed} failed` } };
+  },
+
+  // ---- cancelling on a client's behalf (Dec 17, 2026). Both restate first and wait for the second press.
+  // A cancellation the client sent by email: the owner records it and it runs exactly as the button
+  // in their account would (today inside the free month, otherwise at the end of the paid period).
+  async email_cancel(b, admin, deps) {
+    const via = deps && deps.stripeRequest ? { stripe: deps.stripeRequest } : {};
+    const profile = await sb.getProfile(b.business_id);
+    if (!profile) return { status: 404, body: { error: 'That client was not found.' } };
+    const received = /^\d{4}-\d{2}-\d{2}$/.test(String(b.received_on || '')) ? b.received_on : null;
+    if (!received) return { status: 422, body: { error: 'Enter the date their email arrived.' } };
+    if (Date.parse(`${received}T00:00:00Z`) > Date.now() + 86400000) return { status: 422, body: { error: 'That date is in the future.' } };
+    const note = String(b.note || '').trim().slice(0, 500);
+    const seen = await cancel.look(profile, via);
+    if (seen.error === 'no_plan') return { status: 409, body: { error: 'This client has no plan with a subscription to cancel.' } };
+    if (seen.error) return { status: 502, body: { error: 'Stripe could not be reached, so nothing was cancelled. Try again in a minute.' } };
+    const { sub, what } = seen;
+    if (!what.can) return { status: 409, body: { error: what.why || 'This plan can\'t be cancelled right now.' } };
+    const name = profile.business_name || profile.email;
+    const ask = confirm.need(b, `This cancels ${name}'s plan from their email of ${received}. ${what.mode === 'now' ? 'It stops today.' : `It runs to ${what.endsOn}, then stops.`} They get the cancellation confirmation email, and it is logged in their agreement history as an email reply. No refund is issued by this press.`, ['email_cancel', profile.id, received]);
+    if (ask) return { status: 409, body: ask, log: null };
+    const done = await cancel.execute(profile, sub, what, { source: 'an emailed request', actor: admin.email, ...via });
+    if (!done.ok) return { status: 502, body: { error: 'Stripe refused the cancellation, so nothing changed.' } };
+    await agreements.cancelled({ clientId: profile.id, email: profile.email, method: 'email reply', recordedBy: admin.email, sourceRef: `cancel:${sub.id}:email:${received}`,
+      detail: `Cancelled by email received ${received}; recorded by the owner. Service ends ${what.mode === 'now' ? 'today' : what.endsOn}. Shown to the client in the confirmation: ${what.lines.join(' ')}${note ? ` Note: ${note}` : ''}` });
+    return { status: 200, body: { cancelled: true, mode: done.mode, endsOn: what.endsOn }, log: { kind: 'billing.cancel_recorded', item: sub.id, businessId: profile.id, detail: `Emailed cancellation (${received}) recorded; ${done.mode === 'now' ? 'stopped today' : `runs to ${what.endsOn}`}` } };
+  },
+
+  // An invoice unpaid 30 days: the plan "may be cancelled" (Terms, section 3). Only this press does it.
+  async dunning_cancel(b, admin, deps) {
+    const via = deps && deps.stripeRequest ? { stripe: deps.stripeRequest } : {};
+    const profile = await sb.getProfile(b.business_id);
+    if (!profile) return { status: 404, body: { error: 'That client was not found.' } };
+    if (profile.account_type === 'comp') return { status: 409, body: { error: 'A complimentary account has no invoices.' } };
+    const open = await dunning.openFor(profile.id);
+    if (!open || open.days < dunning.CANCEL_DAYS) return { status: 409, body: { error: open ? `Their open invoice is ${open.days} days unpaid. The terms allow cancelling after ${dunning.CANCEL_DAYS}.` : 'This client has no unpaid invoice on record.' } };
+    const seen = await cancel.look(profile, via);
+    if (seen.error === 'no_plan') return { status: 409, body: { error: 'This client has no plan with a subscription to cancel.' } };
+    if (seen.error) return { status: 502, body: { error: 'Stripe could not be reached, so nothing was cancelled. Try again in a minute.' } };
+    const { sub, what } = seen;
+    const name = profile.business_name || profile.email;
+    const ask = confirm.need(b, `This cancels ${name}'s plan today for non-payment: their invoice has been unpaid for ${open.days} days. Plan services stop today and their site goes offline. Their domain stays theirs and their files are kept 60 days. They get the cancellation confirmation email. It does not refund anything and does not write off the unpaid invoice.`, ['dunning_cancel', profile.id, open.invoice]);
+    if (ask) return { status: 409, body: ask, log: null };
+    const done = await cancel.execute(profile, sub, what, { source: `the owner, after ${open.days} days unpaid`, actor: admin.email, today: true, ...via });
+    if (!done.ok) return { status: 502, body: { error: 'Stripe refused the cancellation, so nothing changed.' } };
+    await agreements.cancelled({ clientId: profile.id, email: profile.email, method: 'owner action', recordedBy: admin.email, sourceRef: `cancel:${sub.id}:unpaid:${open.invoice}`,
+      detail: `Cancelled by the owner for non-payment: invoice ${open.invoice} unpaid ${open.days} days (Terms, section 3: after 30 days unpaid the plan may be cancelled). Service ended today.` });
+    await settleFlag(sb.db, { sourceId: dunning.SOURCES.cancel(open.invoice), by: `${admin.email}: cancelled for non-payment` });
+    return { status: 200, body: { cancelled: true, mode: 'now' }, log: { kind: 'billing.cancel_unpaid', item: sub.id, businessId: profile.id, detail: `Cancelled for non-payment (${open.days} days unpaid)` } };
+  },
+
   async flag_resolve(b, admin) {
     if (!/^\d+$/.test(String(b.id || ''))) return { status: 422, body: { error: 'Pick the item first.' } };
     // Money, refunds and disputes: say exactly what closing does, and wait for the second press.
@@ -556,7 +640,7 @@ const ACTIONS = {
 };
 
 // Business-scoped actions must name a valid client id.
-const NEEDS_CLIENT = ['grant_update', 'setup', 'front_desk', 'google', 'google_pull', 'gbp_details', 'gbp_links', 'gbp_manager', 'gbp_on_site', 'form_route', 'welcome', 'report_generate', 'client_facts', 'intake', 'email_send'];
+const NEEDS_CLIENT = ['grant_update', 'setup', 'front_desk', 'google', 'google_pull', 'gbp_details', 'gbp_links', 'gbp_manager', 'gbp_on_site', 'form_route', 'welcome', 'report_generate', 'client_facts', 'intake', 'email_send', 'email_cancel', 'dunning_cancel', 'agreement_history'];
 
 async function run(event, deps) {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
