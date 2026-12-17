@@ -49,7 +49,7 @@ async function resolvePrices(preview, { request = stripeRequest, key = process.e
   const roles = [{ role: 'build', ids: (q.filesOnly ? BUNDLES[q.bundle] : BUILDS[preview.build]).currentPriceIds, cents: q.buildCents, type: 'one_time' }];
   if (q.extraPages) roles.push({ role: 'extra', ids: EXTRAS.extra_page.currentPriceIds, cents: EXTRAS.extra_page.cents, type: 'one_time' });
   if (q.setupCents) roles.push({ role: 'setup', ids: [...EXTRAS.phone_setup.currentPriceIds, ...PLANS.front_desk.currentPriceIds], cents: q.setupCents, type: 'one_time' });
-  if (q.plan) roles.push({ role: 'plan', ids: PLANS[q.plan].currentPriceIds, cents: q.rateCents, type: 'recurring' });
+  if (q.plan) roles.push({ role: 'plan', ids: PLANS[q.plan].currentPriceIds, cents: q.chargeCents, type: 'recurring', interval: q.interval === 'year' ? 'year' : 'month' });
 
   const ids = [...new Set(roles.flatMap((r) => r.ids))];
   const fetched = {};
@@ -60,8 +60,8 @@ async function resolvePrices(preview, { request = stripeRequest, key = process.e
   for (const r of roles) {
     if (!r.ids.length) throw mismatch(r.role, 'no price ID in stripe-ids.js');
     const found = r.ids.map((id) => fetched[id]).find((p) => p && p.active !== false && p.currency === 'usd' && p.type === r.type && p.unit_amount === r.cents
-      && (r.type !== 'recurring' || (p.recurring && p.recurring.interval === 'month' && (p.recurring.interval_count || 1) === 1)));
-    if (!found) throw mismatch(r.role, `expected ${r.type} ${r.cents} cents`);
+      && (r.type !== 'recurring' || (p.recurring && p.recurring.interval === r.interval && (p.recurring.interval_count || 1) === 1)));
+    if (!found) throw mismatch(r.role, `expected ${r.type} ${r.cents} cents${r.interval ? ' a ' + r.interval : ''}`);
     out[r.role] = { id: found.id, product: typeof found.product === 'string' ? found.product : found.product && found.product.id };
   }
   return out;
@@ -91,12 +91,8 @@ function sessionParams(preview, prices, settings, site) {
   const items = [{ price: prices.build.id, quantity: 1 }];
   if (q.extraPages) items.push({ price: prices.extra.id, quantity: q.extraPages });
   if (q.setupCents) items.push({ price: prices.setup.id, quantity: 1 });
-  if (q.plan && q.interval === 'year') {
-    // Yearly billing is 10x the monthly rate on the plan's own Stripe product.
-    items.push({ price_data: { currency: 'usd', product: prices.plan.product, unit_amount: q.chargeCents, recurring: { interval: 'year' } }, quantity: 1 });
-  } else if (q.plan) {
-    items.push({ price: prices.plan.id, quantity: 1 });
-  }
+  // Monthly or yearly, the plan is a stored Stripe price that resolvePrices() has checked against the catalog.
+  if (q.plan) items.push({ price: prices.plan.id, quantity: 1 });
   const params = {
     mode: q.plan ? 'subscription' : 'payment',
     line_items: items,

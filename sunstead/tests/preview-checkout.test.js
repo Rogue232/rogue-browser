@@ -26,6 +26,7 @@ process.env.SITE_URL = 'https://sunsteadstudio.com';
 // Test IDs in place of the live ones: nothing here can reach a real Stripe object.
 const IDS = lib('stripe-ids.js');
 for (const k of Object.keys(IDS)) Object.assign(IDS[k], { linkId: 'plink_test_' + k, priceId: 'price_test_' + k });
+IDS.core.priceId = ['price_test_core', 'price_test_core_year']; // monthly and yearly
 IDS.front_desk.priceId = ['price_test_front_desk', 'price_test_fd_setup']; // the Front Desk link carries the plan and the $350 setup
 IDS.phone_setup.priceId = '';
 
@@ -105,7 +106,7 @@ beforeEach(() => {
   PRICES = {
     price_test_one_pager_launch: one(95000), price_test_website_launch: one(195000), price_test_extra_page: one(20000),
     price_test_one_pager_files: one(195000), price_test_website_files: one(335000), price_test_fd_setup: one(35000),
-    price_test_core: rec(15000, 'prod_core'), price_test_autopilot: rec(25000, 'prod_autopilot'), price_test_front_desk: rec(55000, 'prod_front_desk'),
+    price_test_core: rec(15000, 'prod_core'), price_test_core_year: rec(150000, 'prod_core', { recurring: { interval: 'year', interval_count: 1 } }), price_test_autopilot: rec(25000, 'prod_autopilot'), price_test_front_desk: rec(55000, 'prod_front_desk'),
   };
 });
 
@@ -233,7 +234,12 @@ test('checkout: Front Desk adds the $350 setup, yearly is 10x the monthly rate, 
   const yr = { id: crypto.randomUUID(), ...row({ plan: 'core', billing: 'year' }) };
   prices = await checkout.resolvePrices(yr, { request: priceRequest, key: 'k', now: T0 });
   params = checkout.sessionParams(yr, prices, {}, 'https://sunsteadstudio.com');
-  assert.deepEqual(params.line_items[1], { price_data: { currency: 'usd', product: 'prod_core', unit_amount: 150000, recurring: { interval: 'year' } }, quantity: 1 });
+  assert.equal(prices.plan.id, 'price_test_core_year', 'yearly billing uses the stored yearly price');
+  assert.deepEqual(params.line_items[1], { price: 'price_test_core_year', quantity: 1 });
+  const saved = PRICES.price_test_core_year;
+  PRICES.price_test_core_year = rec(140000, 'prod_core', { recurring: { interval: 'year', interval_count: 1 } }); // a yearly price that disagrees with the catalog
+  await assert.rejects(checkout.resolvePrices({ ...yr, id: crypto.randomUUID() }, { request: priceRequest, key: 'k', now: T0 + 3600000 }), (e) => e.code === 'price_mismatch' && /a year/.test(e.message));
+  PRICES.price_test_core_year = saved;
   assert.equal(params.metadata.billing, 'year');
 
   const files = { id: crypto.randomUUID(), ...row({ build: 'website_launch', plan: null }) };

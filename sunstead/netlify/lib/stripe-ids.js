@@ -26,7 +26,8 @@ module.exports = {
   // Until a product's url is filled in, the client dashboard says its checkout "isn't open yet" and nobody
   // is sent to an old price. Keep the old links active in Stripe only for quotes already sent at the old
   // price; deactivate each once it has nothing outstanding.
-  core:             { url: 'https://buy.stripe.com/00w5kw3nR1Doef92DN9Zm0q', linkId: 'plink_1Um0nI2OAFCAfHDM4kIn0kvx', priceId: 'price_1Um0mk2OAFCAfHDMJ7cNRpom', // Lead Catch, $150/mo subscription, first month free (trial set at go-live)
+  core:             { url: 'https://buy.stripe.com/00w5kw3nR1Doef92DN9Zm0q', linkId: 'plink_1Um0nI2OAFCAfHDM4kIn0kvx', priceId: ['price_1Um0mk2OAFCAfHDMJ7cNRpom', 'price_1UnSl12OAFCAfHDMz5qLnqBL'], // Lead Catch, $150/mo subscription, first month free (trial set at go-live)
+    // The second price is $1,500 a year (Dec 17, 2026). Checkout uses the stored price, never a made-up one.
     retired: [{ linkId: 'plink_1UiNdZ2OAFCAfHDMpL36bxQw', priceId: 'price_1UiNch2OAFCAfHDMY7bnvP0b', note: '$130/mo, Dec 2 cohort. Renewals keep matching; their rate stays locked. Deactivate the link in Stripe.' }] },
   // Autopilot is no longer sold (Dec 16, 2026): no link is handed out. Its last link and price stay under
   // `retired` so a payment still in flight is recognised. Deactivate the link in Stripe once nothing is outstanding.
@@ -34,6 +35,10 @@ module.exports = {
     retired: [{ url: 'https://buy.stripe.com/14A28k9Mfgyi6MHfqz9Zm0r', linkId: 'plink_1Um0oC2OAFCAfHDMCKOam5EJ', priceId: 'price_1Um0ne2OAFCAfHDMIfG42AXr', note: '$250/mo, Dec 7 to Dec 16 2026. Not sold since.' }] },
   front_desk:       { url: 'https://buy.stripe.com/cNi28kaQj81MgnhguD9Zm0s', linkId: 'plink_1Um0pG2OAFCAfHDMJjAVTmkd', priceId: ['price_1Um0oa2OAFCAfHDMBedWAeMc', 'price_1Um0oo2OAFCAfHDM6etcFuPb'] }, // Front Desk, $550/mo subscription, NO free month: starts the day the phone line goes live
   phone_setup:      { url: '', linkId: '', priceId: '' }, // Front Desk phone setup, $350 one-time, charged with the build fee when the client approves their preview
+  // Revenue Recovery is billed by hand (owner, Dec 17, 2026): a product and two prices exist in Stripe, with
+  // NO payment link and no checkout. They are written down here so nobody creates them twice. This is not a
+  // `revenue_recovery` entry on purpose: nothing matches a payment to these and no page hands them out.
+  by_hand:          { url: '', linkId: '', priceId: '', revenueRecovery: { monthly: 'price_1UnSl12OAFCAfHDMRN6Rn9bp', setup: 'price_1UnSl22OAFCAfHDMM0QmxfKR' } },
   one_pager_launch: { url: 'https://buy.stripe.com/aFafZa0bF4PA4Ez6U39Zm0l', linkId: 'plink_1Um0jC2OAFCAfHDMIWBLqP1G', priceId: 'price_1Um0ht2OAFCAfHDM3gmfkhUH', // One-pager, $950 one-time, tax on top
     retired: [{ url: 'https://buy.stripe.com/aFa00c9Mf5TE1snfqz9Zm0e', linkId: 'plink_1UiNfS2OAFCAfHDMIXibTYvx', priceId: 'price_1UiNeS2OAFCAfHDMJ8UFkrX7', note: '$250 one-time, Dec 2 to Dec 7 2026' }] },
   website_launch:   { url: 'https://buy.stripe.com/6oU5kwcYr0zkef992b9Zm0m', linkId: 'plink_1Um0jz2OAFCAfHDMW2wUT0jb', priceId: 'price_1Um0jZ2OAFCAfHDMNJGPCx3h', // Website (up to 6 pages), $1,950 one-time, tax on top
