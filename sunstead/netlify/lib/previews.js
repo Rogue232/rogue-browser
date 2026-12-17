@@ -4,7 +4,7 @@
 // Prices are never stored on the row: they are read from the catalog when the quote is shown and
 // again when checkout is made, so a preview can never charge a price the catalog doesn't know.
 const crypto = require('node:crypto');
-const { PLANS, BUILDS, EXTRAS, BUNDLES, OFFERED_PLANS, YEARLY_PLANS, ANNUAL_MULTIPLE, setupCents: planSetupCents } = require('./catalog');
+const { PLANS, BUILDS, EXTRAS, BUNDLES, OFFERED_PLANS, YEARLY_PLANS, ANNUAL_MULTIPLE, setupCents: planSetupCents, renewalLine } = require('./catalog');
 
 const TOKEN = /^[a-f0-9]{32}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -78,17 +78,19 @@ function words(p) {
   const after = q.launch === 'ready'
     ? 'Once you approve and pay, your site goes live within 1 hour.'
     : `Once you approve and pay, and we have everything we need from you, your finished ${q.buildWord} is ready for your review within ${q.reviewDays} business days.`;
-  return { today, then, after, free: 'Your preview is free. Nothing is charged until you approve it.' };
+  // The renewal line: shown full size on the approve step, repeated beside Stripe's pay button, and its key kept on the agreement.
+  const renew = renewalLine({ plan: q.plan, interval: q.interval, todayCents: q.todayCents });
+  return { today, then, after, renew: renew.text, renewKey: renew.key, free: 'Your preview is free. Nothing is charged until you approve it.' };
 }
 
 // The text Stripe shows beside the pay button. Stripe prints the checkout trial's own end date; this
 // says which date really applies, so the checkout page and the Terms agree.
 function checkoutNote(p) {
   const q = quote(p);
-  if (q.filesOnly) return 'This is the design-and-files-only build. Hosting, updates, lead alerts and phone answering are not included without a monthly plan.';
-  if (q.plan === 'front_desk') return `Front Desk has no free month. The ${money(q.rateCents)} monthly charge starts the day your phone line goes live, not on the date shown here: the trial on this page only holds the plan until then.`;
-  if (q.interval === 'year') return `Yearly billing: ${money(q.chargeCents)} a year. Your free month starts the day your site goes live, so the first yearly charge lands about day 31 after that, never earlier than the date shown here. We email you the exact date first.`;
-  return 'Your free month starts the day your site goes live, not today. Your first monthly charge lands about day 31 after that, never earlier than the date shown here. We email you the exact date first.';
+  const line = renewalLine({ plan: q.plan, interval: q.interval, todayCents: q.todayCents }).text;
+  if (q.filesOnly) return `${line} This is the design-and-files-only build: hosting, updates, lead alerts and phone answering are not included.`;
+  if (!q.freeMonth) return `${line} The date shown on this page is not a charge date: the trial here only holds the plan until your line is live.`;
+  return `${line} Your free month starts the day your site goes live, not today, so the first ${q.interval === 'year' ? 'yearly ' : ''}charge lands about day 31 after that, never earlier than the date shown here. We email you the exact date first.`;
 }
 
 // Where Stripe sends the buyer after paying.

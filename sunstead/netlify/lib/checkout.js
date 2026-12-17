@@ -81,12 +81,35 @@ async function linkSettings(preview, { request = stripeRequest, key = process.en
   };
 }
 
+// A hand-made Payment Link (a plan change or an add-on started from the dashboard) keeps the same promise
+// as resolvePrices(): the link must be on and must sell exactly what the catalog says, or it is not handed out.
+async function checkLink(item, { request = stripeRequest, key = process.env.STRIPE_SECRET_KEY, now = Date.now() } = {}) {
+  if (!key) { const e = new Error('checkout: STRIPE_SECRET_KEY is not set'); e.code = 'not_configured'; throw e; }
+  const role = (item && item.key) || 'link';
+  if (!item || !item.linkId) throw mismatch(role, 'no payment link ID in stripe-ids.js');
+  const id = encodeURIComponent(item.linkId);
+  const [pl, li] = await Promise.all([
+    cached(`link:${item.linkId}`, () => request('GET', `payment_links/${id}`, null, key), now),
+    cached(`link-items:${item.linkId}`, () => request('GET', `payment_links/${id}/line_items?limit=20`, null, key), now),
+  ]);
+  if (pl.active === false) throw mismatch(role, 'the payment link is turned off');
+  const want = [{ type: item.mode === 'subscription' ? 'recurring' : 'one_time', cents: item.cents }];
+  if (item.setupKey && EXTRAS[item.setupKey]) want.push({ type: 'one_time', cents: EXTRAS[item.setupKey].cents });
+  const have = ((li && li.data) || []).map((x) => x.price || {}).filter((p) => p.active !== false && p.currency === 'usd'
+    && (p.type !== 'recurring' || (p.recurring && p.recurring.interval === 'month' && (p.recurring.interval_count || 1) === 1)));
+  const sold = ((li && li.data) || []).length;
+  const fits = sold === want.length && want.every((w) => have.some((p) => p.type === w.type && p.unit_amount === w.cents));
+  if (!fits) throw mismatch(role, `expected ${want.map((w) => `${w.type} ${w.cents} cents`).join(' and ')}`);
+  return true;
+}
+
 // Pure: the Checkout Session for this preview. prices: resolvePrices(); settings: linkSettings().
 function sessionParams(preview, prices, settings, site) {
   const q = previews.quote(preview);
   const meta = {
     sunstead_preview: preview.id, bundle: q.bundle, build: preview.build, plan: q.plan || 'none',
     billing: q.interval, launch: q.launch, extra_pages: String(q.extraPages),
+    renewal_line: previews.words(preview).renewKey, // which renewal sentence this buyer was shown
   };
   const items = [{ price: prices.build.id, quantity: 1 }];
   if (q.extraPages) items.push({ price: prices.extra.id, quantity: q.extraPages });
@@ -127,4 +150,4 @@ async function createSession(preview, { site, request = stripeRequest, key = pro
   return { id: session.id, url: session.url };
 }
 
-module.exports = { HOLD_DAYS, flatten, resolvePrices, linkSettings, sessionParams, createSession, _cache: cache };
+module.exports = { HOLD_DAYS, flatten, resolvePrices, linkSettings, checkLink, sessionParams, createSession, _cache: cache };

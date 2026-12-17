@@ -232,8 +232,22 @@ const dollars = (cents) => '$' + (cents / 100).toLocaleString('en-US', { maximum
 // The setup fee a plan carries, in cents (Front Desk: the phone setup extra; Revenue Recovery: its own).
 const setupCents = (planKey) => { const p = PLANS[planKey] || {}; return p.setupCents || (p.setupKey ? EXTRAS[p.setupKey].cents : 0); };
 
+// ---------------------------------------------------------------- the renewal line (owner, Dec 17, 2026)
+// The one sentence a buyer reads right before paying: the same words on our approve step and beside
+// Stripe's pay button. `key` is what the agreement record keeps, so we can say which line a buyer saw.
+function renewalLine({ plan = null, interval = 'month' } = {}) {
+  const p = plan ? PLANS[plan] : null;
+  if (!p) return { key: 'build_only', text: 'One payment. No plan, so nothing renews and nothing more is charged.' };
+  const yearly = interval === 'year' && p.yearly === true;
+  const each = yearly ? `${dollars(p.cents * ANNUAL_MULTIPLE)} a year` : `${dollars(p.cents)} a month`;
+  const key = `${(p.id || p.key).replace(/-/g, '_')}_${yearly ? 'year' : 'month'}`;
+  const tail = 'charged automatically until you cancel. Cancel anytime online.';
+  if (p.freeMonth) return { key, text: `Free for your first month after your site goes live. Then ${each}, ${tail}` };
+  return { key, text: `No free month. ${each} from the day your phone line goes live, ${tail}` };
+}
+
 module.exports = {
   BUNDLES, PLANS, BUILDS, QUOTED_BUILDS, EXTRAS, ADDONS, PLAN_ORDER, OFFERED_PLANS, SHOWN_PLANS, YEARLY_PLANS, OFFERED_BUILDS, identify, checkoutUrl, upgradeTargets,
   REVENUE_RECOVERY_MONTHLY, REVENUE_RECOVERY_SETUP, ANNUAL_MULTIPLE, FILES_WINDOW_DAYS,
-  filesTargetCents, filesUnlockMonths, filesBalance, filesTable, dollars, setupCents,
+  filesTargetCents, filesUnlockMonths, filesBalance, filesTable, dollars, setupCents, renewalLine,
 };

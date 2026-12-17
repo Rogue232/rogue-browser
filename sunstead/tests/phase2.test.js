@@ -370,7 +370,8 @@ test('files: clients index their own uploads (active plan); Sunstead delivers in
 });
 
 test('add-on checkout: goes through the catalog with the account attached, needs an active plan, once', async () => {
-  const sc = fn('start-checkout.js');
+  const real = fn('start-checkout.js');
+  const sc = { handler: (e) => real.run(e, { checkLink: async () => true }) }; // Stripe agrees with the catalog
   let r = await sc.handler(post('tok_owner', { addon: 'portal_management' }));
   assert.equal(r.statusCode, 200);
   const u = new URL(out(r).url);
@@ -385,6 +386,19 @@ test('add-on checkout: goes through the catalog with the account attached, needs
   assert.match(out(await sc.handler(post('tok_owner', { addon: 'portal_management' }))).error, /already active/);
   assert.match(out(await sc.handler(post('tok_owner', { plan: 'managed' }))).error, /isn't offered any more/, 'legacy plans are not sold');
   assert.match(out(await sc.handler(post('tok_owner', { plan: 'core' }))).error, /not an upgrade/, 'a grandfathered client keeps their plan');
+  // The guard: a link that is off, or that sells a different amount, is never handed out, and nothing is marked pending.
+  const ck = lib('checkout.js');
+  profiles[OWN].portal_addon_status = null;
+  const addon = lib('catalog.js').ADDONS.portal_management;
+  const stripe = (price, active = true) => async (m, p) => (/line_items/.test(p) ? { data: [{ quantity: 1, price }] } : { id: addon.linkId, active });
+  const good = { active: true, currency: 'usd', type: 'recurring', unit_amount: addon.cents, recurring: { interval: 'month', interval_count: 1 } };
+  assert.equal(await ck.checkLink(addon, { request: stripe(good), key: 'k', now: 1 }), true);
+  await assert.rejects(ck.checkLink(addon, { request: stripe({ ...good, unit_amount: addon.cents + 100 }), key: 'k', now: 1e9 }), (e) => e.code === 'price_mismatch');
+  await assert.rejects(ck.checkLink(addon, { request: stripe(good, false), key: 'k', now: 2e9 }), (e) => e.code === 'price_mismatch' && /turned off/.test(e.message));
+  await assert.rejects(ck.checkLink(addon, { request: stripe(good), key: '', now: 3e9 }), (e) => e.code === 'not_configured');
+  const r2 = await real.run(post('tok_owner', { addon: 'portal_management' }), { checkLink: (i) => ck.checkLink(i, { request: stripe({ ...good, unit_amount: 1 }), key: 'k', now: 4e9 }) });
+  assert.equal(r2.statusCode, 502); assert.match(out(r2).error, /nothing was charged/);
+  assert.notEqual(profiles[OWN].portal_addon_status, 'pending', 'a refused checkout leaves the account as it was');
 });
 
 function signed(type, object) {

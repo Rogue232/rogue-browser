@@ -134,13 +134,21 @@ async function afterPlanActivated(account, result) {
 // Stripe's own "I agree to the Terms of Service" checkbox on the Payment Links (consent_collection:
 // terms_of_service = required). When the buyer ticked it, a consent record (surface 'checkout') is
 // written with the Terms version in force. Never throws: the purchase is applied either way.
+// The renewal sentence a site-made checkout showed (approve step and beside Stripe's pay button), kept
+// with the acceptance. A hand-made payment link shows its own text, so nothing is added for those.
+function renewalShown(s, preview) {
+  const key = s && s.metadata && s.metadata.renewal_line;
+  if (!key || !preview) return '';
+  let w; try { w = previews.words(preview); } catch { return ''; }
+  return w.renewKey === key ? ` Renewal line shown (${key}): "${w.renew}"` : ` Renewal line shown: ${key}`;
+}
 async function recordCheckoutConsent(s, account, preview = null) {
   if (!s || !s.consent || s.consent.terms_of_service !== 'accepted') return false;
   try {
     const email = (s.customer_details && s.customer_details.email) || s.customer_email || (account && account.email) || null;
     await consent.record({
       surface: 'checkout', businessId: account ? account.id : null, userId: account ? account.id : null, email,
-      text: CONSENT_TEXT.checkout, versions: { terms: LEGAL.terms.version, privacy: LEGAL.privacy.version },
+      text: CONSENT_TEXT.checkout + renewalShown(s, preview), versions: { terms: LEGAL.terms.version, privacy: LEGAL.privacy.version },
       sourceRef: s.id, at: s.created ? new Date(s.created * 1000).toISOString() : undefined,
       // The webhook comes from Stripe, not the buyer: the connection that pressed "Approve & launch" is the evidence.
       ip: preview ? preview.approved_ip : null, userAgent: preview ? preview.approved_ua : null,

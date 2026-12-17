@@ -210,6 +210,13 @@ test('checkout: one session with the build, the plan, the Terms box and the buye
   // The checkout's trial is a hold until go-live, and the page says so beside the pay button.
   assert.equal(params.subscription_data.trial_period_days, goLive.HOLD_DAYS);
   assert.match(params.custom_text.submit.message, /free month starts the day your site goes live, not today/);
+  // The renewal line, word for word (owner, Dec 17, 2026), opens the text beside Stripe's pay button, and its key rides on the session.
+  const LINE = 'Free for your first month after your site goes live. Then $150 a month, charged automatically until you cancel. Cancel anytime online.';
+  assert.ok(params.custom_text.submit.message.startsWith(LINE + ' '));
+  assert.ok(params.custom_text.submit.message.length <= 1200, 'Stripe caps this text at 1,200 characters');
+  assert.equal(previews.words(p).renew, LINE, 'the approve step shows the same sentence');
+  assert.equal(params.metadata.renewal_line, 'lead_catch_month');
+  assert.equal(params.subscription_data.metadata.renewal_line, 'lead_catch_month');
   assert.deepEqual(params.automatic_tax, { enabled: true }, 'tax follows the hand-made link\'s setting');
 
   const flat = checkout.flatten(params);
@@ -228,7 +235,8 @@ test('checkout: Front Desk adds the $350 setup, yearly is 10x the monthly rate, 
   assert.deepEqual(params.line_items, [
     { price: 'price_test_website_launch', quantity: 1 }, { price: 'price_test_extra_page', quantity: 2 },
     { price: 'price_test_fd_setup', quantity: 1 }, { price: 'price_test_front_desk', quantity: 1 }]);
-  assert.match(params.custom_text.submit.message, /Front Desk has no free month/);
+  assert.ok(params.custom_text.submit.message.startsWith('No free month. $550 a month from the day your phone line goes live, charged automatically until you cancel. Cancel anytime online. '));
+  assert.equal(params.metadata.renewal_line, 'front_desk_month');
   assert.equal(params.success_url, 'https://sunsteadstudio.com/welcome/front-desk/');
 
   const yr = { id: crypto.randomUUID(), ...row({ plan: 'core', billing: 'year' }) };
@@ -236,6 +244,8 @@ test('checkout: Front Desk adds the $350 setup, yearly is 10x the monthly rate, 
   params = checkout.sessionParams(yr, prices, {}, 'https://sunsteadstudio.com');
   assert.equal(prices.plan.id, 'price_test_core_year', 'yearly billing uses the stored yearly price');
   assert.deepEqual(params.line_items[1], { price: 'price_test_core_year', quantity: 1 });
+  assert.ok(params.custom_text.submit.message.startsWith('Free for your first month after your site goes live. Then $1,500 a year, charged automatically until you cancel. Cancel anytime online. '));
+  assert.equal(params.metadata.renewal_line, 'lead_catch_year');
   const saved = PRICES.price_test_core_year;
   PRICES.price_test_core_year = rec(140000, 'prod_core', { recurring: { interval: 'year', interval_count: 1 } }); // a yearly price that disagrees with the catalog
   await assert.rejects(checkout.resolvePrices({ ...yr, id: crypto.randomUUID() }, { request: priceRequest, key: 'k', now: T0 + 3600000 }), (e) => e.code === 'price_mismatch' && /a year/.test(e.message));
@@ -581,7 +591,7 @@ function paidSession(p, extra = {}) {
   return { id: 'cs_' + crypto.randomBytes(4).toString('hex'), mode: q.plan ? 'subscription' : 'payment', payment_status: 'paid', customer: 'cus_new', payment_link: null,
     subscription: q.plan ? 'sub_new' : null, customer_details: { email: p.email, name: 'Dana Reyes', phone: null }, consent: { terms_of_service: 'accepted' },
     custom_fields: [{ key: 'portfolio', dropdown: { value: 'yes' } }], amount_total: q.todayCents, created: Math.floor(Date.now() / 1000),
-    metadata: { sunstead_preview: p.id, bundle: q.bundle, build: p.build, plan: q.plan || 'none', billing: q.interval, launch: q.launch, extra_pages: String(q.extraPages) }, ...extra };
+    metadata: { sunstead_preview: p.id, bundle: q.bundle, build: p.build, plan: q.plan || 'none', billing: q.interval, launch: q.launch, extra_pages: String(q.extraPages), renewal_line: previews.words(p).renewKey }, ...extra };
 }
 
 test('payment on an approved preview: account made, plan started, no charge date until go-live, consent kept server-side', async () => {
@@ -600,7 +610,8 @@ test('payment on an approved preview: account made, plan started, no charge date
   assert.equal(p.status, 'paid'); assert.equal(p.business_id, acct.id); assert.ok(p.paid_at);
   // Consent: the Terms acceptance and the optional portfolio yes, with the address that pressed Approve.
   const recs = fake.rows('consent_records');
-  const terms = recs.find((c) => c.consent_text === legal.CONSENT_TEXT.checkout);
+  const terms = recs.find((c) => c.consent_text.startsWith(legal.CONSENT_TEXT.checkout));
+  assert.ok(terms.consent_text.endsWith(' Renewal line shown (lead_catch_month): "Free for your first month after your site goes live. Then $150 a month, charged automatically until you cancel. Cancel anytime online."'), 'the agreement names the renewal line the buyer saw');
   assert.ok(terms); assert.equal(terms.surface, 'checkout'); assert.equal(terms.ip, '203.0.113.7'); assert.equal(terms.user_agent, 'TestBrowser/1.0');
   assert.ok(recs.find((c) => c.consent_text === legal.CONSENT_TEXT.portfolio));
   assert.equal(acct.portfolio_ok, true);
@@ -745,6 +756,9 @@ test('preview bar: no markup from strings, a checked token, https-only redirects
   assert.match(bar, /attachShadow/);
   assert.match(bar, /Site by Sunstead Studio/);
   assert.match(bar, /Approve & launch/); assert.match(bar, /Request changes/);
+  // Approve opens a step that shows what is due and how the plan renews, at one size, above the button that opens checkout.
+  assert.match(bar, /class: 'due lead', text: w\.today/); assert.match(bar, /class: 'due', text: w\.renew/); assert.match(bar, /Continue to checkout/);
+  assert.doesNotMatch(bar, /\$\d/, 'no price is typed into the bar: every figure comes from the catalog through the server');
   assert.match(bar, /prefers-reduced-motion/);
   assert.doesNotMatch(bar, /animation-timeline/);
 });

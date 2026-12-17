@@ -95,6 +95,9 @@
     '.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1em}',
     '.sheet h2{margin:0;font-size:1.15em;font-weight:600;line-height:1.25}',
     '.sheet .help{font-size:.92em;color:#57504a;margin-top:.2em}',
+    '.due{font-size:1.05em;line-height:1.4;color:#292420;max-width:66ch}',
+    '.due.lead{font-weight:600}',
+    '.sheet h2:focus{outline:none}',
     '.sheet label{font-size:.92em;font-weight:500}',
     'textarea{display:block;width:100%;max-width:60em;min-height:7.2em;max-height:34vh;resize:vertical;font:inherit;font-size:max(16px,1em);line-height:1.45;color:#292420;background:#fff;border:1px solid #b9ab8c;border-radius:.5em;padding:.65em .8em}',
     'textarea:focus-visible{outline-offset:0}',
@@ -191,7 +194,19 @@
       el('div', { class: 'acts' }, [cancelBtn, sendBtn])
     ]);
 
-    bar = el('div', { class: 'bar is-in', role: 'region', 'aria-label': 'Your free preview from Sunstead Studio' }, [el('div', { class: 'stripe' }), msg, panel, row, sheet]);
+    // The approve step: what is due today and how the plan renews, the same size, right above the button that opens checkout.
+    var goBtn = el('button', { class: 'btn', type: 'button', text: 'Continue to checkout' });
+    var backBtn = el('button', { class: 'btn ghost', type: 'button', text: 'Back' });
+    var confirmH = el('h2', { id: 'ssConfirmH', tabindex: '-1', text: 'Before you pay' });
+    var confirm = el('div', { class: 'sheet', role: 'group', hidden: true, 'aria-labelledby': 'ssConfirmH' }, [
+      confirmH,
+      el('p', { class: 'due lead', text: w.today }),
+      el('p', { class: 'due', text: w.renew }),
+      el('p', { class: 'help', text: 'Next is Stripe’s secure checkout. You accept the Terms there before anything is charged.' }),
+      el('div', { class: 'acts' }, [backBtn, goBtn])
+    ]);
+
+    bar = el('div', { class: 'bar is-in', role: 'region', 'aria-label': 'Your free preview from Sunstead Studio' }, [el('div', { class: 'stripe' }), msg, panel, row, sheet, confirm]);
     var pill = el('button', { class: 'btn pill', type: 'button', hidden: true, text: 'Approve or request changes' });
     root.appendChild(bar); root.appendChild(pill);
 
@@ -233,16 +248,22 @@
       });
     });
 
-    approveBtn.addEventListener('click', function () {
-      say(''); busy(approveBtn, true, 'Opening checkout…'); changesBtn.disabled = true;
+    function openConfirm() { say(''); row.hidden = true; panel.hidden = true; more.setAttribute('aria-expanded', 'false'); confirm.hidden = false; spacer(); confirmH.focus(); }
+    function closeConfirm(focusBack) { confirm.hidden = true; row.hidden = false; spacer(); if (focusBack) approveBtn.focus(); }
+    function goPay(btn) {
+      say(''); busy(btn, true, 'Opening checkout…'); backBtn.disabled = true; changesBtn.disabled = true;
       call('POST', { p: token, action: 'approve' }).then(function (r) {
         if (r.ok && r.data.url && /^https:\/\//.test(r.data.url)) { location.assign(r.data.url); return; }
-        busy(approveBtn, false); changesBtn.disabled = false;
+        busy(btn, false); backBtn.disabled = false; changesBtn.disabled = false;
         say(r.data.error || 'Checkout couldn’t be opened, and nothing was charged. Please try again in a moment.');
       });
-    });
+    }
+    approveBtn.addEventListener('click', function () { if (w.renew) openConfirm(); else goPay(approveBtn); });
+    goBtn.addEventListener('click', function () { goPay(goBtn); });
+    backBtn.addEventListener('click', function () { closeConfirm(true); });
+    confirm.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeConfirm(true); } });
     // Coming back from Stripe with the back button restores the page from memory: wake the buttons.
-    window.addEventListener('pageshow', function (e) { if (e.persisted) { busy(approveBtn, false); changesBtn.disabled = false; } });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { busy(goBtn, false); busy(approveBtn, false); backBtn.disabled = false; changesBtn.disabled = false; } });
 
     function setHidden(on, focus) {
       bar.hidden = on; pill.hidden = !on; remember(on); spacer();
