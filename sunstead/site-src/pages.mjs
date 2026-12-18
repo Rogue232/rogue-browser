@@ -70,6 +70,17 @@ export function home() {
         <p class="tier__foot">${buildCta(b, SM)}</p>
       </article>`;
 
+  // The small print under the price cards (owner, Dec 18, 2026): the files-only prices, what it costs to take the
+  // files when leaving a plan, with the owner's own example worked from the catalog, and the domain.
+  const EX_MONTHS = 3;
+  const ex = catalog.filesBalance({ build: 'one_pager_launch', buildPaidCents: catalog.BUILDS.one_pager_launch.cents, planPaidCents: EX_MONTHS * catalog.PLANS.core.cents });
+  const fine = html`
+    <ul class="prices__fine">
+      <li><strong>Without a plan (design and files only):</strong> a one-pager is ${P.onePagerNoPlan} and a website is ${P.websiteNoPlan}. Extra pages are ${P.extraPage} each. Hosting, updates, form alerts and phone answering aren’t included without a plan.</li>
+      <li><strong>Cancel and want your files?</strong> Pay what’s left of the files-only price, within ${catalog.FILES_WINDOW_DAYS} days of cancelling. Example: a ${P.onePager} one-pager on ${N.leadCatch}, cancelled after ${EX_MONTHS} paid months. You’ve paid ${catalog.dollars(ex.paidCents)} (<span class="nowrap">${P.onePager} + ${EX_MONTHS} × ${P.leadCatch}</span>), so ${catalog.dollars(ex.remainingCents)} takes your files. Free months and setup fees don’t count.</li>
+      <li><strong>Your domain is always yours.</strong> It’s registered in your name, and if you leave it transfers to you free.</li>
+    </ul>`;
+
   // Three short answers, shown open: nothing to tap. The rest are on the FAQ page.
   const homeFaq = [
     { q: 'Do I pay before I see my site?', a: 'No. Your preview is free, no card. You pay after you approve it.' },
@@ -139,6 +150,7 @@ export function home() {
       ${tier(FRONT_DESK, { price: per(P.frontDesk), sub: `+ ${P.phoneSetup} setup`, extra: demo })}
       ${tier(REVENUE, { price: per(P.revenueRecovery), sub: `While in pilot, + ${P.revenueSetup} setup` })}
     </div>
+    ${fine}
     <p class="prices__builds"><a class="text-link" href="/plans/">See full plans</a></p>
     <p class="go">${previewCta('pricing')}</p>
   </div>

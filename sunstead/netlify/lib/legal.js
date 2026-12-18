@@ -17,6 +17,10 @@
 // ON THE DAY THIS SHIPS: set VERSION to that day's date, then run `npm run legal:publish` and `npm run build`.
 const VERSION = '2026-12-17';
 const PREVIOUS = '2026-12-13';
+// The version production serves (shipped Dec 17, 2026). While VERSION equals it, the ship check doesn't ask for
+// today's date: a later deploy of the same text keeps its effective date. A new VERSION must ship on its own date;
+// set LIVE_VERSION to it once it has.
+const LIVE_VERSION = '2026-12-17';
 const longDate = (v) => new Date(v + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 const LEGAL = {
@@ -66,4 +70,4 @@ function current() {
   return { terms: LEGAL.terms.version, privacy: LEGAL.privacy.version };
 }
 
-module.exports = { LEGAL, VERSION, PREVIOUS, VERSIONS, CONSENT_TEXT, SURFACES, acceptance, current, published, archivePath, longDate, noticeKey };
+module.exports = { LEGAL, VERSION, PREVIOUS, LIVE_VERSION, VERSIONS, CONSENT_TEXT, SURFACES, acceptance, current, published, archivePath, longDate, noticeKey };

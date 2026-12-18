@@ -47,8 +47,11 @@ Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an ema
 - Website: **$1,950 one-time, then your plan.** Up to 6 pages: Home, Services, Gallery, About, Contact, and one service-area page.
 - Extra pages: **$200 each.**
 - Without a plan (design and files only): **$1,950** for the one-pager, **$3,350** for the website (owner, Dec 11, 2026).
-  Shown on Plans (and in the FAQ), never on Home: Home's build cards show the with-a-plan price only, with
-  "One-time, with a plan" under it. The plan price stays the headline price.
+  Shown on Plans, in the FAQ, and on Home in the small print under the price cards (owner, Dec 18, 2026): Home's
+  build cards show the with-a-plan price with "One-time, with a plan" under it, and the three small-print lines
+  below the cards give the files-only prices and the extra-page price, the files balance with the owner's worked
+  example (a $950 one-pager on Lead Catch, 3 paid months: $1,400 paid, $550 takes the files; worked from
+  `catalog.filesBalance`, never typed), and "Your domain is always yours." The plan price stays the headline price.
 - **Ambitious Build:** custom scope (10 or more pages, custom animation, more than one location,
   integrations). No fixed price and no Stripe product: Nick quotes it free from the form
   (`need=build-ambitious`), then invoices it. CTA: "Fill out the form for a free quote". It runs on a plan.
@@ -308,7 +311,10 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
   `legal_notices`). A client is held to new terms 30 days after **their own** notice; with no notice sent they see
   the banner and are never blocked.
   **Before production:** `npm run ship:check` fails while a placeholder or TODO remains, a fingerprint is stale, or
-  `VERSION` is not the deploy date (set `VERSION` to the deploy date, then `npm run legal:publish` and build).
+  a `VERSION` that hasn't shipped yet is not dated the deploy date (set `VERSION` to the deploy date, then
+  `npm run legal:publish` and build). The version production serves is `LIVE_VERSION` in `netlify/lib/legal.js`
+  (2026-12-17, shipped that day): while `VERSION` equals it, later deploys keep that effective date. After a new
+  version ships, set `LIVE_VERSION` to it.
   `npm run legal:export` writes one PDF for the lawyer into `legal-export/` (git-ignored): every current document,
   the open TODOs, the log schema, Maya's greeting, a sample recovery email marked "DRAFT, not in use" and the
   retention schedule. The exact checkbox wording also lives in `netlify/lib/legal.js`.
@@ -534,7 +540,7 @@ pages on sunsteadstudio.com still show the credit; that's allowed, not required.
 
 **Home ("two-tone dawn", owner, Dec 15, 2026; conversion pass Dec 16, 2026).** Reader: a trade owner on a phone in
 the truck, who scrolls once and taps "See your free preview". **The hero is the owner's and is not to be changed.**
-Everything below it is short except the prices: **about 700 words below the hero** (a test holds it under 760). Order:
+Everything below it is short except the prices: **about 820 words below the hero** (a test holds it under 880). Order:
 hero; three pain cards (headline + one sentence each, the owner's copy); How it works (three short steps, one row on
 desktop, a compact list with small inline numbers on a phone); pricing as paper cards in two rows (owner, Dec 18,
 2026: the single white "receipt" panel is gone for good): "Build it" (One-pager, Website, Ambitious Build) and

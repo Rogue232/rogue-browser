@@ -1000,6 +1000,11 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .tier__foot { align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding-top: var(--s-2); }
 .tier__foot .demo-link { min-height: 2.75rem; }
 @media (max-width: 519px) { .tier__foot > .btn { width: 100%; } }
+/* the small print under the cards: files-only prices, the files balance with one worked example, the domain */
+.prices .prices__fine { display: grid; gap: var(--s-4); margin-top: var(--s-6); font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
+.prices__fine > li { padding-top: var(--s-3); border-top: 1px solid var(--line-strong); max-width: 68ch; }
+.prices__fine strong { color: var(--ink); font-weight: 600; }
+@media (min-width: 900px) { .prices .prices__fine { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); } }
 .prices__builds { margin-top: var(--s-5); }
 .prices__builds .text-link { display: flex; width: fit-content; }
 .prices .go { margin-top: var(--s-4); }

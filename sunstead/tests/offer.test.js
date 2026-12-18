@@ -184,7 +184,7 @@ test('Home: one call to action in the same words, a sticky bar for phones, and t
   assert.match(js, /TEST-SWEEP/, 'test probes are kept out of generate_lead');
   const below = html.slice(html.indexOf('</section>'));
   const t = text(below.slice(0, below.indexOf('<footer')));
-  assert.ok(t.split(/\s+/).filter(Boolean).length <= 760, 'below the hero stays in hand (about 700 words now that each price card lists everything it includes)');
+  assert.ok(t.split(/\s+/).filter(Boolean).length <= 880, 'below the hero stays in hand (about 820 words: full price cards and the small print under them)');
 });
 
 test('a button under every price opens the quote form with that plan or build picked, never a checkout (owner, Dec 18, 2026)', () => {

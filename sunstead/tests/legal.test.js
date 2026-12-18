@@ -136,7 +136,8 @@ test('ship check: production is refused while a placeholder or a TODO remains; t
   for (const k of ['terms', 'privacy']) assert.ok(T.plainText(k).includes('Sunstead Studio, a Florida business in Lutz, Florida'), k);
   for (const k of T.DOC_KEYS) assert.doesNotMatch(T.plainText(k), /doing business as|\bNick\b|TODO/, k);
   assert.ok(!list.some((l) => /fingerprint|text changed|legal_documents rows|not in netlify/.test(l)), 'the published fingerprints and the migration are in step');
-  assert.ok(findings({ today: '2099-01-01' }).some((l) => l.includes('effective date')), 'a stale effective date is caught');
+  assert.ok(findings({ today: '2099-01-01', live: '' }).some((l) => l.includes('effective date')), 'a version that has not shipped must be dated the day it ships');
+  assert.deepEqual(findings({ today: '2099-01-01' }), [], 'the version already live keeps its effective date on later deploys');
   const pkg = JSON.parse(read('package.json'));
   for (const s of ['legal:publish', 'legal:export', 'ship:check']) assert.ok(pkg.scripts[s], `npm run ${s}`);
 });

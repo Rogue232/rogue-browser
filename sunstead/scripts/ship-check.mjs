@@ -5,7 +5,8 @@
 //   - a built legal page still shows a placeholder or a TODO
 //   - a published fingerprint no longer matches the text (run npm run legal:publish)
 //   - the migration's legal_documents rows don't match the published versions
-//   - the effective date isn't today's date (new clients agree to the version dated the day it ships)
+//   - a version that hasn't shipped yet isn't dated today (new clients agree to the version dated the day it
+//     ships; once it is live, LIVE_VERSION in netlify/lib/legal.js, later deploys keep its date)
 // Pass --preview to list the same findings without failing (a preview deploy may carry TODOs).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -15,9 +16,9 @@ import { createRequire } from 'node:module';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const T = require(path.join(ROOT, 'netlify/lib/legal-text.js'));
-const { LEGAL, VERSION, VERSIONS } = require(path.join(ROOT, 'netlify/lib/legal.js'));
+const { LEGAL, VERSION, LIVE_VERSION, VERSIONS } = require(path.join(ROOT, 'netlify/lib/legal.js'));
 
-export function findings({ today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()) } = {}) {
+export function findings({ today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()), live = LIVE_VERSION } = {}) {
   const out = [];
   const PLACEHOLDER = /\[[A-Z][A-Z ]+\]/;
   if (PLACEHOLDER.test(T.ENTITY)) out.push(`The legal entity name is still a placeholder: ${T.ENTITY} (ENTITY in netlify/lib/legal-text.js).`);
@@ -36,7 +37,7 @@ export function findings({ today = new Intl.DateTimeFormat('en-CA', { timeZone: 
   }
   const sql = readFileSync(path.join(ROOT, 'supabase/migration-legal-dec17.sql'), 'utf8');
   for (const v of VERSIONS) if (!sql.includes(`'${v.document}', '${v.version}', ${v.number}, '${v.effective}', '${v.sha256}'`)) out.push(`The migration's legal_documents rows are missing ${v.document} ${v.version} as published (npm run legal:publish).`);
-  if (VERSION !== today) out.push(`The effective date is ${VERSION} and today is ${today}: set VERSION in netlify/lib/legal.js to the deploy date, then npm run legal:publish and npm run build.`);
+  if (VERSION !== live && VERSION !== today) out.push(`The effective date is ${VERSION} and today is ${today}: set VERSION in netlify/lib/legal.js to the deploy date, then npm run legal:publish and npm run build.`);
   return out;
 }
 
