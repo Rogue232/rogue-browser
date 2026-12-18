@@ -33,6 +33,10 @@ const sites = {
   },
 };
 
+// Client-kit clients that are live are added from the generated list (their tag is typed once, in
+// their own client.json). Previews and samples never appear here: a preview carries no tag.
+for (const [key, row] of Object.entries(require('./kit-clients').siteRows())) if (!sites[key]) sites[key] = row;
+
 const TAG = /^G-[A-Z0-9]{6,14}$/;
 // Every G- tag ID written in a page's HTML (the script address and the config call), without repeats.
 function tagsIn(html) {

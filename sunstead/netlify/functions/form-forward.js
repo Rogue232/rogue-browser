@@ -16,6 +16,9 @@
 //   - A known business with no alert address on file yet (Lincoln, Dec 13, 2026) -> the address saved
 //                     in the admin view when there is one; until then hello@ only, marked not forwarded.
 //   - Sunstead's own form (sunstead-inquiry) -> one email to hello@, reply-to the person who wrote.
+//   - A client-kit client (a row from clients.generated.json): live -> the owner's alert addresses + a
+//                     copy to hello@, subject "New quote request: <service> - <name>". A preview or a
+//                     sample -> hello@ only, stored as a test, never counted.
 //   - Unknown form -> hello@ only, flagged unconfigured. Never dropped silently.
 //
 // The standard for every alert (owner, Dec 13, 2026): at once to the owner's email, from the alerts
@@ -44,6 +47,7 @@ const crypto = require('crypto');
 const { sendEmail, templates, OWNER } = require('../lib/email');
 const { json, parseBody } = require('../lib/http');
 const { findOwner } = require('../lib/form-owners');
+const kit = require('../lib/kit-clients');
 const autopilot = require('../lib/autopilot');
 const leadRecord = require('../lib/stations/product/lead-record');
 const spam = require('../lib/spam-score');
@@ -137,7 +141,8 @@ exports.handler = async (event) => {
   // Not in the code map, or in it with no alert address yet: a route saved in the admin view can name
   // the address. Looked up with a short time limit; any problem leaves the alert going to hello@ only.
   let route;
-  if (!owner || !owner.ownerEmail) {
+  // A client-kit preview never reaches an owner, whatever is saved in the admin view.
+  if ((!owner || !owner.ownerEmail) && !(owner && owner.preview)) {
     route = await Promise.race([
       leadRecord.findRoute(formName, payload.site_url).catch(() => null),
       new Promise((resolve) => setTimeout(() => resolve(null), 2000)),
@@ -156,13 +161,29 @@ exports.handler = async (event) => {
   const business = owner ? owner.business : null;
   const to = owner && owner.ownerEmail ? owner.ownerEmail : null;
   const house = !!(owner && owner.house);
+  // Client-kit clients: the alert's subject names the service and the customer.
+  const kitSubject = owner && owner.kit
+    ? kit.alertSubject({ service: kit.serviceOf(payload.data), name: submitterField(payload, ['name', 'full_name', 'fullname', 'customer_name']) })
+    : null;
 
   const sends = [];
   let lead = null;
   let heldKind = null;
   if (isTest) {
     console.log(`[form-forward] ${TEST_TAG} probe received — form "${formName}" (${business || 'unknown'}); routing to ${OWNER} only`);
-    sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, test: true }) }));
+    if (kitSubject) {
+      // A client-kit probe is the owner's alert itself (same subject, same text, reply-to the person
+      // who filled the form), sent to the studio inbox only, so one probe proves the whole email.
+      const email = submitterEmail(payload);
+      const alert = templates.formLeadOwner(null, fieldLines, email ? {} : { noReply: true });
+      sends.push(sendEmail({
+        to: OWNER,
+        from: alert.from,
+        subject: `[${TEST_TAG}] ${kitSubject}`,
+        text: `${TEST_TAG} probe for ${business} (form "${formName}"). Sent to the studio inbox only: not to the owner, and not counted as a lead. Below is the alert as the owner gets it.\n\n${alert.text}`,
+        replyTo: email || OWNER,
+      }));
+    } else sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, test: true }) }));
   } else {
     const email = submitterEmail(payload);
     // Two guards in front of the owner's inbox (Dec 13, 2026). Neither ever loses a submission: it is
@@ -200,6 +221,7 @@ exports.handler = async (event) => {
       sends.push(sendEmail({
         to,
         ...templates.formLeadOwner(name, fieldLines, opts),
+        ...(kitSubject ? { subject: kitSubject } : {}),
         // Reply-to is the customer. With no address from them, a reply comes to the studio inbox
         // rather than to an alerts address nobody reads.
         replyTo: email || OWNER,
@@ -207,7 +229,8 @@ exports.handler = async (event) => {
     }
     // Sunstead's own form: the alert above already went to this inbox, so there is no second copy.
     if (!house && !held) {
-      const why = owner && !to ? `no alert address is on file for ${business}. Save one in Owner view → ${business} → Lead form routes` : null;
+      const why = owner && owner.preview ? `${business} is a preview (its client.json says so), so requests come here only. Nothing is counted as a lead`
+        : owner && !to ? `no alert address is on file for ${business}. Save one in Owner view → ${business} → Lead form routes` : null;
       sends.push(sendEmail({ to: OWNER, ...templates.formLeadCopy({ business, formName, fieldLines, known: !!to, why, noReply: !email }), ...(email ? { replyTo: email } : {}) }));
     }
   }

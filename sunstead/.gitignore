@@ -4,3 +4,8 @@
 scripts/demo-line/.env
 scripts/demo-line/.state.json
 legal-export/
+
+# Client kit: built client sites and their ZIPs, and the checker's list
+dist/
+clients/*/todo.md
+clients/zz-*/

@@ -20,6 +20,10 @@
 //   ownerEmail: null  no alert address on file yet. The address saved in Owner view → client → Lead form
 //                   routes is used when there is one; until then the studio inbox gets it, marked as
 //                   not forwarded.
+//   kit: true       a client-kit client, added from clients.generated.json (see kit-clients.js). Its alert
+//                   subject is "New quote request: <service> - <name>". `preview: true` on such a row
+//                   means the site isn't live: the studio inbox only, stored as a test, never counted,
+//                   and no saved route can send it to an owner.
 //   lead: false     a form that isn't a quote form (a job application, say). The owner still gets it at
 //                   once; it is stored as `other` and never counted as a lead. `label` names the form
 //                   in the alert.
@@ -54,6 +58,10 @@ const forms = {
     timezone: 'America/New_York',
   },
 };
+
+// Client-kit clients (clients/<slug>/client.json) are added from the generated list, never typed here.
+// A row typed above always wins, so a kit client can never take over an existing form.
+for (const [name, row] of Object.entries(require('./kit-clients').formRows())) if (!forms[name]) forms[name] = row;
 
 function hostOf(urlOrHost) {
   if (!urlOrHost) return null;

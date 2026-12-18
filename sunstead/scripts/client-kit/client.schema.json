@@ -1,0 +1,223 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sunsteadstudio.com/schemas/client.json",
+  "title": "Sunstead client kit: one client's facts",
+  "description": "clients/<slug>/client.json. Every business fact a client's site shows lives here and nowhere else. Prices are never typed here: they are read from netlify/lib/catalog.js by tier.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "stage", "tier", "template", "build", "extra_pages", "business", "services", "copy"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40, "description": "Folder name, form name prefix (<slug>-quote) and build folder." },
+    "sample": { "type": "boolean", "description": "true marks made-up SAMPLE data. A sample can be built as a preview and can never go live." },
+    "stage": { "enum": ["preview", "live"], "description": "preview: free pre-payment preview (noindex, no GA4, form to hello@ only, banner). live: the real site. This is the only switch." },
+    "tier": { "enum": ["lead_catch", "front_desk", "revenue_recovery"] },
+    "template": { "enum": ["hvac", "roofing"] },
+    "build": { "enum": ["one_pager", "website"] },
+    "extra_pages": { "type": "integer", "minimum": 0, "maximum": 20 },
+
+    "business": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display_name", "main_service", "phone", "city", "state"],
+      "properties": {
+        "legal_name": { "type": "string", "minLength": 2 },
+        "display_name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "owner_first_name": { "type": "string", "minLength": 1 },
+        "main_service": { "type": "string", "minLength": 3, "maxLength": 60, "description": "Used in page titles: \"<main service> in <city> | <display_name>\"." },
+        "phone": {
+          "type": "object", "additionalProperties": false, "required": ["display", "e164"],
+          "properties": {
+            "display": { "type": "string", "pattern": "^\\(\\d{3}\\) \\d{3}-\\d{4}$" },
+            "e164": { "type": "string", "pattern": "^\\+1\\d{10}$" }
+          }
+        },
+        "email_public": { "type": "string", "format": "email" },
+        "service_area_business": { "type": "boolean", "description": "true: customers never come to the business, so no street address is shown or stored in the Google markup." },
+        "address": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "street": { "type": "string", "minLength": 3 } }
+        },
+        "city": { "type": "string", "minLength": 2 },
+        "state": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "zip": { "type": "string", "pattern": "^\\d{5}$" },
+        "service_area_line": { "type": "string", "minLength": 10, "maxLength": 160, "description": "One honest sentence. Never a list of towns." },
+        "hours": {
+          "type": "object", "additionalProperties": false,
+          "required": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+          "properties": {
+            "mon": { "$ref": "#/definitions/day" }, "tue": { "$ref": "#/definitions/day" }, "wed": { "$ref": "#/definitions/day" },
+            "thu": { "$ref": "#/definitions/day" }, "fri": { "$ref": "#/definitions/day" }, "sat": { "$ref": "#/definitions/day" },
+            "sun": { "$ref": "#/definitions/day" }
+          }
+        },
+        "license_number": { "type": "string", "minLength": 2 },
+        "year_founded": { "type": "integer", "minimum": 1850, "maximum": 2100 }
+      }
+    },
+
+    "services": {
+      "type": "array", "minItems": 1, "maxItems": 12,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "one_line", "page"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 50 },
+          "one_line": { "type": "string", "minLength": 10, "maxLength": 260 },
+          "page": { "type": "boolean", "description": "true gives the service its own page (website builds only; counts as a page)." },
+          "details": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 10 }, "description": "Paragraphs for the service's own page (page: true)." },
+          "form_label": { "type": "string", "maxLength": 50, "description": "How it reads in the form's service picker, when different from the name." },
+          "sub": { "type": "string", "maxLength": 60, "description": "Roofing: the small line under the service name in the price table." },
+          "lasts": { "type": "string", "maxLength": 40, "description": "Roofing: how long it lasts, as the client states it." },
+          "time_on_site": { "type": "string", "maxLength": 40, "description": "Roofing: how long the crew is on site." },
+          "starting_range": { "type": "string", "maxLength": 40, "description": "Roofing: the client's own starting price range, or \"Free\". Left out, the price column is hidden." },
+          "range_note": { "type": "string", "maxLength": 80 }
+        }
+      }
+    },
+    "emergency_service": { "type": "boolean" },
+    "emergency_line": { "type": "string", "minLength": 10, "maxLength": 260 },
+
+    "brand": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "palette": {
+          "type": "array", "minItems": 5, "maxItems": 5,
+          "items": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "description": "Five colours, in this order: dark (text and dark bands), accent (buttons and links), background, surface (second background), muted text. Leave out to keep the template's own."
+        },
+        "logo": { "type": "string", "pattern": "^photos/[A-Za-z0-9._-]+$" },
+        "signature_move": { "type": "string", "minLength": 15, "maxLength": 200, "description": "One sentence: the design detail that is this client's alone. No two clients share one." },
+        "tagline": { "type": "string", "maxLength": 90, "description": "Only if the client said it." }
+      }
+    },
+
+    "proof": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "google_rating": {
+          "type": "object", "additionalProperties": false, "required": ["value", "count", "as_of", "url"],
+          "properties": {
+            "value": { "type": "number", "minimum": 1, "maximum": 5 },
+            "count": { "type": "integer", "minimum": 1 },
+            "as_of": { "type": "string", "format": "date" },
+            "url": { "type": "string", "format": "uri" }
+          }
+        },
+        "reviews": {
+          "type": "array", "maxItems": 12,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["text", "name", "source", "url"],
+            "properties": {
+              "text": { "type": "string", "minLength": 10, "maxLength": 420 },
+              "name": { "type": "string", "minLength": 2 },
+              "source": { "type": "string", "minLength": 2, "description": "Where the review is published, for example Google." },
+              "url": { "type": "string", "format": "uri" },
+              "town": { "type": "string" },
+              "job": { "type": "string" }
+            }
+          }
+        },
+        "photos": {
+          "type": "array", "maxItems": 40,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["file", "alt"],
+            "properties": {
+              "file": { "type": "string", "pattern": "^(photos/|approved:|standin:)[A-Za-z0-9._-]+\\.(jpe?g|png|webp)$", "description": "photos/<file> is the client's own photo. approved:<file> (templates/_approved-heroes) and standin:<file> (the template's stand-ins) are allowed in preview only." },
+              "alt": { "type": "string", "minLength": 8, "maxLength": 240 },
+              "slot": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Where the template shows it. Each template lists its slots in its README." },
+              "focus": { "type": "string", "pattern": "^\\d{1,3}% \\d{1,3}%$" }
+            }
+          }
+        },
+        "before_after": {
+          "type": "array", "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["before", "after", "alt_before", "alt_after", "same_base_photo"],
+            "properties": {
+              "before": { "type": "string", "pattern": "^photos/[A-Za-z0-9._-]+$" },
+              "after": { "type": "string", "pattern": "^photos/[A-Za-z0-9._-]+$" },
+              "alt_before": { "type": "string", "minLength": 8 },
+              "alt_after": { "type": "string", "minLength": 8 },
+              "same_base_photo": { "const": true, "description": "Both pictures show the same place from the same spot. Anything else is not a before and after." }
+            }
+          }
+        }
+      }
+    },
+
+    "lead_alerts": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "alert_emails": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "format": "email" } },
+        "cc": { "const": "hello@sunsteadstudio.com", "description": "Always on. Not editable." },
+        "form_fields": {
+          "type": "array", "minItems": 2,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "description": "Default: name, phone, email, service, message, preferred_time. A template may offer more (its README lists them)."
+        }
+      }
+    },
+
+    "google": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "gbp_url": { "type": "string", "format": "uri" },
+        "gbp_place_id": { "type": "string", "minLength": 10 },
+        "categories": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "minLength": 2 } },
+        "ga4_measurement_id": { "type": "string", "pattern": "^G-[A-Z0-9]{6,14}$" },
+        "search_console_verified": { "type": "boolean" }
+      }
+    },
+
+    "domain": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^([a-z0-9-]+\\.)+[a-z]{2,}$" },
+        "registrar": { "type": "string", "minLength": 2 },
+        "owned_by_client": { "const": true, "description": "The domain is registered in the client's name. Always." }
+      }
+    },
+
+    "plan": {
+      "type": "object", "additionalProperties": false,
+      "description": "The monthly price, setup fee and updates per month are READ from netlify/lib/catalog.js by tier. Typing a price here fails the check.",
+      "properties": {
+        "start_date": { "type": "string", "format": "date" },
+        "billing": { "enum": ["monthly", "yearly"] }
+      }
+    },
+
+    "front_desk": { "type": "object", "additionalProperties": false, "required": ["enabled"], "properties": { "enabled": { "type": "boolean" } } },
+    "revenue_recovery": { "type": "object", "additionalProperties": false, "required": ["enabled"], "properties": { "enabled": { "type": "boolean" } } },
+
+    "preview": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "bar_token": { "type": "string", "pattern": "^[A-Za-z0-9_-]{12,80}$", "description": "The token from Owner view → Previews. Puts the Approve bar on the preview. A live build that still has it fails." }
+      }
+    },
+
+    "copy": {
+      "type": "object",
+      "required": ["confirmed"],
+      "description": "The sentences the site says in the client's voice. `npm run client:new` fills these with the trade's starter wording. confirmed stays false until the client has read them: a preview may show unconfirmed wording, a live site may not.",
+      "properties": { "confirmed": { "type": "boolean" } },
+      "additionalProperties": { "type": ["string", "array", "object"] }
+    },
+
+    "content": {
+      "type": "object",
+      "description": "Optional sections some templates have (credentials, projects, a price table). Each template's content.schema.json describes its own. A section with nothing in it is left off the page."
+    }
+  },
+  "definitions": {
+    "day": {
+      "x-say": "should be \"closed\" or { \"open\": \"07:00\", \"close\": \"18:00\" } in 24-hour time",
+      "oneOf": [
+        { "const": "closed" },
+        { "type": "object", "additionalProperties": false, "required": ["open", "close"],
+          "properties": { "open": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" }, "close": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" } } }
+      ]
+    }
+  }
+}

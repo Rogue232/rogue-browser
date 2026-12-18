@@ -1,0 +1,41 @@
+/* Lead Catch additions every template gets. Colours come from the template's own variables
+   (--kit-ink, --kit-paper are set by each template's kit block). */
+.form-consent { font-size: 0.875rem; line-height: 1.5; margin: 0; }
+.form-consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; position: relative; }
+.form-consent a::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+.kit-preview {
+  position: fixed;
+  left: 12px;
+  /* --kit-bar is the height of the template's phone bar, set only at the widths where the bar shows. */
+  bottom: calc(max(12px, var(--kit-bar, 0px) + 8px) + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  margin: 0;
+  max-width: calc(100vw - 24px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--kit-ink, #222);
+  color: var(--kit-paper, #fff);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--kit-paper, #fff) 40%, transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* One line on a phone: the short label there, the full one where there is room. */
+.kit-preview .kit-short { display: none; }
+@media (max-width: 560px) { .kit-preview .kit-long { display: none; } .kit-preview .kit-short { display: inline; } }
+/* When the phone bar steps aside, the tag drops back to the corner with it. */
+html:has(.callbar.is-hidden) .kit-preview, html:has(.mbar.is-away) .kit-preview { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+/* Room under the footer, so the tag never sits on its last line. */
+html:has(.kit-preview) body::after { content: ""; display: block; height: 48px; background: var(--kit-ink, #222); }
+/* The tag never sits on the field being typed in: scrolling to a focused field leaves room for it. */
+html:has(.kit-preview) { scroll-padding-bottom: calc(var(--kit-bar, 0px) + 72px); }
+.form-status a, .copy-tel { color: inherit; }
+.copy-tel { text-decoration: none; white-space: nowrap; }
+.copy-tel:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media print { .kit-preview, html:has(.kit-preview) body::after { display: none; } }

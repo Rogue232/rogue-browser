@@ -1,0 +1,21 @@
+{
+  "note": "GENERATED from clients/*/client.json by the client kit (npm run client:build). Never edit by hand.",
+  "clients": [
+    {
+      "slug": "sample-hvac",
+      "form": "sample-hvac-quote",
+      "business": "NorthPeak Heating & Air",
+      "stage": "preview",
+      "sample": true,
+      "tier": "lead_catch"
+    },
+    {
+      "slug": "sample-roofing",
+      "form": "sample-roofing-quote",
+      "business": "Ridgeline Roofing Co.",
+      "stage": "preview",
+      "sample": true,
+      "tier": "lead_catch"
+    }
+  ]
+}

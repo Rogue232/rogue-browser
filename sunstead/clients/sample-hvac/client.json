@@ -1,0 +1,99 @@
+{
+  "$schema": "../../scripts/client-kit/client.schema.json",
+  "slug": "sample-hvac",
+  "sample": true,
+  "stage": "preview",
+  "tier": "lead_catch",
+  "template": "hvac",
+  "build": "website",
+  "extra_pages": 0,
+
+  "business": {
+    "legal_name": "SAMPLE NorthPeak Heating & Air LLC",
+    "display_name": "NorthPeak Heating & Air",
+    "owner_first_name": "Sam",
+    "main_service": "Heating & air conditioning",
+    "phone": { "display": "(555) 014-2290", "e164": "+15550142290" },
+    "email_public": "hello@northpeak.example",
+    "service_area_business": true,
+    "city": "Riverton",
+    "state": "CO",
+    "zip": "80000",
+    "service_area_line": "Riverton and the river valley towns within about 30 minutes of it.",
+    "hours": {
+      "mon": { "open": "07:00", "close": "19:00" },
+      "tue": { "open": "07:00", "close": "19:00" },
+      "wed": { "open": "07:00", "close": "19:00" },
+      "thu": { "open": "07:00", "close": "19:00" },
+      "fri": { "open": "07:00", "close": "19:00" },
+      "sat": { "open": "07:00", "close": "19:00" },
+      "sun": "closed"
+    }
+  },
+
+  "services": [
+    { "name": "AC repair", "page": false, "one_line": "Warm air from the vents, a unit that hums but won’t start, water where it shouldn’t be. We find the cause, show you what failed and fix it." },
+    { "name": "Heating repair", "page": false, "one_line": "Furnaces, heat pumps and boilers that stop on the coldest night. We test before we replace anything, and you approve the price first." },
+    { "name": "System replacement", "page": false, "one_line": "When repairs stop making sense, we size a new system to your house and how you live in it, then install it cleanly and walk you through it." },
+    { "name": "Maintenance plans", "page": false, "form_label": "Maintenance plan", "one_line": "Two visits a year, one before summer and one before winter. We clean, test and adjust so small problems stay small." },
+    { "name": "Ductwork", "page": false, "one_line": "Sealing, repairs and new runs for rooms that never feel right. Better airflow means steadier temperatures and less dust." }
+  ],
+  "emergency_service": true,
+  "emergency_line": "No heat in a cold snap or no cooling in a heat wave. Call and we’ll tell you straight how soon we can be there.",
+
+  "brand": {
+    "signature_move": "SAMPLE: the phone number set huge in the wide display face, alone on its own cream screen."
+  },
+
+  "proof": {
+    "google_rating": { "value": 4.9, "count": 212, "as_of": "2026-12-01", "url": "https://example.com/SAMPLE-google-profile" },
+    "reviews": [
+      { "name": "Dana M.", "source": "Google", "url": "https://example.com/SAMPLE-review-1", "text": "Our furnace died on a Sunday night. They came out first thing Monday, explained exactly what had failed, and had it running by lunch. The price was what they quoted." },
+      { "name": "Marcus T.", "source": "Google", "url": "https://example.com/SAMPLE-review-2", "text": "Honest from start to finish. They told us our AC had years left and only needed a part, when another company wanted to replace it." },
+      { "name": "Priya K.", "source": "Google", "url": "https://example.com/SAMPLE-review-3", "text": "On time, tidy and easy to talk to. The new heat pump is quiet and the house finally feels even upstairs." }
+    ],
+    "photos": [
+      { "slot": "hero", "file": "approved:northpeak-hvac-crew-van-approved-dec14.jpg", "alt": "Four Northpeak Heating and Cooling technicians in matching uniforms standing in front of their branded white company van outside the shop" },
+      { "slot": "promise", "file": "standin:technician-outdoor-unit.webp", "alt": "A technician with a flashlight inspecting an outdoor air conditioning unit beside a white-sided house" },
+      { "slot": "services", "file": "standin:heat-pump-on-siding.webp", "alt": "A white outdoor heat pump unit mounted on a steel bracket against cream vinyl siding" },
+      { "slot": "area", "file": "standin:heat-pump-in-garden.webp", "alt": "A heat pump installed in a garden beside a brick house, between a clipped hedge and a flowering shrub" },
+      { "slot": "contact", "file": "standin:homeowner-thermostat.webp", "alt": "A woman adjusting a wall thermostat in a bright room with tall windows and a large potted plant" }
+    ]
+  },
+
+  "lead_alerts": {
+    "alert_emails": ["owner@northpeak.example"],
+    "cc": "hello@sunsteadstudio.com",
+    "form_fields": ["name", "phone", "email", "service", "message", "preferred_time"]
+  },
+
+  "google": {
+    "gbp_url": "https://example.com/SAMPLE-google-profile",
+    "categories": ["HVAC contractor", "Air conditioning repair service", "Heating contractor"],
+    "ga4_measurement_id": "G-SAMPLE0000",
+    "search_console_verified": false
+  },
+
+  "domain": { "name": "northpeak.example", "registrar": "SAMPLE registrar", "owned_by_client": true },
+
+  "plan": { "start_date": "2027-01-04", "billing": "monthly" },
+  "front_desk": { "enabled": false },
+  "revenue_recovery": { "enabled": false },
+
+  "copy": {
+    "confirmed": false,
+    "hero_headline": "Heating & cooling, done right in {city}.",
+    "hero_lead": "Repairs, new systems and seasonal tune-ups for homes in {city}, {state}, with the price agreed before any work starts.",
+    "promise_title": "A clear price.\nA real arrival time.",
+    "promise_lead": "You see the price in writing before we start, and it doesn’t change halfway through the job.",
+    "promise_body": "We give you an arrival window and keep it. If we’re running late, we call before the window closes. And when a repair will do, we won’t sell you a new system.",
+    "services_title": "Repairs, replacements and everything between.",
+    "services_lead": "One team for the furnace, the air conditioner and the ducts that connect them.",
+    "services_page_lead": "Heating and cooling work for homes in {city}, {state}. We diagnose first, quote second and only start once you say yes.",
+    "call_title": "No heat, no cooling, or just a question?",
+    "contact_lead": "Tell us what’s going on and we’ll reply with a price and a time. If it’s urgent, call {phone}.",
+    "meta_description": "Heating and air conditioning repair, system replacement, maintenance plans and ductwork for homes in {city}, {state}. Call {phone}.",
+    "thanks_title": "Request sent",
+    "thanks_lead": "Thanks. We’ll be in touch with a price and a time."
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "../../scripts/client-kit/client.schema.json",
+  "slug": "sample-roofing",
+  "sample": true,
+  "stage": "preview",
+  "tier": "lead_catch",
+  "template": "roofing",
+  "build": "website",
+  "extra_pages": 0,
+
+  "business": {
+    "legal_name": "SAMPLE Ridgeline Roofing Co. LLC",
+    "display_name": "Ridgeline Roofing Co.",
+    "owner_first_name": "Sam",
+    "main_service": "Roof replacement & storm repair",
+    "phone": { "display": "(555) 016-0142", "e164": "+15550160142" },
+    "email_public": "office@ridgeline-roofing.example",
+    "service_area_business": true,
+    "city": "Kansas City",
+    "state": "MO",
+    "zip": "64063",
+    "service_area_line": "The Kansas City metro, on both the Missouri and Kansas sides.",
+    "hours": {
+      "mon": { "open": "07:00", "close": "18:00" },
+      "tue": { "open": "07:00", "close": "18:00" },
+      "wed": { "open": "07:00", "close": "18:00" },
+      "thu": { "open": "07:00", "close": "18:00" },
+      "fri": { "open": "07:00", "close": "18:00" },
+      "sat": { "open": "08:00", "close": "12:00" },
+      "sun": "closed"
+    }
+  },
+
+  "services": [
+    { "name": "Asphalt shingle", "page": false, "form_label": "Shingle roof", "sub": "Architectural, 30-year rated", "one_line": "Synthetic underlayment, ice & water shield in valleys and eaves, new drip edge and ridge vent. Class 4 impact-rated upgrade available.", "lasts": "25–30 years", "time_on_site": "1–2 days", "starting_range": "$11,800–$17,400", "range_note": "Class 4 adds about $1,600" },
+    { "name": "Standing-seam metal", "page": false, "form_label": "Metal roof", "sub": "24-gauge Galvalume", "one_line": "Concealed-fastener panels with 1.5-inch seams, high-temp underlayment, matching trim. Snow guards on request.", "lasts": "40–60 years", "time_on_site": "3–5 days", "starting_range": "$24,500–$38,000" },
+    { "name": "Concrete & clay tile", "page": false, "form_label": "Tile roof", "sub": "Replacement and re-set", "one_line": "Structural check before we quote, battens or foam-set install, steel or copper flashing. We re-use sound tile where we can.", "lasts": "50+ years", "time_on_site": "5–8 days", "starting_range": "$29,000–$52,000" },
+    { "name": "Repairs", "page": false, "form_label": "Repair", "sub": "Leaks, flashing, storm patches", "one_line": "Missing shingles, pipe boots, chimney and skylight flashing, valley leaks. Matched to your existing roof.", "lasts": "Warranted 5 years", "time_on_site": "Same week", "starting_range": "$350–$1,900" },
+    { "name": "Inspection", "page": false, "form_label": "Storm inspection", "sub": "Storm, pre-sale or check-up", "one_line": "A roofer walks the whole roof and sends a photo report of every problem, whether or not you hire us.", "lasts": "Report in 24 hours", "time_on_site": "About 1 hour", "starting_range": "Free" }
+  ],
+  "emergency_service": true,
+  "emergency_line": "Hail and wind damage, active leaks, missing shingles. Call the storm line and a person answers.",
+
+  "brand": {
+    "signature_move": "SAMPLE: every job wears a tar-black tag with an orange stripe, like the tag wired to a shingle bundle."
+  },
+
+  "proof": {
+    "reviews": [
+      { "name": "Carol B.", "town": "Lee’s Summit, MO", "job": "Hail claim and full replacement", "source": "Google", "url": "https://example.com/SAMPLE-review-1", "text": "The first company said the hail missed us. Ridgeline went up, chalked 31 hits on one slope, and walked the adjuster through every one. Claim approved." },
+      { "name": "Wes T.", "town": "Overland Park, KS", "job": "Shingle replacement", "source": "Google", "url": "https://example.com/SAMPLE-review-2", "text": "The quote was the number we paid. The crew was on our driveway at 7, the roof was done the next afternoon, and they ran the magnet over the yard twice." },
+      { "name": "Ruth K.", "town": "Shawnee, KS", "job": "Chimney flashing repair", "source": "Google", "url": "https://example.com/SAMPLE-review-3", "text": "They told us our leak was a $480 flashing repair, not a new roof. When we do need one, they’re the first call." },
+      { "name": "Glen H.", "town": "Blue Springs, MO", "job": "Emergency tarp, then repair", "source": "Google", "url": "https://example.com/SAMPLE-review-4", "text": "Water was coming through the ceiling during the June storm. They had a tarp on in under four hours, then fixed it properly that Friday." }
+    ],
+    "photos": [
+      { "slot": "hero", "file": "approved:ridgeline-roofing-working-approved-dec14.webp", "alt": "A four-person roofing crew installing dark architectural shingles on a suburban roof, one carrying a shingle bundle, one laying a course, one kneeling with a nail gun." },
+      { "slot": "project-hargrove", "file": "standin:hip-roof-from-above.webp", "alt": "Drone view looking straight down on a large hip roof with many valleys, newly covered in brown variegated shingles." },
+      { "slot": "project-lindqvist", "file": "standin:standing-seam-farmhouse.webp", "alt": "Farmhouse with a new light gray standing-seam metal roof, seen from the air with pine trees behind." },
+      { "slot": "project-brennan", "file": "standin:gray-house-new-roof.webp", "alt": "Two-story gray-sided house with a covered front porch and a new charcoal shingle roof." },
+      { "slot": "project-pham", "file": "standin:crew-laying-shingles.webp", "focus": "50% 60%", "alt": "A five-person roofing crew in hard hats and safety vests laying gray shingles on a sunny day." },
+      { "slot": "services", "file": "standin:shingles-close-up.webp", "alt": "Close-up of dark gray architectural shingles in overlapping rows." },
+      { "slot": "storm", "file": "standin:roofer-at-chimney.webp", "alt": "A roofer in a hard hat, orange shirt and safety harness checks shingles beside a brick chimney." },
+      { "slot": "insurance", "file": "standin:inspector-with-clipboard.webp", "alt": "An inspector kneeling on a shingle roof writes notes on a clipboard next to a measuring tape." }
+    ]
+  },
+
+  "lead_alerts": {
+    "alert_emails": ["owner@ridgeline-roofing.example"],
+    "cc": "hello@sunsteadstudio.com",
+    "form_fields": ["name", "phone", "email", "street", "zip", "leak_now", "roof_age", "preferred_time", "material", "service", "message"]
+  },
+
+  "google": {
+    "gbp_url": "https://example.com/SAMPLE-google-profile",
+    "categories": ["Roofing contractor"],
+    "ga4_measurement_id": "G-SAMPLE0001",
+    "search_console_verified": false
+  },
+
+  "domain": { "name": "ridgeline-roofing.example", "registrar": "SAMPLE registrar", "owned_by_client": true },
+
+  "plan": { "start_date": "2027-01-04", "billing": "monthly" },
+  "front_desk": { "enabled": false },
+  "revenue_recovery": { "enabled": false },
+
+  "copy": {
+    "confirmed": false,
+    "meta_description": "Roof replacement, repairs and 24/7 storm help across the Kansas City metro. Free inspections, written prices and a 25-year workmanship warranty.",
+    "hero_headline": "Roof replacement & storm repair in Kansas City",
+    "hero_lead": "Free inspection, a written price before work starts, and most homes re-roofed in two days. Every replacement carries our 25‑year workmanship warranty.",
+    "hero_note": "Office answers 7am–6pm. Storm line answered 24/7.",
+    "hours_note": "Storm line answered 24/7.",
+    "roofs_title": "Recent roofs",
+    "roofs_lead": "Real jobs from the past year. Each one lists the town, what we replaced and how many days the crew was on site.",
+    "roofs_page_lead": "Five jobs from the past year across Kansas City. Each one lists the town, the scope, the size in squares and the days the crew was on site.",
+    "roofs_cta": "Want your roof on this page next year?",
+    "storm_title": "Storm damage line, answered 24/7",
+    "storm_lead": "If water is coming in, call now. A person picks up, day or night, and we tarp active leaks within 24 hours. If the damage is smaller than your deductible, we’ll tell you before you file a claim.",
+    "prices_title": "Roof types and starting prices",
+    "prices_lead": "Ranges are for a typical 2,000 sq ft Kansas City home. Your written quote is the price you pay.",
+    "reviews_title": "Reviews from homeowners",
+    "reviews_lead": "From jobs across the metro in the past two years, tagged with the town and the work we did.",
+    "starter_title": "Free quote in two minutes",
+    "starter_lead": "Start with your ZIP code. We call back within one business day to book the inspection, or the same day if your roof is leaking.",
+    "services_page_title": "Roofing services and prices",
+    "services_page_lead": "Shingle, metal and tile replacement, plus repairs. Ranges below are starting points. Your free inspection turns them into one written number.",
+    "included_title": "Included with every replacement",
+    "included_lead": "No upsell sheet at signing. These are in every quote, whatever the material.",
+    "services_cta": "Turn a range into a written price",
+    "storm_page_title": "Storm damage help, 24 hours a day",
+    "storm_page_lead": "Hail and wind damage, active leaks, missing shingles. Call the storm line and a person answers. We tarp active leaks within 24 hours, often the same day.",
+    "storm_steps_title": "The first hour after a storm",
+    "storm_steps_lead": "Do these in order. None of them need a ladder.",
+    "insurance_title": "Straight answers on insurance claims",
+    "storm_cta": "Not leaking, but worried about hail?",
+    "quote_title": "Get a free roof quote",
+    "quote_lead": "Tell us about the roof. We call back within one business day to book a free inspection, or the same day if it’s leaking.",
+    "thanks_title": "Your quote request is in",
+    "thanks_lead": "Thanks. We’ll call you within one business day to book your free inspection.",
+    "thanks_urgent": "You marked an active leak, so this request is flagged urgent."
+  },
+
+  "content": {
+    "credentials": [
+      { "icon": "shield", "title": "Licensed & insured", "detail": "Missouri and Kansas, $2M liability" },
+      { "icon": "warranty", "title": "25-yr workmanship warranty", "title_short": "25-yr warranty", "detail": "In writing, transfers if you sell" },
+      { "icon": "clip", "title": "Free inspections", "detail": "Photos of every problem we find" }
+    ],
+    "hero_tag": { "title": "The Martinez roof", "line": "Replaced in 2 days, Lee’s Summit, MO", "project": "martinez" },
+    "projects": [
+      { "id": "martinez", "photo_slot": "hero", "title": "The Martinez roof", "town": "Lee’s Summit, MO", "summary": "A May hailstorm cracked the 18-year-old 3-tab shingles across three slopes. We documented 40 hits for the adjuster, then replaced the roof with Class 4 impact-rated architectural shingles.", "scope": "Tear-off to the deck, 6 sheets of new plywood, ice & water shield, ridge vent", "size": "28 squares, 8/12 pitch", "on_site": "2 days", "insurance": "Hail claim, approved on first inspection", "days": ["Tear-off, deck repair, underlayment, drip edge", "Shingles, flashing, ridge vent, magnet sweep"] },
+      { "id": "hargrove", "title": "The Hargrove roof", "town": "Overland Park, KS", "summary": "A complex hip roof with 14 valleys that leaked at two of them. Full tear-off with woven valleys replaced by open metal ones.", "scope": "Full tear-off, open metal valleys, 4 new pipe boots", "card_scope": "Full tear-off, 46 squares, 14 valleys", "size": "46 squares", "on_site": "3 days" },
+      { "id": "lindqvist", "title": "The Lindqvist roof", "town": "Parkville, MO", "summary": "The owners wanted their last roof. We swapped worn shingles for 24-gauge standing-seam panels with concealed fasteners.", "scope": "Shingle tear-off, standing-seam metal, snow guards", "card_scope": "Shingle to standing-seam metal, 31 squares", "size": "31 squares", "on_site": "5 days" },
+      { "id": "brennan", "title": "The Brennan roof", "town": "Olathe, KS", "summary": "A 70 mph gust stripped shingles off the front slope. We tarped it that night and replaced the full roof the next week.", "scope": "Emergency tarp, then full replacement and new gutters", "card_scope": "Wind-damage replacement, 27 squares", "size": "27 squares", "on_site": "2 days" },
+      { "id": "pham", "title": "The Pham roof", "town": "Blue Springs, MO", "summary": "Hail claim on a single-story ranch. With a five-person crew, the old roof was off and the new one on in a single day.", "scope": "Tear-off, architectural shingles, new ridge cap", "size": "22 squares", "on_site": "1 day" }
+    ],
+    "price_note": "Ranges are for a typical 2,000 sq ft, two-story Kansas City home (about 26 squares) with one layer to remove. The written quote is the price you pay. The only extra is rotten decking, at $95 per sheet, and we photograph it before replacing any.",
+    "included": [
+      { "title": "Tear-off to the deck", "text": "We never lay new shingles over old ones." },
+      { "title": "Deck inspection with photos", "text": "You see any rotten wood before we replace it." },
+      { "title": "Ice & water shield", "text": "In valleys, along eaves and around every penetration." },
+      { "title": "Ventilation check", "text": "Ridge and intake vents sized to your attic." },
+      { "title": "City permit", "text": "We pull it and schedule the final inspection." },
+      { "title": "Daily cleanup and magnet sweep", "text": "Tarps over landscaping, nails swept twice." },
+      { "title": "One foreman, start to finish", "text": "The same person you meet at the inspection runs your job." },
+      { "title": "25-year workmanship warranty", "text": "Separate from the manufacturer’s, and it transfers if you sell." }
+    ],
+    "storm_steps": [
+      { "title": "Stay off the roof", "text": "Wet shingles and hidden damage make roofs slick. We’d rather come out than have you fall." },
+      { "title": "Catch the water", "text": "Buckets under drips, towels down, and move electronics and furniture away from the leak." },
+      { "title": "Take photos from the ground", "text": "Shingles in the yard, dented gutters, ceiling stains. Date-stamped photos help any claim." },
+      { "title": "Call the storm line", "text": "We tarp active leaks within 24 hours, then book a full inspection once it’s safe." }
+    ],
+    "insurance_answers": [
+      { "title": "We tell you if it isn’t worth a claim", "text": "If repairs come in under your deductible, we say so and quote the repair directly." },
+      { "title": "You keep your insurance check", "text": "We never ask you to sign over your claim or your payment." },
+      { "title": "We meet your adjuster", "text": "Our foreman walks the roof with them and shows each hit we photographed." },
+      { "title": "We don’t knock on doors after storms", "text": "If someone at your door says they’re with Ridgeline, call {phone} to check." },
+      { "title": "Tarps are priced up front", "text": "Emergency tarping runs $295–$650 depending on size, and it’s credited back if we do the repair." }
+    ],
+    "form_needs": ["Replacement", "Repair", "Storm inspection", "Not sure yet"],
+    "next_steps": [
+      { "title": "We call you back", "text": "Within one business day. Same day for active leaks." },
+      { "title": "Free inspection", "text": "About an hour on the roof, with photos of everything we find." },
+      { "title": "Written quote", "text": "One price, valid 60 days. It’s what you pay." }
+    ],
+    "warranty": "25-year workmanship warranty on every replacement, in writing. Repairs are warranted for 5 years. Manufacturer warranties are registered in your name."
+  }
+}

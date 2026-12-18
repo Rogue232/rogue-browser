@@ -501,6 +501,40 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
   As of Dec 12, 2026 production has never run `migration-fleet-dec6.sql`, `migration-autopilot-dec6.sql`
   or `migration-vendors-dec6.sql` (no HQ Fleet, Autopilot or vendor tables). Code that touches them
   must carry on without them; after running any of them, run `select public.enforce_mfa_policies();`.
+- **The client kit (Dec 18, 2026; Lead Catch only):** a client's site is built from ONE file,
+  `clients/<slug>/client.json`, the only place that client's facts live (`photos/` beside it, and
+  `changes.md`, a dated log that only grows). `templates/<trade>/` is the look (`hvac` = NorthPeak,
+  `roofing` = Ridgeline; no facts in a template), `modules/<plan>/` is what a plan adds (`lead_catch`
+  built; `front_desk` and `revenue_recovery` are a README each, and a client set to one stops the
+  build with "… module not built yet (prompt 8 / 9)"). Commands: `npm run client:new <slug> <trade>`,
+  `client:check`, `client:build` (writes `dist/<slug>/` and a ZIP with every file at its root, only
+  if every check passes), `client:deploy` (the client's own Netlify site, `sunstead-<slug>`; a live
+  site asks first), `client:log`. The plain-words guide is `docs/client-kit.md`.
+  The Netlify account protects every deploy of a NEW site with the team login (measured Dec 18, 2026:
+  the sample preview answers 401). `client:deploy` reports it as `Access  LOCKED` and never changes an
+  access setting itself; the owner sets the site to protect non-production deploys only. Form detection
+  on a new site is switched on with PUT (POST and PATCH are ignored without an error).
+  **The facts rule:** a page shows only what is in `client.json`. A missing required fact stops the
+  build and is listed in `clients/<slug>/todo.md` (written by the checker, never by hand); a missing
+  optional fact leaves its section off. An empty value counts as not given. No invented years,
+  reviews, counts, awards or licences, and no price: `plan.monthly_price` and friends are refused,
+  the money is read from the catalog by `tier`. Wording lives under `copy` and starts unconfirmed
+  (`copy.confirmed: false`): fine in a preview, a live build waits for it.
+  **Preview and live:** `"stage"` is the only switch. Preview: noindex, robots disallow, no Google
+  tag, the banner "Preview for <business>", the form reaches hello@ only, stand-in images allowed
+  (`approved:` from `templates/_approved-heroes/`, `standin:` from the template). Live: the client's
+  own photos only, their own GA4 tag, no two clients sharing a hero photo or signature move.
+  **Sunstead's side:** `netlify/lib/clients.generated.json` is written from every `client.json` by
+  `npm run build` and `client:build` (a test fails when it is stale); `netlify/lib/kit-clients.js`
+  turns it into rows that `form-owners.js` and `client-sites.js` add to their own. A typed row always
+  wins. A kit client's alert subject is "New quote request: <service> - <name>" (the body is the
+  approved lead alert); a preview or sample row has no alert address and is stored as a test. A
+  TEST-SWEEP probe on a kit form sends the owner's alert itself to hello@ only, reply-to the person
+  who filled it. So putting a kit client live includes one production deploy of Sunstead's own site.
+  The 22 checks are in `scripts/client-kit/lib/checks.mjs`; the checker never sends an email or loads
+  a live site. Photos are shrunk by `scripts/client-kit/shrink.py` (Python with Pillow, on the
+  builder's machine only). `clients/`, `templates/`, `modules/` and `dist/` never go in Sunstead's
+  own deploy zip. Carone and Lincoln are not on the kit: `docs/client-kit-moving-existing-sites.md`.
 - **Orchestra (the automation map):** `ORCHESTRA.md` lists every process in the business as a station
   (trigger, inputs, task, self-check, output, gate, next), the seven owner exceptions, the deploy rails
   and the open decisions. The stations built so far are listed in `netlify/lib/orchestra/registry.js`

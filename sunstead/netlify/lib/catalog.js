@@ -22,6 +22,9 @@ const REVENUE_RECOVERY_MONTHLY = 1050;
 const REVENUE_RECOVERY_SETUP = 750;
 const ANNUAL_MULTIPLE = 10; // a yearly plan is billed at 10x its monthly rate
 const FILES_WINDOW_DAYS = 60; // after cancelling: how long the remaining files balance can be paid
+// Small updates a month on every plan. The client portal's limit (submit-request) and a client site's
+// build report read this; the plan lists say it in words.
+const SMALL_UPDATES_PER_MONTH = 2;
 
 // The plans a client can be on, cheapest first (the upgrade ladder), and the plans a checkout may sell.
 // The three legacy keys in PLANS below are kept only so Stripe payments made on them are still
@@ -247,6 +250,7 @@ function renewalLine({ plan = null, interval = 'month' } = {}) {
 }
 
 module.exports = {
+  SMALL_UPDATES_PER_MONTH,
   BUNDLES, PLANS, BUILDS, QUOTED_BUILDS, EXTRAS, ADDONS, PLAN_ORDER, OFFERED_PLANS, SHOWN_PLANS, YEARLY_PLANS, OFFERED_BUILDS, identify, checkoutUrl, upgradeTargets,
   REVENUE_RECOVERY_MONTHLY, REVENUE_RECOVERY_SETUP, ANNUAL_MULTIPLE, FILES_WINDOW_DAYS,
   filesTargetCents, filesUnlockMonths, filesBalance, filesTable, dollars, setupCents, renewalLine,
