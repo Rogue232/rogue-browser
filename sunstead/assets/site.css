@@ -202,6 +202,8 @@ html { scroll-padding-top: calc(var(--head) + 1.5rem); }
 .btn--primary { background: var(--action); color: #fff; }
 .btn--primary svg { width: 0.875rem; height: 0.875rem; flex: none; transition: transform 200ms var(--ease-out); }
 .btn--secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+/* the button under a price: the brand's teal as an outline, so the filled "See your free preview" still leads */
+.btn--brand { background: transparent; color: var(--link); border-color: var(--action); }
 .btn--call { gap: var(--s-2); }
 .btn--call svg { width: 1.125rem; height: 1.125rem; flex: none; color: var(--link); }
 .btn--sm { min-height: 2.75rem; padding: 0 1.125rem; font-size: 0.9375rem; }
@@ -216,6 +218,7 @@ html { scroll-padding-top: calc(var(--head) + 1.5rem); }
   .btn--primary:hover { background: var(--action-hover); }
   .btn--primary:hover svg { transform: translateX(3px); }
   .btn--secondary:hover { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 4%, transparent); }
+  .btn--brand:hover { background: var(--action); color: #fff; }
   .text-link:hover { text-decoration-color: currentColor; }
 }
 
@@ -973,23 +976,27 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 
 /* ---- prices: paper cards in two rows, the builds (pay once) and the plans (pay monthly), each with its own
    quiet button under the price (owner, Dec 18, 2026). The bars say which plan holds which: one, two, three. */
-.prices__group { margin: var(--s-6) 0 var(--s-3); font: 800 1rem/1.2 var(--display); letter-spacing: 0.01em; }
+.prices__group { margin: var(--s-6) 0 var(--s-3); font: 800 1.125rem/1.2 var(--display); letter-spacing: 0.01em; }
 .home > .section > .wrap > h2 + .prices__group { margin-top: 0; }
 .tiers { display: grid; gap: var(--s-4); }
-.tier { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-5); background: var(--card);
-  border: 1px solid var(--line-strong); border-top: var(--rule); border-radius: 0 0 var(--r-md) var(--r-md); }
+.tier { position: relative; overflow: hidden; display: grid; gap: var(--s-3); align-content: start; padding: calc(var(--s-5) + 0.375rem) var(--s-5) var(--s-5);
+  background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+/* the brand stripe across the top of each card: sky, then sky and sun, then sky, sun and orange, the way the
+   plan bars light up; the builds carry the stripe's teal */
+.tier::before { content: ""; position: absolute; inset: 0 0 auto; height: 0.375rem; background: var(--stripe-teal); }
+.tier--1::before { background: var(--stripe-sky); }
+.tier--2::before { background: linear-gradient(90deg, var(--stripe-sky) 0 50%, var(--stripe-sun) 50% 100%); }
+.tier--3::before { background: linear-gradient(90deg, var(--stripe-sky) 0 33.34%, var(--stripe-sun) 33.34% 66.67%, var(--stripe-orange) 66.67% 100%); }
 .tier__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .tier__top h4 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
 .tier__top .glyph { flex: none; }
 .tier__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.375rem; font: 800 clamp(1.75rem, 0.6vw + 1.6rem, 2.125rem)/1.05 var(--display); font-variant-numeric: tabular-nums; }
 .tier__unit { font: 500 1rem/1 var(--font); color: var(--muted); }
 .tier__sub { flex-basis: 100%; margin-top: var(--s-2); font: 600 0.9375rem/1.3 var(--font); }
-.tier__note { font-weight: 500; line-height: 1.4; }
-.tier__list { display: grid; align-content: start; gap: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: 1rem; }
-.tier__list li { position: relative; padding-left: 1.125rem; line-height: 1.4; }
-.tier__list li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--stripe-orange); }
-.tier__list li.is-carry { font-weight: 600; }
-.tier__list li.is-carry::before { background: var(--ink); }
+.tier__note { line-height: 1.45; color: var(--muted); }
+.tier__note strong { color: var(--ink); font-weight: 600; }
+.tier__list { align-content: start; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--line); font-size: 1rem; }
+.tier__list li { line-height: 1.4; }
 .tier__foot { align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding-top: var(--s-2); }
 .tier__foot .demo-link { min-height: 2.75rem; }
 @media (max-width: 519px) { .tier__foot > .btn { width: 100%; } }
@@ -998,7 +1005,7 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .prices .go { margin-top: var(--s-4); }
 @media (min-width: 900px) {
   .tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
-  .tier { padding: var(--s-6); }
+  .tier { padding: calc(var(--s-6) + 0.375rem) var(--s-6) var(--s-6); }
 }
 /* where subgrid is supported the three cards share rows, so prices, notes and lists start on the same lines */
 @supports (grid-template-rows: subgrid) {
@@ -1006,9 +1013,6 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
     .tiers { grid-template-rows: repeat(5, auto); }
     .tier { grid-row: span 5; grid-template-rows: subgrid; }
     .tier__top { grid-row: 1; } .tier__price { grid-row: 2; } .tier__note { grid-row: 3; } .tier__list { grid-row: 4; } .tier__foot { grid-row: 5; }
-    .tiers--builds { grid-template-rows: repeat(4, auto); }
-    .tier--build { grid-row: span 4; }
-    .tier--build .tier__foot { grid-row: 4; }
   }
 }
 

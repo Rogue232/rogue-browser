@@ -47,28 +47,26 @@ export function home() {
   // Prices and plan words come from the catalog (PLAN_CARDS, P), never typed here. Each card carries the
   // plan glyph: one, two or three bars lit, because each plan holds the one before it.
   const demo = demoLink('Hear the demo');
-  const SM = 'btn btn--secondary btn--sm';
-  const tier = (p, { price, sub, note = '', extra = '' }) => html`
-      <article class="tier" aria-labelledby="tier-${p.id}">
+  const SM = 'btn btn--brand btn--sm';
+  // Every card lists everything its plan or build includes (owner, Dec 18, 2026): the catalog's full list, never
+  // a shortened one. The band across the top is the brand stripe: one colour for Lead Catch, two for Front Desk,
+  // three for Revenue Recovery, because each plan holds the one before it; the builds carry the fourth.
+  const tier = (p, { price, sub, extra = '' }) => html`
+      <article class="tier tier--${p.n}" aria-labelledby="tier-${p.id}">
         <div class="tier__top"><h4 id="tier-${p.id}">${p.name}${planLabel(p)}</h4>${glyph(p.n)}</div>
         <p class="tier__price">${price}<span class="tier__sub">${sub}</span></p>
-        ${note ? `<p class="tier__note">${note}</p>` : ''}
-        <ul class="tier__list">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.bullets.map((i) => `<li>${i}</li>`)}</ul>
+        <p class="tier__note">${p.tag}${p.scope ? ` <strong>${p.scope}</strong>` : ''}</p>
+        <ul class="checks tier__list">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.items.map((i) => `<li>${i}</li>`)}</ul>
         <p class="tier__foot">${planCta(p, SM)}${extra}</p>
       </article>`;
   const per = (n) => `${n}<span class="tier__unit">/mo</span>`;
-  // The builds, as cards with a button under each price (owner, Dec 18, 2026). One short line each; the
-  // build-only prices and the full lists stay on Plans.
-  const buildNote = {
-    'build-onepager': 'One page with a quote form and tap-to-call.',
-    'build-website': `Up to 6 pages. Extra pages are ${P.extraPage} each.`,
-    [AMBITIOUS.need]: '10 or more pages, more than one location, or integrations.',
-  };
+  // The builds, the same card: the with-a-plan price only (the build-only prices stay on Plans).
   const build = (b) => html`
       <article class="tier tier--build" aria-labelledby="tier-${b.need}">
         <div class="tier__top"><h4 id="tier-${b.need}">${b.name}</h4></div>
         <p class="tier__price">${b.price}<span class="tier__sub">${b.quoted ? 'Custom scope, with a plan' : 'One-time, with a plan'}</span></p>
-        <p class="tier__note">${buildNote[b.need]}</p>
+        <p class="tier__note">${b.what}</p>
+        <ul class="checks tier__list">${b.items.map((i) => `<li>${i}</li>`)}</ul>
         <p class="tier__foot">${buildCta(b, SM)}</p>
       </article>`;
 
@@ -137,8 +135,8 @@ export function home() {
     </div>
     <h3 class="prices__group">Run it</h3>
     <div class="tiers">
-      ${tier(LEAD_CATCH, { price: per(P.leadCatch), sub: 'First month free', note: LEAD_CATCH.scope })}
-      ${tier(FRONT_DESK, { price: per(P.frontDesk), sub: `+ ${P.phoneSetup} setup`, note: FRONT_DESK.tag, extra: demo })}
+      ${tier(LEAD_CATCH, { price: per(P.leadCatch), sub: 'First month free' })}
+      ${tier(FRONT_DESK, { price: per(P.frontDesk), sub: `+ ${P.phoneSetup} setup`, extra: demo })}
       ${tier(REVENUE, { price: per(P.revenueRecovery), sub: `While in pilot, + ${P.revenueSetup} setup` })}
     </div>
     <p class="prices__builds"><a class="text-link" href="/plans/">See full plans</a></p>

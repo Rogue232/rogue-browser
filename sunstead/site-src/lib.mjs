@@ -391,9 +391,9 @@ export const askLink = (p, cls = 'text-link') => `<a class="${cls}" href="/conta
 // A button under each price (owner, Dec 18, 2026: "like previous version"): it opens the quote form with that
 // plan or build already picked. It is never a checkout link, and it is the quiet button: "See your free preview"
 // stays the page's one filled button.
-export const planCta = (p, cls = 'btn btn--secondary') => (p.askOnly ? askLink(p, cls)
+export const planCta = (p, cls = 'btn btn--brand') => (p.askOnly ? askLink(p, cls)
   : `<a class="${cls}" href="/contact/?need=preview&amp;plan=${p.id}" data-card-cta="${p.id}">Start with ${p.name}</a>`);
-export const buildCta = (b, cls = 'btn btn--secondary') => `<a class="${cls}" href="/contact/?need=${b.need}" data-card-cta="${b.need}">${b.cta}</a>`;
+export const buildCta = (b, cls = 'btn btn--brand') => `<a class="${cls}" href="/contact/?need=${b.need}" data-card-cta="${b.need}">${b.cta}</a>`;
 
 export function planCards({ link = true, headingLevel = 3 } = {}) {
   const h = `h${headingLevel}`;

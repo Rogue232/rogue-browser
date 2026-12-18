@@ -534,12 +534,15 @@ pages on sunsteadstudio.com still show the credit; that's allowed, not required.
 
 **Home ("two-tone dawn", owner, Dec 15, 2026; conversion pass Dec 16, 2026).** Reader: a trade owner on a phone in
 the truck, who scrolls once and taps "See your free preview". **The hero is the owner's and is not to be changed.**
-Everything below it is short: **about 470 words below the hero** (a test holds it under 500). Order:
+Everything below it is short except the prices: **about 700 words below the hero** (a test holds it under 760). Order:
 hero; three pain cards (headline + one sentence each, the owner's copy); How it works (three short steps, one row on
 desktop, a compact list with small inline numbers on a phone); pricing as paper cards in two rows (owner, Dec 18,
 2026: the single white "receipt" panel is gone for good): "Build it" (One-pager, Website, Ambitious Build) and
-"Run it" (Lead Catch, Front Desk with "Pilot" and "Hear the demo", Revenue Recovery with "Limited pilot"), a button
-under every price, then "See full plans"; "Sites we built" (Lincoln and Carone, one line each); the founder photos and note; three short
+"Run it" (Lead Catch, Front Desk with "Pilot" and "Hear the demo", Revenue Recovery with "Limited pilot"). **Every
+card lists everything its build or plan includes** (the catalog's full list, with the teal check marks Plans uses,
+never a shortened list: owner, Dec 18, 2026) and carries the brand stripe across its top: sky for Lead Catch, sky
+and sun for Front Desk, sky, sun and orange for Revenue Recovery, teal for the builds. A teal-outlined button
+(`.btn--brand`) sits at the foot of every card, then "See full plans"; "Sites we built" (Lincoln and Carone, one line each); the founder photos and note; three short
 FAQs (the rest live on the FAQ page); the closing band. Build-only prices, annual billing, the files table, setup
 details and the compare table are on Plans, not Home. No Autopilot.
 - **One call to action, the same words everywhere: "See your free preview"** (`previewCta(location)` in
