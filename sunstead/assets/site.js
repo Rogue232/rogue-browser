@@ -92,6 +92,7 @@
     var a = e.target.closest && e.target.closest('a');
     if (!a) return;
     if (a.hasAttribute('data-cta')) track('cta_click', { location: a.getAttribute('data-cta') });
+    else if (a.hasAttribute('data-card-cta')) track('cta_click', { location: 'card', item: a.getAttribute('data-card-cta') });
     else if (/^tel:/i.test(a.getAttribute('href') || '')) track('demo_call_click', { location: a.closest('.site-head') ? 'header' : a.closest('.dawn') ? 'hero' : a.closest('.tier') ? 'pricing' : 'page' });
   });
 
@@ -139,7 +140,7 @@
       });
       update();
     });
-    Array.prototype.forEach.call(document.querySelectorAll('main a[data-cta], form[name="sunstead-inquiry"]:not([hidden]), .site-foot'), function (el) { watch.observe(el); });
+    Array.prototype.forEach.call(document.querySelectorAll('main a[data-cta], main a[data-card-cta], form[name="sunstead-inquiry"]:not([hidden]), .site-foot'), function (el) { watch.observe(el); });
     bar.hidden = false;
     document.addEventListener('sunstead:menu', update);
   }
@@ -233,6 +234,10 @@
     var sel = form.elements.need;
     if (sel && Array.prototype.some.call(sel.options, function (o) { return o.value === need; })) sel.value = need;
   }
+  // ...and the plan a price card's button named: /contact/?need=preview&plan=front-desk picks Front Desk.
+  var plan = params.get('plan') || (need === 'revenue-recovery' ? need : '');
+  var planSel = form.elements.plan;
+  if (plan && planSel && Array.prototype.some.call(planSel.options, function (o) { return o.value === plan; })) planSel.value = plan;
 
   // The website address field shows when they own a domain.
   var reveal = function () {

@@ -83,7 +83,7 @@ export function faqFromHtml(html) {
 // Dec 16, 2026 (the offer reset): Lead Catch, Front Desk (pilot), Revenue Recovery (limited pilot, ask only), the
 // pay-the-build-only-price files rule. Fingerprint of the FAQ this repo builds, not yet of the live page.
 // The sheet is updated in this file only: the live line keeps its Dec 12 sheet until the owner says to ship it.
-export const FAQ_FINGERPRINT = '656ba8f2691dc22d';
+export const FAQ_FINGERPRINT = '31e5f9f89d1c3e67';
 export function faqFingerprint(faq) {
   return createHash('sha256').update(JSON.stringify(faq.map(({ q, a }) => [q, a]))).digest('hex').slice(0, 16);
 }

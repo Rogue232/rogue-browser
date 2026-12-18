@@ -5,7 +5,7 @@ import {
   P, N, TAG, html, esc, img, btn, glyph, page, closeBand, planCards, buildCards, faqList, faqSchema, breadcrumb,
   CTA_CHECK, CTA_BUILD, PLAN_CARDS, siteConfig, EMAIL, INSTAGRAM, CHEVRON, callButton, AMBITIOUS, WEBSITE_PAGES, OWN_WEBSITE, catalog,
   FREE_PREVIEW, FIRST_CHARGE, FIRST_CHARGE_PLANS, FILES_RULE, FILES_RULE_SHORT, ANNUAL, LEADS_FORWARD, BUILD_ONLY, LOGO, demoLink,
-  REVIEW_DAYS, PILOT_NOTE, RR_PRICE_LINE, CANCEL_RULE, BUILDS_LINE, planLabel, askLink, filesTable, previewCta, PREVIEW_CTA,
+  REVIEW_DAYS, PILOT_NOTE, RR_PRICE_LINE, CANCEL_RULE, planLabel, askLink, planCta, buildCta, BUILD_CARDS, filesTable, previewCta, PREVIEW_CTA,
 } from './lib.mjs';
 import { STREET_LEFT, STREET_RIGHT } from './skyline.mjs';
 
@@ -29,9 +29,11 @@ export function home() {
   // finished sun). Text never sits on the animated sky. Copy rules: no promised lead numbers, only Front
   // Desk answers calls, "$950" always "with a plan" near the top.
   // Below the hero (owner's conversion pass, Dec 16, 2026): he scrolls once and taps "See your free preview".
-  // 400 words or fewer in all. Three pain cards, three steps, three price cards, the two client sites with
-  // one line each, the founder, three short questions, the close. One call to action, the same words every
+  // Kept short. Three pain cards, three steps, the price cards, the two client sites with
+  // one line each, the founder, three short questions, the close. One filled call to action, the same words every
   // time, after the pain cards, the steps and the prices, and on a phone a bar that follows the scroll.
+  // Prices (owner, Dec 18, 2026, "like previous version"): cards again, three builds then three plans, each with
+  // a quiet button under its price that opens the quote form with that build or plan picked.
   // The concept templates, the build-only prices, annual billing, the files rule and the compare table
   // live on Plans and About, not here. Nothing here names a plan that isn't sold.
 
@@ -45,15 +47,30 @@ export function home() {
   // Prices and plan words come from the catalog (PLAN_CARDS, P), never typed here. Each card carries the
   // plan glyph: one, two or three bars lit, because each plan holds the one before it.
   const demo = demoLink('Hear the demo');
-  const tier = (p, { price, sub, note = '', foot = '' }) => html`
+  const SM = 'btn btn--secondary btn--sm';
+  const tier = (p, { price, sub, note = '', extra = '' }) => html`
       <article class="tier" aria-labelledby="tier-${p.id}">
-        <div class="tier__top"><h3 id="tier-${p.id}">${p.name}${planLabel(p)}</h3>${glyph(p.n)}</div>
+        <div class="tier__top"><h4 id="tier-${p.id}">${p.name}${planLabel(p)}</h4>${glyph(p.n)}</div>
         <p class="tier__price">${price}<span class="tier__sub">${sub}</span></p>
         ${note ? `<p class="tier__note">${note}</p>` : ''}
         <ul class="tier__list">${p.carry ? `<li class="is-carry">${p.carry}</li>` : ''}${p.bullets.map((i) => `<li>${i}</li>`)}</ul>
-        ${foot ? `<p class="tier__foot">${foot}</p>` : ''}
+        <p class="tier__foot">${planCta(p, SM)}${extra}</p>
       </article>`;
   const per = (n) => `${n}<span class="tier__unit">/mo</span>`;
+  // The builds, as cards with a button under each price (owner, Dec 18, 2026). One short line each; the
+  // build-only prices and the full lists stay on Plans.
+  const buildNote = {
+    'build-onepager': 'One page with a quote form and tap-to-call.',
+    'build-website': `Up to 6 pages. Extra pages are ${P.extraPage} each.`,
+    [AMBITIOUS.need]: '10 or more pages, more than one location, or integrations.',
+  };
+  const build = (b) => html`
+      <article class="tier tier--build" aria-labelledby="tier-${b.need}">
+        <div class="tier__top"><h4 id="tier-${b.need}">${b.name}</h4></div>
+        <p class="tier__price">${b.price}<span class="tier__sub">${b.quoted ? 'Custom scope, with a plan' : 'One-time, with a plan'}</span></p>
+        <p class="tier__note">${buildNote[b.need]}</p>
+        <p class="tier__foot">${buildCta(b, SM)}</p>
+      </article>`;
 
   // Three short answers, shown open: nothing to tap. The rest are on the FAQ page.
   const homeFaq = [
@@ -114,12 +131,17 @@ export function home() {
 <section class="section section--alt prices has-chrome" id="prices" aria-labelledby="prices-h">
   <div class="wrap">
     <h2 id="prices-h">Prices, printed</h2>
+    <h3 class="prices__group">Build it</h3>
+    <div class="tiers tiers--builds">
+      ${BUILD_CARDS.map(build)}
+    </div>
+    <h3 class="prices__group">Run it</h3>
     <div class="tiers">
       ${tier(LEAD_CATCH, { price: per(P.leadCatch), sub: 'First month free', note: LEAD_CATCH.scope })}
-      ${tier(FRONT_DESK, { price: per(P.frontDesk), sub: `+ ${P.phoneSetup} setup`, note: FRONT_DESK.tag, foot: demo })}
-      ${tier(REVENUE, { price: `<span class="tier__from">From</span> ${per(P.revenueRecovery)}`, sub: `+ ${P.revenueSetup} setup`, foot: askLink(REVENUE, 'btn btn--secondary btn--sm') })}
+      ${tier(FRONT_DESK, { price: per(P.frontDesk), sub: `+ ${P.phoneSetup} setup`, note: FRONT_DESK.tag, extra: demo })}
+      ${tier(REVENUE, { price: per(P.revenueRecovery), sub: `While in pilot, + ${P.revenueSetup} setup` })}
     </div>
-    <p class="prices__builds">${BUILDS_LINE} <a class="text-link" href="/plans/">See full plans</a></p>
+    <p class="prices__builds"><a class="text-link" href="/plans/">See full plans</a></p>
     <p class="go">${previewCta('pricing')}</p>
   </div>
 </section>
@@ -253,6 +275,7 @@ export function plans() {
       <p class="plan-block__tag">${p.tag}</p>
       <p class="price"><span class="price__n">${p.price}</span><span class="price__unit">a month${p.note ? ` ${p.note}` : ''}</span></p>
       <p class="price-note">${billing}</p>
+      <p class="plan-block__go">${planCta(p)}</p>
       <p class="plan-block__terms"><a href="/terms/#${p.id}">Read the ${p.name} terms</a></p>
       <div class="plan-block__who">
         <h3>Who it’s for</h3>
@@ -321,8 +344,7 @@ ${section(REVENUE, {
     who: REVENUE.pick.replace('Pick this if you send', 'Owners who send').replace('and have past customers you', 'and have past customers they'),
     setupTitle: 'How it starts',
     setup: html`<p>${N.revenueRecovery} is a limited pilot, so there is no checkout. Tell us about your business and Nick replies within one business day with what it would take.</p>
-        <p>The ${P.revenueSetup} setup covers your phone line and the follow-up and reminder emails, written with you, in your words. Every message is an email: no plan sends texts.</p>
-        <p class="plan-block__ask">${askLink(REVENUE, 'btn btn--secondary')}</p>`,
+        <p>The ${P.revenueSetup} setup covers your phone line and the follow-up and reminder emails, written with you, in your words. Every message is an email: no plan sends texts.</p>`,
     billing: `${RR_PRICE_LINE} Monthly only, no free month.`,
   }, true)}
 
@@ -490,7 +512,7 @@ ${closeBand()}`;
 export const FAQ_GROUPS = [
   {
     title: 'Prices and billing', items: [
-      { q: 'How much does a website cost?', a: [`With a plan, a one-pager is ${P.onePager} one-time and a website is ${P.website} one-time. Without a plan, a one-pager is ${P.onePagerNoPlan} and a website is ${P.websiteNoPlan}, design and files only. ${AMBITIOUS_LINE} The plans are ${N.leadCatch} at ${P.leadCatch} a month and ${N.frontDesk} at ${P.frontDesk} a month plus ${P.phoneSetup} setup. ${N.revenueRecovery} is a limited pilot from ${P.revenueRecovery} a month plus ${P.revenueSetup} setup. <a href="/plans/">See the plans</a>.`] },
+      { q: 'How much does a website cost?', a: [`With a plan, a one-pager is ${P.onePager} one-time and a website is ${P.website} one-time. Without a plan, a one-pager is ${P.onePagerNoPlan} and a website is ${P.websiteNoPlan}, design and files only. ${AMBITIOUS_LINE} The plans are ${N.leadCatch} at ${P.leadCatch} a month and ${N.frontDesk} at ${P.frontDesk} a month plus ${P.phoneSetup} setup. ${N.revenueRecovery} is a limited pilot: ${P.revenueRecovery} a month while in pilot, plus ${P.revenueSetup} setup. <a href="/plans/">See the plans</a>.`] },
       { q: 'Do I pay anything before I see my site?', a: [FREE_PREVIEW] },
       { q: 'Can I buy a website without a monthly plan?', a: [`Yes. A one-pager is ${P.onePagerNoPlan} and a website (up to ${WEBSITE_PAGES} pages) is ${P.websiteNoPlan}. ${BUILD_ONLY}`] },
       { q: 'Why is it cheaper with a plan?', a: [`With a plan, a one-pager is ${P.onePager} and a website is ${P.website}, because the plan is how the site keeps working: hosting, updates, lead alerts and someone responsible for it every month. The build price assumes that ongoing relationship.`] },
@@ -676,6 +698,14 @@ export function contact() {
           <option value="unsure">Not sure yet</option>
         </select>
         ${errorSlot('need')}
+      </div>
+
+      <div class="field">
+        <label for="plan">Which plan are you looking at?</label>
+        <select id="plan" name="plan" autocomplete="off">
+          <option value="" selected>Not sure yet</option>${PLAN_CARDS.map((p) => `
+          <option value="${p.id}">${p.name}, ${p.price} a month${p.label ? ` (${p.label.toLowerCase()})` : ''}</option>`)}
+        </select>
       </div>
 
       <div class="form-row form-row--2">

@@ -74,7 +74,6 @@ export const BUILD_ONLY = 'Build-only: design and files only. Your preview is fr
 export const PILOT_NOTE = `Pilot means it’s new. Our own demo line runs on it, and the first client lines come next.`;
 // The owner's wording (Dec 17, 2026): the price is stated flat, "while in pilot". Never "from".
 export const RR_PRICE_LINE = `${P.revenueRecovery} a month ${RR.priceNote}, plus ${P.revenueSetup} setup. Ask us.`;
-export const BUILDS_LINE = `Builds: one-pager ${P.onePager}, website ${P.website}, with any plan. Free preview first.`;
 // The public mailing address. No personal name beside it.
 export const ADDRESS = { name: 'Sunstead Studio', street: '26246 Wesley Chapel Blvd, Unit #270', city: 'Lutz', region: 'FL', zip: '33559' };
 export const ADDRESS_LINE = `${ADDRESS.name}, ${ADDRESS.street}, ${ADDRESS.city}, ${ADDRESS.region} ${ADDRESS.zip}`;
@@ -250,7 +249,7 @@ function footer(local = false) {
 // The registry form: Netlify reads the fields of "sunstead-inquiry" from the HTML at deploy time. Every
 // page carries the full field list once, hidden, so a field is never dropped whichever page Netlify
 // reads first. Field names are the live ones plus the new quote-form fields; do not rename them.
-export const FORM_FIELDS = ['need', 'business', 'name', 'email', 'phone', 'services', 'industry', 'towns', 'domain', 'link', 'gbp', 'details', 'source', 'city', 'contact', 'website'];
+export const FORM_FIELDS = ['need', 'business', 'name', 'email', 'phone', 'services', 'industry', 'towns', 'domain', 'link', 'gbp', 'details', 'source', 'city', 'contact', 'website', 'plan'];
 const registryForm = () => `<form name="sunstead-inquiry" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">${FORM_FIELDS.map((f) => `<input type="hidden" name="${f}">`).join('')}<input type="hidden" name="bot-field"></form>`;
 
 // ---------------------------------------------------------------- schema
@@ -388,7 +387,13 @@ const SHOWN = PLAN_CARDS;
 // A plan's label ("Pilot", "Limited pilot"): plain small words beside the name, never a badge that shouts.
 export const planLabel = (p) => (p.label ? ` <span class="plan-label">${p.label}</span>` : '');
 // Revenue Recovery is asked for, never bought: its only action opens the contact form.
-export const askLink = (p, cls = 'text-link') => `<a class="${cls}" href="/contact/?need=${p.ask}">Ask us<span class="visually-hidden"> about ${p.name}</span></a>`;
+export const askLink = (p, cls = 'text-link') => `<a class="${cls}" href="/contact/?need=${p.ask}"${/\bbtn\b/.test(cls) ? ` data-card-cta="${p.id}"` : ''}>Ask us<span class="visually-hidden"> about ${p.name}</span></a>`;
+// A button under each price (owner, Dec 18, 2026: "like previous version"): it opens the quote form with that
+// plan or build already picked. It is never a checkout link, and it is the quiet button: "See your free preview"
+// stays the page's one filled button.
+export const planCta = (p, cls = 'btn btn--secondary') => (p.askOnly ? askLink(p, cls)
+  : `<a class="${cls}" href="/contact/?need=preview&amp;plan=${p.id}" data-card-cta="${p.id}">Start with ${p.name}</a>`);
+export const buildCta = (b, cls = 'btn btn--secondary') => `<a class="${cls}" href="/contact/?need=${b.need}" data-card-cta="${b.need}">${b.cta}</a>`;
 
 export function planCards({ link = true, headingLevel = 3 } = {}) {
   const h = `h${headingLevel}`;
@@ -432,7 +437,7 @@ export function buildCards({ headingLevel = 3 } = {}) {
     <p class="price"><span class="price__n">${b.price}</span><span class="price__unit">${b.unit || 'one-time, then your plan'}</span>${b.noPlan ? `<span class="price__unit price__alt">or ${b.noPlan} without a&nbsp;plan — <span class="nowrap">design and files only</span></span>` : ''}</p>
     <p>${b.what}</p>
     <ul class="checks">${b.items.map((x) => `<li>${x}</li>`)}</ul>
-    <div class="card__foot">${btn(`/contact/?need=${b.need}`, b.cta, 'secondary')}</div>
+    <div class="card__foot">${buildCta(b)}</div>
   </article>`).join('')}
 </div>
 <p class="small muted" style="margin-top:1.5rem">Need a client portal? <a href="/contact/?need=portal">Ask us</a>.</p>`;

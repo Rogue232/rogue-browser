@@ -74,7 +74,7 @@ test('no buy button on Revenue Recovery: its card and its Plans block link only 
     assert.match(html, /href="\/contact\/\?need=revenue-recovery"[^>]*>(?:<[^>]+>)*\s*Ask us/, `${f}: the Revenue Recovery button is "Ask us", to the form`);
   }
   assert.match(text(read('plans/index.html')), /\$1,050 a month while in pilot, plus \$750 setup\. Ask us\./);
-  assert.doesNotMatch(text(read('plans/index.html')), /From \$1,050/, 'no "from" on the pilot price (owner, Dec 17, 2026)');
+  for (const f of ['plans/index.html', 'index.html', 'faq/index.html']) assert.doesNotMatch(text(read(f)), /from\s+\$1,050/i, `${f}: no "from" on the pilot price (owner, Dec 17, 2026)`);
   assert.match(text(read('plans/index.html')), /Chase the quotes you already gave, bring past customers back, and turn one-time jobs into yearly plans\./);
 });
 
@@ -184,5 +184,31 @@ test('Home: one call to action in the same words, a sticky bar for phones, and t
   assert.match(js, /TEST-SWEEP/, 'test probes are kept out of generate_lead');
   const below = html.slice(html.indexOf('</section>'));
   const t = text(below.slice(0, below.indexOf('<footer')));
-  assert.ok(t.split(/\s+/).filter(Boolean).length <= 430, 'below the hero stays short (about 400 words)');
+  assert.ok(t.split(/\s+/).filter(Boolean).length <= 500, 'below the hero stays short (about 470 words with the price cards)');
+});
+
+test('a button under every price opens the quote form with that plan or build picked, never a checkout (owner, Dec 18, 2026)', () => {
+  const cards = (f) => [...read(f).matchAll(/<a\b[^>]*href="([^"]+)"[^>]*data-card-cta="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1].replace(/&amp;/g, '&'), item: m[2], words: text(m[3]).trim() }));
+  const want = {
+    'build-onepager': ['/contact/?need=build-onepager', 'Start your one-pager'],
+    'build-website': ['/contact/?need=build-website', 'Start your website'],
+    'build-ambitious': ['/contact/?need=build-ambitious', 'Fill out the form for a free quote'],
+    'lead-catch': ['/contact/?need=preview&plan=lead-catch', 'Start with Lead Catch'],
+    'front-desk': ['/contact/?need=preview&plan=front-desk', 'Start with Front Desk'],
+    'revenue-recovery': ['/contact/?need=revenue-recovery', 'Ask us about Revenue Recovery'],
+  };
+  for (const f of ['index.html', 'plans/index.html']) {
+    const got = cards(f);
+    for (const [item, [href, words]] of Object.entries(want)) {
+      const c = got.filter((x) => x.item === item);
+      assert.equal(c.length, 1, `${f}: one button for ${item}`);
+      assert.equal(c[0].href, href); assert.equal(c[0].words, words);
+    }
+    for (const c of got) assert.match(c.href, /^\/contact\/\?need=/, `${f}: ${c.item} goes to the form`);
+  }
+  const form = read('contact/index.html');
+  assert.match(form, /<select id="plan" name="plan"/);
+  for (const id of ['lead-catch', 'front-desk', 'revenue-recovery']) assert.ok(form.includes(`<option value="${id}">`), `the form offers ${id}`);
+  assert.match(read('index.html'), /<form name="sunstead-inquiry"[^>]*hidden[^>]*>[\s\S]*?name="plan"/, 'the hidden registry form carries the plan field');
+  assert.match(read('assets/site.js'), /params\.get\('plan'\)/, 'site.js fills the plan in from the link');
 });

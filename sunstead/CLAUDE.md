@@ -47,8 +47,8 @@ Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an ema
 - Website: **$1,950 one-time, then your plan.** Up to 6 pages: Home, Services, Gallery, About, Contact, and one service-area page.
 - Extra pages: **$200 each.**
 - Without a plan (design and files only): **$1,950** for the one-pager, **$3,350** for the website (owner, Dec 11, 2026).
-  Shown on Plans (and in the FAQ), never on Home: Home says only "Builds: one-pager $950, website $1,950, with any
-  plan. Free preview first." (`BUILDS_LINE`). The plan price stays the headline price.
+  Shown on Plans (and in the FAQ), never on Home: Home's build cards show the with-a-plan price only, with
+  "One-time, with a plan" under it. The plan price stays the headline price.
 - **Ambitious Build:** custom scope (10 or more pages, custom animation, more than one location,
   integrations). No fixed price and no Stripe product: Nick quotes it free from the form
   (`need=build-ambitious`), then invoices it. CTA: "Fill out the form for a free quote". It runs on a plan.
@@ -57,6 +57,13 @@ Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an ema
 - Client portal: not sold on the public site. The only wording is "Need a client portal? Ask us."
 - Public pages never say "launch fee". Say "$950 one-time" / "$1,950 one-time".
 - Every build runs on a plan. Plans are never bought on their own, and plan cards never link to checkout.
+- **A button under every price (owner, Dec 18, 2026: "like previous version").** On Home and on Plans each build
+  and each plan has its own quiet (outlined) button under the price, and every one opens the quote form, never a
+  checkout: builds keep "Start your one-pager" / "Start your website" / "Fill out the form for a free quote"
+  (`buildCta`), Lead Catch and Front Desk say "Start with <plan>" and go to `/contact/?need=preview&plan=<id>`
+  (`planCta`), Revenue Recovery says "Ask us". The form has an optional "Which plan are you looking at?" picker
+  (field `plan`, also in `FORM_FIELDS`), filled in from the link by `assets/site.js`. A test checks all six
+  buttons on both pages.
 
 **The offer (owner, Dec 16, 2026: "the offer reset").** Every name and price is in ONE file,
 `netlify/lib/catalog.js`, and read everywhere. No price is typed into a page, a portal script, a function or an
@@ -527,20 +534,22 @@ pages on sunsteadstudio.com still show the credit; that's allowed, not required.
 
 **Home ("two-tone dawn", owner, Dec 15, 2026; conversion pass Dec 16, 2026).** Reader: a trade owner on a phone in
 the truck, who scrolls once and taps "See your free preview". **The hero is the owner's and is not to be changed.**
-Everything below it is short: **400 words or fewer below the hero** (383 on Dec 16; a test holds it near that). Order:
+Everything below it is short: **about 470 words below the hero** (a test holds it under 500). Order:
 hero; three pain cards (headline + one sentence each, the owner's copy); How it works (three short steps, one row on
-desktop, a compact list with small inline numbers on a phone); pricing (three compact cards: Lead Catch, Front Desk
-with "Pilot" and "Hear the demo", Revenue Recovery with "Limited pilot" and "Ask us"; then the one builds line and
-"See full plans"); "Sites we built" (Lincoln and Carone, one line each); the founder photos and note; three short
+desktop, a compact list with small inline numbers on a phone); pricing as paper cards in two rows (owner, Dec 18,
+2026: the single white "receipt" panel is gone for good): "Build it" (One-pager, Website, Ambitious Build) and
+"Run it" (Lead Catch, Front Desk with "Pilot" and "Hear the demo", Revenue Recovery with "Limited pilot"), a button
+under every price, then "See full plans"; "Sites we built" (Lincoln and Carone, one line each); the founder photos and note; three short
 FAQs (the rest live on the FAQ page); the closing band. Build-only prices, annual billing, the files table, setup
 details and the compare table are on Plans, not Home. No Autopilot.
 - **One call to action, the same words everywhere: "See your free preview"** (`previewCta(location)` in
   `site-src/lib.mjs`, to `/contact/?need=preview`): in the hero, after the pain cards, after How it works, after
   pricing, in the closing band. **On a phone a sticky bar** carries the same button: it appears once the hero has
   scrolled away, sits above the safe area, and hides while any inline button, the preview form or the footer is on
-  screen (`.sticky-cta`, `assets/site.js`). Never a second competing button below the hero.
+  screen (`.sticky-cta`, `assets/site.js`). It stays the only filled button below the hero: the buttons under the
+  prices are outlined, and the sticky bar hides while one of them is on screen.
 - **Analytics (GA4, `assets/site.js`):** `cta_click` (`location`: hero / pain / steps / pricing / sticky, plus
-  `close` and `plans`), `scroll_depth` at 25/50/75/90 with `device`, `preview_form_start`, `demo_call_click`, and
+  `close` and `plans`; a button under a price reports `location: card` with `item`: the build or plan), `scroll_depth` at 25/50/75/90 with `device`, `preview_form_start`, `demo_call_click`, and
   `generate_lead` on a real form send, reported from the thanks page (a session flag carries it across the page
   change; a TEST-SWEEP submission never reports one). `generate_lead` must be marked a key event in GA4 Admin by
   hand. `?ga_debug=1` on any page marks that visit's events for GA4 DebugView.
