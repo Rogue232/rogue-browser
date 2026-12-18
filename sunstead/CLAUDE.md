@@ -47,9 +47,9 @@ Unit #270, Lutz, FL 33559. No personal name sits beside it in a footer or an ema
 - Website: **$1,950 one-time, then your plan.** Up to 6 pages: Home, Services, Gallery, About, Contact, and one service-area page.
 - Extra pages: **$200 each.**
 - Without a plan (design and files only): **$1,950** for the one-pager, **$3,350** for the website (owner, Dec 11, 2026).
-  Shown on Plans, in the FAQ, and on Home in the small print under the price cards (owner, Dec 18, 2026): Home's
-  build cards show the with-a-plan price with "One-time, with a plan" under it, and the three small-print lines
-  below the cards give the files-only prices and the extra-page price, the files balance with the owner's worked
+  Shown on Plans, in the FAQ, and on Home **with the builds, never with the monthly plans** (owner, Dec 18,
+  2026): each Home build card shows the with-a-plan price, "One-time, with a plan", then "or $1,950 without a plan,
+  design and files only" in small print, and three small-print lines directly under the build cards give the files-only prices and the extra-page price, the files balance with the owner's worked
   example (a $950 one-pager on Lead Catch, 3 paid months: $1,400 paid, $550 takes the files; worked from
   `catalog.filesBalance`, never typed), and "Your domain is always yours." The plan price stays the headline price.
 - **Ambitious Build:** custom scope (10 or more pages, custom animation, more than one location,

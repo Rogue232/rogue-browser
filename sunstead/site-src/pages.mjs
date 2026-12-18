@@ -64,19 +64,19 @@ export function home() {
   const build = (b) => html`
       <article class="tier tier--build" aria-labelledby="tier-${b.need}">
         <div class="tier__top"><h4 id="tier-${b.need}">${b.name}</h4></div>
-        <p class="tier__price">${b.price}<span class="tier__sub">${b.quoted ? 'Custom scope, with a plan' : 'One-time, with a plan'}</span></p>
+        <p class="tier__price">${b.price}<span class="tier__sub">${b.quoted ? 'Custom scope, with a plan' : 'One-time, with a plan'}</span>${b.noPlan ? `<span class="tier__alt">or ${b.noPlan} without a plan, design and files only</span>` : ''}</p>
         <p class="tier__note">${b.what}</p>
         <ul class="checks tier__list">${b.items.map((i) => `<li>${i}</li>`)}</ul>
         <p class="tier__foot">${buildCta(b, SM)}</p>
       </article>`;
 
-  // The small print under the price cards (owner, Dec 18, 2026): the files-only prices, what it costs to take the
+  // The small print under the build cards, not the plans (owner, Dec 18, 2026): the files-only prices, what it costs to take the
   // files when leaving a plan, with the owner's own example worked from the catalog, and the domain.
   const EX_MONTHS = 3;
   const ex = catalog.filesBalance({ build: 'one_pager_launch', buildPaidCents: catalog.BUILDS.one_pager_launch.cents, planPaidCents: EX_MONTHS * catalog.PLANS.core.cents });
   const fine = html`
     <ul class="prices__fine">
-      <li><strong>Without a plan (design and files only):</strong> a one-pager is ${P.onePagerNoPlan} and a website is ${P.websiteNoPlan}. Extra pages are ${P.extraPage} each. Hosting, updates, form alerts and phone answering aren’t included without a plan.</li>
+      <li><strong>Without a plan you get the design and the files only.</strong> Hosting, updates, form alerts and phone answering aren’t included. Extra pages are ${P.extraPage} each, with or without a plan.</li>
       <li><strong>Cancel and want your files?</strong> Pay what’s left of the files-only price, within ${catalog.FILES_WINDOW_DAYS} days of cancelling. Example: a ${P.onePager} one-pager on ${N.leadCatch}, cancelled after ${EX_MONTHS} paid months. You’ve paid ${catalog.dollars(ex.paidCents)} (<span class="nowrap">${P.onePager} + ${EX_MONTHS} × ${P.leadCatch}</span>), so ${catalog.dollars(ex.remainingCents)} takes your files. Free months and setup fees don’t count.</li>
       <li><strong>Your domain is always yours.</strong> It’s registered in your name, and if you leave it transfers to you free.</li>
     </ul>`;
@@ -144,13 +144,13 @@ export function home() {
     <div class="tiers tiers--builds">
       ${BUILD_CARDS.map(build)}
     </div>
+    ${fine}
     <h3 class="prices__group">Run it</h3>
     <div class="tiers">
       ${tier(LEAD_CATCH, { price: per(P.leadCatch), sub: 'First month free' })}
       ${tier(FRONT_DESK, { price: per(P.frontDesk), sub: `+ ${P.phoneSetup} setup`, extra: demo })}
       ${tier(REVENUE, { price: per(P.revenueRecovery), sub: `While in pilot, + ${P.revenueSetup} setup` })}
     </div>
-    ${fine}
     <p class="prices__builds"><a class="text-link" href="/plans/">See full plans</a></p>
     <p class="go">${previewCta('pricing')}</p>
   </div>
