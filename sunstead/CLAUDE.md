@@ -512,7 +512,8 @@ the dark Autopilot engine switched on (today, the test business only). (Autopilo
   site asks first), `client:log`. The plain-words guide is `docs/client-kit.md`.
   The Netlify account protects every deploy of a NEW site with the team login (measured Dec 18, 2026:
   the sample preview answers 401). `client:deploy` reports it as `Access  LOCKED` and never changes an
-  access setting itself; the owner sets the site to protect non-production deploys only. Form detection
+  access setting itself; the owner sets the site to protect non-production deploys only (done for the
+  sample on the owner's say-so, Dec 19, 2026: a PUT of `sso_login_context: non_production`). Form detection
   on a new site is switched on with PUT (POST and PATCH are ignored without an error).
   **The facts rule:** a page shows only what is in `client.json`. A missing required fact stops the
   build and is listed in `clients/<slug>/todo.md` (written by the checker, never by hand); a missing
