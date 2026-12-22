@@ -447,66 +447,46 @@ main:focus {
 
 /* ---------- home: hero ---------- */
 
+/* The photo is the hero. Three shapes:
+   phones and narrow screens: photo edge to edge on top, words on cream below;
+   desktop: the painted wall fills the screen and the words sit on the pale sidewalk;
+   very wide, short screens: the wall fills the right, words on cream to the left. */
+
 .hero {
-  --facts-h: 7.5rem;
-  --photo-h: min(calc(100svh - var(--header-h) - var(--facts-h)), 43.5vw);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  column-gap: clamp(1.5rem, 3vw, 5rem);
-  padding-left: var(--gutter);
-}
-.hero__copy {
-  container-type: inline-size;
-  grid-column: 1;
-  grid-row: 1;
-  padding-top: clamp(1rem, 2.2vw, 3rem);
-  padding-bottom: clamp(1.25rem, 1.6vw, 3rem);
-  position: relative;
-  z-index: 1;
-}
-.hero .display {
-  font-size: clamp(2.9rem, 15.5cqi, 12rem);
-}
-.hero .lede {
-  margin-top: clamp(1rem, 1.8vw, 2.2rem);
-  max-width: 27em;
+  grid-template-columns: minmax(0, 1fr);
 }
 .hero__photo {
-  grid-column: 2;
-  grid-row: 1;
-  height: var(--photo-h);
-  width: calc((var(--photo-h) - 2.1rem) * 4 / 3);
-  border-left: 0.5rem solid var(--ink);
-  border-bottom: 0.5rem solid var(--ink);
+  order: -1;
   background: var(--ink);
 }
 .hero__photo img {
+  display: block;
   width: 100%;
-  height: calc(100% - 2.1rem);
+  height: auto;
+  aspect-ratio: 1024 / 553;
   object-fit: cover;
-  object-position: 68% 50%;
+  object-position: 50% 100%;
 }
-.hero__art {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: end;
-  justify-self: end;
-  width: min(62%, 24rem);
-  margin-right: calc(clamp(1.5rem, 3vw, 5rem) * -1);
-  pointer-events: none;
+.hero__copy {
+  container-type: inline-size;
+  padding: clamp(1.25rem, 3vw, 2.5rem) var(--gutter) 0;
+}
+.hero .display {
+  font-size: clamp(2.9rem, 15.5cqi, 5.2rem);
+}
+.hero .lede {
+  margin-top: clamp(1rem, 1.8vw, 2.2rem);
+  max-width: 34em;
 }
 .hero__facts {
-  grid-column: 1 / -1;
-  grid-row: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem clamp(1.25rem, 3vw, 4rem);
-  min-height: var(--facts-h);
-  margin-left: calc(var(--gutter) * -1);
-  padding: 1rem var(--gutter);
+  margin: clamp(1.5rem, 3vw, 2.5rem) var(--gutter) 0;
+  padding-top: 1.25rem;
   border-top: 0.25rem solid var(--ink);
 }
 .now {
@@ -537,37 +517,128 @@ main:focus {
 }
 
 @media (max-width: 899px) {
-  .hero {
-    display: block;
-    padding-left: 0;
-  }
-  .hero__copy {
-    padding: 1.25rem var(--gutter) 1.75rem;
-  }
-  .hero__photo {
-    width: auto;
-    height: auto;
-    margin-inline: var(--gutter);
-    border: 0.4rem solid var(--ink);
-    border-top: 0;
-  }
-  .hero__photo img {
-    height: auto;
-    aspect-ratio: 4 / 3;
-  }
-  .hero__art {
-    display: none;
-  }
   .hero__facts {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: start;
-    margin: 1.5rem var(--gutter) 0;
-    padding: 1.25rem 0 0;
   }
   .hero__facts .now,
   .hero__facts .btn {
     grid-column: 1 / -1;
+  }
+}
+@media (min-width: 700px) and (max-width: 1239px) {
+  /* tablets: keep the wall, trim the sidewalk */
+  .hero__photo img {
+    aspect-ratio: 16 / 7;
+    object-position: 50% 0;
+  }
+}
+@media (max-width: 699px) {
+  /* the close-up of the doors, cropped a little off the top so the headline still shows */
+  .hero__photo img {
+    aspect-ratio: 5 / 6;
+    object-position: 50% 62%;
+  }
+}
+
+@media (min-width: 1240px) {
+  .hero {
+    /* tall enough to show the wall from the top of the mural down to the sidewalk */
+    height: min(54vw, max(calc(100svh - var(--header-h)), 42vw));
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: clamp(2rem, 4vw, 8rem);
+    padding: 0 var(--gutter) clamp(1.5rem, 2.2vw, 4.5rem);
+    isolation: isolate;
+  }
+  .hero__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    order: 0;
+  }
+  .hero__photo img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  /* the sidewalk fades to the cream of the page so the words read cleanly */
+  .hero__photo::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+    background: linear-gradient(to top, rgb(250 243 231 / 0.8) 0%, rgb(250 243 231 / 0.66) 55%, rgb(250 243 231 / 0) 100%);
+    pointer-events: none;
+  }
+  .hero__copy {
+    container-type: normal;
+    padding: 0;
+  }
+  .hero .display {
+    font-size: calc(1rem + 4.4vw);
+    max-width: 11em;
+  }
+  .hero__facts {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: start;
+    justify-content: end;
+    gap: 0.9rem 2.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .hero__facts .now {
+    grid-column: 1 / -1;
+  }
+  .hero__facts .btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .hero + .banner {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1240px) and (min-aspect-ratio: 22/10) {
+  .hero {
+    --hero-h: calc(100svh - var(--header-h));
+    height: var(--hero-h);
+    grid-template-rows: 1fr auto;
+    align-items: stretch;
+    column-gap: clamp(2rem, 3vw, 6rem);
+    padding: 0 0 0 var(--gutter);
+  }
+  .hero__photo {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: min(calc(var(--hero-h) * 1024 / 553), 72vw);
+    height: var(--hero-h);
+  }
+  .hero__photo::after {
+    content: none;
+  }
+  .hero__copy {
+    container-type: inline-size;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    padding: 1.5rem 0;
+  }
+  .hero .display {
+    font-size: clamp(2.9rem, 15.5cqi, 12rem);
+    max-width: none;
+  }
+  .hero__facts {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: start;
+    padding: 1.25rem 0 clamp(1.5rem, 2.2vw, 4.5rem);
+    border-top: 0.25rem solid var(--ink);
   }
 }
 
@@ -613,6 +684,22 @@ main:focus {
 
 .inside {
   margin-top: var(--space);
+}
+.inside__head {
+  position: relative;
+}
+/* the brick step and shrub stand in the space above the heading, so they never push it down */
+.inside__art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(24%, 14rem);
+  pointer-events: none;
+}
+@media (max-width: 899px) {
+  .inside__art {
+    display: none;
+  }
 }
 .rooms {
   display: grid;

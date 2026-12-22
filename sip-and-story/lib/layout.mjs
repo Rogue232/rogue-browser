@@ -10,6 +10,7 @@ export const isTodo = (v) => typeof v !== 'string' || v.trim() === '' || /^todo\
 const PHOTOS = {
   'mural-wide': { w: 1024, h: 768, widths: [640, 1024, 1600] },
   'mural-hero': { w: 788, h: 591, widths: [560, 788, 1400] },
+  'mural-full': { w: 1024, h: 553, widths: [640, 1024, 1536, 2048] },
   storefront: { w: 1206, h: 1590, widths: [480, 800, 1206] },
   doors: { w: 1206, h: 1513, widths: [480, 800, 1206] },
   'mural-corner': { w: 961, h: 740, widths: [480, 961] },
@@ -31,6 +32,18 @@ export function img(name, alt, { sizes = '100vw', eager = false, cls = '' } = {}
   return `<img src="/assets/img/${name}-${fallback}.webp" srcset="${srcset}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${
     eager ? ' fetchpriority="high" decoding="sync"' : ' loading="lazy" decoding="async"'
   }${cls ? ` class="${cls}"` : ''}>`;
+}
+
+// The home hero swaps photos by screen shape: the storefront close-up on phones,
+// the full painted wall on anything wider.
+export function heroPicture(alt) {
+  const set = (name) => PHOTOS[name].widths.map((w) => `/assets/img/${name}-${w}.webp ${w}w`).join(', ');
+  const wide = PHOTOS['mural-full'];
+  const tall = PHOTOS.doors;
+  return `<picture>
+      <source media="(max-width: 699px)" srcset="${set('doors')}" sizes="100vw" width="${tall.w}" height="${tall.h}">
+      <img src="/assets/img/mural-full-1024.webp" srcset="${set('mural-full')}" sizes="(min-width: 1240px) and (min-aspect-ratio: 22/10) 71vw, 100vw" width="${wide.w}" height="${wide.h}" alt="${esc(alt)}" fetchpriority="high" decoding="sync">
+    </picture>`;
 }
 
 // A visible "to come" note for gaps only the owner can fill. Hidden when

@@ -385,6 +385,10 @@
     }
   },
   "photos": {
+    "hero": {
+      "_note": "Home page hero. Phones show the close-up of the doors, wider screens show the whole painted wall, so this description has to be true of both.",
+      "alt": "The front of Sip and Story in East Ybor: black-framed glass doors numbered 2409 4B with holiday wreaths, set in a cream wall hand-painted with ink brickwork."
+    },
     "muralWide": {
       "alt": "The Sip and Story storefront: black-framed doors set into a cream wall covered in a hand-painted ink mural of brickwork, potted plants, an arched yellow window and a street lamp."
     },

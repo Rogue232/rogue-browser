@@ -1,5 +1,5 @@
 // The six views. All words come from content.json.
-import { esc, img, isTodo, ownerNote, time12, longDate, addressLines } from './layout.mjs';
+import { esc, img, heroPicture, isTodo, ownerNote, time12, longDate, addressLines } from './layout.mjs';
 import { brickPatch, plant, archWindow, lamp, crossRow, bow, ladder, fireplace, cornerScene, muralScene } from './art.mjs';
 
 /* ---------- small shared pieces ---------- */
@@ -148,10 +148,8 @@ export function home(c) {
     <p class="lede">${esc(h.lede)}</p>
   </div>
   <figure class="hero__photo">
-    <div class="transom" aria-hidden="true"></div>
-    ${img('mural-hero', c.photos.muralWide.alt, { sizes: '(min-width: 900px) 56vw, 100vw', eager: true })}
+    ${heroPicture(c.photos.hero.alt)}
   </figure>
-  <div class="hero__art" aria-hidden="true">${cornerScene({ kind: 'shrub', seed: 41, side: 'right' })}</div>
   <div class="hero__facts">
     ${hoursNow(c)}
     <p class="fact"><span class="fact__label">${esc(c.labels.hours)}</span>${esc(c.labels.everyDay)}, ${time12(b.hours.open)} to ${time12(b.hours.close)}</p>
@@ -163,7 +161,10 @@ export function home(c) {
 ${banner(c)}
 
 <section class="inside wrap" aria-labelledby="inside-h">
-  <h2 class="display-2" id="inside-h">${esc(h.insideHeading)}</h2>
+  <div class="inside__head">
+    <h2 class="display-2" id="inside-h">${esc(h.insideHeading)}</h2>
+    <div class="inside__art" aria-hidden="true">${cornerScene({ kind: 'shrub', seed: 41, side: 'right' })}</div>
+  </div>
   <div class="rooms">${rooms}</div>
 </section>
 

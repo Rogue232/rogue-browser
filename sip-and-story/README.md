@@ -87,6 +87,8 @@ Or connect the repository in the Cloudflare dashboard with root directory `sip-a
 
 ## Photos
 
+The home page hero is the storefront itself. Phones show the close-up of the doors; wider screens show the whole painted wall edge to edge, with the headline, hours and address set on the pale sidewalk in front of it. On very wide, short screens the wall fills the right side and the words sit on cream to the left.
+
 Originals are kept untouched in `photos-original/`. `python3 scripts/images.py` (needs Pillow) writes the WebP files into `assets/img/`, cropping out Instagram overlays and a visiting vendor's sign.
 
 Three interior originals (counter, ladder, shelves) are only about 190px wide, and the wide mural shot is 1024px. The site shows the small ones as small prints for that reason. Full-resolution originals from the owner's phone would let them run large.

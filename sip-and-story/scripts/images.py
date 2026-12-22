@@ -38,6 +38,9 @@ def photo(filename, name, widths, crop=None, quality=76):
 photo("IMG_2195-exterior-mural-wide.jpg", "mural-wide", [640, 1024, 1600], quality=74)
 # Hero crop: zoom in on the doors, the arched yellow window and the street lamp.
 photo("IMG_2195-exterior-mural-wide.jpg", "mural-hero", [560, 788, 1400], crop=(236, 118, 1024, 709), quality=76)
+# Home hero: the whole painted wall from the top of the mural down to the sidewalk.
+# The balcony above is cropped off; the pale sidewalk is where the headline sits.
+photo("IMG_2195-exterior-mural-wide.jpg", "mural-full", [640, 1024, 1536, 2048], crop=(0, 215, 1024, 768), quality=74)
 photo("IMG_2193-exterior-balcony.jpg", "storefront", [480, 800, 1206])
 photo("IMG_2194-front-doors.jpg", "doors", [480, 800, 1206])
 # Corner detail: crop out the visiting vendor's sandwich board.
