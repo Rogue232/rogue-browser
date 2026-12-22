@@ -87,11 +87,38 @@ Or connect the repository in the Cloudflare dashboard with root directory `sip-a
 
 ## Photos
 
-The home page hero is the storefront itself. Phones show the close-up of the doors; wider screens show the whole painted wall edge to edge, with the headline, hours and address set on the pale sidewalk in front of it. On very wide, short screens the wall fills the right side and the words sit on cream to the left.
+**No photo is ever enlarged.** Every photo is shown at or below the real pixel size of its file. Three things enforce that:
 
-Originals are kept untouched in `photos-original/`. `python3 scripts/images.py` (needs Pillow) writes the WebP files into `assets/img/`, cropping out Instagram overlays and a visiting vendor's sign.
+- `scripts/images.py` only resizes down. Asking it for a file wider than the original stops the script with an error.
+- Each photo's frame carries the file's real width (`cap()` in `lib/layout.mjs`), and one CSS rule stops the frame growing past it, however wide the screen is.
+- The three interior thumbnails that are only about 190px wide (counter, ladder, shelves) are not published at all. They stay in `photos-original/` as colour reference.
 
-Three interior originals (counter, ladder, shelves) are only about 190px wide, and the wide mural shot is 1024px. The site shows the small ones as small prints for that reason. Full-resolution originals from the owner's phone would let them run large.
+The home page hero is the painted wall, cropped from the top of the mural to a thin strip of sidewalk. That photo is 1024px wide, so 1024px is the widest it appears. The headline, hours and address sit on the cream paper above it. On screens wider than the photo, the wall carries on past its edge as ink drawings, and on very wide screens the front doors and the corner of the mural stand beside it on the same ground line. Phones show a closer crop of the same wall.
+
+The Visit page hero is the same wide shot with the balcony left in, the way the corner looks from the street.
+
+| Photo | Real width | Used for |
+| --- | --- | --- |
+| Wide exterior mural | 1024px | Home hero, Visit hero |
+| Front doors | 1206px | Home (wide screens, find us), Our Story |
+| Storefront in the sun, hedge cropped | 1200px | Home find us, Visit |
+| Corner of the mural | 961px | Our Story, Home (very wide screens) |
+| Display table and shelves | 1206px | Home, Books, Events |
+| Pastries (crop of the display shot) | 1090px | Home, Cafe |
+| Children's shelves (crop of the display shot) | 540px | Home, Books |
+| Two iced lattes | 335px | Small prints only, social text cropped off |
+
+Originals are kept untouched in `photos-original/`. `python3 scripts/images.py` (needs Pillow) writes the WebP files into `assets/img/`, cropping out Instagram overlays, the reel titles on the latte shots and a visiting vendor's sign.
+
+Full-resolution originals from the owner's phone would let the hero run larger. Drop them into `photos-original/` under the same file names, raise the widths in `scripts/images.py` and `lib/layout.mjs`, and rebuild.
+
+## Logo and colours
+
+The logo mark (a steaming cup on a book, in an arched window) is redrawn as vector line art in `lib/art.mjs` (`logoMark`), traced from the shop's own logo file, so it is sharp at any size. The name beside it is live text in the headline serif, which is close to the logo's lettering but not the same typeface. If the owner has the logo as a vector file, swap it in.
+
+The header uses the copper-on-cream version. The cream-on-terracotta version runs as a full-width band above the footer on every page.
+
+Palette: cream `#FAF3E7`, espresso `#1C1512`, copper `#B0713C`, burgundy `#5E1F26`, brass `#C9A227`, terracotta `#9A5B3C`, mural green `#5F7247` (used sparingly). They are set once at the top of `static/styles.css`.
 
 ## Project layout
 

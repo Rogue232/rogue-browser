@@ -386,14 +386,14 @@
   },
   "photos": {
     "hero": {
-      "_note": "Home page hero. Phones show the close-up of the doors, wider screens show the whole painted wall, so this description has to be true of both.",
-      "alt": "The front of Sip and Story in East Ybor: black-framed glass doors numbered 2409 4B with holiday wreaths, set in a cream wall hand-painted with ink brickwork."
+      "_note": "Home page hero: the painted wall. Phones show a closer crop of the same wall, so this description has to be true of both.",
+      "alt": "The painted wall at Sip and Story in East Ybor: ink brickwork, potted plants, an arched yellow window and a street lamp hand-painted on cream stucco, beside the shop's black-framed glass doors."
     },
-    "muralWide": {
-      "alt": "The Sip and Story storefront: black-framed doors set into a cream wall covered in a hand-painted ink mural of brickwork, potted plants, an arched yellow window and a street lamp."
+    "muralStreet": {
+      "alt": "Sip and Story from the sidewalk: black-framed doors under an apartment balcony, and a cream wall covered in a hand-painted ink mural of brickwork, potted plants, an arched yellow window and a street lamp."
     },
     "storefront": {
-      "alt": "The front of Sip and Story below an apartment balcony: black double doors marked 2409 4B with wreaths, cafe tables outside, and the painted mural of bricks and potted plants to the right."
+      "alt": "The front of Sip and Story in the sun: black double doors marked 2409 4B with wreaths, cafe tables outside, and the painted mural of bricks and potted plants to the right."
     },
     "doors": {
       "alt": "Sip and Story's black double doors at 2409 4B, each with a holly wreath and a small sip and story sign. Bookshelves and a rolling ladder show through the glass."
@@ -411,18 +411,6 @@
     "pastries": {
       "alt": "Individually boxed pastries by the register, including jam-filled pastries and cookies."
     },
-    "counter": {
-      "alt": "The cafe counter in deep burgundy marble with white veining, an espresso machine behind it and bookshelves filling the far wall.",
-      "caption": "the burgundy marble counter"
-    },
-    "ladder": {
-      "alt": "A wooden rolling ladder leaning on a brass rail against tall black bookshelves packed with colourful books, gold bows along the top.",
-      "caption": "the rolling ladder"
-    },
-    "shelves": {
-      "alt": "A corner of the shop with tall black bookshelves, a rolling ladder and a display table of books near the front windows.",
-      "caption": "by the front windows"
-    },
     "latteMural": {
       "alt": "A hand holding an iced latte in a holiday-patterned cup in front of the painted mural's brickwork, potted plant and yellow window."
     },
@@ -430,7 +418,8 @@
       "alt": "A hand holding an iced latte in a holiday-patterned cup in front of shelves of colourful books."
     },
     "logo": {
-      "alt": "Sip and Story logo: a steaming cup resting on a book inside an arched frame."
+      "_note": "The mark is drawn as vector line art in lib/art.mjs, traced from the shop's own logo file, so it stays sharp at any size.",
+      "alt": "Sip and Story logo: a steaming cup resting on a book inside an arched window."
     }
   }
 }
