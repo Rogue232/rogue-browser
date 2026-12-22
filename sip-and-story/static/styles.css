@@ -448,7 +448,7 @@ main:focus {
 /* ---------- home: hero ---------- */
 
 /* The photo is the hero. Three shapes:
-   phones and narrow screens: photo edge to edge on top, words on cream below;
+   phones and tablets: the painted wall edge to edge, headline on the sidewalk, the rest on cream below;
    desktop: the painted wall fills the screen and the words sit on the pale sidewalk;
    very wide, short screens: the wall fills the right, words on cream to the left. */
 
@@ -527,18 +527,31 @@ main:focus {
     grid-column: 1 / -1;
   }
 }
-@media (min-width: 700px) and (max-width: 1239px) {
-  /* tablets: keep the wall, trim the sidewalk */
+@media (max-width: 1239px) {
+  /* phones and tablets: the same painted wall as the desktop hero, with the
+     headline sitting on the sidewalk and the sidewalk fading into the page */
+  .hero__photo {
+    background: none;
+  }
   .hero__photo img {
-    aspect-ratio: 16 / 7;
-    object-position: 50% 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.3) 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.3) 80%, transparent 100%);
+  }
+  .hero__copy {
+    position: relative;
+    z-index: 1;
+    margin-top: -19vw;
+    padding-top: 0;
   }
 }
 @media (max-width: 699px) {
-  /* the close-up of the doors, cropped a little off the top so the headline still shows */
+  /* a taller frame on phones: doors, mural, yellow window and lamp all stay in view */
   .hero__photo img {
-    aspect-ratio: 5 / 6;
-    object-position: 50% 62%;
+    aspect-ratio: 4 / 3;
+    object-position: 64% 100%;
+  }
+  .hero__copy {
+    margin-top: -30vw;
   }
 }
 

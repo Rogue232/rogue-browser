@@ -39,10 +39,8 @@ export function img(name, alt, { sizes = '100vw', eager = false, cls = '' } = {}
 export function heroPicture(alt) {
   const set = (name) => PHOTOS[name].widths.map((w) => `/assets/img/${name}-${w}.webp ${w}w`).join(', ');
   const wide = PHOTOS['mural-full'];
-  const tall = PHOTOS.doors;
   return `<picture>
-      <source media="(max-width: 699px)" srcset="${set('doors')}" sizes="100vw" width="${tall.w}" height="${tall.h}">
-      <img src="/assets/img/mural-full-1024.webp" srcset="${set('mural-full')}" sizes="(min-width: 1240px) and (min-aspect-ratio: 22/10) 71vw, 100vw" width="${wide.w}" height="${wide.h}" alt="${esc(alt)}" fetchpriority="high" decoding="sync">
+      <img src="/assets/img/mural-full-1024.webp" srcset="${set('mural-full')}" sizes="(max-width: 699px) 150vw, (min-width: 1240px) and (min-aspect-ratio: 22/10) 71vw, 100vw" width="${wide.w}" height="${wide.h}" alt="${esc(alt)}" fetchpriority="high" decoding="sync">
     </picture>`;
 }
 
