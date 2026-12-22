@@ -1,6 +1,6 @@
 // The six views. All words come from content.json.
-import { esc, img, cap, heroPicture, isTodo, ownerNote, time12, longDate, addressLines } from './layout.mjs';
-import { brickPatch, plant, archWindow, lamp, crossRow, bow, ladder, fireplace, cornerScene, muralScene, logoMark } from './art.mjs';
+import { esc, img, heroPicture, isTodo, ownerNote, time12, longDate, addressLines } from './layout.mjs';
+import { brickPatch, plant, archWindow, lamp, crossRow, bow, ladder, fireplace, cornerScene, muralScene } from './art.mjs';
 
 /* ---------- small shared pieces ---------- */
 
@@ -121,13 +121,13 @@ export function home(c) {
   const h = c.home;
   const b = c.business;
   const figures = {
-    shelves: `<figure class="room__fig room__fig--wide"${cap('display-table')}>${img('display-table', c.photos.displayTable.alt, { sizes: '(min-width: 900px) 52vw, 100vw' })}</figure>`,
-    counter: `<div class="room__counter">
-        <figure class="room__fig room__fig--wide"${cap('pastries')}>${img('pastries', c.photos.pastries.alt, { sizes: '(min-width: 900px) 40vw, 100vw' })}</figure>
-        <figure class="room__fig print print--drop"${cap('latte-shelves')}>${img('latte-shelves', c.photos.latteShelves.alt, { sizes: '335px' })}</figure>
+    shelves: `<figure class="room__fig room__fig--wide">${img('display-table', c.photos.displayTable.alt, { sizes: '(min-width: 900px) 52vw, 100vw' })}</figure>`,
+    counter: `<div class="room__pair">
+        <figure class="room__fig print">${img('counter', c.photos.counter.alt, { sizes: '(min-width: 900px) 15rem, 44vw' })}</figure>
+        <figure class="room__fig print print--drop">${img('latte-shelves', c.photos.latteShelves.alt, { sizes: '(min-width: 900px) 15rem, 44vw' })}</figure>
       </div>`,
     fireplace: `<div class="room__fig room__fig--art">${fireplace({ label: esc(c.labels.fireplaceDrawing) })}</div>`,
-    kids: `<figure class="room__fig room__fig--tall"${cap('kids-shelves')}>${img('kids-shelves', c.photos.kidsShelves.alt, { sizes: '(min-width: 900px) 540px, 80vw' })}</figure>`,
+    kids: `<figure class="room__fig room__fig--tall">${img('kids-shelves', c.photos.kidsShelves.alt, { sizes: '(min-width: 900px) 26vw, 80vw' })}</figure>`,
   };
   const rooms = h.inside
     .map(
@@ -143,32 +143,18 @@ export function home(c) {
     .join('');
 
   return `<section class="hero">
-  <div class="hero__top">
-    <div class="hero__copy">
-      <h1 class="display">${esc(h.headline)}</h1>
-      <p class="lede">${esc(h.lede)}</p>
-    </div>
-    <div class="hero__facts">
-      ${hoursNow(c)}
-      <p class="fact"><span class="fact__label">${esc(c.labels.hours)}</span>${esc(c.labels.everyDay)}, ${time12(b.hours.open)} to ${time12(b.hours.close)}</p>
-      <p class="fact"><span class="fact__label">${esc(c.labels.findUs)}</span>${esc(b.street)}, <span class="nw">${esc(b.suite)}</span><br>${esc(b.neighborhood)}, ${esc(b.city)}</p>
-      <a class="btn" href="${esc(b.mapsUrl)}" rel="noopener">${esc(c.labels.directions)}</a>
-    </div>
+  <div class="hero__copy">
+    <h1 class="display">${esc(h.headline)}</h1>
+    <p class="lede">${esc(h.lede)}</p>
   </div>
-  <div class="hero__wall">
-    <figure class="hero__photo">
-      ${heroPicture(c.photos.hero.alt)}
-    </figure>
-    <figure class="hero__door"${cap('doors')}>${img('doors', c.photos.doors.alt, { sizes: '(min-width: 1500px) 21vw, 1px' })}</figure>
-    <figure class="hero__corner"${cap('mural-corner')}>${img('mural-corner', c.photos.muralCorner.alt, { sizes: '(min-width: 2700px) 23vw, 1px' })}</figure>
-    <div class="hero__ink" aria-hidden="true">
-      ${lamp({ seed: 5 })}
-      ${plant('aloe', { pedestal: true, seed: 17 })}
-      ${brickPatch({ w: 300, h: 150, shape: 'cornerBL', seed: 44 })}
-      ${plant('shrub', { pedestal: true, seed: 29 })}
-      ${brickPatch({ w: 360, h: 120, shape: 'scatter', seed: 52 })}
-      ${plant('cactus', { pedestal: true, seed: 14 })}
-    </div>
+  <figure class="hero__photo">
+    ${heroPicture(c.photos.hero.alt)}
+  </figure>
+  <div class="hero__facts">
+    ${hoursNow(c)}
+    <p class="fact"><span class="fact__label">${esc(c.labels.hours)}</span>${esc(c.labels.everyDay)}, ${time12(b.hours.open)} to ${time12(b.hours.close)}</p>
+    <p class="fact"><span class="fact__label">${esc(c.labels.findUs)}</span>${esc(b.street)}, <span class="nw">${esc(b.suite)}</span><br>${esc(b.neighborhood)}, ${esc(b.city)}</p>
+    <a class="btn" href="${esc(b.mapsUrl)}" rel="noopener">${esc(c.labels.directions)}</a>
   </div>
 </section>
 
@@ -203,7 +189,7 @@ ${marquee(c)}
 </section>
 
 <section class="find wrap" aria-labelledby="find-h">
-  <figure class="find__photo"${cap('storefront')}>${img('storefront', c.photos.storefront.alt, { sizes: '(min-width: 900px) 40vw, 100vw' })}</figure>
+  <figure class="find__photo">${img('doors', c.photos.doors.alt, { sizes: '(min-width: 900px) 34vw, 100vw' })}</figure>
   <div class="find__text">
     <h2 class="display-2" id="find-h">${esc(h.visitHeading)}</h2>
     <address class="big-address">${addressLines(c)}</address>
@@ -237,7 +223,7 @@ export function books(c) {
     <h1 class="display">${esc(k.headline)}</h1>
     <p class="lede">${esc(k.intro)}</p>
   </div>
-  <figure class="page-hero__photo"${cap('display-table')}>${img('display-table', c.photos.displayTable.alt, { sizes: '(min-width: 900px) 48vw, 100vw', eager: true })}</figure>
+  <figure class="page-hero__photo">${img('display-table', c.photos.displayTable.alt, { sizes: '(min-width: 900px) 48vw, 100vw', eager: true })}</figure>
 </section>
 
 <section class="genres wrap" aria-labelledby="genres-h">
@@ -247,7 +233,10 @@ export function books(c) {
     <ul class="spines">${k.genres.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
     <p class="lede">${esc(k.genresNote)}</p>
   </div>
-  <div class="genres__art" aria-hidden="true">${plant('shrub', { pedestal: true, seed: 33 })}</div>
+  <div class="genres__prints">
+    <figure class="print">${img('ladder', c.photos.ladder.alt, { sizes: '(min-width: 900px) 14rem, 42vw' })}<figcaption>${esc(c.photos.ladder.caption)}</figcaption></figure>
+    <figure class="print print--drop">${img('shelves', c.photos.shelves.alt, { sizes: '(min-width: 900px) 14rem, 42vw' })}<figcaption>${esc(c.photos.shelves.caption)}</figcaption></figure>
+  </div>
 </section>
 
 <section class="picks wrap" aria-labelledby="picks-h">
@@ -260,7 +249,7 @@ export function books(c) {
 </section>
 
 <section class="nook wrap" id="childrens-nook" aria-labelledby="nook-h">
-  <figure class="nook__photo"${cap('kids-shelves')}>${img('kids-shelves', c.photos.kidsShelves.alt, { sizes: '(min-width: 900px) 30vw, 100vw' })}</figure>
+  <figure class="nook__photo">${img('kids-shelves', c.photos.kidsShelves.alt, { sizes: '(min-width: 900px) 30vw, 100vw' })}</figure>
   <div class="nook__text">
     <h2 class="display-2" id="nook-h">${esc(k.kidsHeading)}</h2>
     <p class="lede">${esc(k.kidsText)}</p>
@@ -292,8 +281,8 @@ export function cafe(c) {
     <p class="lede">${esc(k.intro)}</p>
   </div>
   <div class="cafe-prints">
-    <figure class="print print--arch"${cap('latte-mural')}>${img('latte-mural', c.photos.latteMural.alt, { sizes: '(min-width: 900px) 335px, 44vw', eager: true })}</figure>
-    <figure class="print print--drop"${cap('latte-shelves')}>${img('latte-shelves', c.photos.latteShelves.alt, { sizes: '(min-width: 900px) 335px, 40vw', eager: true })}</figure>
+    <figure class="print print--arch">${img('latte-mural', c.photos.latteMural.alt, { sizes: '(min-width: 900px) 18rem, 44vw', eager: true })}</figure>
+    <figure class="print print--drop">${img('latte-shelves', c.photos.latteShelves.alt, { sizes: '(min-width: 900px) 16rem, 40vw', eager: true })}</figure>
   </div>
 </section>
 
@@ -304,11 +293,12 @@ export function cafe(c) {
     <p class="lede">${esc(k.menuNote)}</p>
     ${priced ? '' : ownerNote(c, c.ownerNotes.menu)}
   </div>
+  <figure class="menu__counter print">${img('counter', c.photos.counter.alt, { sizes: '(min-width: 900px) 17rem, 60vw' })}<figcaption>${esc(c.photos.counter.caption)}</figcaption></figure>
   <div class="menu__art" aria-hidden="true">${cornerScene({ kind: 'aloe', seed: 72, side: 'right' })}</div>
 </section>
 
 <section class="pastry wrap" aria-labelledby="pastry-h">
-  <figure class="pastry__photo"${cap('pastries')}>${img('pastries', c.photos.pastries.alt, { sizes: '(min-width: 900px) 60vw, 100vw' })}</figure>
+  <figure class="pastry__photo">${img('pastries', c.photos.pastries.alt, { sizes: '(min-width: 900px) 60vw, 100vw' })}</figure>
   <div class="pastry__text">
     <h2 class="display-2" id="pastry-h">${esc(k.pastryHeading)}</h2>
     <p class="lede">${esc(k.pastryText)}</p>
@@ -352,7 +342,8 @@ export function events(c) {
 </section>
 
 <section class="events-strip wrap" aria-label="${esc(c.labels.shopPhotos)}">
-  <figure${cap('display-table')}>${img('display-table', c.photos.displayTable.alt, { sizes: '(min-width: 900px) 50vw, 100vw' })}</figure>
+  <figure>${img('display-table', c.photos.displayTable.alt, { sizes: '(min-width: 900px) 40vw, 100vw' })}</figure>
+  <figure class="print">${img('shelves', c.photos.shelves.alt, { sizes: '(min-width: 900px) 14rem, 42vw' })}</figure>
   <div class="events-strip__bricks" aria-hidden="true">${brickPatch({ w: 520, h: 132, shape: 'fromLeft', seed: 35 })}</div>
 </section>`;
 }
@@ -367,7 +358,7 @@ export function visit(c) {
     <h1 class="display">${esc(k.headline)}</h1>
     <p class="lede">${esc(k.intro)}</p>
   </div>
-  <figure class="page-hero__photo"${cap('mural-street')}>${img('mural-street', c.photos.muralStreet.alt, { sizes: '(min-width: 1800px) 1024px, (min-width: 900px) 56vw, 100vw', eager: true })}</figure>
+  <figure class="page-hero__photo page-hero__photo--tall">${img('storefront', c.photos.storefront.alt, { sizes: '(min-width: 900px) 38vw, 100vw', eager: true })}</figure>
 </section>
 
 <section class="details wrap" aria-label="${esc(c.labels.addressAndHours)}">
@@ -398,7 +389,7 @@ export function visit(c) {
 
 <section class="contact wrap" aria-labelledby="contact-h">
   <div class="contact__photos">
-    <figure${cap('storefront')}>${img('storefront', c.photos.storefront.alt, { sizes: '(min-width: 900px) 40vw, 100vw' })}</figure>
+    <figure>${img('doors', c.photos.doors.alt, { sizes: '(min-width: 900px) 30vw, 100vw' })}</figure>
     <div class="contact__art" aria-hidden="true">${lamp({ seed: 8 })}</div>
   </div>
   <div class="contact__form panel">
@@ -418,7 +409,7 @@ export function story(c) {
     <h1 class="display">${esc(k.headline)}</h1>
     <p class="lede">${esc(k.intro)}</p>
   </div>
-  <div class="page-hero__logo">${logoMark({ label: esc(c.photos.logo.alt) })}</div>
+  <div class="page-hero__logo"><img src="/assets/img/logo-full.webp" width="528" height="726" alt="${esc(c.photos.logo.alt)}"></div>
 </section>
 
 <div class="mural-band" aria-hidden="true">${muralScene()}</div>
@@ -429,8 +420,8 @@ export function story(c) {
     <p class="lede">${esc(k.muralText)}</p>
     ${ownerNote(c, k.muralTodo)}
   </div>
-  <figure class="wall__photo"${cap('mural-corner')}>${img('mural-corner', c.photos.muralCorner.alt, { sizes: '(min-width: 900px) 52vw, 100vw' })}<figcaption>${esc(c.photos.muralCorner.caption)}</figcaption></figure>
-  <figure class="wall__detail"${cap('doors')}>${img('doors', c.photos.doors.alt, { sizes: '(min-width: 900px) 640px, 100vw' })}</figure>
+  <figure class="wall__photo">${img('mural-hero', c.photos.muralWide.alt, { sizes: '(min-width: 900px) 52vw, 100vw' })}</figure>
+  <figure class="wall__detail">${img('mural-corner', c.photos.muralCorner.alt, { sizes: '(min-width: 900px) 30vw, 100vw' })}<figcaption>${esc(c.photos.muralCorner.caption)}</figcaption></figure>
 </section>
 
 <section class="owner wrap" aria-labelledby="owner-h">

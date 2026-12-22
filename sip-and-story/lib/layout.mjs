@@ -1,62 +1,49 @@
 // Shared page shell: <head>, header, footer and small HTML helpers.
-import { brickPatch, squiggle, logoMark } from './art.mjs';
+import { brickPatch, squiggle } from './art.mjs';
 
 export const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const isTodo = (v) => typeof v !== 'string' || v.trim() === '' || /^todo\b/i.test(v.trim());
 
-// Real pixel sizes of the generated WebP files (see scripts/images.py). `w` is the
-// widest file that exists, and it is never wider than the original photo: nothing is
-// enlarged. Each photo's frame is capped at this width (see `cap`), so the page can
-// never stretch a photo past its real size, however wide the screen is.
+// Intrinsic sizes of the generated WebP files (see scripts/images.py).
 const PHOTOS = {
-  'mural-wall': { w: 1024, h: 360, widths: [640, 1024] },
-  'mural-phone': { w: 540, h: 360, widths: [390, 540] },
-  'mural-street': { w: 1024, h: 512, widths: [640, 1024] },
-  storefront: { w: 1200, h: 786, widths: [480, 800, 1200] },
+  'mural-wide': { w: 1024, h: 768, widths: [640, 1024, 1600] },
+  'mural-hero': { w: 788, h: 591, widths: [560, 788, 1400] },
+  'mural-full': { w: 1024, h: 553, widths: [640, 1024, 1536, 2048] },
+  storefront: { w: 1206, h: 1590, widths: [480, 800, 1206] },
   doors: { w: 1206, h: 1513, widths: [480, 800, 1206] },
   'mural-corner': { w: 961, h: 740, widths: [480, 961] },
   'display-table': { w: 1206, h: 1070, widths: [480, 800, 1206] },
   pastries: { w: 1090, h: 403, widths: [545, 1090] },
   'kids-shelves': { w: 540, h: 650, widths: [300, 540] },
-  'latte-mural': { w: 335, h: 385, widths: [335] },
-  'latte-shelves': { w: 335, h: 402, widths: [335] },
+  counter: { w: 376, h: 628, widths: [188, 376] },
+  ladder: { w: 376, h: 628, widths: [188, 376] },
+  shelves: { w: 376, h: 378, widths: [188, 376] },
+  'latte-mural': { w: 670, h: 770, widths: [335, 670] },
+  'latte-shelves': { w: 670, h: 804, widths: [335, 670] },
 };
-
-const srcset = (name) => PHOTOS[name].widths.map((w) => `/assets/img/${name}-${w}.webp ${w}w`).join(', ');
-
-// Inline style for a photo's frame: the widest it may ever be shown, in CSS pixels.
-// `scale` shrinks the cap for frames that crop the photo (object-fit: cover).
-export function cap(name, scale = 1) {
-  const p = PHOTOS[name];
-  if (!p) throw new Error(`Unknown photo: ${name}`);
-  return ` style="--native:${Math.floor(p.w * scale)}px"`;
-}
 
 export function img(name, alt, { sizes = '100vw', eager = false, cls = '' } = {}) {
   const p = PHOTOS[name];
   if (!p) throw new Error(`Unknown photo: ${name}`);
+  const srcset = p.widths.map((w) => `/assets/img/${name}-${w}.webp ${w}w`).join(', ');
   const fallback = p.widths[Math.min(1, p.widths.length - 1)];
-  return `<img src="/assets/img/${name}-${fallback}.webp" srcset="${srcset(name)}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${
+  return `<img src="/assets/img/${name}-${fallback}.webp" srcset="${srcset}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${
     eager ? ' fetchpriority="high" decoding="sync"' : ' loading="lazy" decoding="async"'
   }${cls ? ` class="${cls}"` : ''}>`;
 }
 
-// The home hero swaps crops by screen width: on phones a closer crop of the doors,
-// the arched window and the lamp; on anything wider, the whole painted wall.
+// The home hero swaps photos by screen shape: the storefront close-up on phones,
+// the full painted wall on anything wider.
 export function heroPicture(alt) {
-  const wide = PHOTOS['mural-wall'];
-  const close = PHOTOS['mural-phone'];
+  const set = (name) => PHOTOS[name].widths.map((w) => `/assets/img/${name}-${w}.webp ${w}w`).join(', ');
+  const wide = PHOTOS['mural-full'];
+  const tall = PHOTOS.doors;
   return `<picture>
-      <source media="(max-width: 540px)" srcset="${srcset('mural-phone')}" sizes="100vw" width="${close.w}" height="${close.h}">
-      <img src="/assets/img/mural-wall-1024.webp" srcset="${srcset('mural-wall')}" sizes="(min-width: 1100px) 1024px, 100vw" width="${wide.w}" height="${wide.h}" alt="${esc(alt)}" fetchpriority="high" decoding="sync">
+      <source media="(max-width: 699px)" srcset="${set('doors')}" sizes="100vw" width="${tall.w}" height="${tall.h}">
+      <img src="/assets/img/mural-full-1024.webp" srcset="${set('mural-full')}" sizes="(min-width: 1240px) and (min-aspect-ratio: 22/10) 71vw, 100vw" width="${wide.w}" height="${wide.h}" alt="${esc(alt)}" fetchpriority="high" decoding="sync">
     </picture>`;
-}
-
-// The logo lockup: the vector mark with the name set in the headline serif.
-export function logoLockup({ cls = '' } = {}) {
-  return `<span class="lockup ${cls}">${logoMark()}<span class="lockup__name" translate="no">sip and story</span></span>`;
 }
 
 // A visible "to come" note for gaps only the owner can fill. Hidden when
@@ -93,7 +80,7 @@ function jsonLd(c) {
     description: c.site.description,
     url: `${c.site.url}/`,
     image: `${c.site.url}/assets/img/og-mural.jpg`,
-    logo: `${c.site.url}/assets/img/logo-emblem.webp`,
+    logo: `${c.site.url}/assets/img/logo-full.webp`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: `${b.street}, ${b.suite}`,
@@ -138,7 +125,7 @@ function header(c, current) {
   return `<a class="skip-link" href="#main">${esc(c.labels.skipLink)}</a>
 <header class="site-header">
   <a class="brand" href="/"${current === '/' ? ' aria-current="page"' : ''} aria-label="${esc(c.site.name)}, home">
-    ${logoMark()}
+    <img src="/assets/img/logo-emblem.webp" width="438" height="586" alt="">
     <span translate="no">sip and story</span>
   </a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-open="${esc(c.labels.menuOpen)}" data-close="${esc(c.labels.menuClose)}">${esc(c.labels.menuOpen)}</button>
@@ -151,12 +138,12 @@ function header(c, current) {
 function footer(c) {
   const b = c.business;
   return `<footer class="site-footer">
-  <div class="logo-band">
-    ${logoLockup({ cls: 'logo-band__logo' })}
-    <p class="logo-band__line">${esc(c.footer.line)}</p>
-  </div>
   <div class="transom" aria-hidden="true"></div>
   <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <p class="site-footer__name" translate="no">sip and story</p>
+      <p>${esc(c.footer.line)}</p>
+    </div>
     <div>
       <h2 class="site-footer__h">${esc(c.labels.findUs)}</h2>
       <address>${addressLines(c)}</address>
@@ -211,7 +198,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${c.site.url}/assets/img/og-mural.jpg">
-<meta property="og:image:alt" content="${esc(c.photos.hero.alt)}">
+<meta property="og:image:alt" content="${esc(c.photos.muralWide.alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
