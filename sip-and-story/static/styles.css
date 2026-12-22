@@ -545,13 +545,9 @@ main:focus {
   }
 }
 @media (max-width: 699px) {
-  /* a taller frame on phones: doors, mural, yellow window and lamp all stay in view */
-  .hero__photo img {
-    aspect-ratio: 4 / 3;
-    object-position: 64% 100%;
-  }
-  .hero__copy {
-    margin-top: -30vw;
+  /* phones: the whole photo, uncropped, and the headline on two lines as on desktop */
+  .hero .display {
+    font-size: min(12.6cqi, 5.2rem);
   }
 }
 
