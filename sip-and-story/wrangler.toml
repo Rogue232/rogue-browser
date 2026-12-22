@@ -1,0 +1,9 @@
+# Cloudflare Pages project for the Sunstead preview of the Sip and Story site.
+name = "sunstead-sip-and-story"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "dist"
+
+# Non-secret settings. Secrets (RESEND_API_KEY) are set in the Cloudflare
+# dashboard or with `wrangler pages secret put`, never in this file.
+[vars]
+# OWNER_EMAIL = ""   # set in the dashboard once the owner's address is confirmed

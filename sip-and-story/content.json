@@ -1,0 +1,432 @@
+{
+  "_readme": "Every word on the site lives in this file. Edit, then run `node build.mjs`. Anything marked TODO is a gap only the owner can fill: the site shows a polite 'to come' note (or hides the line) until it is replaced. Set preview.showOwnerNotes to false to hide those notes.",
+  "preview": {
+    "showOwnerNotes": true
+  },
+  "site": {
+    "name": "Sip and Story",
+    "url": "https://sunstead-sip-and-story.pages.dev",
+    "_url_todo": "TODO: swap for the real domain at launch. Used for canonical links, the sitemap and structured data.",
+    "description": "Sip and Story is a locally owned bookstore and coffee shop in East Ybor, Tampa. Floor-to-ceiling shelves, specialty lattes and a fireplace. Open daily 7am to 7pm.",
+    "instagramHandle": "@sipandstorytpa",
+    "instagramUrl": "https://www.instagram.com/sipandstorytpa/"
+  },
+  "business": {
+    "street": "2409 E 2nd Ave",
+    "suite": "Suite 4B",
+    "neighborhood": "East Ybor",
+    "city": "Tampa",
+    "state": "FL",
+    "postalCode": "TODO confirm zip code with owner",
+    "phone": "TODO shop phone number",
+    "publicEmail": "TODO public contact email",
+    "mapsUrl": "https://www.google.com/maps/dir/?api=1&destination=2409+E+2nd+Ave+Suite+4B+Tampa+FL",
+    "timeZone": "America/New_York",
+    "opened": "2026-12-11",
+    "hours": {
+      "open": "07:00",
+      "close": "19:00",
+      "summary": "Open every day, 7am to 7pm"
+    },
+    "holidayHours": [
+      {
+        "date": "2026-12-24",
+        "name": "Christmas Eve",
+        "open": "07:00",
+        "close": "15:00"
+      },
+      {
+        "date": "2026-12-25",
+        "name": "Christmas Day",
+        "closed": true
+      },
+      {
+        "date": "2026-12-31",
+        "name": "New Year's Eve",
+        "open": "07:00",
+        "close": "15:00"
+      },
+      {
+        "date": "2027-01-01",
+        "name": "New Year's Day",
+        "closed": true
+      }
+    ],
+    "parking": "TODO parking details from owner (street, lot, garage, validation?)"
+  },
+  "leads": {
+    "_note": "Where form submissions are emailed. ownerEmail can also be set with the OWNER_EMAIL environment variable in Cloudflare (the env var wins). Until it is set, alerts go to ccEmail only. The email API key is never stored here: it lives in the RESEND_API_KEY environment variable.",
+    "ownerEmail": "TODO owner email, confirm before launch",
+    "ccEmail": "hello@sunsteadstudio.com",
+    "fromEmail": "notifications@sunsteadstudio.com",
+    "fromName": "Sip and Story website"
+  },
+  "analytics": {
+    "ga4MeasurementId": "TODO G-XXXXXXXXXX"
+  },
+  "nav": [
+    {
+      "label": "books",
+      "href": "/books/"
+    },
+    {
+      "label": "cafe",
+      "href": "/cafe/"
+    },
+    {
+      "label": "events",
+      "href": "/events/"
+    },
+    {
+      "label": "visit",
+      "href": "/visit/"
+    },
+    {
+      "label": "our story",
+      "href": "/our-story/"
+    }
+  ],
+  "banner": {
+    "text": "Buying a gift? We'll wrap it for you, on the house, through December 31.",
+    "linkLabel": "about gift wrapping",
+    "href": "/books/#gift-wrapping",
+    "showThrough": "2026-12-31"
+  },
+  "marquee": [
+    "lattes",
+    "ladders",
+    "book clubs",
+    "story time",
+    "matcha",
+    "the fireplace",
+    "cold brew",
+    "picture books",
+    "gift wrap",
+    "leather armchairs",
+    "pastries",
+    "one more chapter"
+  ],
+  "home": {
+    "title": "Sip and Story | Bookstore and coffee shop in East Ybor, Tampa",
+    "headline": "the bookshop behind the painted wall.",
+    "lede": "Books to the ceiling, coffee on the marble counter and leather armchairs by the fire. We're in East Ybor, and we're open every day from 7 to 7.",
+    "insideHeading": "come on in.",
+    "inside": [
+      {
+        "key": "shelves",
+        "heading": "the shelves",
+        "text": "Floor to ceiling on every wall, with a rolling ladder for the top rows.",
+        "linkLabel": "see the books",
+        "href": "/books/"
+      },
+      {
+        "key": "counter",
+        "heading": "the counter",
+        "text": "Specialty lattes, matcha, espresso and cold brew, made on burgundy marble.",
+        "linkLabel": "see the cafe",
+        "href": "/cafe/"
+      },
+      {
+        "key": "fireplace",
+        "heading": "the fireplace",
+        "text": "Leather armchairs by the fire. Stay as long as the book needs.",
+        "linkLabel": "plan your visit",
+        "href": "/visit/",
+        "_photo_todo": "TODO: no fireplace photo was supplied, so this spot uses a drawing. Send a photo of the fireplace corner and it goes here."
+      },
+      {
+        "key": "kids",
+        "heading": "the children's nook",
+        "text": "A corner of picture books for the smallest readers.",
+        "linkLabel": "about the nook",
+        "href": "/books/#childrens-nook"
+      }
+    ],
+    "eventsHeading": "book clubs, readings and story time are on the way.",
+    "eventsText": "We opened on December 11, so the calendar is still being written. Tell us what you'd come to and we'll email you when dates are set.",
+    "eventsLinkLabel": "tell us what you'd come to",
+    "newsletterHeading": "hear it from us first.",
+    "newsletterText": "New arrivals, book clubs, readings and story time. Leave your email and we'll write when there's news.",
+    "visitHeading": "find us in east ybor."
+  },
+  "books": {
+    "title": "Books | Sip and Story, East Ybor, Tampa",
+    "description": "Floor-to-ceiling shelves of books in every genre, a rolling ladder, a children's nook and complimentary gift wrapping through December 31.",
+    "headline": "floor to ceiling, with a ladder for the top rows.",
+    "intro": "Every wall is shelves. Come in with a title in mind or none at all, and take your time. If the one you want is out of reach, we'll go up the ladder.",
+    "genresHeading": "on the shelves",
+    "_genres_todo": "TODO: confirm this list with the owner. These are the sections visible in the supplied photos; the shop carries books of all genres.",
+    "genres": [
+      "fiction",
+      "romance",
+      "fantasy",
+      "picture books",
+      "holiday reads"
+    ],
+    "genresNote": "And plenty more. We carry books of all genres, so ask if you don't see yours.",
+    "picksHeading": "what we're reading",
+    "pickPlaceholderTitle": "pick no. {n}",
+    "pickPlaceholderText": "Title, author and a line on why we love it will go here.",
+    "pickedBy": "picked by {name}",
+    "kidsLinkLabel": "ask about kids' story time",
+    "picksIntro": "Staff picks are on their way to this page. Until then, ask us at the counter. We love being asked.",
+    "picks": [
+      {
+        "title": "TODO staff pick title",
+        "author": "TODO author",
+        "pickedBy": "TODO staff name",
+        "note": "TODO one or two sentences on why"
+      },
+      {
+        "title": "TODO staff pick title",
+        "author": "TODO author",
+        "pickedBy": "TODO staff name",
+        "note": "TODO one or two sentences on why"
+      },
+      {
+        "title": "TODO staff pick title",
+        "author": "TODO author",
+        "pickedBy": "TODO staff name",
+        "note": "TODO one or two sentences on why"
+      }
+    ],
+    "kidsHeading": "the children's nook",
+    "kidsText": "A corner of the shop that belongs to the kids. Picture books sit face-out so small readers can choose for themselves.",
+    "giftHeading": "we'll wrap it for you",
+    "giftText": "Gift wrapping is complimentary through December 31. Ask at the register when you check out."
+  },
+  "cafe": {
+    "title": "Cafe | Sip and Story, East Ybor, Tampa",
+    "description": "Specialty lattes, matcha, espresso, cold brew, drip coffee and pastries at the Sip and Story cafe counter in East Ybor, Tampa.",
+    "headline": "coffee first, then chapter one.",
+    "intro": "Order at the burgundy marble counter, find a chair and open a book. Or take it with you along the shelves.",
+    "menuHeading": "on the menu",
+    "_menu_todo": "TODO: prices, sizes, milk options and seasonal drinks from the owner. No prices are shown until `price` is filled in. The current site also has an 'Ingredients & Allergens' page whose content should move here.",
+    "menu": [
+      {
+        "name": "specialty lattes",
+        "price": "TODO"
+      },
+      {
+        "name": "matcha",
+        "price": "TODO"
+      },
+      {
+        "name": "espresso",
+        "price": "TODO"
+      },
+      {
+        "name": "cold brew",
+        "price": "TODO"
+      },
+      {
+        "name": "drip coffee",
+        "price": "TODO"
+      },
+      {
+        "name": "pastries",
+        "price": "TODO"
+      }
+    ],
+    "pastryLinkLabel": "hours and directions",
+    "menuNote": "Ask at the counter for today's full menu and prices.",
+    "pastryHeading": "and something to go with it",
+    "pastryText": "Pastries are boxed and waiting by the register. Pick one on your way to a chair.",
+    "_pastry_todo": "TODO: confirm pastry supplier and what's usually stocked."
+  },
+  "events": {
+    "title": "Events | Book clubs, readings and story time at Sip and Story, Tampa",
+    "description": "Book clubs, author readings and kids' story time at Sip and Story in East Ybor, Tampa. Tell us what you'd come to and we'll email you when dates are set.",
+    "headline": "book clubs, readings and story time.",
+    "intro": "We opened on December 11, 2026, and we're building the calendar now. Tell us which of these you'd show up for, and we'll email you as soon as dates are set.",
+    "_dates_todo": "TODO: real event dates and times from the owner. Replace each `when` below; nothing is invented in the meantime.",
+    "kinds": [
+      {
+        "key": "book-club",
+        "name": "book clubs",
+        "text": "One book, a table of readers and something warm to drink.",
+        "when": "TODO"
+      },
+      {
+        "key": "readings",
+        "name": "readings",
+        "text": "Authors reading from their own pages, here among the shelves.",
+        "when": "TODO"
+      },
+      {
+        "key": "story-time",
+        "name": "kids' story time",
+        "text": "Picture books read out loud in the children's nook.",
+        "when": "TODO"
+      }
+    ],
+    "kindsHeading": "what we're planning",
+    "whenPlaceholder": "dates to be announced",
+    "formHeading": "which would you come to?",
+    "formText": "No commitment. This only tells us what to plan first."
+  },
+  "visit": {
+    "title": "Visit | Sip and Story, 2409 E 2nd Ave, East Ybor, Tampa",
+    "description": "Find Sip and Story at 2409 E 2nd Ave, Suite 4B in East Ybor, Tampa. Open daily 7am to 7pm. Holiday hours, directions and contact.",
+    "headline": "look for the painted wall on 2nd ave.",
+    "intro": "You can't miss it: ink brickwork, potted plants and an arched yellow window painted across the front of the building. We're the black doors marked 2409, 4B.",
+    "hoursHeading": "hours",
+    "holidayHeading": "holiday hours",
+    "addressHeading": "address",
+    "parkingHeading": "parking",
+    "parkingPending": "Parking details are on the way. Until then, message us and we'll point you to the closest spot.",
+    "instagramHeading": "instagram",
+    "instagramText": "New arrivals and what's on the counter this week.",
+    "formHeading": "ask us anything",
+    "formText": "Looking for a title, planning a group visit, or wondering about something else? Write to us and we'll reply by email."
+  },
+  "story": {
+    "title": "Our story | Sip and Story, East Ybor, Tampa",
+    "description": "Sip and Story is a locally owned bookstore and coffee shop that opened in East Ybor, Tampa on December 11, 2026.",
+    "headline": "we opened the doors on december 11, 2026.",
+    "intro": "Sip and Story is a locally owned bookstore and coffee shop in East Ybor, Tampa. Books on every wall, a cafe counter in burgundy marble, a fireplace with leather armchairs and a nook for the kids.",
+    "ownerHeading": "who we are",
+    "ownerPending": "Locally owned, and brand new to the neighborhood.",
+    "ownerText": "TODO owner name and story: why a bookstore, why East Ybor, who is behind the counter.",
+    "muralHeading": "the painted wall",
+    "muralText": "The mural wraps the whole storefront. Brickwork in black ink, potted plants on painted pedestals, a street lamp and an arched window that glows yellow.",
+    "muralTodo": "TODO mural story from the owner: who painted it, when, and what it means to the shop.",
+    "closingHeading": "come say hello.",
+    "closingText": "We're open every day from 7am to 7pm."
+  },
+  "forms": {
+    "endpoint": "/api/lead",
+    "newsletter": {
+      "emailLabel": "Email address",
+      "button": "sign me up",
+      "success": "You're on the list. We'll write when there's news."
+    },
+    "event": {
+      "nameLabel": "Your name",
+      "emailLabel": "Email address",
+      "interestsLegend": "I'd come to",
+      "noteLabel": "Anything we should know? (optional)",
+      "button": "count me in",
+      "success": "Got it. We'll email you as soon as dates are set."
+    },
+    "contact": {
+      "nameLabel": "Your name",
+      "emailLabel": "Email address",
+      "messageLabel": "Your message",
+      "button": "send message",
+      "success": "Message sent. We'll reply by email."
+    },
+    "sending": "sending…",
+    "errorGeneric": "That didn't go through. Check your connection and try again, or message us on Instagram.",
+    "errorEmail": "Enter an email address like name@example.com.",
+    "errorRequired": "Fill in this field."
+  },
+  "labels": {
+    "_note": "Small interface words used across the site.",
+    "skipLink": "skip to content",
+    "menuOpen": "menu",
+    "menuClose": "close",
+    "directions": "get directions",
+    "holidayHours": "holiday hours",
+    "planVisit": "plan your visit",
+    "hoursAndDirections": "hours and directions",
+    "hours": "hours",
+    "findUs": "find us",
+    "theShop": "the shop",
+    "everyDay": "Every day",
+    "closed": "Closed",
+    "marqueeLabel": "A few things you'll find here",
+    "marqueePause": "pause the moving words",
+    "marqueePlay": "play the moving words",
+    "navMain": "Main",
+    "navFooter": "Footer",
+    "giftBanner": "Gift wrapping",
+    "addressAndHours": "Address and hours",
+    "shopPhotos": "Photos of the shop",
+    "ownerNoteTag": "to come from the owner",
+    "fireplaceDrawing": "A drawing of the fireplace corner: a brick fireplace with a lit fire and a leather armchair beside it."
+  },
+  "status": {
+    "_note": "The live open/closed line. {open} and {close} are times, {holiday} is a holiday name.",
+    "open": "The lights are on. Open until {close} today.",
+    "openHoliday": "The lights are on. Open until {close} for {holiday}.",
+    "beforeOpen": "Closed right now. Doors open at {open}.",
+    "afterClose": "Closed for the night.",
+    "closedHoliday": "Closed today for {holiday}.",
+    "backTomorrow": "Back tomorrow at {open}.",
+    "closedTomorrow": "Closed tomorrow for {holiday}."
+  },
+  "ownerNotes": {
+    "_note": "Shown only while preview.showOwnerNotes is true.",
+    "picks": "Three staff picks: title, author, who picked it and a sentence on why.",
+    "menu": "Menu prices, sizes and any seasonal drinks. Nothing is priced here until you send them.",
+    "eventDates": "Event dates and times. Each one shows here the moment it is added.",
+    "parking": "Where customers should park: street, lot or garage.",
+    "fireplacePhoto": "A photo of the fireplace corner, to replace this drawing."
+  },
+  "system": {
+    "thanks": {
+      "headline": "thank you. we've got it.",
+      "text": "Your note is on its way to the shop. If you asked a question, we'll reply by email.",
+      "button": "back to the shop"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "headline": "that page isn't on our shelves.",
+      "text": "The link may be old, or the address has a typo. The rest of the shop is right where you left it.",
+      "button": "back to the front door"
+    }
+  },
+  "footer": {
+    "line": "A bookstore and coffee shop in East Ybor, Tampa.",
+    "credit": {
+      "label": "Site by Sunstead Studio",
+      "href": "https://sunsteadstudio.com"
+    }
+  },
+  "photos": {
+    "muralWide": {
+      "alt": "The Sip and Story storefront: black-framed doors set into a cream wall covered in a hand-painted ink mural of brickwork, potted plants, an arched yellow window and a street lamp."
+    },
+    "storefront": {
+      "alt": "The front of Sip and Story below an apartment balcony: black double doors marked 2409 4B with wreaths, cafe tables outside, and the painted mural of bricks and potted plants to the right."
+    },
+    "doors": {
+      "alt": "Sip and Story's black double doors at 2409 4B, each with a holly wreath and a small sip and story sign. Bookshelves and a rolling ladder show through the glass."
+    },
+    "muralCorner": {
+      "alt": "A corner of the storefront: a painted potted plant on a painted brick pedestal beside windows decorated with white ornaments, pine trees and a wreath reading sip and story.",
+      "caption": "the painted plant by the side window"
+    },
+    "displayTable": {
+      "alt": "Inside the shop: a table of face-out holiday books in front of floor-to-ceiling espresso-black shelves, with a brass ladder rail and gold bows along the top."
+    },
+    "kidsShelves": {
+      "alt": "Dark shelves of children's picture books displayed face-out, with plush toys and canvas tote bags hanging nearby."
+    },
+    "pastries": {
+      "alt": "Individually boxed pastries by the register, including jam-filled pastries and cookies."
+    },
+    "counter": {
+      "alt": "The cafe counter in deep burgundy marble with white veining, an espresso machine behind it and bookshelves filling the far wall.",
+      "caption": "the burgundy marble counter"
+    },
+    "ladder": {
+      "alt": "A wooden rolling ladder leaning on a brass rail against tall black bookshelves packed with colourful books, gold bows along the top.",
+      "caption": "the rolling ladder"
+    },
+    "shelves": {
+      "alt": "A corner of the shop with tall black bookshelves, a rolling ladder and a display table of books near the front windows.",
+      "caption": "by the front windows"
+    },
+    "latteMural": {
+      "alt": "A hand holding an iced latte in a holiday-patterned cup in front of the painted mural's brickwork, potted plant and yellow window."
+    },
+    "latteShelves": {
+      "alt": "A hand holding an iced latte in a holiday-patterned cup in front of shelves of colourful books."
+    },
+    "logo": {
+      "alt": "Sip and Story logo: a steaming cup resting on a book inside an arched frame."
+    }
+  }
+}

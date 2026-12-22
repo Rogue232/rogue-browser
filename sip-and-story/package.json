@@ -1,0 +1,17 @@
+{
+  "name": "sip-and-story-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Static site for Sip and Story, a bookstore and coffee shop in East Ybor, Tampa.",
+  "scripts": {
+    "build": "node build.mjs",
+    "images": "python3 scripts/images.py",
+    "dev": "node build.mjs && wrangler pages dev dist",
+    "test:forms": "node build.mjs && node scripts/test-forms.mjs",
+    "deploy:preview": "node build.mjs && wrangler pages deploy dist --project-name sunstead-sip-and-story --branch preview"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
