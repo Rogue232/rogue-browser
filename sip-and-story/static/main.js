@@ -153,9 +153,25 @@
       el.classList.add('will-reveal');
       io.observe(el);
     });
-    document.querySelectorAll('.ink').forEach(function (el) {
-      el.classList.add('will-draw');
-      io.observe(el);
+    // a drawing at the very bottom of the page can never rise past the trigger line,
+    // so it is drawn as soon as any of it shows
+    var ioEnd = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('is-drawn');
+          ioEnd.unobserve(en.target);
+        });
+      },
+      { threshold: 0.05 }
+    );
+    var docH = document.documentElement.scrollHeight;
+    var inks = Array.prototype.map.call(document.querySelectorAll('.ink'), function (el) {
+      return { el: el, nearEnd: el.getBoundingClientRect().bottom + window.scrollY > docH - vh * 0.25 };
+    });
+    inks.forEach(function (it) {
+      it.el.classList.add('will-draw');
+      (it.nearEnd ? ioEnd : io).observe(it.el);
     });
   }
 

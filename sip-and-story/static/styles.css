@@ -707,7 +707,7 @@ main:focus {
 }
 @media (max-width: 899px) {
   .inside__art {
-    display: none;
+    width: 6.5rem;
   }
 }
 .rooms {
@@ -991,7 +991,12 @@ figure > figcaption {
     align-items: start;
   }
   .find__art {
-    display: none;
+    justify-self: end;
+    margin-top: -4.5rem;
+    pointer-events: none;
+  }
+  .find__art .ink {
+    width: 5.5rem;
   }
 }
 
@@ -1320,7 +1325,9 @@ figure > figcaption {
     grid-template-columns: 1fr;
   }
   .genres__ladder {
-    display: none;
+    justify-self: end;
+    width: 7.5rem;
+    margin-bottom: -2rem;
   }
   .genres__prints {
     flex-direction: row;
@@ -1346,7 +1353,12 @@ figure > figcaption {
     min-height: 0;
   }
   .nook__art {
-    display: none;
+    justify-self: end;
+    margin-top: -3rem;
+    pointer-events: none;
+  }
+  .nook__art .ink {
+    width: 5.5rem;
   }
   .gift {
     flex-direction: column;
@@ -1446,7 +1458,8 @@ figure > figcaption {
     object-fit: cover;
   }
   .menu__art {
-    display: none;
+    justify-self: end;
+    width: min(60%, 14rem);
   }
   .menu__counter {
     margin-top: 0;
